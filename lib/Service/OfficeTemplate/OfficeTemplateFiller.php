@@ -63,6 +63,13 @@ class OfficeTemplateFiller {
 	public const MISSING_FRAGMENT = '[ontbrekende bouwsteen: %s]';
 
 	/**
+	 * The block and row helpers.
+	 *
+	 * @var OfficeBlockItems
+	 */
+	private readonly OfficeBlockItems $items;
+
+	/**
 	 * Constructor.
 	 *
 	 * Without the chart or image filler a `${chart:key}` or `${image:key}`
@@ -79,6 +86,7 @@ class OfficeTemplateFiller {
 		private readonly ?OfficeChartFiller $charts = null,
 		private readonly ?OfficeImageFiller $images = null,
 	) {
+		$this->items = new OfficeBlockItems();
 	}//end __construct()
 
 	/**
@@ -103,15 +111,7 @@ class OfficeTemplateFiller {
 		$this->fillFragments(run: $run);
 		$this->fillBlocks(run: $run);
 		$this->fillRows(run: $run);
-		foreach ($this->variables(processor: $run->processor) as $tag) {
-			$value = $this->lookup(data: $data, path: $run->aliased(tag: $tag));
-			if ($value === null) {
-				$run->warnings[] = 'No value for merge tag "'.$tag.'"; it is left empty.';
-				$value = '';
-			}
-
-			$run->processor->setValue($tag, $this->escape(value: $value));
-		}
+		$this->fillPlainTags(run: $run);
 
 		return [
 			'docx'      => $this->bytes(processor: $run->processor),
@@ -119,6 +119,27 @@ class OfficeTemplateFiller {
 			'fragments' => $run->fragmentsUsed,
 		];
 	}//end fill()
+
+	/**
+	 * Fill the plain merge tags; a tag without a value is left empty with a warning.
+	 *
+	 * @param OfficeFillRun $run The fill in progress.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-office-templates-render-through-the-conversion-cascade-req-ddota-003
+	 */
+	private function fillPlainTags(OfficeFillRun $run): void {
+		foreach ($this->variables(processor: $run->processor) as $tag) {
+			$value = $this->lookup(data: $run->data, path: $run->aliased(tag: $tag));
+			if ($value === null) {
+				$run->warnings[] = 'No value for merge tag "'.$tag.'"; it is left empty.';
+				$value = '';
+			}
+
+			$run->processor->setValue($tag, $this->escape(value: $value));
+		}
+	}//end fillPlainTags()
 
 	/**
 	 * Place the native charts and the images before the plain tags are filled.
@@ -278,21 +299,7 @@ class OfficeTemplateFiller {
 	private function fillFragmentText(string $text, OfficeFillRun $run): string {
 		return (string) preg_replace_callback(
 			'/\$\{([^{}]+)\}/',
-			function (array $match) use ($run): string {
-				$tag = trim($match[1]);
-				if (str_starts_with($tag, self::FRAGMENT_PREFIX) === true) {
-					$run->warnings[] = 'A text fragment cannot contain another fragment ("'.$tag.'"); it is left out.';
-					return '';
-				}
-
-				$value = $this->lookup(data: $run->data, path: $run->aliased(tag: $tag));
-				if ($value === null) {
-					$run->warnings[] = 'No value for merge tag "'.$tag.'"; it is left empty.';
-					return '';
-				}
-
-				return $value;
-			},
+			fn (array $match): string => $this->fragmentTagValue(tag: trim($match[1]), run: $run),
 			$text
 		);
 	}//end fillFragmentText()
@@ -311,19 +318,32 @@ class OfficeTemplateFiller {
 			}
 
 			$slug = trim(substr($tag, strlen(self::FRAGMENT_PREFIX)));
-			$text = sprintf(self::MISSING_FRAGMENT, $slug);
-			if (isset($run->fragments[$slug]) === false) {
-				$run->warnings[] = 'Text fragment "'.$slug.'" does not exist; a marker is shown in its place.';
-			}
-
-			if (isset($run->fragments[$slug]) === true) {
-				$text = $this->fillFragmentText(text: $run->fragments[$slug], run: $run);
-				$run->fragmentsUsed[] = $slug;
-			}
-
+			$text = $this->fragmentText(run: $run, slug: $slug);
 			$run->processor->setValue($tag, $this->escape(value: $text));
 		}
 	}//end fillFragments()
+
+	/**
+	 * The filled text of one fragment, or a marker (and a warning) when it does not exist.
+	 *
+	 * @param OfficeFillRun $run  The fill.
+	 * @param string        $slug The fragment's slug.
+	 *
+	 * @return string The text.
+	 */
+	private function fragmentText(OfficeFillRun $run, string $slug): string {
+		if (isset($run->fragments[$slug]) === false) {
+			$run->warnings[] = 'Text fragment "'.$slug.'" does not exist; a marker is shown in its place.';
+
+			return sprintf(self::MISSING_FRAGMENT, $slug);
+		}
+
+		$text = $this->fillFragmentText(text: $run->fragments[$slug], run: $run);
+		$run->fragmentsUsed[] = $slug;
+
+		return $text;
+
+	}//end fragmentText()
 
 	/**
 	 * Repeat every `${name}`…`${/name}` block once per item of its list.
@@ -348,6 +368,32 @@ class OfficeTemplateFiller {
 	}//end fillBlocks()
 
 	/**
+	 * The value of one merge tag inside a fragment; another fragment or a missing value is left out with a warning.
+	 *
+	 * @param string        $tag The tag, without the delimiters.
+	 * @param OfficeFillRun $run The fill.
+	 *
+	 * @return string The value, or an empty string.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-reusable-text-fragments-bouwstenen-resolve-in-templates-req-ddota-004
+	 */
+	private function fragmentTagValue(string $tag, OfficeFillRun $run): string {
+		if (str_starts_with($tag, self::FRAGMENT_PREFIX) === true) {
+			$run->warnings[] = 'A text fragment cannot contain another fragment ("'.$tag.'"); it is left out.';
+			return '';
+		}
+
+		$value = $this->lookup(data: $run->data, path: $run->aliased(tag: $tag));
+		if ($value === null) {
+			$run->warnings[] = 'No value for merge tag "'.$tag.'"; it is left empty.';
+			return '';
+		}
+
+		return $value;
+
+	}//end fragmentTagValue()
+
+	/**
 	 * Repeat one block once per item of its list, or keep it once or not.
 	 *
 	 * @param OfficeFillRun $run  The fill.
@@ -363,76 +409,35 @@ class OfficeTemplateFiller {
 			return;
 		}
 
-		$tags = $this->blockTags(tags: $run->documentTags, name: $name);
-		$replacements = [];
-		foreach ($value as $item) {
-			$values = [];
-			foreach ($tags as $tag) {
-				$values[$tag] = $this->itemValue(item: $item, paths: $this->itemPaths(tag: $tag, name: $name)) ?? $this->lookup(data: $run->data, path: $tag);
-			}
-
-			$replacements[] = $this->blockValues(values: $values);
-		}
-
+		$replacements = $this->blockReplacements(run: $run, block: [$name, $value]);
 		$run->processor->cloneBlock($name, count($replacements), true, false, $replacements);
 	}//end fillBlock()
 
 	/**
-	 * The tags a block item can fill: no block markers, no fragments.
+	 * The values of every tag of a block, once per list item.
 	 *
-	 * @param array<int, string> $tags The document's tags.
-	 * @param string             $name The block's name.
+	 * @param OfficeFillRun                     $run   The fill.
+	 * @param array{string, array<int, mixed>} $block The block's name and its list items.
 	 *
-	 * @return array<int, string>
+	 * @return array<int, array<string, mixed>> One replacement set per item.
 	 */
-	private function blockTags(array $tags, string $name): array {
-		return array_values(
-			array_filter(
-				$tags,
-				static fn (string $tag): bool => $tag !== $name
-					&& str_starts_with($tag, '/') === false
-					&& str_starts_with($tag, self::FRAGMENT_PREFIX) === false
-			)
-		);
-	}//end blockTags()
+	private function blockReplacements(OfficeFillRun $run, array $block): array {
+		[$name, $items] = $block;
+		$tags = $this->items->tags(tags: $run->documentTags, name: $name);
+		$replacements = [];
+		foreach ($items as $item) {
+			$values = [];
+			foreach ($tags as $tag) {
+				$paths = $this->items->pathsOf(tag: $tag, name: $name);
+				$values[$tag] = $this->itemValue(item: $item, paths: $paths) ?? $this->lookup(data: $run->data, path: $tag);
+			}
 
-	/**
-	 * The values of one block item, escaped, without the tags that have none.
-	 *
-	 * Cloned blocks are written without PhpWord's own escaping.
-	 *
-	 * @param array<string, string|null> $values Tag => value.
-	 *
-	 * @return array<string, string>
-	 */
-	private function blockValues(array $values): array {
-		return array_map(
-			static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_XML1, 'UTF-8'),
-			array_filter($values, static fn (?string $value): bool => $value !== null)
-		);
-	}//end blockValues()
-
-	/**
-	 * The paths a tag is tried at inside a block item: as is, without the
-	 * block's name, and without its own first segment.
-	 *
-	 * @param string $tag  The tag.
-	 * @param string $name The block's name.
-	 *
-	 * @return array<int, string>
-	 */
-	private function itemPaths(string $tag, string $name): array {
-		$paths = [$tag];
-		if (str_starts_with($tag, $name.'.') === true) {
-			$paths[] = substr($tag, strlen($name) + 1);
+			$replacements[] = $this->items->escapedValues(values: $values);
 		}
 
-		if (str_contains($tag, '.') === true) {
-			$paths[] = substr($tag, (int) strpos($tag, '.') + 1);
-		}
+		return $replacements;
 
-		return $paths;
-	}//end itemPaths()
+	}//end blockReplacements()
 
 	/**
 	 * A value read from one block item at the first path that has one, or null.
@@ -500,7 +505,7 @@ class OfficeTemplateFiller {
 				continue;
 			}
 
-			if ($this->isListOfRecords(list: $this->raw(data: $run->data, path: substr($path, 0, $dot))) === true) {
+			if ($this->items->isListOfRecords(list: $this->raw(data: $run->data, path: substr($path, 0, $dot))) === true) {
 				$groups[substr($path, 0, $dot)][$tag] = substr($path, $dot + 1);
 			}
 		}
@@ -531,34 +536,6 @@ class OfficeTemplateFiller {
 
 		return true;
 	}//end cloneRows()
-
-	/**
-	 * Whether a value is a list that holds records (associative arrays).
-	 *
-	 * @param mixed $list The value.
-	 *
-	 * @return bool
-	 */
-	private function isListOfRecords(mixed $list): bool {
-		return is_array($list) === true && array_is_list($list) === true && $this->allRecords(list: $list) === true;
-	}//end isListOfRecords()
-
-	/**
-	 * Whether every item of a list is a record (an associative array).
-	 *
-	 * @param array<int, mixed> $list The list.
-	 *
-	 * @return bool
-	 */
-	private function allRecords(array $list): bool {
-		foreach ($list as $item) {
-			if (is_array($item) === false || ($item !== [] && array_is_list($item) === true)) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end allRecords()
 
 	/**
 	 * The document's field tags still to fill: no block closings, no fragments.

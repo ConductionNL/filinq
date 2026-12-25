@@ -138,28 +138,13 @@ class EmlAnonymizationService {
 		$structure = $this->requestStructure(request: $request, fileService: $fileService);
 		$node = $request->node;
 
-		$sourceName = '';
-		if (method_exists($node, 'getName') === true) {
-			$sourceName = (string)$node->getName();
-		}
+		$sourceName = $this->sourceName(node: $node);
 
 		// The assemble() call throws ConversionFailedException on unrecoverable
 		// failure; let it propagate so the controller surfaces 422.
 		$pdfBytes = $this->emlAssembly->assemble(result: $structure, sourceFilename: $sourceName);
 
-		$parent = $node->getParent();
-		// Fall back to a generic base name when the source node has no name.
-		$safeName = $sourceName;
-		if ($safeName === '') {
-			$safeName = 'email';
-		}
-
-		$outputName = $this->stripExtension(name: $safeName) . '_anonymized.pdf';
-		if ($parent->nodeExists($outputName) === true) {
-			$parent->get($outputName)->delete();
-		}
-
-		$pdfNode = $parent->newFile($outputName, $pdfBytes);
+		$pdfNode = $this->writeBesideSource(node: $node, pdfBytes: $pdfBytes);
 
 		$this->logger->info(
 			'EML anonymised and assembled to PDF',
@@ -169,10 +154,8 @@ class EmlAnonymizationService {
 			]
 		);
 
-		$placeholderMap = [];
-		if (method_exists($fileService, 'getLastPlaceholderMap') === true) {
-			$placeholderMap = $fileService->getLastPlaceholderMap();
-		}
+		// The placeholder map is read before the result info is built, as before.
+		$placeholderMap = $this->placeholderMapOf(fileService: $fileService);
 
 		return [
 			'resultInfo' => $this->buildResultInfo(pdfNode: $pdfNode, mappedEntities: $request->mappedEntities),
@@ -181,6 +164,63 @@ class EmlAnonymizationService {
 		];
 
 	}//end anonymize()
+
+	/**
+	 * The source node's name, or '' when it has none.
+	 *
+	 * @param mixed $node The source node.
+	 *
+	 * @return string The name.
+	 */
+	private function sourceName(mixed $node): string {
+		if (method_exists($node, 'getName') === true) {
+			return (string)$node->getName();
+		}
+
+		return '';
+
+	}//end sourceName()
+
+	/**
+	 * Write the assembled PDF beside the source as <base>_anonymized.pdf, replacing an earlier one.
+	 *
+	 * @param mixed  $node     The source node.
+	 * @param string $pdfBytes The assembled PDF.
+	 *
+	 * @return mixed The written PDF node.
+	 */
+	private function writeBesideSource(mixed $node, string $pdfBytes): mixed {
+		$parent = $node->getParent();
+		// Fall back to a generic base name when the source node has no name.
+		$safeName = $this->sourceName(node: $node);
+		if ($safeName === '') {
+			$safeName = 'email';
+		}
+
+		$outputName = $this->stripExtension(name: $safeName) . '_anonymized.pdf';
+		if ($parent->nodeExists($outputName) === true) {
+			$parent->get($outputName)->delete();
+		}
+
+		return $parent->newFile($outputName, $pdfBytes);
+
+	}//end writeBesideSource()
+
+	/**
+	 * OR's per-entity placeholder map of the last anonymisation, or [] when the file service has none.
+	 *
+	 * @param mixed $fileService OR's FileService.
+	 *
+	 * @return array<mixed> The placeholder map.
+	 */
+	private function placeholderMapOf(mixed $fileService): array {
+		if (method_exists($fileService, 'getLastPlaceholderMap') === true) {
+			return (array)$fileService->getLastPlaceholderMap();
+		}
+
+		return [];
+
+	}//end placeholderMapOf()
 
 	/**
 	 * Call OpenRegister's anonymise-EML API and validate its return value.

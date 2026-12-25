@@ -78,4 +78,22 @@ class LineChartRendererCoverageTest extends TestCase {
 		self::assertStringNotContainsString('>Week' . ($cap + 1) . '<', $pastCap);
 		self::assertStringContainsString('<circle', $pastCap);
 	}//end testCategoryLabelsStopPastTheCap()
+
+	/**
+	 * Gaps in a series split it into runs: one polyline per run of values, none for a gap, a marker per value.
+	 *
+	 * @return void
+	 */
+	public function testGapsSplitTheLineIntoRunsWithoutEmptyPolylines(): void {
+		$data = [
+			'labels' => ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+			'series' => [['name' => 'Zaken', 'values' => [null, 1, null, null, 2, 3, null]]],
+		];
+
+		$svg = (new ChartSvgRenderer())->render(type: 'line', data: $data, options: ['showLegend' => false]);
+
+		self::assertSame(2, substr_count($svg, '<polyline'));
+		self::assertSame(0, substr_count($svg, '<polyline points=""'));
+		self::assertSame(3, substr_count($svg, '<circle'));
+	}//end testGapsSplitTheLineIntoRunsWithoutEmptyPolylines()
 }//end class

@@ -410,6 +410,23 @@ class StandingConsentControllerTest extends TestCase {
 	}//end testUpdateInvalidInputIsBadRequest()
 
 	/**
+	 * Any other failure on update answers 500 and is logged.
+	 *
+	 * @return void
+	 */
+	public function testUpdateOtherFailureIsAServerError(): void {
+		$this->request->method('getParams')->willReturn([]);
+		$this->crudService->method('updateStandingConsent')->willThrowException(new Exception('store down'));
+		$this->logger->expects($this->once())->method('error');
+
+		$response = $this->controller()->update('sc-1');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'Failed to update standing consent: store down'], $response->getData());
+
+	}//end testUpdateOtherFailureIsAServerError()
+
+	/**
 	 * DELETE /{id} returns 200 with the deleted id.
 	 *
 	 * @return void

@@ -77,20 +77,7 @@ class IntegrityScanCommand extends Command {
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$run = $this->scan->run(trigger: 'command');
 
-		$output->writeln(
-			sprintf(
-				'Checked %d records: %d missing, %d changed, %d orphaned.',
-				$run['checked'],
-				$run['missing'],
-				$run['changed'],
-				$run['orphaned']
-			)
-		);
-		foreach ($run['findings'] as $finding) {
-			$output->writeln(
-				sprintf('  %s  %s %s  file %d  %s', $finding['kind'], $finding['schema'], $finding['record'], $finding['fileId'], $finding['name'])
-			);
-		}
+		$this->report(output: $output, run: $run);
 
 		if ($run['findings'] === []) {
 			return Command::SUCCESS;
@@ -98,4 +85,24 @@ class IntegrityScanCommand extends Command {
 
 		return Command::FAILURE;
 	}//end execute()
+
+	/**
+	 * Print the totals and one line per finding.
+	 *
+	 * @param OutputInterface $output Where to print.
+	 * @param array           $run    The scan run.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Helper of execute(); the behaviour is specified there.
+	 */
+	private function report(OutputInterface $output, array $run): void {
+		$totals = [$run['checked'], $run['missing'], $run['changed'], $run['orphaned']];
+		$output->writeln(sprintf('Checked %d records: %d missing, %d changed, %d orphaned.', ...$totals));
+		foreach ($run['findings'] as $finding) {
+			$output->writeln(
+				sprintf('  %s  %s %s  file %d  %s', $finding['kind'], $finding['schema'], $finding['record'], $finding['fileId'], $finding['name'])
+			);
+		}
+	}//end report()
 }//end class

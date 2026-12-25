@@ -113,14 +113,9 @@ class SigningRetentionCheckCommand extends Command {
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$failed = false;
 		foreach (self::SIGNING_SCHEMAS as $slug) {
-			$result = $this->checkSchema(slug: $slug);
-			if ($result['passed'] === true) {
-				$output->writeln('<info>OK</info>   ' . $result['message']);
-				continue;
+			if ($this->report(output: $output, result: $this->checkSchema(slug: $slug)) === false) {
+				$failed = true;
 			}
-
-			$failed = true;
-			$output->writeln('<error>FAIL</error> ' . $result['message']);
 		}
 
 		if ($failed === true) {
@@ -129,6 +124,24 @@ class SigningRetentionCheckCommand extends Command {
 
 		return Command::SUCCESS;
 	}//end execute()
+
+	/**
+	 * Write the result of one schema check.
+	 *
+	 * @param OutputInterface                      $output The console output.
+	 * @param array{passed: bool, message: string} $result The check result.
+	 *
+	 * @return bool True when the schema passed.
+	 */
+	private function report(OutputInterface $output, array $result): bool {
+		if ($result['passed'] === true) {
+			$output->writeln('<info>OK</info>   ' . $result['message']);
+			return true;
+		}
+
+		$output->writeln('<error>FAIL</error> ' . $result['message']);
+		return false;
+	}//end report()
 
 	/**
 	 * Check one signing schema on this instance.
@@ -140,27 +153,29 @@ class SigningRetentionCheckCommand extends Command {
 	private function checkSchema(string $slug): array {
 		$schemaId = $this->appConfig->getValueString('filinq', $slug . '_schema', '');
 		if ($schemaId === '') {
-			return [
-				'passed' => false,
-				'message' => 'Signing register schema "' . $slug . '" is not configured (' . $slug . '_schema is empty); '
-					. 'its ' . SigningRetentionCheckInterface::LEGAL_BASIS . ' retention cannot be verified.',
-			];
+			return $this->failed(reason: 'Signing register schema "' . $slug . '" is not configured (' . $slug . '_schema is empty)');
 		}
 
 		try {
 			$schema = $this->schemaMapper->find(id: $schemaId);
 		} catch (Throwable $e) {
-			return [
-				'passed' => false,
-				'message' => 'Signing register schema "' . $slug . '" (' . $schemaId . ') could not be read: '
-					. $e->getMessage() . '; its ' . SigningRetentionCheckInterface::LEGAL_BASIS . ' retention cannot be verified.',
-			];
+			return $this->failed(reason: 'Signing register schema "' . $slug . '" (' . $schemaId . ') could not be read: ' . $e->getMessage());
 		}
 
-		return $this->check->evaluate(
-			schemaSlug: $slug,
-			archive: $schema->getArchive(),
-			configuration: $schema->getConfiguration()
-		);
+		return $this->check->evaluate(schemaSlug: $slug, archive: $schema->getArchive(), configuration: $schema->getConfiguration());
 	}//end checkSchema()
+
+	/**
+	 * A failed check whose retention cannot be verified.
+	 *
+	 * @param string $reason Why the schema could not be checked.
+	 *
+	 * @return array{passed: bool, message: string}
+	 */
+	private function failed(string $reason): array {
+		return [
+			'passed' => false,
+			'message' => $reason . '; its ' . SigningRetentionCheckInterface::LEGAL_BASIS . ' retention cannot be verified.',
+		];
+	}//end failed()
 }//end class

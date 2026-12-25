@@ -209,4 +209,18 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 			$this->assertNull(actual: $fileService->asked);
 		}
 	}//end testWithoutTheBridgeAFourEyesRunIsRefused()
+
+	/**
+	 * Without the bridge an ordinary run sends the entities to OpenRegister unchanged.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheBridgeTheEntitiesGoAsTheyAre(): void {
+		$fileService = $this->fileService();
+
+		$copy = $this->anonymize(runner: $this->runner(engine: null), fileService: $fileService, fourEyes: false);
+
+		$this->assertSame(expected: 'copy', actual: $copy);
+		$this->assertSame(expected: self::ENTITIES, actual: $fileService->asked);
+	}//end testWithoutTheBridgeTheEntitiesGoAsTheyAre()
 }//end class

@@ -312,51 +312,91 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function execute(FlowNodeCall $call): array {
-		$items   = $call->items;
-		$config  = $call->config;
-		$context = $call->context;
-
-		// A direct run was authorized against its SUBJECT only (the caller's
-		// update right on that object), so the document may land nowhere else:
-		// a configured register/schema/objectId is not honoured there.
-		$objectConfig = $config;
-		if (($context['triggeredBy'] ?? '') === self::DIRECT_TRIGGER) {
-			$objectConfig = [];
-		}
-
-		$outputKey = trim((string)($config['output'] ?? self::DEFAULT_OUTPUT));
-		if ($outputKey === '') {
-			$outputKey = self::DEFAULT_OUTPUT;
-		}
-
-		$requestingApp = trim((string)($config['requestingApp'] ?? ''));
-		if ($requestingApp === '') {
-			$requestingApp = self::DEFAULT_REQUESTING_APP;
-		}
+		$step = $this->stepOf(call: $call);
 
 		$out = [];
-		foreach ($items as $item) {
-			$json = (array)($item['json'] ?? []);
-
-			$request = $config;
-			$request['data'] = $json;
-			$request['object'] = $this->objectOf(json: $json, config: $objectConfig);
-
-			$document = $this->generator->generate(request: $request, requestingApp: $requestingApp);
-
-			$targetField = (string)($document['targetField'] ?? '');
-			if ($targetField !== '') {
-				$json[$targetField] = ($document['text'] ?? '');
-			}
-
-			unset($document['text']);
-			$json[$outputKey] = $document;
-			$item['json'] = $json;
-			$out[] = $item;
+		foreach ($call->items as $item) {
+			$out[] = $this->withDocument(item: $item, step: $step);
 		}
 
 		return $out;
 	}//end execute()
+
+	/**
+	 * The per-run settings every item shares.
+	 *
+	 * A direct run was authorized against its SUBJECT only (the caller's
+	 * update right on that object), so the document may land nowhere else:
+	 * a configured register/schema/objectId is not honoured there.
+	 *
+	 * @param FlowNodeCall $call The incoming call.
+	 *
+	 * @return array<string, mixed> The step: config, objectConfig, outputKey, requestingApp.
+	 */
+	private function stepOf(FlowNodeCall $call): array {
+		$config = $call->config;
+		$objectConfig = $config;
+		if (($call->context['triggeredBy'] ?? '') === self::DIRECT_TRIGGER) {
+			$objectConfig = [];
+		}
+
+		return [
+			'config' => $config,
+			'objectConfig' => $objectConfig,
+			'outputKey' => self::orDefault(value: (string)($config['output'] ?? ''), default: self::DEFAULT_OUTPUT),
+			'requestingApp' => self::orDefault(value: (string)($config['requestingApp'] ?? ''), default: self::DEFAULT_REQUESTING_APP),
+		];
+	}//end stepOf()
+
+	/**
+	 * One item with the document generated for it under the output key, and the rendered text under targetField.
+	 *
+	 * @param array<string, mixed> $item The incoming item.
+	 * @param array<string, mixed> $step config, objectConfig, outputKey, requestingApp.
+	 *
+	 * @return array<string, mixed> The item carrying its document.
+	 *
+	 * @throws \Exception When the document cannot be generated.
+	 */
+	private function withDocument(array $item, array $step): array {
+		$json = (array)($item['json'] ?? []);
+
+		$request = $step['config'];
+		$request['data'] = $json;
+		$request['object'] = $this->objectOf(json: $json, config: $step['objectConfig']);
+
+		$document = $this->generator->generate(request: $request, requestingApp: $step['requestingApp']);
+
+		$targetField = (string)($document['targetField'] ?? '');
+		if ($targetField !== '') {
+			$json[$targetField] = ($document['text'] ?? '');
+		}
+
+		unset($document['text']);
+		$json[$step['outputKey']] = $document;
+		$item['json'] = $json;
+
+		return $item;
+
+	}//end withDocument()
+
+	/**
+	 * A trimmed configured value, or the default when it is empty.
+	 *
+	 * @param string $value   The configured value.
+	 * @param string $default The default.
+	 *
+	 * @return string The value to use.
+	 */
+	private static function orDefault(string $value, string $default): string {
+		$value = trim($value);
+		if ($value === '') {
+			return $default;
+		}
+
+		return $value;
+
+	}//end orDefault()
 
 	/**
 	 * The object an item stands for: configuration first, then the item.
@@ -378,17 +418,30 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 		return [
 			'register' => $this->first(values: [$config['register'] ?? null, $self['register'] ?? null]),
 			'schema' => $this->first(values: [$config['schema'] ?? null, $self['schema'] ?? null]),
-			'id' => $this->first(
-				values: [
-					$config['objectId'] ?? null,
-					$self['id'] ?? null,
-					$self['uuid'] ?? null,
-					$json['id'] ?? null,
-					$json['uuid'] ?? null,
-				]
-			),
+			'id' => $this->first(values: self::idCandidates(json: $json, config: $config)),
 		];
 	}//end objectOf()
+
+	/**
+	 * The places an item's object id can come from, in the order they win.
+	 *
+	 * @param array<string, mixed> $json   The item's record.
+	 * @param array<string, mixed> $config The step configuration, or [] on a direct run.
+	 *
+	 * @return array<int, mixed> The candidates.
+	 */
+	private static function idCandidates(array $json, array $config): array {
+		$self = (array) ($json['@self'] ?? []);
+
+		return [
+			$config['objectId'] ?? null,
+			$self['id'] ?? null,
+			$self['uuid'] ?? null,
+			$json['id'] ?? null,
+			$json['uuid'] ?? null,
+		];
+
+	}//end idCandidates()
 
 	/**
 	 * The first non-empty scalar, as text.

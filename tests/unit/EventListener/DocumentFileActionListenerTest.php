@@ -106,10 +106,14 @@ class DocumentFileActionListenerTest extends TestCase {
 		$audit = $this->createMock(DocumentActionAudit::class);
 		$audit->expects($this->never())->method('record');
 		$listener = new DocumentFileActionListener($audit, $this->createMock(LoggerInterface::class));
+		// Real ids, so it is the folder that is skipped and not an id of 0.
 		$folderShare = $this->createMock(IShare::class);
 		$folderShare->method('getNodeType')->willReturn('folder');
+		$folderShare->method('getNodeId')->willReturn(51);
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getId')->willReturn(50);
 
-		$listener->handle(new NodeWrittenEvent($this->createMock(Folder::class)));
+		$listener->handle(new NodeWrittenEvent($folder));
 		$listener->handle(new ShareCreatedEvent($folderShare));
 		$listener->handle(new Event());
 

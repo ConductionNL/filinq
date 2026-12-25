@@ -103,35 +103,19 @@ class ProhibitionOverrideCommitter {
 	public function commit(array $released, int $fileId, string $userId): void {
 		$now = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 
-		try {
-			$objectService = $this->locator->get(
-				className: 'OCA\OpenRegister\Service\ObjectService'
-			);
-			$entityRelationMapper = $this->locator->get(
-				className: 'OCA\OpenRegister\Db\EntityRelationMapper'
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'ProhibitionGate: OR services unavailable — skipping override commit',
-				['error' => $e->getMessage()]
-			);
+		$services = $this->openRegisterServices();
+		if ($services === null) {
 			return;
 		}
 
+		[$objectService, $entityRelationMapper] = $services;
 		foreach ($released as $override) {
 			$match = $override['match'];
 			$relationId = (int)($match['entityRelationId'] ?? 0);
 
 			$this->writeAudit(
 				objectService: $objectService,
-				auditEntry: [
-					'ruleId' => $match['ruleId'],
-					'entityRelationId' => $relationId,
-					'fileId' => $fileId,
-					'reason' => $override['reason'],
-					'acknowledgedBy' => $userId,
-					'acknowledgedAt' => $now,
-				]
+				auditEntry: $this->auditEntry(override: $override, acknowledged: ['fileId' => $fileId, 'by' => $userId, 'at' => $now])
 			);
 
 			$this->patchSkipFlag(
@@ -143,6 +127,48 @@ class ProhibitionOverrideCommitter {
 		}//end foreach
 
 	}//end commit()
+
+	/**
+	 * The audit entry that records one acknowledged override.
+	 *
+	 * @param array{match: array<string, mixed>, reason: mixed} $override     The released override.
+	 * @param array{fileId: int, by: string, at: string}        $acknowledged The file the override applies to, who acknowledged it and when.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function auditEntry(array $override, array $acknowledged): array {
+		$match = $override['match'];
+		return [
+			'ruleId' => $match['ruleId'],
+			'entityRelationId' => (int)($match['entityRelationId'] ?? 0),
+			'fileId' => $acknowledged['fileId'],
+			'reason' => $override['reason'],
+			'acknowledgedBy' => $acknowledged['by'],
+			'acknowledgedAt' => $acknowledged['at'],
+		];
+
+	}//end auditEntry()
+
+	/**
+	 * OpenRegister's object service and EntityRelation mapper, or null (logged) when OpenRegister is unavailable.
+	 *
+	 * @return array{0: mixed, 1: mixed}|null The two services.
+	 */
+	private function openRegisterServices(): ?array {
+		try {
+			return [
+				$this->locator->get(className: 'OCA\OpenRegister\Service\ObjectService'),
+				$this->locator->get(className: 'OCA\OpenRegister\Db\EntityRelationMapper'),
+			];
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'ProhibitionGate: OR services unavailable — skipping override commit',
+				['error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+	}//end openRegisterServices()
 
 	/**
 	 * Record one release made outside the anonymise call, before it is applied.
@@ -200,35 +226,66 @@ class ProhibitionOverrideCommitter {
 	 */
 	private function writeAudit(mixed $objectService, array $auditEntry): void {
 		try {
-			$objectService->saveObject(
-				object: $auditEntry,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(
-							register: self::OVERRIDE_AUDIT_REGISTER,
-							schema: self::OVERRIDE_AUDIT_SCHEMA
-						),
-					actor: new SaveActor(unowned: true)
-				),
-				_rbac: false
-			);
+			$objectService->saveObject(object: $auditEntry, options: $this->auditSaveOptions(), _rbac: false);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'ProhibitionGate: failed to write audit entry — aborting override commit',
-				[
-					'ruleId' => $auditEntry['ruleId'],
-					'relationId' => $auditEntry['entityRelationId'],
-					'fileId' => $auditEntry['fileId'],
-					'error' => $e->getMessage(),
-				]
-			);
-			throw new RuntimeException(
-				'ProhibitionGate: refusing to commit override without audit entry: ' . $e->getMessage(),
-				500,
-				$e
-			);
+			throw $this->auditRefusal(auditEntry: $auditEntry, failure: $e);
 		}//end try
 
 	}//end writeAudit()
+
+	/**
+	 * Where and as whom an override audit entry is saved: its own register and schema, unowned.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 */
+	private function auditSaveOptions(): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::OVERRIDE_AUDIT_REGISTER, schema: self::OVERRIDE_AUDIT_SCHEMA),
+			actor: new SaveActor(unowned: true)
+		);
+
+	}//end auditSaveOptions()
+
+	/**
+	 * Log a failed audit write and build the refusal that aborts the override commit.
+	 *
+	 * @param array<string, mixed> $auditEntry The audit record that could not be written.
+	 * @param Throwable            $failure    The write failure.
+	 *
+	 * @return RuntimeException The refusal to throw.
+	 *
+	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 */
+	private function auditRefusal(array $auditEntry, Throwable $failure): RuntimeException {
+		$this->logAuditFailure(auditEntry: $auditEntry, failure: $failure);
+
+		return new RuntimeException(
+			'ProhibitionGate: refusing to commit override without audit entry: ' . $failure->getMessage(),
+			500,
+			$failure
+		);
+	}//end auditRefusal()
+
+	/**
+	 * Log an audit entry that could not be written.
+	 *
+	 * @param array<string, mixed> $auditEntry The audit record that could not be written.
+	 * @param Throwable            $failure    The write failure.
+	 *
+	 * @return void
+	 */
+	private function logAuditFailure(array $auditEntry, Throwable $failure): void {
+		$this->logger->error(
+			'ProhibitionGate: failed to write audit entry — aborting override commit',
+			[
+				'ruleId' => $auditEntry['ruleId'],
+				'relationId' => $auditEntry['entityRelationId'],
+				'fileId' => $auditEntry['fileId'],
+				'error' => $failure->getMessage(),
+			]
+		);
+
+	}//end logAuditFailure()
 
 	/**
 	 * PATCH the OpenRegister EntityRelation with skipAnonymization=true.
@@ -260,21 +317,29 @@ class ProhibitionOverrideCommitter {
 				['skipAnonymization' => true]
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'ProhibitionGate: OR PATCH failed — stopping override processing',
-				[
-					'ruleId' => $ruleId,
-					'relationId' => $relationId,
-					'fileId' => $fileId,
-					'error' => $e->getMessage(),
-				]
-			);
-			throw new RuntimeException(
-				'ProhibitionGate: failed to update EntityRelation skip flag: ' . $e->getMessage(),
-				500,
-				$e
-			);
+			throw $this->skipFlagFailure(failure: $e, context: ['ruleId' => $ruleId, 'relationId' => $relationId, 'fileId' => $fileId]);
 		}//end try
 
 	}//end patchSkipFlag()
+
+	/**
+	 * Log a failed skip-flag PATCH and build the exception that stops override processing.
+	 *
+	 * @param Throwable            $failure The PATCH failure.
+	 * @param array<string, mixed> $context The rule, relation and file ids for the log.
+	 *
+	 * @return RuntimeException
+	 */
+	private function skipFlagFailure(Throwable $failure, array $context): RuntimeException {
+		$this->logger->error(
+			'ProhibitionGate: OR PATCH failed — stopping override processing',
+			($context + ['error' => $failure->getMessage()])
+		);
+		return new RuntimeException(
+			'ProhibitionGate: failed to update EntityRelation skip flag: ' . $failure->getMessage(),
+			500,
+			$failure
+		);
+
+	}//end skipFlagFailure()
 }//end class

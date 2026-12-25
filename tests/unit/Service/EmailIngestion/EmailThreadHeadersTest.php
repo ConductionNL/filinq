@@ -67,4 +67,13 @@ class EmailThreadHeadersTest extends TestCase {
 		$this->assertSame(['messageId' => '', 'inReplyTo' => '', 'references' => []], (new EmailThreadHeaders())->read(raw: "Subject: hallo\r\n\r\nbody"));
 
 	}//end testMissingHeadersAreEmpty()
+
+	public function testOnlyTheHeaderBlockWithinItsByteLimitIsRead(): void {
+		$headers = new EmailThreadHeaders();
+
+		$this->assertSame('', $headers->read(raw: "Subject: x\r\n\r\nMessage-ID: <body@x.org>\r\n")['messageId'], 'a header-like body line is not a header');
+		$late = 'Subject: '.str_repeat('a', EmailThreadHeaders::HEADER_BYTES)."\nMessage-ID: <late@x.org>\n\nbody";
+		$this->assertSame('', $headers->read(raw: $late)['messageId'], 'a header past the byte limit is not read');
+
+	}//end testOnlyTheHeaderBlockWithinItsByteLimitIsRead()
 }//end class

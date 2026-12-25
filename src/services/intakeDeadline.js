@@ -54,19 +54,36 @@ export function workingDaysLeft(deadline, today) {
 	if (end === null || start === null) {
 		return null
 	}
-	const sign = end >= start ? 1 : -1
+	const count = weekdaysAfter(Math.min(start, end), Math.max(start, end))
+	return end >= start ? count : -count
+}
+
+/**
+ * Weekdays (Monday to Friday) after one UTC day, up to and including another.
+ *
+ * @param {number} from The first UTC day, not counted.
+ * @param {number} to The last UTC day, counted.
+ * @return {number} The weekdays.
+ */
+function weekdaysAfter(from, to) {
 	let count = 0
-	for (
-		let day = Math.min(start, end) + DAY;
-		day <= Math.max(start, end);
-		day += DAY
-	) {
-		const weekday = new Date(day).getUTCDay()
-		if (weekday !== 0 && weekday !== 6) {
+	for (let day = from + DAY; day <= to; day += DAY) {
+		if (isWeekday(day)) {
 			count++
 		}
 	}
-	return sign * count
+	return count
+}
+
+/**
+ * Whether a UTC day falls on Monday to Friday.
+ *
+ * @param {number} day The UTC day in milliseconds.
+ * @return {boolean} True on a weekday.
+ */
+function isWeekday(day) {
+	const weekday = new Date(day).getUTCDay()
+	return weekday !== 0 && weekday !== 6
 }
 
 /**

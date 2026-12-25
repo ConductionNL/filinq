@@ -425,9 +425,6 @@
             "SigningActorResolver::resolveActingIdentity": []
         },
         {
-            "SettingsService::getObjectService": []
-        },
-        {
             "SettingsService::resolveSignerRecordBinding": []
         },
         {
@@ -441,6 +438,9 @@
         },
         {
             "SettingsService::resolveSigningRequestBinding": []
+        },
+        {
+            "SettingsService::getObjectService": []
         },
         {
             "ObjectService::find": {
@@ -476,6 +476,12 @@
             }
         },
         {
+            "SettingsService::resolveSignerRecordBinding": []
+        },
+        {
+            "SettingsService::getObjectService": []
+        },
+        {
             "ObjectService::saveObject": {
                 "object": {
                     "signingRequestId": "req-1",
@@ -495,6 +501,12 @@
                 "schema": "signerRecord",
                 "_rbac": false
             }
+        },
+        {
+            "SettingsService::resolveSigningRequestBinding": []
+        },
+        {
+            "SettingsService::getObjectService": []
         },
         {
             "ObjectService::saveObject": {
@@ -594,9 +606,6 @@
     "decline for a forged signer": [
         {
             "SigningActorResolver::resolveActingIdentity": []
-        },
-        {
-            "SettingsService::getObjectService": []
         },
         {
             "SettingsService::resolveSignerRecordBinding": []
@@ -720,9 +729,6 @@
     "sign as the signer holding the mandate": [
         {
             "SigningActorResolver::resolveActingIdentity": []
-        },
-        {
-            "SettingsService::getObjectService": []
         },
         {
             "SettingsService::resolveSignerRecordBinding": []
@@ -856,6 +862,12 @@
         },
         {
             "SigningActorResolver::getClientIp": []
+        },
+        {
+            "SettingsService::resolveSignerRecordBinding": []
+        },
+        {
+            "SettingsService::getObjectService": []
         },
         {
             "ObjectService::saveObject": {
@@ -1143,9 +1155,6 @@
             "SigningActorResolver::resolveActingIdentity": []
         },
         {
-            "SettingsService::getObjectService": []
-        },
-        {
             "SettingsService::resolveSignerRecordBinding": []
         },
         {
@@ -1170,9 +1179,6 @@
             "SigningActorResolver::resolveActingIdentity": []
         },
         {
-            "SettingsService::getObjectService": []
-        },
-        {
             "SettingsService::resolveSignerRecordBinding": []
         },
         {
@@ -1195,9 +1201,6 @@
     "sign outside the mandate": [
         {
             "SigningActorResolver::resolveActingIdentity": []
-        },
-        {
-            "SettingsService::getObjectService": []
         },
         {
             "SettingsService::resolveSignerRecordBinding": []
@@ -1272,9 +1275,6 @@
     "sign outside the mandate, forged signatureData": [
         {
             "SigningActorResolver::resolveActingIdentity": []
-        },
-        {
-            "SettingsService::getObjectService": []
         },
         {
             "SettingsService::resolveSignerRecordBinding": []
@@ -1355,9 +1355,6 @@
                     "assurance": "substantial"
                 }
             }
-        },
-        {
-            "SettingsService::getObjectService": []
         },
         {
             "SettingsService::resolveSignerRecordBinding": []
@@ -1491,6 +1488,12 @@
         },
         {
             "SigningActorResolver::getClientIp": []
+        },
+        {
+            "SettingsService::resolveSignerRecordBinding": []
+        },
+        {
+            "SettingsService::getObjectService": []
         },
         {
             "ObjectService::saveObject": {

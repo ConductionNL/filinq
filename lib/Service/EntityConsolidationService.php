@@ -128,16 +128,7 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.1
 	 */
 	public function consolidateEntities(array $batch, float $minConfidence = 0.0): array {
-		$map = [];
-		foreach ($batch['files'] as $file) {
-			if ($file['status'] !== 'extracted') {
-				continue;
-			}
-
-			foreach ($this->getEntitiesForFile(fileId: (int)$file['fileId']) as $entity) {
-				$map = $this->mergeEntity(map: $map, entity: $entity);
-			}
-		}
+		$map = $this->extractedEntityMap(batch: $batch);
 
 		foreach ($map as $k => $e) {
 			if ($e['highestConfidence'] < $minConfidence) {
@@ -152,24 +143,82 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 		$suggestedBases = $this->basesResolver->resolveBasesForBatch(batch: $batch);
 		$threshold = $this->getHighConfidenceThreshold();
 
-		foreach ($result as &$entity) {
-			$entity['prohibitionMatch'] = $this->computeProhibitionMatch(
-				entity: $entity,
-				threshold: $threshold
-			);
-			$entity['standingConsentMatch'] = $this->computeStandingConsentMatch(
-				entity: $entity,
-				prohibitionMatch: $entity['prohibitionMatch']
-			);
-			if ($entity['standingConsentMatch'] !== null) {
-				$entity['included'] = false;
-			}
-
-			$entity['suggestedBases'] = $suggestedBases;
+		foreach ($result as $index => $entity) {
+			$result[$index] = $this->enriched(entity: $entity, batch: ['suggestedBases' => $suggestedBases, 'threshold' => $threshold]);
 		}
 
 		return $result;
 	}//end consolidateEntities()
+
+	/**
+	 * Add the prohibition hint, standing-consent hint and suggested bases to one entity.
+	 *
+	 * @param array<string, mixed> $entity Consolidated entity entry.
+	 * @param array{suggestedBases: mixed, threshold: float} $batch The batch's suggested bases and the high-confidence threshold (inclusive).
+	 *
+	 * @return array<string, mixed> The enriched entity; a standing consent excludes it.
+	 */
+	private function enriched(array $entity, array $batch): array {
+		$entity['prohibitionMatch'] = $this->computeProhibitionMatch(entity: $entity, threshold: $batch['threshold']);
+		$entity['standingConsentMatch'] = $this->computeStandingConsentMatch(
+			entity: $entity,
+			prohibitionMatch: $entity['prohibitionMatch']
+		);
+		if ($entity['standingConsentMatch'] !== null) {
+			$entity['included'] = false;
+		}
+
+		$entity['suggestedBases'] = $batch['suggestedBases'];
+
+		return $entity;
+
+	}//end enriched()
+
+	/**
+	 * The entities of every extracted file in the batch, merged into one consolidation map.
+	 *
+	 * @param array<string, mixed> $batch The batch, with its files.
+	 *
+	 * @return array<string, array<string, mixed>> The consolidation map.
+	 *
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#requirement-consolidated-entity-list-endpoint
+	 */
+	private function extractedEntityMap(array $batch): array {
+		$map = [];
+		foreach ($batch['files'] as $file) {
+			if ($file['status'] !== 'extracted') {
+				continue;
+			}
+
+			foreach ($this->getEntitiesForFile(fileId: (int)$file['fileId']) as $entity) {
+				$map = $this->mergeEntity(map: $map, entity: $entity);
+			}
+		}
+
+		return $map;
+
+	}//end extractedEntityMap()
+
+	/**
+	 * Read the type, value and confidence from a raw entity detection.
+	 *
+	 * @param mixed $entity Raw entity detection (object or array-like).
+	 *
+	 * @return array{type: mixed, value: mixed, conf: float} The detection fields.
+	 */
+	private function detectionOf(mixed $entity): array {
+		$data = (array)$entity;
+		if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
+			$data = $entity->jsonSerialize();
+		}
+
+		return [
+			'type' => ($data['entity_type'] ?? $data['entityType'] ?? 'UNKNOWN'),
+			'value' => ($data['entity_value'] ?? $data['entityValue'] ?? ''),
+			'conf' => (float)($data['confidence'] ?? 0.0),
+		];
+
+	}//end detectionOf()
 
 	/**
 	 * Merge a single entity detection into the running consolidation map.
@@ -185,14 +234,7 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 	 * @spec openspec/specs/anonymization-entity-review/spec.md#requirement-consolidated-entity-list-endpoint
 	 */
 	private function mergeEntity(array $map, mixed $entity): array {
-		$data = (array)$entity;
-		if (is_object($entity) === true && method_exists($entity, 'jsonSerialize') === true) {
-			$data = $entity->jsonSerialize();
-		}
-
-		$type = $data['entity_type'] ?? $data['entityType'] ?? 'UNKNOWN';
-		$value = $data['entity_value'] ?? $data['entityValue'] ?? '';
-		$conf = (float)($data['confidence'] ?? 0.0);
+		['type' => $type, 'value' => $value, 'conf' => $conf] = $this->detectionOf(entity: $entity);
 		$key = mb_strtolower((string)$value);
 		if ($key === '') {
 			return $map;

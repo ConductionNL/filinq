@@ -146,19 +146,7 @@ class LegalHoldCaseRepository {
 		}
 
 		unset($case['uuid'], $case['@self'], $case['id']);
-		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $case,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
-					uuid: $existing,
-					actor: new SaveActor(unowned: true)
-				),
-				_rbac: false
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException(message: 'The hold case could not be saved: ' . $e->getMessage(), code: 0, previous: $e);
-		}
+		$stored = $this->persist(case: $case, uuid: $existing);
 
 		$saved = ($this->storedEntityFields(row: $stored) + ['uuid' => '']);
 		if ($saved['uuid'] === '') {
@@ -168,4 +156,30 @@ class LegalHoldCaseRepository {
 		return array_merge($case, $saved);
 
 	}//end save()
+
+	/**
+	 * Write the case through OpenRegister; a failure surfaces as a RuntimeException.
+	 *
+	 * @param array<string, mixed> $case The case without its identifiers.
+	 * @param string|null          $uuid The uuid of the stored case, or null for a new one.
+	 *
+	 * @return mixed What OpenRegister answered.
+	 *
+	 * @throws RuntimeException When the save fails.
+	 */
+	private function persist(array $case, ?string $uuid): mixed {
+		try {
+			return $this->objectResolver->resolve()->saveObject(
+				object: $case,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+					uuid: $uuid,
+					actor: new SaveActor(unowned: true)
+				),
+				_rbac: false
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException(message: 'The hold case could not be saved: ' . $e->getMessage(), code: 0, previous: $e);
+		}
+	}//end persist()
 }//end class

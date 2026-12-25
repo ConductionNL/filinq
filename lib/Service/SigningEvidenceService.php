@@ -202,20 +202,7 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 		}
 
 		$signers = $this->signers(request: $request);
-		if (in_array((string) ($request['status'] ?? ''), self::TERMINAL, true) === false) {
-			$open = [];
-			foreach ($signers as $signer) {
-				if (in_array((string) ($signer['status'] ?? 'PENDING'), ['SIGNED', 'DECLINED'], true) === false) {
-					$open[] = (string) ($signer['displayName'] ?? $signer['email'] ?? $signer['userId'] ?? '');
-				}
-			}
-
-			throw new WaarmerkRefusedException(
-				message: 'The signing request is still open; the evidence document exists once every signer has acted',
-				status: 409,
-				details: ['openSigners' => $open]
-			);
-		}
+		self::assertSettled(request: $request, signers: $signers);
 
 		$document = $this->files->node(fileId: (int) ($request['documentFileId'] ?? 0));
 		if (($document instanceof File) === false) {
@@ -236,6 +223,34 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 		return ['artifact' => $artifact, 'name' => $name, 'document' => $document];
 
 	}//end sealed()
+
+	/**
+	 * Refuse a request that is still open, naming the signers who have not acted.
+	 *
+	 * @param array<string, mixed>             $request The signing request.
+	 * @param array<int, array<string, mixed>> $signers Its signer records.
+	 *
+	 * @return void
+	 *
+	 * @throws WaarmerkRefusedException 409 while the request is not terminal.
+	 */
+	private static function assertSettled(array $request, array $signers): void {
+		if (in_array((string) ($request['status'] ?? ''), self::TERMINAL, true) === false) {
+			$open = [];
+			foreach ($signers as $signer) {
+				if (in_array((string) ($signer['status'] ?? 'PENDING'), ['SIGNED', 'DECLINED'], true) === false) {
+					$open[] = (string) ($signer['displayName'] ?? $signer['email'] ?? $signer['userId'] ?? '');
+				}
+			}
+
+			throw new WaarmerkRefusedException(
+				message: 'The signing request is still open; the evidence document exists once every signer has acted',
+				status: 409,
+				details: ['openSigners' => $open]
+			);
+		}
+
+	}//end assertSettled()
 
 	/**
 	 * The request's signer records.

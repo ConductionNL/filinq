@@ -90,12 +90,7 @@ class PseudonymMapRecorder {
 			return $this->notKept(resultInfo: $resultInfo, reason: 'link_not_recorded');
 		}
 
-		$pairs = $this->pairs->build(
-			entities: (array) ($run['entities'] ?? []),
-			idsByValue: $this->idsByValue(fileId: $fileId),
-			placeholderMap: (array) ($run['placeholderMap'] ?? [])
-		);
-
+		$pairs = $this->pairsOf(run: $run);
 		if ($pairs === []) {
 			// A key for this copy cannot exist, and the old one opens a copy
 			// the link no longer points at.
@@ -103,33 +98,99 @@ class PseudonymMapRecorder {
 			return $this->notKept(resultInfo: $resultInfo, reason: 'no_placeholders');
 		}
 
-		try {
-			$stored = $this->maps->store(
-				linkId: $linkId,
-				sourceFileId: $fileId,
-				pairs: $pairs,
-				scope: (string) ($run['scope'] ?? 'document'),
-				userId: (string) ($run['userId'] ?? '')
-			);
-			$this->persistence->setMappingRef(fileId: $fileId, mappingRef: $stored['uuid']);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[PseudonymMapRecorder] the key of a reversible run was not kept',
-				context: ['fileId' => $fileId, 'linkId' => $linkId, 'error' => $e->getMessage()]
-			);
+		$stored = $this->storeKey(source: ['linkId' => $linkId, 'fileId' => $fileId, 'pairs' => $pairs], run: $run);
+		if ($stored === null) {
 			return $this->notKept(resultInfo: $resultInfo, reason: 'store_failed');
 		}
 
-		$resultInfo['pseudonymisation'] = [
+		$resultInfo['pseudonymisation'] = self::kept(stored: $stored);
+
+		return $resultInfo;
+
+	}//end record()
+
+	/**
+	 * The placeholder pairs of the run, each entity under the id it was stored with.
+	 *
+	 * @param array<string, mixed> $run The anonymisation run: fileId, entities, placeholderMap.
+	 *
+	 * @return array<int, array{placeholder: string, originalValue: string, entityType: string}> The pairs; empty when the copy has no placeholders.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
+	 */
+	private function pairsOf(array $run): array {
+		return $this->pairs->build(
+			entities: (array) ($run['entities'] ?? []),
+			idsByValue: $this->idsByValue(fileId: (int) ($run['fileId'] ?? 0)),
+			placeholderMap: (array) ($run['placeholderMap'] ?? [])
+		);
+
+	}//end pairsOf()
+
+	/**
+	 * The pseudonymisation result of a kept key.
+	 *
+	 * @param array<string, mixed> $stored The stored key: uuid and entryCount.
+	 *
+	 * @return array<string, mixed> The result block.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
+	 */
+	private static function kept(array $stored): array {
+		return [
 			'reversible' => true,
 			'keyKept' => true,
 			'entryCount' => $stored['entryCount'],
 			'mappingRef' => $stored['uuid'],
 		];
 
-		return $resultInfo;
+	}//end kept()
 
-	}//end record()
+	/**
+	 * Store the run's key and point the file at it.
+	 *
+	 * @param array<string, mixed> $source What the key is for: linkId (the anonymisation link it opens), fileId (the source file) and pairs (the
+	 *                                     placeholder pairs).
+	 * @param array<string, mixed> $run    The run (scope, userId).
+	 *
+	 * @return array{uuid: string, entryCount: int}|null The stored key, or null when it was not kept.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
+	 */
+	private function storeKey(array $source, array $run): ?array {
+		try {
+			$stored = $this->maps->store(
+				linkId: $source['linkId'],
+				sourceFileId: $source['fileId'],
+				pairs: $source['pairs'],
+				scope: (string) ($run['scope'] ?? 'document'),
+				userId: (string) ($run['userId'] ?? '')
+			);
+			$this->persistence->setMappingRef(fileId: $source['fileId'], mappingRef: $stored['uuid']);
+			return $stored;
+		} catch (Throwable $e) {
+			return $this->keyNotKept(source: $source, error: $e);
+		}
+
+	}//end storeKey()
+
+	/**
+	 * Log that a reversible run's key was not kept.
+	 *
+	 * @param array<string, mixed> $source The file and link the key was for (linkId, fileId).
+	 * @param Throwable            $error  Why the key was not kept.
+	 *
+	 * @return null Always null: no key was kept.
+	 */
+	private function keyNotKept(array $source, Throwable $error): null {
+		$this->logger->error(
+			message: '[PseudonymMapRecorder] the key of a reversible run was not kept',
+			context: ['fileId' => $source['fileId'], 'linkId' => $source['linkId'], 'error' => $error->getMessage()]
+		);
+
+		return null;
+
+	}//end keyNotKept()
 
 	/**
 	 * Remove the key a previous run of this file kept, if any.

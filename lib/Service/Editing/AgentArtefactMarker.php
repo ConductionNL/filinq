@@ -104,20 +104,7 @@ class AgentArtefactMarker {
 		$tag = $this->resolveTag();
 
 		try {
-			$alreadyTagged = $this->tagMapper->haveTag(
-				[(string)$fileId],
-				self::OBJECT_TYPE,
-				$tag,
-				true
-			);
-
-			if ($alreadyTagged === true) {
-				return false;
-			}
-
-			$this->tagMapper->assignTags((string)$fileId, self::OBJECT_TYPE, [$tag]);
-
-			return true;
+			return $this->assignOnce(fileId: $fileId, tag: $tag);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				sprintf('Could not mark file %d as agent-authored: %s', $fileId, $e->getMessage()),
@@ -127,6 +114,31 @@ class AgentArtefactMarker {
 		}
 
 	}//end mark()
+
+	/**
+	 * Assign the tag unless the file already carries it.
+	 *
+	 * @param int    $fileId The Nextcloud file id.
+	 * @param string $tag    The tag id.
+	 *
+	 * @return bool True when this call added the tag, false when it was already present.
+	 */
+	private function assignOnce(int $fileId, string $tag): bool {
+		$alreadyTagged = $this->tagMapper->haveTag(
+			[(string)$fileId],
+			self::OBJECT_TYPE,
+			$tag,
+			true
+		);
+
+		if ($alreadyTagged === true) {
+			return false;
+		}
+
+		$this->tagMapper->assignTags((string)$fileId, self::OBJECT_TYPE, [$tag]);
+
+		return true;
+	}//end assignOnce()
 
 	/**
 	 * Remove the mark this service added.
@@ -170,11 +182,22 @@ class AgentArtefactMarker {
 			throw new RuntimeException('Could not read the agent-authored tag: ' . $e->getMessage(), 0, $e);
 		}
 
+		return $this->createOrReread();
+
+	}//end resolveTag()
+
+	/**
+	 * Create the tag, or re-read it when another request won the race to create it.
+	 *
+	 * @return string The system tag id.
+	 *
+	 * @throws RuntimeException When the tag can be neither created nor re-read.
+	 */
+	private function createOrReread(): string {
 		try {
 			return $this->tagManager->createTag(self::TAG_NAME, true, true)->getId();
 		} catch (Throwable $e) {
-			// Another request may have created it in between; a lost race is not
-			// a failure, so re-read before giving up.
+			// A lost race is not a failure, so re-read before giving up.
 			try {
 				return $this->tagManager->getTag(self::TAG_NAME, true, true)->getId();
 			} catch (Throwable) {
@@ -182,5 +205,5 @@ class AgentArtefactMarker {
 			}
 		}
 
-	}//end resolveTag()
+	}//end createOrReread()
 }//end class

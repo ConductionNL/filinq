@@ -100,44 +100,10 @@ class AnonymizationPersistenceService {
 	 */
 	public function recordAnonymizationLink(int $fileId, mixed $sourceNode, array $resultInfo): array {
 		try {
-			$objectService = $this->locator->get(
-				className: 'OCA\OpenRegister\Service\ObjectService'
-			);
-
-			$object = $this->buildLinkObject(
-				objectService: $objectService,
-				fileId: $fileId,
-				resultInfo: $resultInfo
-			);
-			$object = $this->applySourceNodeMetadata(object: $object, sourceNode: $sourceNode);
-
-			$saved = $objectService->saveObject(
-				object: $object,
-				options: $this->linkSaveOptions(actor: new SaveActor(unowned: true)),
-				_rbac: false
-			);
-			$linkId = $this->extractSavedObjectId(saved: $saved);
+			$linkId = $this->saveLink(fileId: $fileId, source: ['node' => $sourceNode, 'result' => $resultInfo]);
 			if ($linkId !== null) {
 				$resultInfo['anonymizationLinkId'] = $linkId;
 			}
-
-			// The source document's own trail says it was anonymised
-			// (specify-capability-rows REQ-SCR-007). Best-effort like the
-			// link: the audit never throws for a failed write.
-			$this->audit?->record(
-				fileId: $fileId,
-				action: 'anonymised',
-				context: ['anonymizedFileId' => $object['anonymizedFileId'], 'runCount' => $object['runCount']]
-			);
-
-			$this->logger->info(
-				'Anonymisation link recorded',
-				[
-					'sourceFileId' => $fileId,
-					'anonymizedFileId' => $object['anonymizedFileId'],
-					'runCount' => $object['runCount'],
-				]
-			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'recordAnonymizationLink failed; anonymisation result is unaffected: ' . $e->getMessage(),
@@ -147,6 +113,65 @@ class AnonymizationPersistenceService {
 
 		return $resultInfo;
 	}//end recordAnonymizationLink()
+
+	/**
+	 * Save the anonymisation link object and note it in the log.
+	 *
+	 * @param int                                              $fileId The anonymised file.
+	 * @param array{node: mixed, result: array<string, mixed>} $source The source node (when known) and the anonymisation result.
+	 *
+	 * @return string|null The saved link's id, when one came back.
+	 */
+	private function saveLink(int $fileId, array $source): ?string {
+		$objectService = $this->locator->get(className: 'OCA\OpenRegister\Service\ObjectService');
+		$object        = $this->applySourceNodeMetadata(
+			object: $this->buildLinkObject(objectService: $objectService, fileId: $fileId, resultInfo: $source['result']),
+			sourceNode: $source['node']
+		);
+
+		$saved = $objectService->saveObject(
+			object: $object,
+			options: $this->linkSaveOptions(actor: new SaveActor(unowned: true)),
+			_rbac: false
+		);
+		$linkId = $this->extractSavedObjectId(saved: $saved);
+
+		$this->noteLinkRecorded(fileId: $fileId, object: $object);
+
+		return $linkId;
+
+	}//end saveLink()
+
+	/**
+	 * Say on the source document's own trail, and in the log, that it was anonymised.
+	 *
+	 * The trail entry is specify-capability-rows REQ-SCR-007. Best-effort like the
+	 * link: the audit never throws for a failed write.
+	 *
+	 * @param int                  $fileId The source file.
+	 * @param array<string, mixed> $object The link as saved (anonymizedFileId, runCount).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function noteLinkRecorded(int $fileId, array $object): void {
+		$this->audit?->record(
+			fileId: $fileId,
+			action: 'anonymised',
+			context: ['anonymizedFileId' => $object['anonymizedFileId'], 'runCount' => $object['runCount']]
+		);
+
+		$this->logger->info(
+			'Anonymisation link recorded',
+			[
+				'sourceFileId' => $fileId,
+				'anonymizedFileId' => $object['anonymizedFileId'],
+				'runCount' => $object['runCount'],
+			]
+		);
+
+	}//end noteLinkRecorded()
 
 	/**
 	 * Point a source file's anonymisation link at the key its last run kept.
@@ -283,17 +308,6 @@ class AnonymizationPersistenceService {
 	 */
 	private function createOneConsent(array $entry, array $target): array {
 		$entityText = (string)($entry['entityText'] ?? '');
-		$extra = [
-			'publicationBases' => ($entry['publicationBases'] ?? []),
-		];
-
-		if (empty($entry['contactEmail']) === false) {
-			$extra['contactEmail'] = (string)$entry['contactEmail'];
-		}
-
-		if (empty($entry['contactAddress']) === false) {
-			$extra['contactAddress'] = (string)$entry['contactAddress'];
-		}
 
 		try {
 			$consent = $this->consentService->createConsentRequest(
@@ -302,16 +316,10 @@ class AnonymizationPersistenceService {
 				entityText: $entityText,
 				register: $target['register'],
 				schema: $target['schema'],
-				extra: $extra
+				extra: $this->consentExtra(entry: $entry)
 			);
 
-			return [
-				'entityId' => ($entry['entityId'] ?? null),
-				'entityText' => $entityText,
-				'consentId' => ($consent['id'] ?? $consent['uuid'] ?? null),
-				'consentStatus' => ($consent['consentStatus'] ?? 'pending'),
-				'action' => 'created',
-			];
+			return self::createdOutcome(entry: $entry, consent: $consent);
 		} catch (Exception $e) {
 			$this->logger->error(
 				'Failed to create consent for unredacted entity: ' . $e->getMessage(),
@@ -327,4 +335,47 @@ class AnonymizationPersistenceService {
 		}//end try
 
 	}//end createOneConsent()
+
+	/**
+	 * The outcome row for a consent request that was created.
+	 *
+	 * @param array<string, mixed> $entry   The unredacted entity.
+	 * @param array<string, mixed> $consent The stored consent request.
+	 *
+	 * @return array<string, mixed> The entity, the consent id and status, and action `created`.
+	 */
+	private static function createdOutcome(array $entry, array $consent): array {
+		return [
+			'entityId' => ($entry['entityId'] ?? null),
+			'entityText' => (string)($entry['entityText'] ?? ''),
+			'consentId' => ($consent['id'] ?? $consent['uuid'] ?? null),
+			'consentStatus' => ($consent['consentStatus'] ?? 'pending'),
+			'action' => 'created',
+		];
+
+	}//end createdOutcome()
+
+	/**
+	 * The extra fields a consent request carries: the publication bases and any contact details.
+	 *
+	 * @param array<string, mixed> $entry The unredacted-entity entry.
+	 *
+	 * @return array<string, mixed> The extra fields.
+	 */
+	private function consentExtra(array $entry): array {
+		$extra = [
+			'publicationBases' => ($entry['publicationBases'] ?? []),
+		];
+
+		if (empty($entry['contactEmail']) === false) {
+			$extra['contactEmail'] = (string)$entry['contactEmail'];
+		}
+
+		if (empty($entry['contactAddress']) === false) {
+			$extra['contactAddress'] = (string)$entry['contactAddress'];
+		}
+
+		return $extra;
+
+	}//end consentExtra()
 }//end class

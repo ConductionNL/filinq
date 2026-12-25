@@ -469,6 +469,29 @@ class SigningAuditServiceTest extends TestCase {
 	}//end testGetAuditTrailFiltersAndSortsChronologically()
 
 	/**
+	 * An entry without a creation moment sorts first, as moment zero, and is
+	 * still returned.
+	 *
+	 * @return void
+	 */
+	public function testGetAuditTrailSortsAnEntryWithoutAMomentFirst(): void {
+		$dated = $this->makeAuditTrail('sign-004', 'docudesk.signing.SIGNED', new DateTime('2026-01-02 10:00:00'));
+		$undated = $this->createMock(AuditTrail::class);
+		$undated->method('getCreated')->willReturn(null);
+		$undated->method('jsonSerialize')->willReturn(['action' => 'docudesk.signing.CREATED']);
+
+		$this->mapperMock->method('findAll')->willReturn([$dated, $undated]);
+
+		$result = $this->service->getAuditTrail('sign-004');
+
+		$this->assertSame(
+			['docudesk.signing.CREATED', 'docudesk.signing.SIGNED'],
+			array_column($result, 'action')
+		);
+
+	}//end testGetAuditTrailSortsAnEntryWithoutAMomentFirst()
+
+	/**
 	 * getAuditTrail() does NOT scan unrelated requests: a query scoped to
 	 * request A never sees entries that only match by chance (e.g. a shared
 	 * action type) on a DIFFERENT object_uuid.

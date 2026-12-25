@@ -210,20 +210,65 @@ class VeraPdfService {
 			throw new VeraPdfException(reason: VeraPdfException::REASON_UNAVAILABLE, message: 'veraPDF is not installed or is switched off.');
 		}
 
-		$path = $this->temp->getTemporaryFile('.pdf');
-		if ($path === false || file_put_contents($path, $bytes) === false) {
-			throw new VeraPdfException(reason: VeraPdfException::REASON_FAILED, message: 'No temporary file could be written for validation.');
-		}
+		$path = $this->writeTemporary(bytes: $bytes);
 
 		$started = hrtime(true);
+		$run = $this->runOnce(path: $path, flavour: $flavour);
+
+		$verdict = $this->verdictOf(run: $run);
+		$verdict['elapsedMs'] = (int) round(((float)hrtime(true) - (float)$started) / 1e6);
+
+		return $verdict;
+
+	}//end validateBytes()
+
+	/**
+	 * Run veraPDF on a temporary file, and remove the file afterwards.
+	 *
+	 * @param string $path The temporary PDF.
+	 * @param string|null $flavour A flavour such as "2b", or null for the one the document claims.
+	 *
+	 * @return array<string, mixed> The process run.
+	 */
+	private function runOnce(string $path, ?string $flavour): array {
 		try {
-			$run = $this->process->run(argv: $this->arguments(flavour: $flavour, path: $path), seconds: $this->maxSeconds());
+			return $this->process->run(argv: $this->arguments(flavour: $flavour, path: $path), seconds: $this->maxSeconds());
 		} finally {
 			if (is_file($path) === true) {
 				unlink($path);
 			}
 		}
+	}//end runOnce()
 
+	/**
+	 * Write the bytes to a temporary PDF file for veraPDF to read.
+	 *
+	 * @param string $bytes The PDF bytes.
+	 *
+	 * @return string The temporary path.
+	 *
+	 * @throws VeraPdfException When no temporary file could be written.
+	 */
+	private function writeTemporary(string $bytes): string {
+		$path = $this->temp->getTemporaryFile('.pdf');
+		if ($path === false || file_put_contents($path, $bytes) === false) {
+			throw new VeraPdfException(reason: VeraPdfException::REASON_FAILED, message: 'No temporary file could be written for validation.');
+		}
+
+		return $path;
+
+	}//end writeTemporary()
+
+	/**
+	 * The verdict of a finished veraPDF run.
+	 *
+	 * @param array<string, mixed> $run The run: timedOut, stdout, exitCode.
+	 *
+	 * @return array<string, mixed> The parsed verdict.
+	 *
+	 * @throws VeraPdfException When the run timed out or its output could not be read.
+	 */
+	private function verdictOf(array $run): array {
 		if ($run['timedOut'] === true) {
 			throw new VeraPdfException(
 				reason: VeraPdfException::REASON_TIMEOUT,
@@ -234,18 +279,29 @@ class VeraPdfService {
 		try {
 			$verdict = $this->parser->parse(json: $run['stdout']);
 		} catch (VeraPdfException $e) {
-			throw new VeraPdfException(
-				reason: VeraPdfException::REASON_FAILED,
-				message: $e->getMessage() . ' (exit code ' . $run['exitCode'] . ')',
-				previous: $e
-			);
+			throw $this->unreadable(error: $e, exitCode: $run['exitCode']);
 		}
-
-		$verdict['elapsedMs'] = (int) round(((float)hrtime(true) - (float)$started) / 1e6);
 
 		return $verdict;
 
-	}//end validateBytes()
+	}//end verdictOf()
+
+	/**
+	 * The failure for output veraPDF wrote but the parser could not read.
+	 *
+	 * @param VeraPdfException $error    What the parser refused with.
+	 * @param mixed            $exitCode The process exit code.
+	 *
+	 * @return VeraPdfException The failure, carrying the exit code.
+	 */
+	private function unreadable(VeraPdfException $error, mixed $exitCode): VeraPdfException {
+		return new VeraPdfException(
+			reason: VeraPdfException::REASON_FAILED,
+			message: $error->getMessage() . ' (exit code ' . $exitCode . ')',
+			previous: $error
+		);
+
+	}//end unreadable()
 
 	/**
 	 * The command line for one run.

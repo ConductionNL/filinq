@@ -80,14 +80,60 @@ class PrintJobRepository implements PrintJobRepositoryInterface {
 			$uuid = null;
 		}
 
+		$stored = $this->write(job: $job, uuid: $uuid);
+
+		return $this->keepAskedUuid(job: $this->storedFields(row: $stored), uuid: $uuid);
+
+	}//end save()
+
+	/**
+	 * How a print job is written: into its schema, under the uuid asked for, without an owner of its own.
+	 *
+	 * @param string|null $uuid The uuid to write under, or null for a new job.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(?string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+			uuid: $uuid,
+			actor: new SaveActor(unowned: true)
+		);
+
+	}//end saveOptions()
+
+	/**
+	 * The stored job, carrying the uuid asked for when the store answered without one.
+	 *
+	 * @param array<string, mixed> $job  The stored job.
+	 * @param string|null          $uuid The uuid asked for.
+	 *
+	 * @return array<string, mixed> The job.
+	 */
+	private function keepAskedUuid(array $job, ?string $uuid): array {
+		if (($job['uuid'] ?? '') === '' && $uuid !== null) {
+			$job['uuid'] = $uuid;
+		}
+
+		return $job;
+
+	}//end keepAskedUuid()
+
+	/**
+	 * Writes the job through OpenRegister, turning any failure into a RuntimeException.
+	 *
+	 * @param array<string, mixed> $job  The job fields, without uuid.
+	 * @param string|null          $uuid The uuid to write under, or null for a new job.
+	 *
+	 * @return mixed What OpenRegister stored.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function write(array $job, ?string $uuid): mixed {
 		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
+			return $this->objectResolver->resolve()->saveObject(
 				object: $job,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
-					uuid: $uuid,
-					actor: new SaveActor(unowned: true)
-				),
+				options: $this->saveOptions(uuid: $uuid),
 				_rbac: false
 			);
 		} catch (Throwable $e) {
@@ -98,14 +144,7 @@ class PrintJobRepository implements PrintJobRepositoryInterface {
 			);
 		}
 
-		$normalised = $this->storedFields(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
-
-	}//end save()
+	}//end write()
 
 	/**
 	 * Find one job by its uuid.
@@ -180,8 +219,23 @@ class PrintJobRepository implements PrintJobRepositoryInterface {
 			);
 		}
 
+		return $this->ownJobsNewestFirst(rows: (array) $results, userId: $userId);
+
+	}//end findForUser()
+
+	/**
+	 * The jobs among the rows that the user requested, newest first.
+	 *
+	 * @param array<int|string, mixed> $rows   The rows the search returned.
+	 * @param string                   $userId The requester, not empty.
+	 *
+	 * @return array<int, array<string, mixed>> The user's own jobs, newest first.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-print-jobs-in-the-app/tasks.md#task-1.3
+	 */
+	private function ownJobsNewestFirst(array $rows, string $userId): array {
 		$jobs = [];
-		foreach ((array) $results as $result) {
+		foreach ($rows as $result) {
 			$job = $this->storedFields(row: $result);
 			// The filter is the search's; the owner check is ours, so a search
 			// that ignored the filter still lists nobody else's job.
@@ -197,5 +251,5 @@ class PrintJobRepository implements PrintJobRepositoryInterface {
 
 		return $jobs;
 
-	}//end findForUser()
+	}//end ownJobsNewestFirst()
 }//end class

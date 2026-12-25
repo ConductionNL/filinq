@@ -226,8 +226,24 @@ class PseudonymMapRepository {
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 */
 	public function delete(string $uuid): void {
+		if ($this->deleteObject(uuid: $uuid) === false) {
+			throw new RuntimeException(message: 'OpenRegister did not delete the pseudonym map ' . $uuid . '.');
+		}
+
+	}//end delete()
+
+	/**
+	 * Ask OpenRegister to delete the map object, outside RBAC.
+	 *
+	 * @param string $uuid The map's uuid.
+	 *
+	 * @return mixed OpenRegister's answer; false when it did not delete.
+	 *
+	 * @throws RuntimeException When OpenRegister throws.
+	 */
+	private function deleteObject(string $uuid): mixed {
 		try {
-			$deleted = $this->objectResolver->resolve()->deleteObject(
+			return $this->objectResolver->resolve()->deleteObject(
 				new ObjectDeletion(
 					uuid: $uuid,
 					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
@@ -238,9 +254,5 @@ class PseudonymMapRepository {
 			throw new RuntimeException(message: 'Could not delete the pseudonym map: ' . $e->getMessage(), code: 0, previous: $e);
 		}
 
-		if ($deleted === false) {
-			throw new RuntimeException(message: 'OpenRegister did not delete the pseudonym map ' . $uuid . '.');
-		}
-
-	}//end delete()
+	}//end deleteObject()
 }//end class

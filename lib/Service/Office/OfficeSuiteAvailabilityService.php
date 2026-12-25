@@ -179,26 +179,46 @@ class OfficeSuiteAvailabilityService implements OfficeSuiteAvailabilityServiceIn
 			];
 		}
 
+		return $this->probePaths(base: rtrim($base, '/'), paths: $suite['paths']);
+	}//end resolveSuite()
+
+	/**
+	 * Probe the discovery paths under a configured base in turn; the first that answers wins.
+	 *
+	 * @param string             $base  The configured base URL, without a trailing slash.
+	 * @param array<int, string> $paths The discovery paths to try, in order.
+	 *
+	 * @return array{available: bool, configured: bool, reason: string, suite: string|null} The suite's verdict.
+	 */
+	private function probePaths(string $base, array $paths): array {
 		$reason = 'no path answered';
-		foreach ($suite['paths'] as $path) {
-			$verdict = $this->capability->probeDiscovery(discoveryUrl: rtrim($base, '/') . $path);
+		foreach ($paths as $path) {
+			$verdict = $this->capability->probeDiscovery(discoveryUrl: $base . $path);
 			if ($verdict['available'] === true) {
-				return [
-					'available' => true,
-					'configured' => true,
-					'reason' => $verdict['reason'],
-					'suite' => $verdict['suite'],
-				];
+				return self::configuredVerdict(verdict: $verdict);
 			}
 
 			$reason = $verdict['reason'];
 		}
 
+		return self::configuredVerdict(verdict: ['available' => false, 'reason' => $reason, 'suite' => null]);
+
+	}//end probePaths()
+
+	/**
+	 * The verdict for a configured suite.
+	 *
+	 * @param array{available: bool, reason: string, suite: string|null} $verdict Whether a discovery path answered, why, and the suite.
+	 *
+	 * @return array{available: bool, configured: bool, reason: string, suite: string|null} The verdict.
+	 */
+	private static function configuredVerdict(array $verdict): array {
 		return [
-			'available' => false,
+			'available' => $verdict['available'],
 			'configured' => true,
-			'reason' => $reason,
-			'suite' => null,
+			'reason' => $verdict['reason'],
+			'suite' => $verdict['suite'],
 		];
-	}//end resolveSuite()
+
+	}//end configuredVerdict()
 }//end class

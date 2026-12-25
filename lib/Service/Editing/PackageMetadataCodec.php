@@ -185,43 +185,83 @@ class PackageMetadataCodec {
 	public function writeMetadata(string $packageBytes, string $extension, array $values): array {
 		$package = $this->packageFor(extension: $extension);
 
-		if ($values === []) {
-			throw new RuntimeException('At least one metadata field is required.');
-		}
-
-		foreach (array_keys($values) as $field) {
-			if (isset($package['fields'][$field]) === false) {
-				throw new RuntimeException(
-					sprintf(
-						'Unknown metadata field "%s". This document supports: %s.',
-						(string)$field,
-						implode(', ', array_keys($package['fields']))
-					)
-				);
-			}
-		}
+		self::assertKnownFields(package: $package, values: $values);
 
 		$xml = $this->existingOrEmpty(packageBytes: $packageBytes, package: $package);
 
-		$written = [];
-		foreach ($values as $field => $value) {
-			$xml = $this->writeElement(
-				xml: $xml,
-				element: $package['fields'][$field],
-				value: (string)$value
-			);
-			$written[] = (string)$field;
-		}
+		$result = $this->writeFields(xml: $xml, write: ['package' => $package, 'values' => $values]);
 
 		return [
 			'bytes' => $this->io->writePart(
 				packageBytes: $packageBytes,
 				part: $package['part'],
-				xml: $xml
+				xml: $result['xml']
 			),
-			'written' => $written,
+			'written' => $result['written'],
 		];
 	}//end writeMetadata()
+
+	/**
+	 * Write each named field into the metadata XML, in the order given.
+	 *
+	 * @param string                                                         $xml   The metadata XML.
+	 * @param array{package: array<string, mixed>, values: array<string, string>} $write The package description (part, fields) and the field name =>
+	 *                                                                                   new value map.
+	 *
+	 * @return array{xml: string, written: array<int, string>} The new XML and the written field names.
+	 */
+	private function writeFields(string $xml, array $write): array {
+		$written = [];
+		foreach ($write['values'] as $field => $value) {
+			$xml = $this->writeElement(xml: $xml, element: $write['package']['fields'][$field], value: (string)$value);
+			$written[] = (string)$field;
+		}
+
+		return ['xml' => $xml, 'written' => $written];
+	}//end writeFields()
+
+	/**
+	 * Refuse an empty write, and any field the package does not carry, before anything is written.
+	 *
+	 * @param array<string, mixed>  $package The package description (part, fields).
+	 * @param array<string, string> $values  Field name => new value.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When there are no values or a field is unknown.
+	 */
+	private static function assertKnownFields(array $package, array $values): void {
+		if ($values === []) {
+			throw new RuntimeException('At least one metadata field is required.');
+		}
+
+		foreach (array_keys($values) as $field) {
+			self::assertKnownField(package: $package, field: (string)$field);
+		}
+
+	}//end assertKnownFields()
+
+	/**
+	 * Refuse a metadata field the document does not support.
+	 *
+	 * @param array<string, mixed> $package The package description (part, fields).
+	 * @param string               $field   The field name.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the field is unknown.
+	 */
+	private static function assertKnownField(array $package, string $field): void {
+		if (isset($package['fields'][$field]) === false) {
+			throw new RuntimeException(
+				sprintf(
+					'Unknown metadata field "%s". This document supports: %s.',
+					$field,
+					implode(', ', array_keys($package['fields']))
+				)
+			);
+		}
+	}//end assertKnownField()
 
 	/**
 	 * Return the existing metadata part, or a minimal well-formed one.
@@ -279,40 +319,28 @@ class PackageMetadataCodec {
 	 */
 	private function writeElement(string $xml, string $element, string $value): string {
 		$escaped = htmlspecialchars($value, (ENT_QUOTES | ENT_XML1), 'UTF-8');
-		$quoted = preg_quote($element, '#');
 
-		$existing = sprintf('#<%s(?:\s[^>]*)?>.*?</%s>#s', $quoted, $quoted);
-		if (preg_match($existing, $xml) === 1) {
-			return (string)preg_replace(
-				$existing,
-				sprintf('<%s>%s</%s>', $element, $escaped, $element),
-				$xml,
-				1
-			);
+		$replaced = $this->replacePresentElement(xml: $xml, element: $element, escaped: $escaped);
+		if ($replaced !== null) {
+			return $replaced;
 		}
 
-		// Self-closing form, which is what an empty field is often serialised as.
-		$selfClosing = sprintf('#<%s(?:\s[^>]*)?/>#', $quoted);
-		if (preg_match($selfClosing, $xml) === 1) {
-			return (string)preg_replace(
-				$selfClosing,
-				sprintf('<%s>%s</%s>', $element, $escaped, $element),
-				$xml,
-				1
-			);
-		}
+		return $this->insertElement(xml: $xml, element: $element, escaped: $escaped);
+	}//end writeElement()
 
-		// A metadata part can carry a SELF-CLOSING root — `<cp:coreProperties/>` is
-		// what several writers emit for a document with no properties set. There is
-		// no closing tag to insert before, so expand it into an open/close pair
-		// first. Without this, the ordinary "document has an empty metadata part"
-		// case reports the part as corrupt.
-		$xml = (string)preg_replace(
-			'#<([A-Za-z0-9:_-]+)((?:\s[^>]*?)?)/>\s*$#',
-			'<$1$2></$1>',
-			$xml,
-			1
-		);
+	/**
+	 * Add an element that is absent, before the root's closing tag.
+	 *
+	 * @param string $xml     The metadata XML.
+	 * @param string $element The element name.
+	 * @param string $escaped The new, escaped text.
+	 *
+	 * @return string The rewritten XML.
+	 *
+	 * @throws RuntimeException When the root element cannot be found.
+	 */
+	private function insertElement(string $xml, string $element, string $escaped): string {
+		$xml = $this->expandSelfClosingRoot(xml: $xml);
 
 		// Absent: insert before the root's closing tag.
 		if (preg_match('#</([A-Za-z0-9:_-]+)>\s*$#', $xml, $matches) !== 1) {
@@ -327,7 +355,54 @@ class PackageMetadataCodec {
 			$xml,
 			1
 		);
-	}//end writeElement()
+	}//end insertElement()
+
+	/**
+	 * Expand a self-closing root element into an open and close pair.
+	 *
+	 * A metadata part can carry a SELF-CLOSING root: `<cp:coreProperties/>` is
+	 * what several writers emit for a document with no properties set. There is
+	 * no closing tag to insert before, so without this the ordinary "document has
+	 * an empty metadata part" case reports the part as corrupt.
+	 *
+	 * @param string $xml The metadata XML.
+	 *
+	 * @return string The XML with an expanded root.
+	 */
+	private function expandSelfClosingRoot(string $xml): string {
+		return (string)preg_replace(
+			'#<([A-Za-z0-9:_-]+)((?:\s[^>]*?)?)/>\s*$#',
+			'<$1$2></$1>',
+			$xml,
+			1
+		);
+	}//end expandSelfClosingRoot()
+
+	/**
+	 * Replace an element that is already there, with content or self-closing.
+	 *
+	 * An empty field is often serialised as the self-closing form.
+	 *
+	 * @param string $xml     The metadata XML.
+	 * @param string $element The element name.
+	 * @param string $escaped The new, escaped text.
+	 *
+	 * @return string|null The rewritten XML, or null when the element is absent.
+	 */
+	private function replacePresentElement(string $xml, string $element, string $escaped): ?string {
+		$quoted = preg_quote($element, '#');
+		$present = [
+			sprintf('#<%s(?:\s[^>]*)?>.*?</%s>#s', $quoted, $quoted),
+			sprintf('#<%s(?:\s[^>]*)?/>#', $quoted),
+		];
+		foreach ($present as $pattern) {
+			if (preg_match($pattern, $xml) === 1) {
+				return (string)preg_replace($pattern, sprintf('<%s>%s</%s>', $element, $escaped, $element), $xml, 1);
+			}
+		}
+
+		return null;
+	}//end replacePresentElement()
 
 	/**
 	 * Resolve the package mapping for an extension.

@@ -104,81 +104,145 @@ class XmlBlockScanner {
 	 */
 	public function spans(string $xml, string $tag): array {
 		$spans = [];
-		$open = '<' . $tag;
-		$openLength = strlen($open);
 		$offset = 0;
 
-		while (($start = strpos($xml, $open, $offset)) !== false) {
-			if ($this->isElementStart(xml: $xml, position: ($start + $openLength)) === false) {
-				$offset = ($start + $openLength);
-				continue;
+		while (($step = $this->nextSpan(scan: ['xml' => $xml, 'tag' => $tag], offset: $offset)) !== null) {
+			if ($step['span'] !== null) {
+				$spans[] = $step['span'];
 			}
 
-			$tagEnd = strpos($xml, '>', $start);
-			if ($tagEnd === false) {
-				break;
-			}
-
-			if ($xml[($tagEnd - 1)] === '/') {
-				$spans[] = [$start, (($tagEnd + 1) - $start)];
-				$offset = ($tagEnd + 1);
-				continue;
-			}
-
-			$end = $this->matchingClose(xml: $xml, cursor: ($tagEnd + 1), tag: $tag);
-
-			if ($end === null) {
-				break;
-			}
-
-			$spans[] = [$start, ($end - $start)];
-			$offset = $end;
-		}//end while
+			$offset = $step['next'];
+		}
 
 		return $spans;
 	}//end spans()
 
 	/**
+	 * Scan to the next element of the tag, from an offset.
+	 *
+	 * A start that is only a longer element name sharing the prefix yields no span but
+	 * still moves the scan on. Null ends the scan: no more elements, or malformed XML.
+	 *
+	 * @param array{xml: string, tag: string} $scan   The part XML and the element name.
+	 * @param int                            $offset Where to scan from.
+	 *
+	 * @return array{span: array{0: int, 1: int}|null, next: int}|null The span found, if any, and where to scan next.
+	 */
+	private function nextSpan(array $scan, int $offset): ?array {
+		$start = strpos($scan['xml'], ('<' . $scan['tag']), $offset);
+		if ($start === false) {
+			return null;
+		}
+
+		$nameEnd = ($start + strlen('<' . $scan['tag']));
+		if ($this->isElementStart(xml: $scan['xml'], position: $nameEnd) === false) {
+			return ['span' => null, 'next' => $nameEnd];
+		}
+
+		$end = $this->elementEnd(scan: $scan, start: $start);
+		if ($end === null) {
+			return null;
+		}
+
+		return ['span' => [$start, ($end - $start)], 'next' => $end];
+	}//end nextSpan()
+
+	/**
+	 * The offset just past the element that starts here: its own `/>`, or its matching close tag.
+	 *
+	 * @param array{xml: string, tag: string} $scan  The part XML and the element name.
+	 * @param int                            $start The offset of the element's opening angle bracket.
+	 *
+	 * @return int|null The offset just past the element, or null when the XML is malformed.
+	 */
+	private function elementEnd(array $scan, int $start): ?int {
+		$xml    = $scan['xml'];
+		$tagEnd = strpos($xml, '>', $start);
+		if ($tagEnd === false) {
+			return null;
+		}
+
+		if ($xml[($tagEnd - 1)] === '/') {
+			return ($tagEnd + 1);
+		}
+
+		return $this->matchingClose(scan: $scan, cursor: ($tagEnd + 1));
+	}//end elementEnd()
+
+	/**
 	 * Walk forward to the close tag that matches an already-opened element.
 	 *
-	 * @param string $xml The part XML.
-	 * @param int $cursor The offset just past the opening tag.
-	 * @param string $tag The element name.
+	 * @param array{xml: string, tag: string} $scan   The part XML and the element name.
+	 * @param int                            $cursor The offset just past the opening tag.
 	 *
 	 * @return int|null The offset just past the matching close tag, or null when the XML is malformed.
 	 */
-	private function matchingClose(string $xml, int $cursor, string $tag): ?int {
-		$open = '<' . $tag;
-		$close = '</' . $tag . '>';
+	private function matchingClose(array $scan, int $cursor): ?int {
 		$depth = 1;
 
 		while ($depth > 0) {
-			$nextClose = strpos($xml, $close, $cursor);
-			if ($nextClose === false) {
+			$step = $this->depthStep(scan: $scan, cursor: $cursor);
+			if ($step === null) {
 				return null;
 			}
 
-			$nextOpen = strpos($xml, $open, $cursor);
-			if ($nextOpen === false || $nextOpen > $nextClose) {
-				$depth--;
-				$cursor = ($nextClose + strlen($close));
-				continue;
-			}
-
-			$tagEnd = strpos($xml, '>', $nextOpen);
-			if ($tagEnd === false) {
-				return null;
-			}
-
-			if ($this->opensAnotherLevel(xml: $xml, nameEnd: ($nextOpen + strlen($open)), tagEnd: $tagEnd) === true) {
-				$depth++;
-			}
-
-			$cursor = ($tagEnd + 1);
-		}//end while
+			$depth += $step['delta'];
+			$cursor = $step['cursor'];
+		}
 
 		return $cursor;
 	}//end matchingClose()
+
+	/**
+	 * Move past the next open or close tag of the element, and say how the depth changed.
+	 *
+	 * @param array{xml: string, tag: string} $scan   The part XML and the element name.
+	 * @param int                            $cursor Where to scan from.
+	 *
+	 * @return array{delta: int, cursor: int}|null The depth change and new cursor, or null when the XML is malformed.
+	 */
+	private function depthStep(array $scan, int $cursor): ?array {
+		$xml   = $scan['xml'];
+		$tag   = $scan['tag'];
+		$open = '<' . $tag;
+		$close = '</' . $tag . '>';
+
+		$nextClose = strpos($xml, $close, $cursor);
+		if ($nextClose === false) {
+			return null;
+		}
+
+		$nextOpen = strpos($xml, $open, $cursor);
+		if ($nextOpen === false || $nextOpen > $nextClose) {
+			return ['delta' => -1, 'cursor' => ($nextClose + strlen($close))];
+		}
+
+		return $this->openStep(scan: $scan, nextOpen: $nextOpen);
+	}//end depthStep()
+
+	/**
+	 * Move past a nested start tag of the element: one level deeper, unless it is self-closing.
+	 *
+	 * @param array{xml: string, tag: string} $scan     The part XML and the element name.
+	 * @param int                            $nextOpen The offset of the start tag.
+	 *
+	 * @return array{delta: int, cursor: int}|null The depth change and new cursor, or null when the XML is malformed.
+	 */
+	private function openStep(array $scan, int $nextOpen): ?array {
+		$xml    = $scan['xml'];
+		$tag    = $scan['tag'];
+		$tagEnd = strpos($xml, '>', $nextOpen);
+		if ($tagEnd === false) {
+			return null;
+		}
+
+		$delta = 0;
+		if ($this->opensAnotherLevel(xml: $xml, nameEnd: ($nextOpen + strlen('<' . $tag)), tagEnd: $tagEnd) === true) {
+			$delta = 1;
+		}
+
+		return ['delta' => $delta, 'cursor' => ($tagEnd + 1)];
+	}//end openStep()
 
 	/**
 	 * Whether a start tag at this position opens a nested level of the same element.

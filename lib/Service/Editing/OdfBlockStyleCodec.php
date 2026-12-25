@@ -55,6 +55,17 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 	];
 
 	/**
+	 * The on/off text properties: the ODF attribute, its value when on, its value when off.
+	 *
+	 * @var array<string, array{0: string, 1: string, 2: string}>
+	 */
+	private const TEXT_FLAGS = [
+		'bold' => ['fo:font-weight', 'bold', 'normal'],
+		'italic' => ['fo:font-style', 'italic', 'normal'],
+		'underline' => ['style:text-underline-style', 'solid', 'none'],
+	];
+
+	/**
 	 * Whether this codec handles the given package family.
 	 *
 	 * @param string $format The package family constant.
@@ -92,21 +103,52 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 	 * @spec openspec/specs/document-rich-editing/spec.md
 	 */
 	public function applyStyle(string $markup, array $style, string $styleName): array {
-		if (($style['list'] ?? false) === true) {
-			throw new RuntimeException(
-				'`list` is not supported on .odt. An ODF list is a <text:list> element WRAPPING the '
-				. 'paragraph, not a property of it, so turning one on restructures the document rather '
-				. 'than restyling a block. Every other style key works on .odt.'
-			);
-		}
+		$this->refuseList(style: $style);
 
 		$markup = $this->applyOdfHeading(markup: $markup, style: $style);
 
+		$definition = $this->styleDefinition(style: $style, styleName: $styleName);
+		if ($definition === null) {
+			return ['markup' => $markup, 'automaticStyle' => null];
+		}
+
+		return ['markup' => $this->pointAtStyle(markup: $markup, styleName: $styleName), 'automaticStyle' => $definition];
+	}//end applyStyle()
+
+	/**
+	 * Refuse the `list` style key, which ODF cannot express as a block property.
+	 *
+	 * @param array $style The style.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When `list` is on.
+	 */
+	private function refuseList(array $style): void {
+		if (($style['list'] ?? false) !== true) {
+			return;
+		}
+
+		throw new RuntimeException(
+			'`list` is not supported on .odt. An ODF list is a <text:list> element WRAPPING the '
+			. 'paragraph, not a property of it, so turning one on restructures the document rather '
+			. 'than restyling a block. Every other style key works on .odt.'
+		);
+	}//end refuseList()
+
+	/**
+	 * The automatic paragraph style that carries the style's properties, or null when it has none.
+	 *
+	 * @param array  $style     The style.
+	 * @param string $styleName The style name.
+	 *
+	 * @return string|null The style definition.
+	 */
+	private function styleDefinition(array $style, string $styleName): ?string {
 		$paragraphProperties = $this->odfParagraphProperties(style: $style);
 		$textProperties = $this->odfTextProperties(style: $style);
-
 		if ($paragraphProperties === '' && $textProperties === '') {
-			return ['markup' => $markup, 'automaticStyle' => null];
+			return null;
 		}
 
 		$definition = sprintf('<style:style style:name="%s" style:family="paragraph">', $styleName);
@@ -118,13 +160,8 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 			$definition .= sprintf('<style:text-properties%s/>', $textProperties);
 		}
 
-		$definition .= '</style:style>';
-
-		return [
-			'markup' => $this->pointAtStyle(markup: $markup, styleName: $styleName),
-			'automaticStyle' => $definition,
-		];
-	}//end applyStyle()
+		return $definition . '</style:style>';
+	}//end styleDefinition()
 
 	/**
 	 * The ODF paragraph-level properties for a style.
@@ -162,35 +199,35 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 	private function odfTextProperties(array $style): string {
 		$properties = '';
 
-		if (array_key_exists('bold', $style) === true) {
-			$weight = 'normal';
-			if ($style['bold'] === true) {
-				$weight = 'bold';
-			}
-
-			$properties .= sprintf(' fo:font-weight="%s"', $weight);
-		}
-
-		if (array_key_exists('italic', $style) === true) {
-			$posture = 'normal';
-			if ($style['italic'] === true) {
-				$posture = 'italic';
-			}
-
-			$properties .= sprintf(' fo:font-style="%s"', $posture);
-		}
-
-		if (array_key_exists('underline', $style) === true) {
-			$underline = 'none';
-			if ($style['underline'] === true) {
-				$underline = 'solid';
-			}
-
-			$properties .= sprintf(' style:text-underline-style="%s"', $underline);
+		foreach (array_keys(self::TEXT_FLAGS) as $key) {
+			$properties .= $this->flagAttribute(style: $style, key: $key);
 		}
 
 		return $properties;
 	}//end odfTextProperties()
+
+	/**
+	 * One on/off text property as an attribute; empty when the style does not mention it.
+	 *
+	 * @param array  $style The style properties.
+	 * @param string $key   The style key: bold, italic or underline.
+	 *
+	 * @return string The attribute string, empty when absent.
+	 */
+	private function flagAttribute(array $style, string $key): string {
+		if (array_key_exists($key, $style) === false) {
+			return '';
+		}
+
+		[$attribute, $on, $off] = self::TEXT_FLAGS[$key];
+
+		$value = $off;
+		if ($style[$key] === true) {
+			$value = $on;
+		}
+
+		return sprintf(' %s="%s"', $attribute, $value);
+	}//end flagAttribute()
 
 	/**
 	 * Convert between `text:p` and `text:h` for the `heading` property.
@@ -208,26 +245,49 @@ class OdfBlockStyleCodec implements BlockStyleFamilyCodec {
 		$level = (int)$style['heading'];
 
 		if ($level > 0) {
-			$markup = preg_replace('/^<text:p\b/', '<text:h', $markup, 1);
-			$markup = preg_replace('/<\/text:p>$/', '</text:h>', $markup, 1);
-			$markup = preg_replace('/\s+text:outline-level="\d+"/', '', $markup, 1);
-
-			return (string)preg_replace(
-				'/^<text:h\b/',
-				sprintf('<text:h text:outline-level="%d"', $level),
-				$markup,
-				1
-			);
+			return $this->promoteToHeading(markup: $markup, level: $level);
 		}
 
-		// A heading of 0 demotes back to a paragraph. Switching a property off is a
-		// removal, not an absence — leaving text:h in place would report the
-		// restyle as applied and change nothing.
+		return $this->demoteToParagraph(markup: $markup);
+	}//end applyOdfHeading()
+
+	/**
+	 * Turn a paragraph into a heading of the given outline level.
+	 *
+	 * @param string $markup The block markup.
+	 * @param int    $level  The outline level, above 0.
+	 *
+	 * @return string The heading markup.
+	 */
+	private function promoteToHeading(string $markup, int $level): string {
+		$markup = preg_replace('/^<text:p\b/', '<text:h', $markup, 1);
+		$markup = preg_replace('/<\/text:p>$/', '</text:h>', $markup, 1);
+		$markup = preg_replace('/\s+text:outline-level="\d+"/', '', $markup, 1);
+
+		return (string)preg_replace(
+			'/^<text:h\b/',
+			sprintf('<text:h text:outline-level="%d"', $level),
+			$markup,
+			1
+		);
+	}//end promoteToHeading()
+
+	/**
+	 * Turn a heading back into a paragraph.
+	 *
+	 * Switching a property off is a removal, not an absence: leaving text:h in
+	 * place would report the restyle as applied and change nothing.
+	 *
+	 * @param string $markup The block markup.
+	 *
+	 * @return string The paragraph markup.
+	 */
+	private function demoteToParagraph(string $markup): string {
 		$markup = preg_replace('/\s+text:outline-level="\d+"/', '', $markup, 1);
 		$markup = preg_replace('/^<text:h\b/', '<text:p', $markup, 1);
 
 		return (string)preg_replace('/<\/text:h>$/', '</text:p>', $markup, 1);
-	}//end applyOdfHeading()
+	}//end demoteToParagraph()
 
 	/**
 	 * Point a block at an automatic style, replacing any existing reference.

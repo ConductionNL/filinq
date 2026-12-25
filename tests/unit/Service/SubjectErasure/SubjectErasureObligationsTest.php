@@ -148,6 +148,26 @@ class SubjectErasureObligationsTest extends TestCase {
 	}//end testEachDocumentThatCannotBeErasedSaysWhy()
 
 	/**
+	 * A readable file with a final record is a final version; a file that cannot be
+	 * erased keeps its reason and is not reported as final.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAReadableFileWithAFinalRecordIsAFinalVersion(): void {
+		$this->rows['documentVersion']['final-11'] = ['fileId' => 11, 'versionLabel' => '', 'status' => 'final', 'documentName' => 'aanvraag.txt'];
+		$this->rows['documentVersion']['final-12'] = ['fileId' => 12, 'versionLabel' => '', 'status' => 'final', 'documentName' => 'paspoort.png'];
+
+		$documents = $this->assessed(fileIds: [11, 12, 13]);
+
+		$this->assertTrue($documents['11']['finalVersion']);
+		$this->assertSame('', $documents['11']['unreadable']);
+		$this->assertFalse($documents['12']['finalVersion']);
+		$this->assertStringContainsString('cannot be rewritten', $documents['12']['unreadable']);
+		$this->assertFalse($documents['13']['finalVersion']);
+
+	}//end testOnlyAReadableFileWithAFinalRecordIsAFinalVersion()
+
+	/**
 	 * A hold whose fan-out names a record holds that record's files, and
 	 * the document says which case holds it.
 	 *

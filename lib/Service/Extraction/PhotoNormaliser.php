@@ -90,18 +90,34 @@ class PhotoNormaliser {
 		}
 
 		try {
-			$image = new Imagick();
-			$image->readImageBlob($heic);
-			$image->autoOrient();
-			$image->setImageFormat('jpeg');
-			$jpeg = $image->getImagesBlob();
-			$image->clear();
-
-			return $jpeg;
+			return $this->convertHeic(heic: $heic);
 		} catch (Throwable $e) {
 			throw new ReceiptCaptureRefusedException(message: self::MESSAGE_HEIC, code: 415, previous: $e);
 		}
 	}//end heicToJpeg()
+
+	/**
+	 * The JPEG of a HEIC photo, turned upright.
+	 *
+	 * @param string $heic The HEIC bytes.
+	 *
+	 * @return string The JPEG bytes.
+	 *
+	 * @throws Throwable When Imagick cannot read the photo.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/tasks.md#task-2.1
+	 */
+	private function convertHeic(string $heic): string {
+		$image = new Imagick();
+		$image->readImageBlob($heic);
+		$image->autoOrient();
+		$image->setImageFormat('jpeg');
+		$jpeg = $image->getImagesBlob();
+		$image->clear();
+
+		return $jpeg;
+
+	}//end convertHeic()
 
 	/**
 	 * A JPEG photo turned upright from its EXIF orientation; unchanged when it already is, or carries none.

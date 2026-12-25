@@ -149,6 +149,25 @@ class EntityRelationDecisionListener implements IEventListener {
 			return;
 		}
 
+		$config = $this->consentConfig();
+		if ($config === null) {
+			return;
+		}
+
+		$target = $this->targetOf(relation: $decision->getRelation());
+		if ($target === null) {
+			return;
+		}
+
+		$this->requestConsent(target: $target, config: $config);
+	}//end createConsentFor()
+
+	/**
+	 * The consent register and schema, or null (logged) when they are not configured.
+	 *
+	 * @return array<string, mixed>|null The consent configuration.
+	 */
+	private function consentConfig(): ?array {
 		$config = $this->consentCrud->getConsentConfig();
 		if ($config === null) {
 			$this->logger->warning(
@@ -156,19 +175,44 @@ class EntityRelationDecisionListener implements IEventListener {
 				. 'an entity unredacted was recorded in OpenRegister but no consent request '
 				. 'was created.'
 			);
-			return;
 		}
 
-		$relation = $decision->getRelation();
+		return $config;
+
+	}//end consentConfig()
+
+	/**
+	 * The document and entity a relation links, or null when either is missing.
+	 *
+	 * @param mixed $relation The relation in its post-update state.
+	 *
+	 * @return array{0: string, 1: mixed}|null The document id and the entity.
+	 */
+	private function targetOf(mixed $relation): ?array {
 		$documentId = $this->documentIdOf(relation: $relation);
 		if ($documentId === null) {
-			return;
+			return null;
 		}
 
 		$entity = $this->entityOf(relation: $relation);
 		if ($entity === null) {
-			return;
+			return null;
 		}
+
+		return [$documentId, $entity];
+
+	}//end targetOf()
+
+	/**
+	 * Create the consent request for one entity on one document.
+	 *
+	 * @param array{0: string, 1: mixed} $target The document id and the entity.
+	 * @param array<string, mixed>       $config The consent register and schema.
+	 *
+	 * @return void
+	 */
+	private function requestConsent(array $target, array $config): void {
+		[$documentId, $entity] = $target;
 
 		// `entityKey` is what makes `createConsentRequest` idempotent on
 		// (documentId, entityKey) — see the requirement of that name in the
@@ -186,7 +230,7 @@ class EntityRelationDecisionListener implements IEventListener {
 			schema: $config['schema'],
 			extra: $extra
 		);
-	}//end createConsentFor()
+	}//end requestConsent()
 
 	/**
 	 * The document a relation sits on, or null (logged) when it carries no fileId.

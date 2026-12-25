@@ -76,6 +76,23 @@ class RedactionReviewMarkRepository {
 			return null;
 		}
 
+		$results = $this->readMarks(document: $document);
+		if (is_array($results) === false || $results === []) {
+			return null;
+		}
+
+		return $this->latestOf(rows: $results);
+
+	}//end findFor()
+
+	/**
+	 * Read the marks stored for one document; null when the read fails, which refuses output.
+	 *
+	 * @param string $document The document the marks are about.
+	 *
+	 * @return mixed The rows OpenRegister answered, or null.
+	 */
+	private function readMarks(string $document): mixed {
 		try {
 			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
 			// OpenRegister's `searchObjects` has a numeric-ID contract on
@@ -91,26 +108,17 @@ class RedactionReviewMarkRepository {
 				filters: ['document' => $document]
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			(new ReadFailureLog(logger: $this->logger))->warn(
 				message: '[RedactionReviewMarkRepository] could not read the review mark, so output is refused',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'document' => $document,
-					'error' => $e->getMessage(),
-				]
+				failed: ['document' => $document, 'error' => $e]
 			);
 
 			return null;
 		}
 
-		if (is_array($results) === false || $results === []) {
-			return null;
-		}
+		return $results;
 
-		return $this->latestOf(rows: $results);
-
-	}//end findFor()
+	}//end readMarks()
 
 	/**
 	 * Write one mark.
@@ -151,22 +159,21 @@ class RedactionReviewMarkRepository {
 	 * @spec exclude Selection helper behind findFor().
 	 */
 	private function latestOf(array $rows): ?array {
-		$latest = null;
-		$latestAt = '';
-		foreach ($rows as $row) {
-			$fields = $this->storedFieldsKeepingSelf(row: $row);
-			if ($fields === []) {
-				continue;
-			}
+		$stored = array_filter(
+			array_map(fn (mixed $row): array => $this->storedFieldsKeepingSelf(row: $row), $rows),
+			static fn (array $fields): bool => $fields !== []
+		);
 
-			$checkedAt = (string)($fields['checkedAt'] ?? '');
-			if ($latest === null || $checkedAt > $latestAt) {
-				$latest = $fields;
-				$latestAt = $checkedAt;
-			}
-		}
+		return array_reduce(
+			$stored,
+			function (?array $latest, array $fields): array {
+				if ($latest === null || (string)($fields['checkedAt'] ?? '') > (string)($latest['checkedAt'] ?? '')) {
+					return $fields;
+				}
 
-		return $latest;
+				return $latest;
+			}
+		);
 
 	}//end latestOf()
 }//end class

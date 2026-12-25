@@ -102,33 +102,63 @@ class PaperOriginalImport implements PaperOriginalImportInterface {
 		$imported = 0;
 		$failures = [];
 		foreach ($lines as ['number' => $number, 'text' => $text]) {
-			$cells = self::cells(line: $text);
-			if (count($cells) !== count($header)) {
-				$failures[] = ['line' => $number, 'reason' => sprintf('expected %d columns, found %d', count($header), count($cells))];
-				continue;
-			}
-
-			$row = array_combine($header, $cells);
-			$reason = self::missing(row: $row);
+			$reason = $this->importRow(projectId: $projectId, row: self::rowOf(header: $header, text: $text));
 			if ($reason !== null) {
 				$failures[] = ['line' => $number, 'reason' => $reason];
 				continue;
 			}
 
-			try {
-				$this->objectService->saveObject(
-					object: self::original(projectId: $projectId, row: $row),
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA))
-				);
-				$imported++;
-			} catch (Throwable $e) {
-				$failures[] = ['line' => $number, 'reason' => $e->getMessage()];
-			}
+			$imported++;
 		}
 
 		return ['imported' => $imported, 'failures' => $failures];
 
 	}//end import()
+
+	/**
+	 * Save one row of the list as a registered original.
+	 *
+	 * @param string                       $projectId The digitisationProject the original belongs to.
+	 * @param array<string, string>|string $row       The row by column, or why it could not be read.
+	 *
+	 * @return string|null Why the row was not saved, or null when it was.
+	 */
+	private function importRow(string $projectId, array|string $row): ?string {
+		if (is_string($row) === true) {
+			return $row;
+		}
+
+		try {
+			$this->objectService->saveObject(
+				object: self::original(projectId: $projectId, row: $row),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA))
+			);
+		} catch (Throwable $e) {
+			return $e->getMessage();
+		}
+
+		return null;
+
+	}//end importRow()
+
+	/**
+	 * One line of the list read against the header.
+	 *
+	 * @param array<int, string> $header The column names.
+	 * @param string             $text   The row's line.
+	 *
+	 * @return array<string, string>|string The row by column, or why it cannot be imported.
+	 */
+	private static function rowOf(array $header, string $text): array|string {
+		$cells = self::cells(line: $text);
+		if (count($cells) !== count($header)) {
+			return sprintf('expected %d columns, found %d', count($header), count($cells));
+		}
+
+		$row = array_combine($header, $cells);
+		return (self::missing(row: $row) ?? $row);
+
+	}//end rowOf()
 
 	/**
 	 * The non-empty lines of the list with their 1-based line numbers.
@@ -234,23 +264,34 @@ class PaperOriginalImport implements PaperOriginalImportInterface {
 	 * @return array<string, mixed>
 	 */
 	private static function original(string $projectId, array $row): array {
-		$original = [
+		return [
 			'project' => $projectId,
 			'box' => $row['box'],
 			'shelfMark' => $row['shelfMark'],
 			'status' => 'registered',
-		];
+		] + self::optionalFields(row: $row);
 
+	}//end original()
+
+	/**
+	 * The fields of an original that exist only when the row has them: description and date range.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, string> The description and the range, each only when not empty.
+	 */
+	private static function optionalFields(array $row): array {
+		$fields = [];
 		if (($row['description'] ?? '') !== '') {
-			$original['description'] = $row['description'];
+			$fields['description'] = $row['description'];
 		}
 
 		$range = implode('-', array_filter([($row['dateFrom'] ?? ''), ($row['dateTo'] ?? '')], static fn (string $part): bool => $part !== ''));
 		if ($range !== '') {
-			$original['dateRange'] = $range;
+			$fields['dateRange'] = $range;
 		}
 
-		return $original;
+		return $fields;
 
-	}//end original()
+	}//end optionalFields()
 }//end class

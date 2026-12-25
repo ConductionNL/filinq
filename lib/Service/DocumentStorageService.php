@@ -122,31 +122,54 @@ class DocumentStorageService {
 			);
 		}
 
-		$segments = explode('/', $targetPath);
-		foreach ($segments as $segment) {
-			if ($segment === '') {
-				throw new Exception(
-					message: 'options.output.targetPath must not contain empty path segments',
-					code: self::ERROR_CODE_INVALID_PATH
-				);
-			}
-
-			if ($segment === '.' || $segment === '..') {
-				throw new Exception(
-					message: 'options.output.targetPath must not contain "." or ".." path segments',
-					code: self::ERROR_CODE_INVALID_PATH
-				);
-			}
-
-			if (preg_match(self::SEGMENT_PATTERN, $segment) !== 1) {
-				throw new Exception(
-					message: "options.output.targetPath segment '{$segment}' contains disallowed characters",
-					code: self::ERROR_CODE_INVALID_PATH
-				);
-			}
-		}//end foreach
+		foreach (explode('/', $targetPath) as $segment) {
+			$this->validateSegment(segment: $segment);
+		}
 
 	}//end validateTargetPath()
+
+	/**
+	 * Validate one segment of a targetPath: not empty, not `.` or `..`, and only allowed characters.
+	 *
+	 * @param string $segment The path segment
+	 *
+	 * @return void
+	 *
+	 * @throws Exception Code 400 if the segment is invalid
+	 *
+	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/tasks.md#task-1
+	 */
+	private function validateSegment(string $segment): void {
+		$problem = $this->segmentProblem(segment: $segment);
+		if ($problem !== null) {
+			throw new Exception(message: $problem, code: self::ERROR_CODE_INVALID_PATH);
+		}
+
+	}//end validateSegment()
+
+	/**
+	 * What is wrong with one segment of a targetPath, if anything.
+	 *
+	 * @param string $segment The path segment
+	 *
+	 * @return string|null The message, or null when the segment is allowed
+	 */
+	private function segmentProblem(string $segment): ?string {
+		if ($segment === '') {
+			return 'options.output.targetPath must not contain empty path segments';
+		}
+
+		if (in_array($segment, ['.', '..'], true) === true) {
+			return 'options.output.targetPath must not contain "." or ".." path segments';
+		}
+
+		if (preg_match(self::SEGMENT_PATTERN, $segment) !== 1) {
+			return "options.output.targetPath segment '{$segment}' contains disallowed characters";
+		}
+
+		return null;
+
+	}//end segmentProblem()
 
 	/**
 	 * Store generated document bytes in a user's Files.
@@ -199,21 +222,37 @@ class DocumentStorageService {
 				throw $e;
 			}
 
-			// Any other exception or engine error is logged and wrapped as
-			// one storage failure.
-			$this->logger->error(
-				message: 'Failed to store generated document: ' . $e->getMessage(),
-				context: ['userId' => $userId, 'targetPath' => $targetPath, 'exception' => $e]
-			);
-
-			throw new Exception(
-				message: 'Failed to store generated document in Files: ' . $e->getMessage(),
-				code: self::ERROR_CODE_STORAGE_FAILURE,
-				previous: $e
-			);
+			throw $this->storageFailure(exception: $e, context: ['userId' => $userId, 'targetPath' => $targetPath]);
 		}//end try
 
 	}//end store()
+
+	/**
+	 * Log a failed store and wrap it as one storage failure.
+	 *
+	 * @param Throwable                                 $exception What failed.
+	 * @param array{userId: string, targetPath: string} $context   The user the document is stored for, and the
+	 *                                                             folder it was stored in.
+	 *
+	 * @return Exception The storage failure to throw.
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 */
+	private function storageFailure(Throwable $exception, array $context): Exception {
+		// Any other exception or engine error is logged and wrapped as
+		// one storage failure.
+		$this->logger->error(
+			message: 'Failed to store generated document: ' . $exception->getMessage(),
+			context: $context + ['exception' => $exception]
+		);
+
+		return new Exception(
+			message: 'Failed to store generated document in Files: ' . $exception->getMessage(),
+			code: self::ERROR_CODE_STORAGE_FAILURE,
+			previous: $exception
+		);
+
+	}//end storageFailure()
 
 	/**
 	 * Resolve the destination folder for a user, creating any missing

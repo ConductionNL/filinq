@@ -164,10 +164,7 @@ class FilinqEventHandler {
 		}
 
 		$objectData = $object->getObject();
-		$oldObjectData = [];
-		if ($oldObject !== null) {
-			$oldObjectData = $oldObject->getObject();
-		}
+		$oldObjectData = ($oldObject?->getObject() ?? []);
 
 		$change = new ObjectChange(objectData: $objectData, reason: 'updated', oldObjectData: $oldObjectData);
 		$this->policyRouter->route(change: $change, services: $services);
@@ -239,6 +236,21 @@ class FilinqEventHandler {
 			return;
 		}
 
+		$this->renderSummaryQuietly(dossierUuid: $dossierUuid, logger: $logger);
+
+	}//end maybeRegenerateGrondslagenSummary()
+
+	/**
+	 * Render the grondslagen summary, logging a failure instead of throwing.
+	 *
+	 * @param string $dossierUuid The dossier to regenerate the summary for.
+	 * @param LoggerInterface $logger Structured logger.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md
+	 */
+	private function renderSummaryQuietly(string $dossierUuid, LoggerInterface $logger): void {
 		try {
 			$service = $this->container->get(LegalBasesSummaryServiceInterface::class);
 			$service->renderDossierSummary(dossierUuid: $dossierUuid);
@@ -252,7 +264,7 @@ class FilinqEventHandler {
 			);
 		}
 
-	}//end maybeRegenerateGrondslagenSummary()
+	}//end renderSummaryQuietly()
 
 	/**
 	 * Decide whether a dossier update warrants a grondslagen-summary regen.

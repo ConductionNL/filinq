@@ -126,13 +126,7 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 			// A folder that could not be made is a refusal with its reason,
 			// not a skip. Skipping would make it indistinguishable from a
 			// folder that needed nothing.
-			$night['refused'][] = [
-				'domain' => $domainId,
-				'path' => (string)$made['path'],
-				'refused' => [['group' => '*', 'action' => 'create', 'reason' => (string)$made['error']]],
-				'granted' => [],
-				'revoked' => [],
-			];
+			$night['refused'][] = self::refusalEntry(folder: [$domainId, (string)$made['path']], refusal: ['create', (string)$made['error']]);
 			return $night;
 		}
 
@@ -142,19 +136,33 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 			// A throw is a refusal with the throw as its reason. Skipping
 			// would make an unreached folder indistinguishable from one
 			// that was already right.
-			$night['refused'][] = [
-				'domain' => $domainId,
-				'path' => $this->folderService->pathFor(domain: $domain),
-				'refused' => [['group' => '*', 'action' => 'reconcile', 'reason' => $e->getMessage()]],
-				'granted' => [],
-				'revoked' => [],
-			];
+			$path = $this->folderService->pathFor(domain: $domain);
+			$night['refused'][] = self::refusalEntry(folder: [$domainId, $path], refusal: ['reconcile', $e->getMessage()]);
 			return $night;
 		}
 
 		return $this->recordOutcome(night: $night, outcome: ['domain' => $domainId] + $outcome);
 
 	}//end reconcileDomain()
+
+	/**
+	 * A night-report entry for a domain whose folder was refused.
+	 *
+	 * @param array{0: string, 1: string} $folder  The domain id and the folder path.
+	 * @param array{0: string, 1: string} $refusal What was refused (`create` or `reconcile`) and why.
+	 *
+	 * @return array<string, mixed> The report entry.
+	 */
+	private static function refusalEntry(array $folder, array $refusal): array {
+		return [
+			'domain' => $folder[0],
+			'path' => $folder[1],
+			'refused' => [['group' => '*', 'action' => $refusal[0], 'reason' => $refusal[1]]],
+			'granted' => [],
+			'revoked' => [],
+		];
+
+	}//end refusalEntry()
 
 	/**
 	 * File one folder's outcome under corrected, refused, pinned or in step.
@@ -186,11 +194,7 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 				// A pin is reported WITH its reason. Omitting it would make
 				// a folder nobody reconciles look like a folder that needed
 				// nothing, which is the reading pinning exists to prevent.
-				$night['pinned'][] = [
-					'domain' => $outcome['domain'],
-					'path' => (string)$outcome['path'],
-					'reason' => (string)$outcome['pinnedReason'],
-				];
+				$night['pinned'][] = ['domain' => $outcome['domain'], 'path' => (string)$outcome['path'], 'reason' => (string)$outcome['pinnedReason']];
 				break;
 			default:
 				$night['inStep']++;
@@ -248,21 +252,31 @@ class DomainFolderReconciler implements DomainFolderReconcilerInterface {
 	 * @spec exclude Shape helper; the behaviour is in run().
 	 */
 	private function report(array $night): array {
-		$corrected = ($night['corrected'] ?? []);
-		$refused   = ($night['refused'] ?? []);
-		$pinned    = ($night['pinned'] ?? []);
-
 		return [
 			'skipped' => ($night['skipped'] ?? false),
 			'reason' => ($night['reason'] ?? ''),
-			'corrected' => $corrected,
-			'correctedCount' => count($corrected),
-			'refused' => $refused,
-			'refusedCount' => count($refused),
-			'pinned' => $pinned,
-			'pinnedCount' => count($pinned),
-			'inStepCount' => ($night['inStep'] ?? 0),
-		];
+		]
+			+ $this->counted(night: $night, key: 'corrected')
+			+ $this->counted(night: $night, key: 'refused')
+			+ $this->counted(night: $night, key: 'pinned')
+			+ ['inStepCount' => ($night['inStep'] ?? 0)];
 
 	}//end report()
+
+	/**
+	 * A list of the night's folders next to how many it holds.
+	 *
+	 * @param array<string, mixed> $night The night's outcome.
+	 * @param string               $key   The list: corrected, refused or pinned.
+	 *
+	 * @return array<string, mixed> The list under its key and its length under the key plus Count.
+	 *
+	 * @spec exclude Shape helper; the behaviour is in run().
+	 */
+	private function counted(array $night, string $key): array {
+		$list = ($night[$key] ?? []);
+
+		return [$key => $list, ($key . 'Count') => count($list)];
+
+	}//end counted()
 }//end class

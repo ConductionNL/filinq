@@ -80,21 +80,7 @@ class DocumentShareStore {
 			$uuid = null;
 		}
 
-		try {
-			$stored = $this->normalise(
-				row: $this->objects->resolve()->saveObject(
-					object: $record,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-						uuid: $uuid,
-						actor: new SaveActor(unowned: true)
-					),
-					_rbac: false
-				)
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException('OpenRegister refused the share record: ' . $e->getMessage(), 500, $e);
-		}
+		$stored = $this->write(record: $record, uuid: $uuid);
 
 		if (($stored['uuid'] ?? '') === '' && $uuid !== null) {
 			$stored['uuid'] = $uuid;
@@ -103,6 +89,43 @@ class DocumentShareStore {
 		return $stored;
 
 	}//end save()
+
+	/**
+	 * Write a share record to OpenRegister.
+	 *
+	 * @param array<string, mixed> $record The record.
+	 * @param string|null          $uuid   The record's uuid, or null for a new one.
+	 *
+	 * @return array<string, mixed> The stored record.
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the write.
+	 */
+	private function write(array $record, ?string $uuid): array {
+		try {
+			return $this->normalise(
+				row: $this->objects->resolve()->saveObject(object: $record, options: $this->saveOptions(uuid: $uuid), _rbac: false)
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException('OpenRegister refused the share record: ' . $e->getMessage(), 500, $e);
+		}
+
+	}//end write()
+
+	/**
+	 * The options of a share record write.
+	 *
+	 * @param string|null $uuid The record's uuid, or null for a new one.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(?string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+			uuid: $uuid,
+			actor: new SaveActor(unowned: true)
+		);
+
+	}//end saveOptions()
 
 	/**
 	 * One share record.
@@ -118,15 +141,7 @@ class DocumentShareStore {
 			return null;
 		}
 
-		try {
-			$row = $this->objects->resolve()->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA)
-			);
-		} catch (Throwable) {
-			return null;
-		}
-
+		$row = $this->fetchRow(uuid: $uuid);
 		if ($row === null) {
 			return null;
 		}
@@ -141,6 +156,24 @@ class DocumentShareStore {
 	}//end find()
 
 	/**
+	 * The row OpenRegister holds for a uuid, or null when it cannot be read.
+	 *
+	 * @param string $uuid The record's uuid.
+	 *
+	 * @return mixed The row, or null.
+	 */
+	private function fetchRow(string $uuid): mixed {
+		try {
+			return $this->objects->resolve()->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA)
+			);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end fetchRow()
+
+	/**
 	 * Every share record that is still active, for the job that closes them.
 	 *
 	 * Read without the caller's rights: the job runs without a session.
@@ -152,6 +185,26 @@ class DocumentShareStore {
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.5
 	 */
 	public function active(): array {
+		$records = [];
+		foreach ($this->activeRows() as $row) {
+			$record = $this->normalise(row: $row);
+			if (($record['uuid'] ?? '') !== '' && ($record['status'] ?? '') === 'active') {
+				$records[] = $record;
+			}
+		}
+
+		return $records;
+
+	}//end active()
+
+	/**
+	 * The rows of active share records; empty when the answer is not a list.
+	 *
+	 * @return array<int, mixed> The raw rows.
+	 *
+	 * @throws RuntimeException When the records cannot be read (500).
+	 */
+	private function activeRows(): array {
 		try {
 			// Slugs go through searchObjectsBySlug: searchObjects reads them as ids.
 			$rows = $this->objects->slugSearch(_rbac: false, _multitenancy: false)->search(
@@ -167,17 +220,8 @@ class DocumentShareStore {
 			return [];
 		}
 
-		$records = [];
-		foreach ($rows as $row) {
-			$record = $this->normalise(row: $row);
-			if (($record['uuid'] ?? '') !== '' && ($record['status'] ?? '') === 'active') {
-				$records[] = $record;
-			}
-		}
-
-		return $records;
-
-	}//end active()
+		return $rows;
+	}//end activeRows()
 
 	/**
 	 * A stored row as a plain array with its uuid on top.

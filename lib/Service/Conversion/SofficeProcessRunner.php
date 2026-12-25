@@ -95,26 +95,8 @@ class SofficeProcessRunner {
 		$exitCode = proc_close($proc);
 
 		if ($outcome['timedOut'] === true) {
-			$this->logger->warning(
-				'[LibreOfficeHeadlessBackend] soffice timed out',
-				[
-					'timeout' => $timeout,
-					'tmpDir' => $tmpDir,
-					'stderr' => substr($stderr, 0, 500),
-				]
-			);
-			throw new ConversionFailedException(
-				message: sprintf('soffice timed out after %d seconds.', $timeout),
-				attempts: [
-					[
-						'name' => $backendName,
-						'available' => true,
-						'supports' => true,
-						'reason' => sprintf('timeout after %d seconds', $timeout),
-					],
-				]
-			);
-		}//end if
+			$this->failOnTimeout(run: ['timeout' => $timeout, 'tmpDir' => $tmpDir, 'backendName' => $backendName, 'stderr' => $stderr]);
+		}
 
 		if ($stderr !== '') {
 			$this->logger->debug(
@@ -129,6 +111,51 @@ class SofficeProcessRunner {
 
 		return $exitCode;
 	}//end run()
+
+	/**
+	 * Log a timed-out soffice run and refuse the conversion.
+	 *
+	 * @param array{timeout: int, tmpDir: string, backendName: string, stderr: string} $run The timeout in seconds,
+	 *        the temp directory (for logging only), the backend identifier for attempt records and what soffice
+	 *        wrote on stderr.
+	 *
+	 * @return never
+	 *
+	 * @throws ConversionFailedException Always.
+	 */
+	private function failOnTimeout(array $run): never {
+		$this->logger->warning(
+			'[LibreOfficeHeadlessBackend] soffice timed out',
+			[
+				'timeout' => $run['timeout'],
+				'tmpDir' => $run['tmpDir'],
+				'stderr' => substr($run['stderr'], 0, 500),
+			]
+		);
+		throw $this->timeoutFailure(timeout: $run['timeout'], backendName: $run['backendName']);
+	}//end failOnTimeout()
+
+	/**
+	 * The refusal of a conversion whose soffice run timed out.
+	 *
+	 * @param int    $timeout     Timeout in seconds.
+	 * @param string $backendName Backend identifier for attempt records.
+	 *
+	 * @return ConversionFailedException The refusal.
+	 */
+	private function timeoutFailure(int $timeout, string $backendName): ConversionFailedException {
+		return new ConversionFailedException(
+			message: sprintf('soffice timed out after %d seconds.', $timeout),
+			attempts: [
+				[
+					'name' => $backendName,
+					'available' => true,
+					'supports' => true,
+					'reason' => sprintf('timeout after %d seconds', $timeout),
+				],
+			]
+		);
+	}//end timeoutFailure()
 
 	/**
 	 * Launch the subprocess and put its output pipes in non-blocking mode.
@@ -196,26 +223,10 @@ class SofficeProcessRunner {
 				break;
 			}
 
-			$read = [$pipes[1], $pipes[2]];
-			$write = null;
-			$except = null;
-			$selected = stream_select($read, $write, $except, $remaining);
+			$stderr .= $this->drainStreams(streams: $this->readable(pipes: $pipes, wait: $remaining), stderrPipe: $pipes[2]);
 
-			if ($selected === false || $selected === 0) {
-				// Select() returned without readable data — check if
-				// the process is still running.
-				$status = proc_get_status($proc);
-				if ($status['running'] === false) {
-					break;
-				}
-
-				continue;
-			}
-
-			$stderr .= $this->drainStreams(streams: $read, stderrPipe: $pipes[2]);
-
-			$status = proc_get_status($proc);
-			if ($status['running'] === false) {
+			// With nothing readable the process may still have exited.
+			if (proc_get_status($proc)['running'] === false) {
 				break;
 			}
 		}//end while
@@ -226,6 +237,27 @@ class SofficeProcessRunner {
 		];
 
 	}//end pumpUntilExit()
+
+	/**
+	 * Wait for output on stdout or stderr.
+	 *
+	 * @param array<int, resource> $pipes Pipes from proc_open.
+	 * @param int $wait Seconds to wait at most.
+	 *
+	 * @return array<int, resource> The pipes with data to read, none when the wait ended without any.
+	 */
+	private function readable(array $pipes, int $wait): array {
+		$read = [$pipes[1], $pipes[2]];
+		$write = null;
+		$except = null;
+		$selected = stream_select($read, $write, $except, $wait);
+		if ($selected === false || $selected === 0) {
+			return [];
+		}
+
+		return $read;
+
+	}//end readable()
 
 	/**
 	 * Read one chunk from every readable stream, returning the stderr part.

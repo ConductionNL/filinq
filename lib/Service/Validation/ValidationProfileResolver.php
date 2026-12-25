@@ -261,6 +261,17 @@ class ValidationProfileResolver implements ValidationProfileResolverInterface {
 			return [];
 		}
 
+		return $this->decodedProfiles(raw: $raw);
+	}//end loadProfiles()
+
+	/**
+	 * The stored profiles JSON decoded; [] (with a warning when it is not JSON) when it is no object or list.
+	 *
+	 * @param string $raw The stored JSON.
+	 *
+	 * @return array<string, mixed> The profiles.
+	 */
+	private function decodedProfiles(string $raw): array {
 		try {
 			$decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
 		} catch (Throwable $e) {
@@ -273,5 +284,6 @@ class ValidationProfileResolver implements ValidationProfileResolverInterface {
 		}
 
 		return $decoded;
-	}//end loadProfiles()
+
+	}//end decodedProfiles()
 }//end class

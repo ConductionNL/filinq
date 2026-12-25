@@ -115,19 +115,33 @@ class PersonalDataReport implements PersonalDataReportInterface {
 			return ['results' => [], 'available' => false, 'truncated' => false];
 		}
 
-		$rows = [];
+		$scan = $this->scan(mapper: $mapper);
+
+		return ['results' => $scan['rows'], 'available' => true, 'truncated' => $scan['truncated']];
+
+	}//end forReader()
+
+	/**
+	 * Walk the candidate files page by page and collect their rows, up to the scan limits.
+	 *
+	 * @param object $mapper OpenRegister's entity relation mapper.
+	 *
+	 * @return array{rows: list<array<string, mixed>>, truncated: bool} The rows and whether a limit stopped the scan.
+	 */
+	private function scan(object $mapper): array {
+		$rows    = [];
 		$scanned = 0;
-		$after = 0;
+		$after   = 0;
 		do {
 			$page = $this->page(mapper: $mapper, afterFileId: $after);
 			foreach ($page as $fileId) {
 				if ($scanned >= self::MAX_SCANNED || count($rows) >= self::MAX_ROWS) {
-					return ['results' => $rows, 'available' => true, 'truncated' => true];
+					return ['rows' => $rows, 'truncated' => true];
 				}
 
 				$scanned++;
 				$after = max($after, $fileId);
-				$row = $this->row(fileId: $fileId, mapper: $mapper);
+				$row   = $this->row(fileId: $fileId, mapper: $mapper);
 				if ($row !== null) {
 					$rows[] = $row;
 				}
@@ -135,9 +149,9 @@ class PersonalDataReport implements PersonalDataReportInterface {
 			$full = count($page) === self::PAGE_SIZE;
 		} while ($full === true);
 
-		return ['results' => $rows, 'available' => true, 'truncated' => false];
+		return ['rows' => $rows, 'truncated' => false];
 
-	}//end forReader()
+	}//end scan()
 
 	/**
 	 * One page of candidate file ids, or none when the read fails.
@@ -158,14 +172,7 @@ class PersonalDataReport implements PersonalDataReportInterface {
 			return [];
 		}
 
-		$page = [];
-		foreach ((array) $ids as $id) {
-			if ((int) $id > $afterFileId) {
-				$page[] = (int) $id;
-			}
-		}
-
-		return $page;
+		return array_values(array_map(intval(...), array_filter((array) $ids, static fn (mixed $id): bool => (int) $id > $afterFileId)));
 
 	}//end page()
 
@@ -189,11 +196,6 @@ class PersonalDataReport implements PersonalDataReportInterface {
 		}
 
 		$anonymised = $this->links->forSource(sourceFileId: $fileId) !== null;
-		$types = [];
-		foreach ($counts as $type => $count) {
-			$types[] = $type . ' ' . $count;
-		}
-
 		$copy = self::COPY_MISSING;
 		if ($anonymised === true) {
 			$copy = self::COPY_PRESENT;
@@ -203,11 +205,27 @@ class PersonalDataReport implements PersonalDataReportInterface {
 			'fileId' => $fileId,
 			'name' => $node->getName(),
 			'entityCounts' => $counts,
-			'entityTypes' => implode(', ', $types),
+			'entityTypes' => $this->typeSummary(counts: $counts),
 			'entityTotal' => array_sum($counts),
 			'anonymisedCopy' => $anonymised,
 			'copy' => $copy,
 		];
 
 	}//end row()
+
+	/**
+	 * The entity types with their counts as one line, such as "PERSON 2, EMAIL 1".
+	 *
+	 * @param array<string, int> $counts The count per entity type.
+	 *
+	 * @return string
+	 */
+	private function typeSummary(array $counts): string {
+		$types = [];
+		foreach ($counts as $type => $count) {
+			$types[] = $type . ' ' . $count;
+		}
+
+		return implode(', ', $types);
+	}//end typeSummary()
 }//end class

@@ -158,29 +158,16 @@ class GuardianConsentGuard {
 		}
 
 		$age = $this->agePolicy->appliedAge(data: $request);
-		$birthDate = (string)($signer['birthDate'] ?? '');
-		if ($birthDate === '' || $this->agePolicy->isUnderAge(birthDate: $birthDate, age: $age, moment: $now) === false) {
+		if ($this->isUnderAge(person: $signer, when: ['age' => $age, 'now' => $now]) === false) {
 			return ['record' => [], 'audit' => []];
 		}
 
-		$guardianIds = $this->guardiansFor(request: $request, signerId: (string)($signer['id'] ?? ''));
-		if ($guardianIds === []) {
-			throw new RuntimeException(
-				'A signer under ' . $age . ' signs only with a guardian, and this request names no guardian for them',
-				403
-			);
-		}
+		$guardianIds = $this->requireGuardians(request: $request, under: ['signer' => $signer, 'age' => $age]);
 
-		return [
-			'record' => ['actingIdentity' => $this->actingIdentity(signer: $signer, verifiedActor: $verifiedActor, now: $now)],
-			'audit' => [
-				'guardianConsent' => [
-					'required' => true,
-					'guardianConsentAge' => $age,
-					'guardianSignerIds' => $guardianIds,
-				],
-			],
-		];
+		return $this->actedFor(
+			who: ['signer' => $signer, 'verifiedActor' => $verifiedActor, 'now' => $now],
+			consent: ['required' => true, 'guardianConsentAge' => $age, 'guardianSignerIds' => $guardianIds]
+		);
 
 	}//end guardSigningAct()
 
@@ -247,13 +234,61 @@ class GuardianConsentGuard {
 		DateTimeImmutable $now,
 	): array {
 		$age = $this->agePolicy->appliedAge(data: $request);
-		$birthDate = (string)($guardian['birthDate'] ?? '');
-		if ($birthDate !== '' && $this->agePolicy->isUnderAge(birthDate: $birthDate, age: $age, moment: $now) === true) {
-			throw new RuntimeException('A guardian must have reached the age of ' . $age, 403);
+		$minorId = $this->minorOf(act: ['requestId' => $requestId, 'request' => $request, 'age' => $age, 'now' => $now], guardian: $guardian);
+
+		return $this->actedFor(
+			who: ['signer' => $guardian, 'verifiedActor' => $verifiedActor, 'now' => $now],
+			consent: [
+				'role' => 'guardian',
+				'guardianAct' => (string)($guardian['guardianAct'] ?? 'co-sign'),
+				'guardianForSignerId' => $minorId,
+			]
+		);
+
+	}//end guardGuardianAct()
+
+	/**
+	 * The ids of the guardians beside a signer under the age.
+	 *
+	 * @param array<string, mixed>                          $request The signing request.
+	 * @param array{signer: array<string, mixed>, age: int} $under   The signer under the age and the applied age.
+	 *
+	 * @return list<string> The guardian signer record ids; never empty.
+	 *
+	 * @throws RuntimeException With code 403 when the request names no guardian for the signer.
+	 */
+	private function requireGuardians(array $request, array $under): array {
+		$guardianIds = $this->guardiansFor(request: $request, signerId: (string)($under['signer']['id'] ?? ''));
+		if ($guardianIds === []) {
+			throw new RuntimeException(
+				'A signer under ' . $under['age'] . ' signs only with a guardian, and this request names no guardian for them',
+				403
+			);
+		}
+
+		return $guardianIds;
+
+	}//end requireGuardians()
+
+	/**
+	 * The id of the signer a guardian acts for, once the guardian may act.
+	 *
+	 * @param array{requestId: string, request: array<string, mixed>, age: int, now: DateTimeImmutable} $act The request record id, the signing
+	 *                                                                                                       request, the applied age and the moment
+	 *                                                                                                       of the act.
+	 * @param array<string, mixed>                                                                      $guardian The guardian signer record.
+	 *
+	 * @return string The signer record id the guardian acts for.
+	 *
+	 * @throws RuntimeException With code 403 when the guardian may not act.
+	 */
+	private function minorOf(array $act, array $guardian): string {
+		if ($this->isUnderAge(person: $guardian, when: ['age' => $act['age'], 'now' => $act['now']]) === true) {
+			throw new RuntimeException('A guardian must have reached the age of ' . $act['age'], 403);
 		}
 
 		$minorId = (string)($guardian['guardianForSignerId'] ?? '');
-		$minor = $this->signerOnRequest(requestId: $requestId, request: $request, signerId: $minorId);
+		$minor = $this->signerOnRequest(requestId: $act['requestId'], request: $act['request'], signerId: $minorId);
 		if ($minor === null) {
 			throw new RuntimeException('This guardian record points at no signer on this request', 403);
 		}
@@ -262,18 +297,58 @@ class GuardianConsentGuard {
 			throw new RuntimeException('A signer cannot act as their own guardian', 403);
 		}
 
+		return $minorId;
+
+	}//end minorOf()
+
+	/**
+	 * Whether a person has a birth date on record.
+	 *
+	 * @param array<string, mixed> $person The signer record.
+	 *
+	 * @return bool True when a birth date is present.
+	 */
+	private function hasBirthDate(array $person): bool {
+		return (string)($person['birthDate'] ?? '') !== '';
+
+	}//end hasBirthDate()
+
+	/**
+	 * Whether a person with a birth date is under the age at the moment.
+	 *
+	 * @param array<string, mixed>                        $person The signer record.
+	 * @param array{age: int, now: DateTimeImmutable} $when   The applied age and the moment of the act.
+	 *
+	 * @return bool True when the person has a birth date and is under the age.
+	 */
+	private function isUnderAge(array $person, array $when): bool {
+		if ($this->hasBirthDate(person: $person) === false) {
+			return false;
+		}
+
+		return $this->agePolicy->isUnderAge(birthDate: (string)$person['birthDate'], age: $when['age'], moment: $when['now']);
+
+	}//end isUnderAge()
+
+	/**
+	 * The signer record fields and audit metadata of an act under the consent rule.
+	 *
+	 * @param array{signer: array<string, mixed>, verifiedActor: array<string, mixed>|null, now: DateTimeImmutable} $who The acting signer record,
+	 *                                                                                                                   the verified portal actor
+	 *                                                                                                                   (or null) and the moment of
+	 *                                                                                                                   the act.
+	 * @param array<string, mixed>                                                                                $consent The guardian consent
+	 *                                                                                                                     audit entry.
+	 *
+	 * @return array{record: array<string, mixed>, audit: array<string, mixed>}
+	 */
+	private function actedFor(array $who, array $consent): array {
 		return [
-			'record' => ['actingIdentity' => $this->actingIdentity(signer: $guardian, verifiedActor: $verifiedActor, now: $now)],
-			'audit' => [
-				'guardianConsent' => [
-					'role' => 'guardian',
-					'guardianAct' => (string)($guardian['guardianAct'] ?? 'co-sign'),
-					'guardianForSignerId' => $minorId,
-				],
-			],
+			'record' => ['actingIdentity' => $this->actingIdentity(signer: $who['signer'], verifiedActor: $who['verifiedActor'], now: $who['now'])],
+			'audit' => ['guardianConsent' => $consent],
 		];
 
-	}//end guardGuardianAct()
+	}//end actedFor()
 
 	/**
 	 * The ids of the guardian records on this request that stand beside a signer.

@@ -71,21 +71,33 @@ class ClassificationSources {
 			return null;
 		}
 
-		try {
-			$rows = $mapper->findEntitiesForFile($fileId);
-		} catch (Throwable $e) {
-			$this->logger->warning('[Classification] detected entities cannot be read', ['fileId' => $fileId, 'exception' => $e->getMessage()]);
-			return null;
-		}
+		$rows = $this->readRows(mapper: $mapper, fileId: $fileId);
 
 		// No rows is "detection has not run yet" as far as a correspondent goes.
-		if ($rows === []) {
+		if ($rows === null || $rows === []) {
 			return null;
 		}
 
 		return $rows;
 
 	}//end entitiesFor()
+
+	/**
+	 * Read a file's entity rows, logging and answering null when the read fails.
+	 *
+	 * @param object $mapper The entity relation mapper.
+	 * @param int    $fileId The Nextcloud file id.
+	 *
+	 * @return array<int, array<string, mixed>>|null The rows, or null when unreadable.
+	 */
+	private function readRows(object $mapper, int $fileId): ?array {
+		try {
+			return $mapper->findEntitiesForFile($fileId);
+		} catch (Throwable $e) {
+			$this->logger->warning('[Classification] detected entities cannot be read', ['fileId' => $fileId, 'exception' => $e->getMessage()]);
+			return null;
+		}
+	}//end readRows()
 
 	/**
 	 * The dossiers a suggestion may point at (uuid and name).

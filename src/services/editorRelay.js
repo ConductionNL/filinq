@@ -104,6 +104,42 @@ export function isFilinqTool(toolId, name) {
 }
 
 /**
+ * The `editDocument` delivery meant for the open editor, or null for any other tool event.
+ *
+ * @param {object} detail The tool-result event detail.
+ * @return {object|null} The delivery.
+ * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ */
+export function editorDeliveryOf(detail) {
+	if (
+		isFilinqTool(detail?.toolId, 'editDocument') === false
+		|| detail?.isError === true
+	) {
+		return null
+	}
+	const delivery = resultOf(detail.result)
+	if (delivery?.delivery !== 'editor') {
+		return null
+	}
+
+	return delivery
+}
+
+/**
+ * The file id, name and suite of a delivery, as the user-facing outcomes name them.
+ *
+ * @param {object} delivery The editor delivery.
+ * @return {{fileId: (number|string|null), name: string, suite: string}}
+ */
+function deliveryLabels(delivery) {
+	return {
+		fileId: delivery.fileId ?? null,
+		name: String(delivery.name ?? ''),
+		suite: String(delivery.suite ?? ''),
+	}
+}
+
+/**
  * The tool's answer as an object, whatever envelope the agent host kept it in.
  *
  * Accepts the object itself, its JSON text, an MCP result (`structuredContent`
@@ -470,22 +506,14 @@ export function createEditorRelay({
 		 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 		 */
 		async onToolResult(detail) {
-			if (
-				isFilinqTool(detail?.toolId, 'editDocument') === false
-				|| detail?.isError === true
-			) {
-				return null
-			}
-			const delivery = resultOf(detail.result)
-			if (delivery?.delivery !== 'editor') {
+			const delivery = editorDeliveryOf(detail)
+			if (delivery === null) {
 				return null
 			}
 
 			// Every outcome below is worded for the user: filinq's catalogue first.
 			await translations()
-			const fileId = delivery.fileId ?? null
-			const name = String(delivery.name ?? '')
-			const suite = String(delivery.suite ?? '')
+			const { fileId, name, suite } = deliveryLabels(delivery)
 			const handle = findEditorHandle(delivery.adapter, root)
 			if (handle === null) {
 				const message = t(

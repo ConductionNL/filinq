@@ -471,4 +471,23 @@ class MailArchiveWorkspaceNoDirWrapper {
 	public function mkdir(string $path, int $mode, int $options): bool {
 		return false;
 	}
+
+	/**
+	 * A work directory that cannot take the copy is a refusal, and the archive stream is closed.
+	 *
+	 * @return void
+	 */
+	public function testACopyThatCannotBeOpenedIsARefusal(): void {
+		$workspace = new MailArchiveWorkspace(rootFolder: $this->root, splitter: $this->splitter, tempRoot: $this->dir . '/missing');
+		$remote = $this->archive(name: 'remote.mbox', content: 'From remote');
+
+		set_error_handler(static fn (): bool => true);
+		try {
+			$this->expectException(MailArchiveRefused::class);
+			$workspace->localPath(archive: $remote);
+		} finally {
+			restore_error_handler();
+		}
+
+	}//end testACopyThatCannotBeOpenedIsARefusal()
 }//end class

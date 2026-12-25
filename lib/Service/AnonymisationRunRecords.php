@@ -89,13 +89,7 @@ class AnonymisationRunRecords {
 			return $resultInfo;
 		}
 
-		// Per entity TYPE, never a value: what a processing certificate may state.
-		$resultInfo['entityTypeCounts'] = $this->entityTypeCounts(redactedValues: (array) ($context['redactedValues'] ?? []));
-		// The rendition the review ran on, so the link says what was reviewed (REQ-DDARW-012).
-		$rendition = $this->renditionOf(fileId: (int) $context['fileId']);
-		if ($rendition !== null) {
-			$resultInfo['reviewRendition'] = $rendition;
-		}
+		$resultInfo = $this->withReviewFacts(resultInfo: $resultInfo, context: $context);
 
 		$resultInfo = $this->persistence->recordAnonymizationLink(
 			fileId: $context['fileId'],
@@ -110,19 +104,49 @@ class AnonymisationRunRecords {
 
 		// After the link, because the key names it. A reversible run keeps
 		// the key; an irreversible one removes the key an earlier run left.
-		return $this->keys->record(
-			resultInfo: $resultInfo,
-			run: [
-				'fileId' => $context['fileId'],
-				'entities' => ($context['redactedValues'] ?? []),
-				'placeholderMap' => ($context['placeholderMap'] ?? []),
-				'reversible' => ($context['reversible'] ?? false),
-				'scope' => ($context['scope'] ?? 'document'),
-				'userId' => ($context['userId'] ?? ''),
-			]
-		);
+		return $this->keys->record(resultInfo: $resultInfo, run: self::keyRun(context: $context));
 
 	}//end record()
+
+	/**
+	 * The result with what the review facts say: entity counts per type and the rendition reviewed.
+	 *
+	 * @param array<string, mixed> $resultInfo The result so far.
+	 * @param array<string, mixed> $context    The run context (redactedValues, fileId).
+	 *
+	 * @return array<string, mixed> The result.
+	 */
+	private function withReviewFacts(array $resultInfo, array $context): array {
+		// Per entity TYPE, never a value: what a processing certificate may state.
+		$resultInfo['entityTypeCounts'] = $this->entityTypeCounts(redactedValues: (array) ($context['redactedValues'] ?? []));
+		// The rendition the review ran on, so the link says what was reviewed (REQ-DDARW-012).
+		$rendition = $this->renditionOf(fileId: (int) $context['fileId']);
+		if ($rendition !== null) {
+			$resultInfo['reviewRendition'] = $rendition;
+		}
+
+		return $resultInfo;
+
+	}//end withReviewFacts()
+
+	/**
+	 * The key run of an anonymisation, from its context.
+	 *
+	 * @param array<string, mixed> $context The run context.
+	 *
+	 * @return array<string, mixed> fileId, entities, placeholderMap, reversible, scope, userId.
+	 */
+	private static function keyRun(array $context): array {
+		return [
+			'fileId' => $context['fileId'],
+			'entities' => ($context['redactedValues'] ?? []),
+			'placeholderMap' => ($context['placeholderMap'] ?? []),
+			'reversible' => ($context['reversible'] ?? false),
+			'scope' => ($context['scope'] ?? 'document'),
+			'userId' => ($context['userId'] ?? ''),
+		];
+
+	}//end keyRun()
 
 	/**
 	 * The result with the structure-preservation assessment of the written output, when there is a report to assess.

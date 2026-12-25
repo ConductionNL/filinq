@@ -225,5 +225,37 @@
             ]
         ],
         "audits": []
+    },
+    "the match throws, fail closed": {
+        "refused": [
+            [],
+            [],
+            "PolicyMatchService::matchProhibitionHint threw: policy offline"
+        ],
+        "logs": [
+            [
+                "warning",
+                "ProhibitionGate: matchProhibitionHint threw \u2014 failing closed",
+                {
+                    "entityId": 42,
+                    "entityType": "PERSON",
+                    "exception": "policy offline"
+                }
+            ]
+        ],
+        "audits": []
+    },
+    "the match throws, fail open": {
+        "passed": true,
+        "logs": [
+            [
+                "debug",
+                "ProhibitionGate: matchProhibitionHint threw; skipping entity (legacy fail-open)",
+                {
+                    "exception": "policy offline"
+                }
+            ]
+        ],
+        "audits": []
     }
 }

@@ -115,6 +115,31 @@ class PresentationCodec {
 	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#2-presentation
 	 */
 	public function applyShapeEdits(string $packageBytes, string $extension, array $edits): array {
+		$this->assertEditCount(edits: $edits);
+
+		$codec = $this->requireCodec(extension: $extension);
+		$bytes = $packageBytes;
+		$applied = [];
+
+		foreach ($edits as $position => $edit) {
+			$result = $this->applyShapeEdit(codec: $codec, call: ['packageBytes' => $bytes, 'edit' => $edit, 'number' => ((int)$position + 1)]);
+			$bytes = $result['bytes'];
+			$applied[] = $result['label'];
+		}
+
+		return ['bytes' => $bytes, 'applied' => $applied];
+	}//end applyShapeEdits()
+
+	/**
+	 * Refuse an empty call and a call over the per-call limit.
+	 *
+	 * @param array $edits The shape edits.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When there are none or too many.
+	 */
+	private function assertEditCount(array $edits): void {
 		if ($edits === []) {
 			throw new RuntimeException('At least one shape edit is required.');
 		}
@@ -129,26 +154,32 @@ class PresentationCodec {
 				)
 			);
 		}
+	}//end assertEditCount()
 
-		$codec = $this->requireCodec(extension: $extension);
-		$bytes = $packageBytes;
-		$applied = [];
+	/**
+	 * Write one addressed shape.
+	 *
+	 * @param PresentationFamilyCodec                                           $codec The format's codec.
+	 * @param array{packageBytes: string, edit: array<string, mixed>, number: int} $call  The package bytes so far, the edit and its place in the call
+	 *                                                                                    (from 1).
+	 *
+	 * @return array{bytes: string, label: string} The new bytes and the applied label.
+	 *
+	 * @throws RuntimeException When the edit is refused.
+	 */
+	private function applyShapeEdit(PresentationFamilyCodec $codec, array $call): array {
+		$edit    = $call['edit'];
+		$address = $this->shapeAddress(edit: $edit, number: $call['number']);
+		$bytes = $codec->writeShape(
+			packageBytes: $call['packageBytes'],
+			slide: $address['slide'],
+			shape: $address['shape'],
+			region: $address['region'],
+			text: (string)($edit['text'] ?? '')
+		);
 
-		foreach ($edits as $position => $edit) {
-			$address = $this->shapeAddress(edit: $edit, number: ((int)$position + 1));
-			$bytes = $codec->writeShape(
-				packageBytes: $bytes,
-				slide: $address['slide'],
-				shape: $address['shape'],
-				region: $address['region'],
-				text: (string)($edit['text'] ?? '')
-			);
-
-			$applied[] = $address['slide'] . '/' . $address['region'] . '!' . $address['shape'];
-		}
-
-		return ['bytes' => $bytes, 'applied' => $applied];
-	}//end applyShapeEdits()
+		return ['bytes' => $bytes, 'label' => $address['slide'] . '/' . $address['region'] . '!' . $address['shape']];
+	}//end applyShapeEdit()
 
 	/**
 	 * The slide, shape and region an edit addresses.
@@ -171,8 +202,24 @@ class PresentationCodec {
 			);
 		}
 
-		// An unknown region is refused rather than quietly treated as the
-		// slide: "notez" must not silently publish talking points on screen.
+		$this->assertKnownRegion(region: $region, number: $number);
+
+		return ['slide' => $slide, 'shape' => $shape, 'region' => $region];
+
+	}//end shapeAddress()
+
+	/**
+	 * Refuse an unknown region rather than quietly treating it as the slide:
+	 * "notez" must not silently publish talking points on screen.
+	 *
+	 * @param string $region The lower-cased region.
+	 * @param int    $number The edit's place in the call, from 1.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the region is not one of the supported regions.
+	 */
+	private function assertKnownRegion(string $region, int $number): void {
 		if (in_array($region, self::REGIONS, true) === false) {
 			throw new RuntimeException(
 				sprintf(
@@ -183,10 +230,7 @@ class PresentationCodec {
 				)
 			);
 		}
-
-		return ['slide' => $slide, 'shape' => $shape, 'region' => $region];
-
-	}//end shapeAddress()
+	}//end assertKnownRegion()
 
 	/**
 	 * The codec for an extension, or null.

@@ -126,6 +126,46 @@ class LegalBasisCatalog {
 	}//end resolve()
 
 	/**
+	 * Ask the backend handler for its entity types, cleaned.
+	 *
+	 * @param object $handler The OpenRegister passthrough.
+	 *
+	 * @return array<int, string>|null The unique, non-empty type names, or null when the call fails or gives none.
+	 */
+	private function listedTypes(object $handler): ?array {
+		try {
+			$types = $handler->listOpenAnonymiserEntityTypes();
+		} catch (Throwable $e) {
+			$this->logger->warning('LegalBasisCatalog: backend entity types unavailable', ['error' => $e->getMessage()]);
+			return null;
+		}
+
+		return $this->cleanedTypes(types: $types);
+
+	}//end listedTypes()
+
+	/**
+	 * The unique, non-empty type names of a backend answer.
+	 *
+	 * @param mixed $types What the backend returned.
+	 *
+	 * @return array<int, string>|null The cleaned names, or null when the answer is not a list or holds none.
+	 */
+	private function cleanedTypes(mixed $types): ?array {
+		if (is_array($types) === false) {
+			return null;
+		}
+
+		$types = array_values(array_unique(array_filter($types, static fn (mixed $type): bool => is_string($type) && $type !== '')));
+		if ($types === []) {
+			return null;
+		}
+
+		return $types;
+
+	}//end cleanedTypes()
+
+	/**
 	 * The entity types the anonymisation backend reports, through OpenRegister.
 	 *
 	 * Asks OpenRegister's passthrough (`listOpenAnonymiserEntityTypes()`, in
@@ -149,19 +189,8 @@ class LegalBasisCatalog {
 			return null;
 		}
 
-		try {
-			$types = $handler->listOpenAnonymiserEntityTypes();
-		} catch (Throwable $e) {
-			$this->logger->warning('LegalBasisCatalog: backend entity types unavailable', ['error' => $e->getMessage()]);
-			return null;
-		}
-
-		if (is_array($types) === false) {
-			return null;
-		}
-
-		$types = array_values(array_unique(array_filter($types, static fn (mixed $type): bool => is_string($type) && $type !== '')));
-		if ($types === []) {
+		$types = $this->listedTypes(handler: $handler);
+		if ($types === null) {
 			return null;
 		}
 

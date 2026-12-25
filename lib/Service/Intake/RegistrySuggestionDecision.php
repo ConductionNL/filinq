@@ -105,37 +105,10 @@ class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface 
 	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 	 */
 	public function decide(string $uuid, int $index, string $decision, array $fields = []): array {
-		if (in_array($decision, self::DECISIONS, true) === false) {
-			throw new IntakeRefusedException(message: 'A registry suggestion is accepted or dismissed.', status: 400);
-		}
+		[$userId, $document] = $this->authorise(uuid: $uuid, decision: $decision);
 
-		$userId = (string)($this->userSession->getUser()?->getUID() ?? '');
-		if ($userId === '') {
-			throw new IntakeRefusedException(message: 'Only a signed-in person decides on a registry suggestion.', status: 401);
-		}
-
-		$document = $this->repository->findByUuid(uuid: $uuid);
-		if ($document === null) {
-			throw new IntakeRefusedException(message: 'This document is not in the intake inbox.', status: 404);
-		}
-
-		if ($this->gate->mayWrite(register: IntakeRepository::REGISTER, schema: IntakeRepository::SCHEMA) === false) {
-			throw new IntakeRefusedException(
-				message: 'You may not write ' . IntakeRepository::SCHEMA . ' in ' . IntakeRepository::REGISTER . '.',
-				status: 403
-			);
-		}
-
-		$suggestions = $document['registrySuggestion'] ?? [];
-		if (is_array($suggestions) === false || is_array($suggestions[$index] ?? null) === false) {
-			throw new IntakeRefusedException(message: 'This document has no such registry suggestion.', status: 404);
-		}
-
-		$suggestion = $suggestions[$index];
-		if (($suggestion['written'] ?? false) === true || ($suggestion['dismissed'] ?? false) === true) {
-			throw new IntakeRefusedException(message: 'This registry suggestion was already decided.', status: 409);
-		}
-
+		$suggestions = (array) $document['registrySuggestion'];
+		$suggestion  = self::undecided(document: $document, index: $index);
 		$suggestion['decidedBy'] = $userId;
 		$suggestion['decidedAt'] = $this->clock->getDateTime()->format(DATE_ATOM);
 		if ($decision === 'dismissed') {
@@ -154,6 +127,95 @@ class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface 
 	}//end decide()
 
 	/**
+	 * Check the decision, the caller and the write right, and load the document.
+	 *
+	 * @param string $uuid     The intake document uuid.
+	 * @param string $decision accepted or dismissed.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>} The deciding user id and the document.
+	 *
+	 * @throws IntakeRefusedException When the decision, caller, document or write right is wrong.
+	 */
+	private function authorise(string $uuid, string $decision): array {
+		$userId = $this->decider(decision: $decision);
+
+		$document = $this->repository->findByUuid(uuid: $uuid);
+		if ($document === null) {
+			throw new IntakeRefusedException(message: 'This document is not in the intake inbox.', status: 404);
+		}
+
+		$this->assertMayWrite();
+
+		return [$userId, $document];
+
+	}//end authorise()
+
+	/**
+	 * Check the decision and return the signed-in user who makes it.
+	 *
+	 * @param string $decision accepted or dismissed.
+	 *
+	 * @return string The deciding user id.
+	 *
+	 * @throws IntakeRefusedException 400 for another decision, 401 when nobody is signed in.
+	 */
+	private function decider(string $decision): string {
+		if (in_array($decision, self::DECISIONS, true) === false) {
+			throw new IntakeRefusedException(message: 'A registry suggestion is accepted or dismissed.', status: 400);
+		}
+
+		$userId = (string)($this->userSession->getUser()?->getUID() ?? '');
+		if ($userId === '') {
+			throw new IntakeRefusedException(message: 'Only a signed-in person decides on a registry suggestion.', status: 401);
+		}
+
+		return $userId;
+
+	}//end decider()
+
+	/**
+	 * Refuse a caller who may not write intake documents.
+	 *
+	 * @return void
+	 *
+	 * @throws IntakeRefusedException 403 without the write right.
+	 */
+	private function assertMayWrite(): void {
+		if ($this->gate->mayWrite(register: IntakeRepository::REGISTER, schema: IntakeRepository::SCHEMA) === false) {
+			throw new IntakeRefusedException(
+				message: 'You may not write ' . IntakeRepository::SCHEMA . ' in ' . IntakeRepository::REGISTER . '.',
+				status: 403
+			);
+		}
+
+	}//end assertMayWrite()
+
+	/**
+	 * The document's registry suggestion at $index, while nobody has decided it.
+	 *
+	 * @param array<string, mixed> $document The intake document.
+	 * @param int                  $index    The suggestion's position.
+	 *
+	 * @return array<string, mixed> The suggestion.
+	 *
+	 * @throws IntakeRefusedException 404 for no such suggestion, 409 when it was already decided.
+	 */
+	private static function undecided(array $document, int $index): array {
+		$suggestions = $document['registrySuggestion'] ?? [];
+		if (is_array($suggestions) === false || is_array($suggestions[$index] ?? null) === false) {
+			throw new IntakeRefusedException(message: 'This document has no such registry suggestion.', status: 404);
+		}
+
+		$suggestion = $suggestions[$index];
+		if (($suggestion['written'] ?? false) === true || ($suggestion['dismissed'] ?? false) === true) {
+			throw new IntakeRefusedException(message: 'This registry suggestion was already decided.', status: 409);
+		}
+
+		return $suggestion;
+
+	}//end undecided()
+
+	/**
 	 * Write the accepted fields as the document's party and mark the suggestion written.
 	 *
 	 * @param array<string, mixed> $document   The intake document.
@@ -169,12 +231,7 @@ class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface 
 			$offered = $suggestion['fields'];
 		}
 
-		$accepted = $offered;
-		foreach (self::CORRECTABLE as $key) {
-			if (is_string($fields[$key] ?? null) === true && trim($fields[$key]) !== '') {
-				$accepted[$key] = trim($fields[$key]);
-			}
-		}
+		$accepted = $this->corrected(offered: $offered, fields: $fields);
 
 		$decision = 'accepted';
 		if ($accepted !== $offered) {
@@ -195,4 +252,24 @@ class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface 
 		return $suggestion;
 
 	}//end accept()
+
+	/**
+	 * Overlay the registrar's non-empty corrections on the offered fields.
+	 *
+	 * @param array<string, mixed> $offered The suggested fields.
+	 * @param array<string, mixed> $fields  The registrar's corrections.
+	 *
+	 * @return array<string, mixed> The accepted fields.
+	 */
+	private function corrected(array $offered, array $fields): array {
+		$accepted = $offered;
+		foreach (self::CORRECTABLE as $key) {
+			if (is_string($fields[$key] ?? null) === true && trim($fields[$key]) !== '') {
+				$accepted[$key] = trim($fields[$key]);
+			}
+		}
+
+		return $accepted;
+
+	}//end corrected()
 }//end class

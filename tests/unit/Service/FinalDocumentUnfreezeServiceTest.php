@@ -253,6 +253,24 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 	}//end testADocumentThatIsNotFinalHasNothingToUnfreeze()
 
 	/**
+	 * A stored record that is a draft, not final, has nothing to unfreeze either.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 */
+	public function testAStoredDraftHasNothingToUnfreeze(): void {
+		$draft = [...$this->finalRecord(), 'status' => 'draft'];
+		$service = $this->service(holdsRight: true, rows: [$draft]);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessageMatches('/not final/');
+
+		$service->unfreeze(fileId: 4711, reason: 'nothing to do');
+
+	}//end testAStoredDraftHasNothingToUnfreeze()
+
+	/**
 	 * The mark cannot be cleared once it is there.
 	 *
 	 * @return void

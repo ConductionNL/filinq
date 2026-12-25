@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * Appending no bytes is refused before anything is read.
+ * Appending no bytes is refused before anything is read; every page of a PDF is appended.
  *
  * @covers \OCA\Filinq\Service\PdfDocumentFactory
  * @uses   \OCA\Filinq\Service\MergedPdfDocument
@@ -45,4 +45,26 @@ class PdfDocumentFactoryCoverageTest extends TestCase {
 			self::assertSame('There are no bytes to append.', $e->getMessage());
 		}
 	}//end testEmptyBytesAreRefused()
+
+	/**
+	 * Every page of the appended PDF lands in the document, each at its own orientation.
+	 *
+	 * @return void
+	 */
+	public function testEveryPageIsAppendedAtItsOwnOrientation(): void {
+		$factory = new PdfDocumentFactory();
+		$source  = $factory->create();
+		$source->AddPage('P', 'A4');
+		$source->AddPage('P', 'A4');
+		$source->AddPage('L', 'A4');
+		$pdf = $source->Output('S');
+
+		$document = $factory->create();
+		$appended = $factory->appendPages(document: $document, pdf: $pdf);
+
+		self::assertSame(3, $appended);
+		self::assertSame(3, $document->PageNo());
+		// The last page was landscape in the source and stays landscape.
+		self::assertGreaterThan($document->GetPageHeight(), $document->GetPageWidth());
+	}//end testEveryPageIsAppendedAtItsOwnOrientation()
 }//end class

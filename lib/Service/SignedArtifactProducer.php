@@ -150,11 +150,7 @@ class SignedArtifactProducer {
 
 		$file = $this->resolveDocumentFile(fileId: $fileId, request: $request);
 
-		try {
-			$originalContent = $file->getContent();
-		} catch (\Throwable $e) {
-			throw new RuntimeException('Cannot read the document to sign: ' . $e->getMessage());
-		}
+		$originalContent = $this->contentToSign(file: $file);
 
 		// Provider/level honesty (REQ-DDSTR-002 point 2): resolve the request's
 		// named provider strictly. An unknown provider name MUST fail the
@@ -177,17 +173,50 @@ class SignedArtifactProducer {
 
 		// Writing new content to the existing file creates a new Nextcloud file
 		// version of the prior (unsigned) content automatically (files_versions).
-		try {
-			$file->putContent($signedBytes);
-		} catch (\Throwable $e) {
-			throw new RuntimeException('Cannot store the signed artifact as a new file version: ' . $e->getMessage());
-		}
+		$this->storeSigned(file: $file, signedBytes: $signedBytes);
 
 		// The signed-artifact reference is the file id plus a content-derived
 		// version tag identifying this specific signed version — never the bare
 		// original file id.
 		return $fileId . ':signed:' . substr(hash('sha256', $signedBytes), 0, 16);
 	}//end produce()
+
+	/**
+	 * The bytes of the document that is about to be signed.
+	 *
+	 * @param \OCP\Files\File $file The document file.
+	 *
+	 * @return string The content.
+	 *
+	 * @throws RuntimeException When the file cannot be read.
+	 */
+	private function contentToSign($file): string {
+		try {
+			return $file->getContent();
+		} catch (\Throwable $e) {
+			throw new RuntimeException('Cannot read the document to sign: ' . $e->getMessage());
+		}
+
+	}//end contentToSign()
+
+	/**
+	 * Write the signed bytes over the document; Nextcloud keeps the unsigned content as a file version.
+	 *
+	 * @param \OCP\Files\File $file        The document file.
+	 * @param string           $signedBytes The signed artifact.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the file cannot be written.
+	 */
+	private function storeSigned($file, string $signedBytes): void {
+		try {
+			$file->putContent($signedBytes);
+		} catch (\Throwable $e) {
+			throw new RuntimeException('Cannot store the signed artifact as a new file version: ' . $e->getMessage());
+		}
+
+	}//end storeSigned()
 
 	/**
 	 * Refuse a signature whose completion could never produce the artifact,

@@ -85,6 +85,30 @@ class FolderFileEnumeratorRenditionTest extends TestCase {
 
 
 	/**
+	 * A folder in the listing is neither a source nor a PDF: one named like the
+	 * rendition does not hide the real rendition from the check.
+	 *
+	 * @return void
+	 */
+	public function testAFolderNamedLikeTheRenditionIsNotTakenForIt(): void {
+		$sub = $this->folder(files: []);
+		$sub->method('getName')->willReturn('brief.pdf');
+		$sub->method('getId')->willReturn(60);
+		$folder = $this->folder(
+			files: [
+				$this->file(id: 10, name: 'brief.txt'),
+				$this->file(id: 11, name: 'brief.pdf'),
+				$sub,
+			]
+		);
+		$enumerator = $this->enumerator(renditions: [10 => ['fileId' => 11]]);
+
+		$this->assertSame(expected: [10], actual: $this->ids(files: $enumerator->enumerate(folder: $folder)));
+
+	}//end testAFolderNamedLikeTheRenditionIsNotTakenForIt()
+
+
+	/**
 	 * Without the repository the listing is unchanged.
 	 *
 	 * @return void

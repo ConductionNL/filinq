@@ -239,6 +239,18 @@ class IntakeRepositoryTest extends TestCase {
 	}//end testSaveKeepsTheUuidOutOfThePayload()
 
 	/**
+	 * A uuid the store answers with is kept, even when another was asked for.
+	 *
+	 * @return void
+	 */
+	public function testTheUuidTheStoreAnswersWithWins(): void {
+		$this->objectService->method('saveObject')->willReturn(['title' => 'Brief', 'uuid' => 'stored-1']);
+
+		$this->assertSame('stored-1', $this->repository->save(['title' => 'Brief'], 'asked-1')['uuid']);
+
+	}//end testTheUuidTheStoreAnswersWithWins()
+
+	/**
 	 * A document as read carries the computed daysLeft; the save leaves it
 	 * out, as OpenRegister refuses a write of a read-only field.
 	 *
@@ -300,4 +312,31 @@ class IntakeRepositoryTest extends TestCase {
 		$this->repository->save(['title' => 'Brief']);
 
 	}//end testAFailedWriteIsRaised()
+
+	/**
+	 * A failed write is logged with the uuid asked for and the cause, and the cause stays attached.
+	 *
+	 * @return void
+	 */
+	public function testAFailedWriteIsLoggedWithItsUuidAndKeepsItsCause(): void {
+		$cause = new Exception('refused');
+		$this->objectService->method('saveObject')->willThrowException($cause);
+		$logged = [];
+		$this->logger->method('error')->willReturnCallback(
+			function (string|\Stringable $message, array $context = []) use (&$logged): void {
+				$logged = $context;
+			}
+		);
+
+		try {
+			$this->repository->save(['title' => 'Brief'], 'doc-9');
+			$this->fail('The failed write was not raised.');
+		} catch (RuntimeException $e) {
+			$this->assertSame($cause, $e->getPrevious());
+		}
+
+		$this->assertSame('doc-9', $logged['uuid']);
+		$this->assertSame('refused', $logged['error']);
+
+	}//end testAFailedWriteIsLoggedWithItsUuidAndKeepsItsCause()
 }//end class

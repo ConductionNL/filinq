@@ -55,6 +55,23 @@ trait ReadsStoredObjectRows {
 	}//end storedFields()
 
 	/**
+	 * The fields of a row just saved, with the uuid it was saved under when the row carries none.
+	 *
+	 * @param mixed       $row  The row OpenRegister returned.
+	 * @param string|null $uuid The uuid the save targeted, or null for a create.
+	 *
+	 * @return array<string, mixed> The fields with `uuid`.
+	 */
+	private function savedFields(mixed $row, ?string $uuid): array {
+		$fields = $this->storedFields(row: $row);
+		if (($fields['uuid'] ?? '') === '' && $uuid !== null) {
+			$fields['uuid'] = $uuid;
+		}
+
+		return $fields;
+	}//end savedFields()
+
+	/**
 	 * The row's fields as stored, `@self` included, with `uuid` always set.
 	 *
 	 * @param mixed $row An array, a JsonSerializable or anything else.

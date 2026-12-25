@@ -95,20 +95,33 @@ class SubjectErasureRecordStanding {
 			return $clear;
 		}
 
-		$retention = (array) ($entity->getRetention() ?? []);
-		$hold = ($retention['legalHold'] ?? []);
+		return $this->standingOf(retention: (array) ($entity->getRetention() ?? []), uuid: $uuid);
+
+	}//end forFile()
+
+	/**
+	 * What a record's retention says about a hold and a permanent appraisal.
+	 *
+	 * @param array<string, mixed> $retention The record's retention.
+	 * @param string               $uuid      The record's uuid.
+	 *
+	 * @return array{legal_hold: string|false, retention: string|false}
+	 */
+	private function standingOf(array $retention, string $uuid): array {
+		$standing = ['legal_hold' => false, 'retention' => false];
+		$hold     = ($retention['legalHold'] ?? []);
 		if (is_array($hold) === true && ($hold['active'] ?? false) === true) {
-			$clear['legal_hold'] = trim('record ' . $uuid . ' ' . (string) ($hold['reason'] ?? ''));
+			$standing['legal_hold'] = trim('record ' . $uuid . ' ' . (string) ($hold['reason'] ?? ''));
 		}
 
 		$appraisal = strtolower(trim((string) ($retention['archiefnominatie'] ?? ($retention['waardering'] ?? ''))));
 		if (in_array($appraisal, self::PERMANENT, true) === true) {
-			$clear['retention'] = 'record ' . $uuid . ' is appraised ' . $appraisal;
+			$standing['retention'] = 'record ' . $uuid . ' is appraised ' . $appraisal;
 		}
 
-		return $clear;
+		return $standing;
 
-	}//end forFile()
+	}//end standingOf()
 
 	/**
 	 * The uuid of the object folder the file sits in, '' when it sits elsewhere.

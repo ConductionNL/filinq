@@ -136,14 +136,7 @@ class RedactionVerdictRecorder {
 	 */
 	public function normalise(mixed $verification): array {
 		if (is_array($verification) === false) {
-			return [
-				'verdict' => self::UNVERIFIABLE,
-				'outputMode' => '',
-				'routesChecked' => [],
-				'findings' => [],
-				'mayBePublished' => false,
-				'why' => 'OpenRegister returned no verification for this copy, so nobody checked it',
-			];
+			return self::noVerification();
 		}
 
 		$verdict = self::verdictOf(word: ($verification['verdict'] ?? null));
@@ -158,6 +151,23 @@ class RedactionVerdictRecorder {
 		];
 
 	}//end normalise()
+
+	/**
+	 * The verdict stored when OpenRegister returned no verification at all.
+	 *
+	 * @return array<string, mixed> An `unverifiable` verdict that may not be published.
+	 */
+	private static function noVerification(): array {
+		return [
+			'verdict' => self::UNVERIFIABLE,
+			'outputMode' => '',
+			'routesChecked' => [],
+			'findings' => [],
+			'mayBePublished' => false,
+			'why' => 'OpenRegister returned no verification for this copy, so nobody checked it',
+		];
+	}//end noVerification()
+
 	/**
 	 * The engine's verdict word, or `unverifiable` for one nobody declared.
 	 *

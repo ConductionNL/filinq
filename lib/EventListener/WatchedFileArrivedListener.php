@@ -134,18 +134,7 @@ class WatchedFileArrivedListener implements IEventListener {
 				return $this->uuidOf(batch: $existing);
 			}
 
-			$profile = $this->profiles->forPath(path: $event->getPath());
-			if ($profile === null) {
-				$this->logger->info(
-					message: '[WatchedFileArrivedListener] no scan profile watches the folder of the handed-over file',
-					context: ['fileId' => $event->getFileId(), 'path' => $event->getPath()]
-				);
-				return null;
-			}
-
-			// A batch that is stored but fails to cut comes back `failed`
-			// with its uuid; it owns the file, so it is accepted as well.
-			return $this->uuidOf(batch: $this->batches->take(file: $file, profile: $profile));
+			return $this->takeIn(file: $file, event: $event);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[WatchedFileArrivedListener] the handed-over file could not be taken in',
@@ -155,6 +144,30 @@ class WatchedFileArrivedListener implements IEventListener {
 		}//end try
 
 	}//end batchOf()
+
+	/**
+	 * Take a not-yet-stored file in under the scan profile that watches its folder.
+	 *
+	 * @param File                    $file  The PDF node.
+	 * @param WatchedFileArrivedEvent $event The hand-over.
+	 *
+	 * @return string|null The batch uuid, or null when no profile watches the folder.
+	 */
+	private function takeIn(File $file, WatchedFileArrivedEvent $event): ?string {
+		$profile = $this->profiles->forPath(path: $event->getPath());
+		if ($profile === null) {
+			$this->logger->info(
+				message: '[WatchedFileArrivedListener] no scan profile watches the folder of the handed-over file',
+				context: ['fileId' => $event->getFileId(), 'path' => $event->getPath()]
+			);
+			return null;
+		}
+
+		// A batch that is stored but fails to cut comes back `failed`
+		// with its uuid; it owns the file, so it is accepted as well.
+		return $this->uuidOf(batch: $this->batches->take(file: $file, profile: $profile));
+
+	}//end takeIn()
 
 	/**
 	 * The handed-over node, when it is a PDF file in its owner's folder.

@@ -301,32 +301,9 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 		}
 
 		$record = $this->evaluate(record: $record, actor: $actor);
-		$missing = array_values(
-			array_filter(['officieleTitel', 'wooCategory', 'publicatiedatum'], static fn (string $f): bool => (string) ($record[$f] ?? '') === '')
-		);
-		if ($record['status'] !== 'ready' || $missing !== []) {
-			$reasons = (array) $record['readinessReasons'];
-			if ($missing !== []) {
-				$reasons[] = 'Missing Woo metadata: ' . implode(', ', $missing);
-			}
+		self::assertReady(record: $record);
 
-			throw new PublicationNotReadyException(reasons: $reasons);
-		}
-
-		// The publication carries OpenCatalogi's own category code, which its
-		// category sitemaps match on; a record from before the codes holds the
-		// TOOI basename and is translated here (REQ-DDWPP-010).
-		$category = $this->platform->toPlatformCode(value: (string) $record['wooCategory']);
-		if ($category === null) {
-			throw new PublicationNotReadyException(reasons: ['Unknown Woo category']);
-		}
-
-		// The document type has its own field on the publication; an
-		// OpenCatalogi without it cannot take the record, and the type is
-		// never written into the summary instead (REQ-DDWPP-005).
-		if ($this->platform->publicationDeclares(field: 'documentsoort') === false) {
-			throw new RuntimeException(self::NEEDS_DOCUMENT_TYPE_FIELD, 409);
-		}
+		$category = $this->platformCategory(record: $record);
 
 		$copy = $this->platform->readCopy(fileId: (string) $record['redactedFileRef'], actor: $actor);
 		$publication = $this->store->savePlatformPublication(
@@ -345,6 +322,67 @@ class PublicationPipelineService implements PublicationPipelineServiceInterface 
 		return $this->sync(record: $record);
 
 	}//end handoff()
+
+	/**
+	 * The OpenCatalogi category code the record's publication carries, once
+	 * the platform can take the record at all.
+	 *
+	 * The code is the platform's own, which its category sitemaps match on; a
+	 * record from before the codes holds the TOOI basename and is translated
+	 * here (REQ-DDWPP-010). The document type has its own field on the
+	 * publication; an OpenCatalogi without it cannot take the record, and the
+	 * type is never written into the summary instead (REQ-DDWPP-005).
+	 *
+	 * @param array<string, mixed> $record The evaluated record.
+	 *
+	 * @return string The platform's category code.
+	 *
+	 * @throws PublicationNotReadyException When the Woo category is unknown.
+	 * @throws RuntimeException             When the platform lacks the document type field.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-diwoo-documentsoort-to-opencatalogi/tasks.md#task-2
+	 */
+	private function platformCategory(array $record): string {
+		$category = $this->platform->toPlatformCode(value: (string) $record['wooCategory']);
+		if ($category === null) {
+			throw new PublicationNotReadyException(reasons: ['Unknown Woo category']);
+		}
+
+		if ($this->platform->publicationDeclares(field: 'documentsoort') === false) {
+			throw new RuntimeException(self::NEEDS_DOCUMENT_TYPE_FIELD, 409);
+		}
+
+		return $category;
+
+	}//end platformCategory()
+
+	/**
+	 * Refuse a record that is not ready or lacks its Woo metadata.
+	 *
+	 * @param array<string, mixed> $record The evaluated record.
+	 *
+	 * @return void
+	 *
+	 * @throws PublicationNotReadyException With the readiness reasons and any missing metadata.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-woo-publicatie-pipeline/tasks.md#task-2.3
+	 */
+	private static function assertReady(array $record): void {
+		$missing = array_values(
+			array_filter(['officieleTitel', 'wooCategory', 'publicatiedatum'], static fn (string $f): bool => (string) ($record[$f] ?? '') === '')
+		);
+		if ($record['status'] === 'ready' && $missing === []) {
+			return;
+		}
+
+		$reasons = (array) $record['readinessReasons'];
+		if ($missing !== []) {
+			$reasons[] = 'Missing Woo metadata: ' . implode(', ', $missing);
+		}
+
+		throw new PublicationNotReadyException(reasons: $reasons);
+
+	}//end assertReady()
 
 	/**
 	 * Hand on the destruction date the retention surface finds for the document.

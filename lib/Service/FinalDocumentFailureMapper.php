@@ -83,31 +83,65 @@ class FinalDocumentFailureMapper implements FinalDocumentFailureMapperInterface 
 	 */
 	public function shape(Throwable $exception, string $fallback): array {
 		if ($exception instanceof DocumentFinalException) {
-			return [
-				'status' => Http::STATUS_CONFLICT,
-				'body' => [
-					'error' => $exception->getMessage(),
-					'reason' => 'document-final',
-					'version' => $exception->getVersion(),
-				],
-			];
+			return $this->conflict(exception: $exception);
 		}
 
 		if ($exception instanceof RuntimeException) {
-			$message = $exception->getMessage();
-			if ($message === 'Document not found.') {
-				return [
-					'status' => Http::STATUS_NOT_FOUND,
-					'body' => ['error' => $this->l10n->t('Document not found'), 'reason' => 'not-found'],
-				];
-			}
+			return $this->refusal(exception: $exception);
+		}
 
+		return $this->unexpected(exception: $exception, fallback: $fallback);
+	}//end shape()
+
+	/**
+	 * A 409 for a document that is final, carrying the version that froze it.
+	 *
+	 * @param DocumentFinalException $exception The refusal.
+	 *
+	 * @return array{status: int, body: array<string, mixed>} The status code and the body.
+	 */
+	private function conflict(DocumentFinalException $exception): array {
+		return [
+			'status' => Http::STATUS_CONFLICT,
+			'body' => [
+				'error' => $exception->getMessage(),
+				'reason' => 'document-final',
+				'version' => $exception->getVersion(),
+			],
+		];
+	}//end conflict()
+
+	/**
+	 * A 404 for a missing document, otherwise a 400 carrying the service's own message.
+	 *
+	 * @param RuntimeException $exception The service refusal.
+	 *
+	 * @return array{status: int, body: array<string, mixed>} The status code and the body.
+	 */
+	private function refusal(RuntimeException $exception): array {
+		$message = $exception->getMessage();
+		if ($message === 'Document not found.') {
 			return [
-				'status' => Http::STATUS_BAD_REQUEST,
-				'body' => ['error' => $message, 'reason' => 'refused'],
+				'status' => Http::STATUS_NOT_FOUND,
+				'body' => ['error' => $this->l10n->t('Document not found'), 'reason' => 'not-found'],
 			];
 		}
 
+		return [
+			'status' => Http::STATUS_BAD_REQUEST,
+			'body' => ['error' => $message, 'reason' => 'refused'],
+		];
+	}//end refusal()
+
+	/**
+	 * Log an unrecognised failure and answer with the caller's fallback message.
+	 *
+	 * @param Throwable $exception The failure.
+	 * @param string    $fallback  The localised message to show.
+	 *
+	 * @return array{status: int, body: array<string, mixed>} The status code and the body.
+	 */
+	private function unexpected(Throwable $exception, string $fallback): array {
 		$this->logger->error(
 			message: '[FinalDocumentFailureMapper] a final-document request failed',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $exception->getMessage()]
@@ -117,6 +151,5 @@ class FinalDocumentFailureMapper implements FinalDocumentFailureMapperInterface 
 			'status' => Http::STATUS_INTERNAL_SERVER_ERROR,
 			'body' => ['error' => $fallback],
 		];
-
-	}//end shape()
+	}//end unexpected()
 }//end class

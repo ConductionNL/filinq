@@ -137,7 +137,7 @@ class TemplateImportServiceTest extends TestCase {
 			'beschikkingen/parkeervergunning.docx' => 'docx-1',
 			'brieven/ontvangst.odt' => 'odt-1',
 			'kapot.docx' => 'corrupt',
-			'fragments/Ondertekening burgemeester.txt' => "Hoogachtend,\r\nde burgemeester",
+			'fragments/Ondertekening burgemeester.txt' => "Hoogachtend,\r\nde burgemeester\rBaarn",
 			'fragments/kop.html' => '<p>Gemeente <b>Demostad</b></p><p>Afdeling &amp; team</p>',
 			'leesmij.pdf' => '%PDF',
 		]);
@@ -178,7 +178,7 @@ class TemplateImportServiceTest extends TestCase {
 		);
 		$this->assertSame(
 			[
-				['name' => 'Ondertekening burgemeester', 'slug' => 'ondertekening-burgemeester', 'content' => "Hoogachtend,\nde burgemeester", 'namespace' => 'filinq'],
+				['name' => 'Ondertekening burgemeester', 'slug' => 'ondertekening-burgemeester', 'content' => "Hoogachtend,\nde burgemeester\nBaarn", 'namespace' => 'filinq'],
 				['name' => 'kop', 'slug' => 'kop', 'content' => "Gemeente Demostad\nAfdeling & team", 'namespace' => 'filinq'],
 			],
 			$fragments
@@ -190,8 +190,35 @@ class TemplateImportServiceTest extends TestCase {
 		$this->assertSame('fragment', $byFile['fragments/kop.html']['kind']);
 		$this->assertSame('running', $this->saved[0]['status']);
 		$this->assertSame('job-1', $this->saved[0]['id']);
+		$this->assertNotFalse(\DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $this->saved[0]['startedAt']));
 		$this->assertArrayHasKey('finishedAt', $job);
 	}//end testARunImportsTemplatesAndFragmentsAndReportsEachFile()
+
+	/**
+	 * Inside the fragments folder only a text file is a fragment: an office
+	 * file there is still a template, and any other file is skipped.
+	 *
+	 * @return void
+	 */
+	public function testOnlyATextFileInTheFragmentsFolderIsAFragment(): void {
+		$zip = OfficeFixtures::package(entries: [
+			'fragments/brief.docx' => 'docx-1',
+			'fragments/logo.png' => 'png',
+		]);
+		$this->objects->method('get')->willReturn(['id' => 'job-1', 'status' => 'queued', 'namespace' => 'filinq', 'boundSchema' => 'dossier', 'startedBy' => 'anne', 'archiveFileId' => 31]);
+		$this->store->method('read')->with(31)->willReturn($zip);
+		$this->templates->method('create')->willReturn(
+			['template' => ['id' => 't-1', 'mergeFields' => []], 'converted' => false, 'tagReport' => ['unknown' => []]]
+		);
+		$this->fragments->expects($this->never())->method('create');
+
+		$job = $this->service()->run(jobId: 'job-1');
+
+		$byFile = array_column($job['report'], null, 'file');
+		$this->assertSame('template', $byFile['fragments/brief.docx']['kind']);
+		$this->assertSame('skipped', $byFile['fragments/logo.png']['status']);
+	}//end testOnlyATextFileInTheFragmentsFolderIsAFragment()
+
 
 	/**
 	 * A finished job is not run again.

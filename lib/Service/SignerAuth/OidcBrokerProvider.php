@@ -154,36 +154,74 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 			throw new RuntimeException('The identity broker is not configured');
 		}
 
-		['state' => $state, 'nonce' => $nonce] = $this->pending->open(context: $context);
+		$query = $this->authorizationQuery(pending: $this->pending->open(context: $context), context: $context);
 
-		$query = [
-			'response_type' => 'code',
-			'client_id' => $this->settings->broker(field: 'clientId'),
-			'redirect_uri' => $this->settings->broker(field: 'redirectUri'),
-			'scope' => $this->settings->broker(field: 'scopes'),
-			'state' => $state,
-			'nonce' => $nonce,
-			'prompt' => 'login',
-		];
+		return new AuthChallenge(
+			provider: self::IDENTIFIER,
+			type: AuthChallenge::TYPE_REDIRECT,
+			url: $this->appendQuery(endpoint: $this->settings->broker(field: 'authorizationEndpoint'), query: $query)
+		);
+
+	}//end initiateAuthentication()
+
+	/**
+	 * The query of the authorization request: the broker's client, the opened
+	 * state and nonce, and the assurance the act needs.
+	 *
+	 * @param array<string, string> $pending The opened `state` and `nonce`.
+	 * @param SignerAuthContext     $context The act being authenticated.
+	 *
+	 * @return array<string, string> The query parameters.
+	 */
+	private function authorizationQuery(array $pending, SignerAuthContext $context): array {
+		$query = $this->brokerQuery(pending: $pending);
 
 		$acrValues = $this->acrValuesMeeting(required: $context->requiredAssurance);
 		if ($acrValues !== []) {
 			$query['acr_values'] = implode(' ', $acrValues);
 		}
 
-		$endpoint = $this->settings->broker(field: 'authorizationEndpoint');
+		return $query;
+
+	}//end authorizationQuery()
+
+	/**
+	 * The authorization query without any assurance request.
+	 *
+	 * @param array $pending The pending login: its state and nonce.
+	 *
+	 * @return array<string, string> The query parameters, in the order the broker is sent them.
+	 */
+	private function brokerQuery(array $pending): array {
+		return [
+			'response_type' => 'code',
+			'client_id'     => $this->settings->broker(field: 'clientId'),
+			'redirect_uri'  => $this->settings->broker(field: 'redirectUri'),
+			'scope'         => $this->settings->broker(field: 'scopes'),
+			'state'         => $pending['state'],
+			'nonce'         => $pending['nonce'],
+			'prompt'        => 'login',
+		];
+
+	}//end brokerQuery()
+
+	/**
+	 * The endpoint with the query appended, after its own query when it has one.
+	 *
+	 * @param string                $endpoint The authorization endpoint.
+	 * @param array<string, string> $query    The query parameters.
+	 *
+	 * @return string The URL.
+	 */
+	private function appendQuery(string $endpoint, array $query): string {
 		$separator = '?';
 		if (str_contains($endpoint, '?') === true) {
 			$separator = '&';
 		}
 
-		return new AuthChallenge(
-			provider: self::IDENTIFIER,
-			type: AuthChallenge::TYPE_REDIRECT,
-			url: $endpoint . $separator . http_build_query($query, '', '&', PHP_QUERY_RFC3986)
-		);
+		return $endpoint . $separator . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
 
-	}//end initiateAuthentication()
+	}//end appendQuery()
 
 	/**
 	 * The act an open state belongs to, without consuming it.
@@ -228,15 +266,7 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 			throw new RuntimeException('Unknown or already used authentication state');
 		}
 
-		$bound = [$entry['requestId'], $entry['signerId'], $entry['userId']];
-		$claimed = [
-			(string)($callbackData['requestId'] ?? ''),
-			(string)($callbackData['signerId'] ?? ''),
-			(string)($callbackData['userId'] ?? ''),
-		];
-		if ($bound !== $claimed) {
-			throw new RuntimeException('This authentication was started for another signing act');
-		}
+		$this->assertStartedForThisAct(entry: $entry, callbackData: $callbackData);
 
 		$idToken = $this->exchange->idTokenFor(code: $code);
 		$issuer = $this->settings->broker(field: 'issuer');
@@ -248,18 +278,54 @@ class OidcBrokerProvider implements SignerAuthenticationProviderInterface {
 			now: time()
 		);
 
+		return $this->evidenceOf(claims: $claims, token: ['issuer' => $issuer, 'idToken' => $idToken]);
+
+	}//end completeAuthentication()
+
+	/**
+	 * The identity evidence for validated ID token claims.
+	 *
+	 * @param array<string, mixed>                  $claims The validated claims.
+	 * @param array{issuer: string, idToken: string} $token  The broker's issuer and the raw ID token, hashed as evidence.
+	 *
+	 * @return IdentityEvidence The evidence.
+	 */
+	private function evidenceOf(array $claims, array $token): IdentityEvidence {
 		$mapped = $this->mapping()[(string)($claims['acr'] ?? '')] ?? ['means' => 'oidc', 'assurance' => 'low'];
 
 		return new IdentityEvidence(
 			provider: self::IDENTIFIER,
 			means: $mapped['means'],
 			assurance: $mapped['assurance'],
-			subjectPseudonym: $this->pseudonymiser->pseudonym(issuer: $issuer, subject: (string)$claims['sub']),
+			subjectPseudonym: $this->pseudonymiser->pseudonym(issuer: $token['issuer'], subject: (string)$claims['sub']),
 			authenticatedAt: $this->authenticatedAt(claims: $claims),
-			evidenceHash: hash('sha256', $idToken)
+			evidenceHash: hash('sha256', $token['idToken'])
 		);
 
-	}//end completeAuthentication()
+	}//end evidenceOf()
+
+	/**
+	 * Refuse a callback that names another signing act than the one the state was issued for.
+	 *
+	 * @param array<string, mixed> $entry        The pending entry the state resolved to.
+	 * @param array<string, mixed> $callbackData The callback data.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the request, signer or user differs from the bound ones.
+	 */
+	private function assertStartedForThisAct(array $entry, array $callbackData): void {
+		$bound = [$entry['requestId'], $entry['signerId'], $entry['userId']];
+		$claimed = [
+			(string)($callbackData['requestId'] ?? ''),
+			(string)($callbackData['signerId'] ?? ''),
+			(string)($callbackData['userId'] ?? ''),
+		];
+		if ($bound !== $claimed) {
+			throw new RuntimeException('This authentication was started for another signing act');
+		}
+
+	}//end assertStartedForThisAct()
 
 	/**
 	 * When the signer authenticated at the broker.

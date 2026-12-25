@@ -100,24 +100,12 @@ class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
 	 */
 	public function match(string $channel, string $sender): ?array {
-		$candidates = [];
-		foreach ($this->rules() as $rule) {
-			if (($rule['active'] ?? true) === false) {
-				continue;
-			}
-
-			$ruleChannel = trim((string)($rule['channel'] ?? ''));
-			if ($ruleChannel !== '' && $ruleChannel !== $channel) {
-				continue;
-			}
-
-			$pattern = trim((string)($rule['senderPattern'] ?? ''));
-			if ($pattern !== '' && stripos($sender, $pattern) === false) {
-				continue;
-			}
-
-			$candidates[] = $rule;
-		}//end foreach
+		$candidates = array_values(
+			array_filter(
+				$this->rules(),
+				fn (array $rule): bool => $this->appliesTo(rule: $rule, arrival: ['channel' => $channel, 'sender' => $sender])
+			)
+		);
 
 		if ($candidates === []) {
 			return null;
@@ -131,6 +119,24 @@ class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 		return $candidates[0];
 
 	}//end match()
+
+	/**
+	 * Whether a rule is active and its channel and sender pattern accept this document.
+	 *
+	 * @param array<string, mixed>                   $rule    The rule under test.
+	 * @param array{channel: string, sender: string} $arrival The channel the document came through and the sender, as the
+	 *                                                        channel reported it.
+	 *
+	 * @return bool True when the rule is a candidate for the document.
+	 */
+	private function appliesTo(array $rule, array $arrival): bool {
+		$ruleChannel = trim((string)($rule['channel'] ?? ''));
+		$pattern = trim((string)($rule['senderPattern'] ?? ''));
+
+		return ($rule['active'] ?? true) !== false
+			&& ($ruleChannel === '' || $ruleChannel === $arrival['channel'])
+			&& ($pattern === '' || stripos($arrival['sender'], $pattern) !== false);
+	}//end appliesTo()
 
 	/**
 	 * Stamp one arriving document with the rule that matches it.
@@ -234,6 +240,29 @@ class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
 	 */
 	private function rules(): array {
+		$results = $this->readRuleRows();
+		if (is_array($results) === false) {
+			return [];
+		}
+
+		$rules = [];
+		foreach ($results as $result) {
+			$rule = $this->ruleOf(result: $result);
+			if ($rule !== null) {
+				$rules[] = $rule;
+			}
+		}
+
+		return $rules;
+
+	}//end rules()
+
+	/**
+	 * The raw search rows of the rule register; null when the register cannot be read.
+	 *
+	 * @return mixed The search rows, or null.
+	 */
+	private function readRuleRows(): mixed {
 		try {
 			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
 			// `searchObjects` answers a slug with zero rows and no error, so
@@ -254,34 +283,50 @@ class IntakeDefaultRuleService implements IntakeDefaultRuleServiceInterface {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
 
-			return [];
+			return null;
 		}
 
-		if (is_array($results) === false) {
-			return [];
+		return $results;
+
+	}//end readRuleRows()
+
+	/**
+	 * One rule's fields from a search row, with its uuid; null when the row is no object.
+	 *
+	 * @param mixed $result A search row: an entity or an array, the fields bare or under `object`.
+	 *
+	 * @return array<string, mixed>|null The rule's fields.
+	 */
+	private function ruleOf(mixed $result): ?array {
+		$data = $result;
+		if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
+			$data = $result->jsonSerialize();
 		}
 
-		$rules = [];
-		foreach ($results as $result) {
-			$data = $result;
-			if (is_object($result) === true && method_exists($result, 'jsonSerialize') === true) {
-				$data = $result->jsonSerialize();
-			}
-
-			if (is_array($data) === false) {
-				continue;
-			}
-
-			$fields = $data;
-			if (isset($data['object']) === true && is_array($data['object']) === true) {
-				$fields = $data['object'];
-			}
-
-			$fields['uuid'] = (string)($fields['uuid'] ?? ($data['uuid'] ?? ($data['@self']['id'] ?? ($data['id'] ?? ''))));
-			$rules[] = $fields;
+		if (is_array($data) === false) {
+			return null;
 		}
 
-		return $rules;
+		$fields = $this->fieldsOf(data: $data);
+		$fields['uuid'] = (string)($fields['uuid'] ?? ($data['uuid'] ?? ($data['@self']['id'] ?? ($data['id'] ?? ''))));
 
-	}//end rules()
+		return $fields;
+
+	}//end ruleOf()
+
+	/**
+	 * A row's own fields: those under `object` when the row wraps them, else the row.
+	 *
+	 * @param array<string, mixed> $data The row.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function fieldsOf(array $data): array {
+		if (isset($data['object']) === true && is_array($data['object']) === true) {
+			return $data['object'];
+		}
+
+		return $data;
+
+	}//end fieldsOf()
 }//end class

@@ -292,6 +292,10 @@ class DocumentAgentServiceToolsTest extends TestCase {
 
 		$this->assertSame('brief.pdf', $result['path']);
 		$this->assertSame('mpdf', $result['backend']);
+		$this->assertSame(64, $result['fileId']);
+		$this->assertSame('brief.pdf', $result['name']);
+		$this->assertSame(\OCA\Filinq\Service\Editing\AgentArtefactMarker::TAG_NAME, $result['agentAuthoredTag']);
+		$this->assertSame(['type' => 'file', 'id' => '64'], $result['artefact']);
 	}//end testConvertFallsBackToTheFileNameForThePath()
 
 	/**

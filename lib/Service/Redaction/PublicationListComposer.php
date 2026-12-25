@@ -71,11 +71,7 @@ class PublicationListComposer implements PublicationListComposerInterface {
 	public function compose(string $view, string $title = ''): array {
 		$records = $this->views->records(view: $view);
 		if ($records === null) {
-			return [
-				'refused' => self::NO_SUCH_VIEW,
-				'message' => sprintf('The view "%s" does not resolve, so there is nothing to compose.', $view),
-				'view' => $view,
-			];
+			return $this->noSuchView(view: $view);
 		}
 
 		$sorted = $this->sortRecords(records: $records);
@@ -83,20 +79,59 @@ class PublicationListComposer implements PublicationListComposerInterface {
 			return $this->notReadyRefusal(view: $view, sorted: $sorted);
 		}
 
-		$heading = $title;
-		if ($title === '') {
-			$heading = $view;
-		}
-
-		return [
-			'view' => $view,
-			'title' => $heading,
-			'count' => count($sorted['entries']),
-			'composedAt' => gmdate(format: 'c'),
-			'entries' => $sorted['entries'],
-		];
+		return $this->listOf(
+			head: ['view' => $view, 'title' => $this->headingOf(view: $view, title: $title)],
+			entries: $sorted['entries']
+		);
 
 	}//end compose()
+
+	/**
+	 * The composed list: its head, then the count, the time and the entries.
+	 *
+	 * @param array<string, string> $head The view and the title.
+	 * @param array<int, array<string, mixed>> $entries The list entries.
+	 *
+	 * @return array<string, mixed> The composed list.
+	 */
+	private function listOf(array $head, array $entries): array {
+		return $head + [
+			'count' => count($entries),
+			'composedAt' => gmdate(format: 'c'),
+			'entries' => $entries,
+		];
+	}//end listOf()
+
+	/**
+	 * What the list is called: the given title, or the view when there is none.
+	 *
+	 * @param string $view The view id or slug.
+	 * @param string $title The requested title.
+	 *
+	 * @return string The heading.
+	 */
+	private function headingOf(string $view, string $title): string {
+		if ($title === '') {
+			return $view;
+		}
+
+		return $title;
+	}//end headingOf()
+
+	/**
+	 * The refusal for a view that does not resolve.
+	 *
+	 * @param string $view The view id or slug.
+	 *
+	 * @return array<string, mixed> The refusal.
+	 */
+	private function noSuchView(string $view): array {
+		return [
+			'refused' => self::NO_SUCH_VIEW,
+			'message' => sprintf('The view "%s" does not resolve, so there is nothing to compose.', $view),
+			'view' => $view,
+		];
+	}//end noSuchView()
 
 	/**
 	 * Sort a view's records into list entries and records with no redacted copy yet.
@@ -109,10 +144,7 @@ class PublicationListComposer implements PublicationListComposerInterface {
 		$sorted = ['entries' => [], 'notReady' => [], 'total' => count($records)];
 
 		foreach ($records as $record) {
-			$fields = $this->fieldsOf(record: $record);
-			$sourceFileId = (int)($fields['fileId'] ?? ($fields['sourceFileId'] ?? 0));
-			$label = $this->labelOf(fields: $fields, sourceFileId: $sourceFileId);
-
+			[$label, $sourceFileId] = $this->describe(record: $record);
 			$link = $this->links->forSource(sourceFileId: $sourceFileId);
 			$copyId = (int)($link['anonymizedFileId'] ?? 0);
 			if ($copyId <= 0) {
@@ -120,20 +152,46 @@ class PublicationListComposer implements PublicationListComposerInterface {
 				continue;
 			}
 
-			// Only the copy travels. The source id is not carried into the
-			// entry at all, so there is nothing for a later renderer to link
-			// by accident.
-			$sorted['entries'][] = [
-				'record' => $label,
-				'fileId' => $copyId,
-				'fileName' => (string)($link['anonymizedFileName'] ?? ''),
-				'filePath' => (string)($link['anonymizedFilePath'] ?? ''),
-			];
+			$sorted['entries'][] = $this->copyEntry(label: $label, link: $link);
 		}
 
 		return $sorted;
 
 	}//end sortRecords()
+
+	/**
+	 * A record's label and the id of the file it stands for.
+	 *
+	 * @param mixed $record The view record.
+	 *
+	 * @return array{0: string, 1: int} The label, then the source file id.
+	 */
+	private function describe(mixed $record): array {
+		$fields = $this->fieldsOf(record: $record);
+		$sourceFileId = (int)($fields['fileId'] ?? ($fields['sourceFileId'] ?? 0));
+
+		return [$this->labelOf(fields: $fields, sourceFileId: $sourceFileId), $sourceFileId];
+	}//end describe()
+
+	/**
+	 * The list entry for a redacted copy.
+	 *
+	 * Only the copy travels. The source id is not carried into the entry at
+	 * all, so there is nothing for a later renderer to link by accident.
+	 *
+	 * @param string $label The record's label.
+	 * @param array<string, mixed> $link The anonymization link.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function copyEntry(string $label, array $link): array {
+		return [
+			'record' => $label,
+			'fileId' => (int)($link['anonymizedFileId'] ?? 0),
+			'fileName' => (string)($link['anonymizedFileName'] ?? ''),
+			'filePath' => (string)($link['anonymizedFilePath'] ?? ''),
+		];
+	}//end copyEntry()
 
 	/**
 	 * The refusal when some records have no redacted copy yet.

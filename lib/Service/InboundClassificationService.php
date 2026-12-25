@@ -113,20 +113,12 @@ class InboundClassificationService implements InboundClassificationServiceInterf
 	 * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-2
 	 */
 	public function classify(array $objectData, array $objectRef): array {
-		if ($this->isEnabled() === false) {
-			return ['outcome' => 'skipped', 'reason' => 'disabled'];
-		}
-
-		// The enrichment path sees every object; only an intake document is inbound.
-		if ($this->isInbound(objectData: $objectData) === false) {
-			return ['outcome' => 'skipped', 'reason' => 'not_inbound'];
+		$reason = $this->skipReason(objectData: $objectData);
+		if ($reason !== null) {
+			return ['outcome' => 'skipped', 'reason' => $reason];
 		}
 
 		$fileId = $this->fileIdOf(objectData: $objectData);
-		if ($fileId === 0) {
-			return ['outcome' => 'skipped', 'reason' => 'no_file'];
-		}
-
 		$active = $this->results->activeFor(fileId: $fileId);
 		$entities = $this->sources->entitiesFor(fileId: $fileId);
 		if ($active !== null && $this->supersedes(active: $active, entities: $entities) === false) {
@@ -149,6 +141,31 @@ class InboundClassificationService implements InboundClassificationServiceInterf
 	}//end classify()
 
 	/**
+	 * Why the object is not classified at all, before any lookup.
+	 *
+	 * @param array<string, mixed> $objectData The object's fields.
+	 *
+	 * @return string|null `disabled`, `not_inbound` or `no_file`; null when it may be classified.
+	 */
+	private function skipReason(array $objectData): ?string {
+		if ($this->isEnabled() === false) {
+			return 'disabled';
+		}
+
+		// The enrichment path sees every object; only an intake document is inbound.
+		if ($this->isInbound(objectData: $objectData) === false) {
+			return 'not_inbound';
+		}
+
+		if ($this->fileIdOf(objectData: $objectData) === 0) {
+			return 'no_file';
+		}
+
+		return null;
+
+	}//end skipReason()
+
+	/**
 	 * Build the suggestion record. Minimal by design: no document text and
 	 * no entity other than the one suggested correspondent's name. The file
 	 * id and the text are read from the object's fields.
@@ -162,10 +179,7 @@ class InboundClassificationService implements InboundClassificationServiceInterf
 	private function suggestion(array $objectData, array $objectRef, ?array $entities): array {
 		$text = $this->textOf(objectData: $objectData);
 		$type = $this->classifier->classify(text: $text);
-		$correspondent = null;
-		if ($entities !== null) {
-			$correspondent = $this->ranker->rank(rows: $entities);
-		}
+		$correspondent = $this->correspondentOf(entities: $entities);
 
 		$method = 'rules';
 		if ($correspondent !== null) {
@@ -183,15 +197,44 @@ class InboundClassificationService implements InboundClassificationServiceInterf
 			'method' => $method,
 			'suggestedCorrespondent' => $correspondent,
 			'correspondentPending' => $entities === null,
-			'suggestedDossier' => $this->matcher->match(
-				dossiers: $this->sources->dossiers(),
-				correspondent: $correspondent['name'] ?? null,
-				text: $this->referenceText(objectData: $objectData, text: $text)
-			),
+			'suggestedDossier' => $this->dossierFor(correspondent: $correspondent, referenceText: $this->referenceText(objectData: $objectData, text: $text)),
 			'status' => 'suggested',
 		];
 
 	}//end suggestion()
+
+	/**
+	 * The correspondent ranked from the detected entities, null while detection is pending.
+	 *
+	 * @param array<int, array<string, mixed>>|null $entities The detected entities, null while pending.
+	 *
+	 * @return array<string, mixed>|null The top correspondent.
+	 */
+	private function correspondentOf(?array $entities): ?array {
+		if ($entities === null) {
+			return null;
+		}
+
+		return $this->ranker->rank(rows: $entities);
+
+	}//end correspondentOf()
+
+	/**
+	 * The dossier a document is suggested into.
+	 *
+	 * @param array<string, mixed>|null $correspondent The ranked correspondent, if any.
+	 * @param string                    $referenceText The text a dossier reference is matched in.
+	 *
+	 * @return mixed The matcher's suggestion.
+	 */
+	private function dossierFor(?array $correspondent, string $referenceText): mixed {
+		return $this->matcher->match(
+			dossiers: $this->sources->dossiers(),
+			correspondent: $correspondent['name'] ?? null,
+			text: $referenceText
+		);
+
+	}//end dossierFor()
 
 	/**
 	 * Whether a new suggestion replaces the active record: only a suggestion

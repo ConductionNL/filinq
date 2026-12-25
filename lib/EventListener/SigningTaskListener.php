@@ -70,6 +70,16 @@ use Throwable;
 class SigningTaskListener implements IEventListener {
 
 	/**
+	 * Logged when an enabled position follows one without an approving outcome and signer.
+	 */
+	private const NO_SIGNER_ASKED = 'enabled position follows a position without an approving outcome and signer; no signer is asked';
+
+	/**
+	 * Logged when a completed sequence has a position without an approving outcome and signer.
+	 */
+	private const NO_CHAIN_EVENT = 'completed sequence has a position without an approving outcome and signer; no chain event dispatched';
+
+	/**
 	 * FQN of OR's committed task-transition event, as a string on purpose:
 	 * a cross-app class name is a runtime lookup, and a literal cannot
 	 * accidentally autoload or hard-couple (openregister#3302 mapping).
@@ -196,19 +206,8 @@ class SigningTaskListener implements IEventListener {
 	 * @return void
 	 */
 	private function handleTransitioned(Event $event): void {
-		$task = $this->read(subject: $event, getter: 'getTask');
-		if (is_object($task) === false) {
-			return;
-		}
-
-		if ((string) ($this->read(subject: $task, getter: 'getState') ?? '') !== self::STATE_ENABLED) {
-			return;
-		}
-
-		// A transition that keeps an already-enabled task enabled (e.g. a
-		// reassignment) is not a new turn; announce each position once.
-		$previousState = $this->read(subject: $event, getter: 'getPreviousState');
-		if ((string) ($previousState ?? '') === self::STATE_ENABLED) {
+		$task = $this->newlyEnabledTask(event: $event);
+		if ($task === null) {
 			return;
 		}
 
@@ -220,32 +219,68 @@ class SigningTaskListener implements IEventListener {
 
 		$position = $this->read(subject: $task, getter: 'getSequencePosition');
 		if ($this->isSignersTurn(task: $task, position: $position) === false) {
-			$this->logger->warning(
-				'SigningTaskListener: enabled position follows a position without an approving outcome and signer; no signer is asked',
-				[
-					'sequenceUuid' => $sequenceUuid,
-					'taskUuid' => (string) ($this->read(subject: $task, getter: 'getUuid') ?? ''),
-					'objectUuid' => $objectUuid,
-				]
-			);
+			$this->warnUnsigned(message: self::NO_SIGNER_ASKED, context: compact('sequenceUuid', 'objectUuid') + ['taskUuid' => $this->uuidOf(task: $task)]);
 			return;
-		}
-
-		$candidateGroups = $this->read(subject: $task, getter: 'getCandidateGroups');
-		$role = null;
-		if (is_array($candidateGroups) === true && $candidateGroups !== []) {
-			$role = (string) reset($candidateGroups);
 		}
 
 		$this->translator->onPositionEnabled(
 			sequenceUuid: $sequenceUuid,
 			taskUuid: (string) ($this->read(subject: $task, getter: 'getUuid') ?? ''),
 			position: (int) $position,
-			role: $role,
+			role: $this->roleOf(task: $task),
 			objectUuid: $objectUuid
 		);
 
 	}//end handleTransitioned()
+
+	/**
+	 * The event's task when this transition just enabled it; a task that stays enabled is no new turn.
+	 *
+	 * @param Event $event OR's TaskTransitionedEvent.
+	 *
+	 * @return object|null The task, or null when this is not a newly enabled position.
+	 *
+	 * @spec openspec/specs/signing-via-or-approval-with-provider-plugins/spec.md
+	 */
+	private function newlyEnabledTask(Event $event): ?object {
+		$task = $this->read(subject: $event, getter: 'getTask');
+		if (is_object($task) === false) {
+			return null;
+		}
+
+		if ((string) ($this->read(subject: $task, getter: 'getState') ?? '') !== self::STATE_ENABLED) {
+			return null;
+		}
+
+		// A transition that keeps an already-enabled task enabled (e.g. a
+		// reassignment) is not a new turn; announce each position once.
+		$previousState = $this->read(subject: $event, getter: 'getPreviousState');
+		if ((string) ($previousState ?? '') === self::STATE_ENABLED) {
+			return null;
+		}
+
+		return $task;
+
+	}//end newlyEnabledTask()
+
+	/**
+	 * The role a position asks to sign: its first candidate group.
+	 *
+	 * @param object $task The enabled task.
+	 *
+	 * @return string|null The role, or null when the task names no group.
+	 *
+	 * @spec openspec/specs/signing-via-or-approval-with-provider-plugins/spec.md
+	 */
+	private function roleOf(object $task): ?string {
+		$candidateGroups = $this->read(subject: $task, getter: 'getCandidateGroups');
+		if (is_array($candidateGroups) === true && $candidateGroups !== []) {
+			return (string) reset($candidateGroups);
+		}
+
+		return null;
+
+	}//end roleOf()
 
 	/**
 	 * A terminal task: state `completed` on a filinq sequence task is a
@@ -354,45 +389,79 @@ class SigningTaskListener implements IEventListener {
 	 * @return void
 	 */
 	private function handleSequenceCompleted(Event $event): void {
-		$sequence = $this->read(subject: $event, getter: 'getSequence');
-		$finalTask = $this->read(subject: $event, getter: 'getFinalTask');
-		if (is_object($sequence) === false || is_object($finalTask) === false) {
+		$completed = $this->completedSequence(event: $event);
+		if ($completed === null) {
 			return;
 		}
 
-		$sequenceUuid = (string) ($this->read(subject: $sequence, getter: 'getUuid') ?? '');
-		$objectUuid = (string) ($this->read(subject: $sequence, getter: 'getAnchorObjectUuid') ?? '');
-		if ($this->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
-			return;
-		}
+		['sequenceUuid' => $sequenceUuid, 'objectUuid' => $objectUuid, 'finalTask' => $finalTask] = $completed;
 
 		if ($this->isApprovedByEverySigner(sequenceUuid: $sequenceUuid, finalTask: $finalTask) === false) {
-			$this->logger->warning(
-				'SigningTaskListener: completed sequence has a position without an approving outcome and signer; no chain event dispatched',
-				[
-					'sequenceUuid' => $sequenceUuid,
-					'finalTaskUuid' => (string) ($this->read(subject: $finalTask, getter: 'getUuid') ?? ''),
-					'objectUuid' => $objectUuid,
-				]
+			$this->warnUnsigned(
+				message: self::NO_CHAIN_EVENT,
+				context: compact('sequenceUuid', 'objectUuid') + ['finalTaskUuid' => $this->uuidOf(task: $finalTask)]
 			);
 			return;
-		}
-
-		$decider = null;
-		$rawDecider = $this->read(subject: $event, getter: 'getDecider');
-		if ($rawDecider !== null) {
-			$decider = (string) $rawDecider;
 		}
 
 		$this->translator->onSequenceCompleted(
 			sequenceUuid: $sequenceUuid,
 			finalTaskUuid: (string) ($this->read(subject: $finalTask, getter: 'getUuid') ?? ''),
-			userId: $decider,
+			userId: $this->nullableString(subject: $event, getter: 'getDecider'),
 			statusOnApprove: (string) ($this->read(subject: $event, getter: 'getStatusOnApprove') ?? ''),
 			objectUuid: $objectUuid
 		);
 
 	}//end handleSequenceCompleted()
+
+	/**
+	 * The sequence a completion event names, when it is one of Filinq's own.
+	 *
+	 * @param Event $event OR's TaskSequenceCompletedEvent.
+	 *
+	 * @return array{sequenceUuid: string, objectUuid: string, finalTask: object}|null Null for an event that is not a Filinq signing sequence.
+	 */
+	private function completedSequence(Event $event): ?array {
+		$sequence = $this->read(subject: $event, getter: 'getSequence');
+		$finalTask = $this->read(subject: $event, getter: 'getFinalTask');
+		if (is_object($sequence) === false || is_object($finalTask) === false) {
+			return null;
+		}
+
+		$sequenceUuid = (string) ($this->read(subject: $sequence, getter: 'getUuid') ?? '');
+		$objectUuid = (string) ($this->read(subject: $sequence, getter: 'getAnchorObjectUuid') ?? '');
+		if ($this->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
+			return null;
+		}
+
+		return ['sequenceUuid' => $sequenceUuid, 'objectUuid' => $objectUuid, 'finalTask' => $finalTask];
+
+	}//end completedSequence()
+
+	/**
+	 * Log that a position or sequence lacks an approving outcome and signer, so nothing is dispatched.
+	 *
+	 * @param string               $message What was refused.
+	 * @param array<string, mixed> $context The sequence, object and task uuids.
+	 *
+	 * @return void
+	 */
+	private function warnUnsigned(string $message, array $context): void {
+		$this->logger->warning('SigningTaskListener: ' . $message, $context);
+
+	}//end warnUnsigned()
+
+	/**
+	 * The uuid of a task, for a log context; empty when it has none.
+	 *
+	 * @param object $task The task.
+	 *
+	 * @return string The uuid.
+	 */
+	private function uuidOf(object $task): string {
+		return (string) ($this->read(subject: $task, getter: 'getUuid') ?? '');
+
+	}//end uuidOf()
 
 	/**
 	 * Whether every position of a sequence was completed with an approving
@@ -500,11 +569,11 @@ class SigningTaskListener implements IEventListener {
 		}
 
 		try {
-			$object = $objectService->find(
+			return $objectService->find(
 				id: $objectUuid,
 				options: new ObjectFindOptions(register: $binding['register'], schema: $binding['schema']),
 				_rbac: false
-			);
+			) !== null;
 		} catch (Throwable $e) {
 			// A lookup failure cannot prove ownership: fail closed.
 			$this->logger->warning(
@@ -512,8 +581,6 @@ class SigningTaskListener implements IEventListener {
 			);
 			return false;
 		}
-
-		return $object !== null;
 	}//end isFilinqSequenceTask()
 
 	/**

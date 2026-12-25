@@ -134,11 +134,7 @@ class DocumentTypeClassifier {
 		$second = $ranked[1];
 		$type = (string) array_key_first($scores);
 
-		$confidence = 0.0;
-		if ($best > 0.0) {
-			// Evidence (how much) times dominance (how clearly ahead of the next type).
-			$confidence = round(min(1.0, $best / self::SATURATION) * ($best / ($best + $second)), 2);
-		}
+		$confidence = $this->confidenceOf(best: $best, second: $second);
 
 		if ($confidence < self::MIN_CONFIDENCE) {
 			$type = self::FALLBACK;
@@ -147,6 +143,23 @@ class DocumentTypeClassifier {
 		return ['type' => $type, 'confidence' => $confidence, 'scores' => $scores];
 
 	}//end classify()
+
+	/**
+	 * Evidence (how much) times dominance (how clearly ahead of the next type).
+	 *
+	 * @param float $best   The best type's score.
+	 * @param float $second The runner-up's score.
+	 *
+	 * @return float The confidence, 0.0 without any evidence.
+	 */
+	private function confidenceOf(float $best, float $second): float {
+		if ($best <= 0.0) {
+			return 0.0;
+		}
+
+		return round(min(1.0, $best / self::SATURATION) * ($best / ($best + $second)), 2);
+
+	}//end confidenceOf()
 
 	/**
 	 * The raw score per type.

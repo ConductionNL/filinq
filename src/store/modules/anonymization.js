@@ -84,32 +84,50 @@ function parsePlaceholders(text) {
 	}
 	const byId = new Map()
 	for (const match of text.matchAll(PLACEHOLDER_RE)) {
-		// Split on the first colon; strip whitespace pdfjs may have injected
-		// inside the type token and between the id's digits.
-		const colon = match[1].indexOf(':')
-		if (colon === -1) {
-			continue
-		}
-		const type = match[1].slice(0, colon).replace(/\s+/g, '')
-		const idText = match[1].slice(colon + 1).replace(/\s+/g, '')
-		if (
-			/^[A-Z][A-Z0-9_]*$/.test(type) === false
-			|| /^\d+$/.test(idText) === false
-		) {
-			continue
-		}
-		const entityId = Number(idText)
-		if (!Number.isFinite(entityId)) {
-			continue
-		}
-		const existing = byId.get(entityId)
-		if (existing) {
-			existing.count += 1
-		} else {
-			byId.set(entityId, { entityId, type, count: 1 })
+		const placeholder = placeholderOf(match[1])
+		if (placeholder !== null) {
+			countPlaceholder(byId, placeholder)
 		}
 	}
 	return Array.from(byId.values())
+}
+
+/**
+ * Count one occurrence of a placeholder, keyed by its entity id in first-appearance order.
+ *
+ * @param {Map<number, {entityId: number, type: string, count: number}>} byId The records so far.
+ * @param {{entityId: number, type: string}} placeholder The placeholder found.
+ * @return {void}
+ */
+function countPlaceholder(byId, placeholder) {
+	const existing = byId.get(placeholder.entityId)
+	if (existing) {
+		existing.count += 1
+	} else {
+		byId.set(placeholder.entityId, { ...placeholder, count: 1 })
+	}
+}
+
+/**
+ * Read the inside of one bracketed match as a `<TYPE>: <entity_id>` placeholder.
+ * Splits on the first colon and strips whitespace pdfjs may have injected
+ * inside the type token and between the id's digits.
+ *
+ * @param {string} inner The text between the brackets.
+ * @return {{entityId: number, type: string}|null} The placeholder, or null when it is not one.
+ */
+function placeholderOf(inner) {
+	const colon = inner.indexOf(':')
+	if (colon === -1) {
+		return null
+	}
+	const type = inner.slice(0, colon).replace(/\s+/g, '')
+	const idText = inner.slice(colon + 1).replace(/\s+/g, '')
+	if (!/^[A-Z][A-Z0-9_]*$/.test(type) || !/^\d+$/.test(idText)) {
+		return null
+	}
+	const entityId = Number(idText)
+	return Number.isFinite(entityId) ? { entityId, type } : null
 }
 
 /**
@@ -412,6 +430,35 @@ function placeholderRow(ph) {
 }
 
 /**
+ * The `type:entityId` key of the first placeholder in a relation's anonymised value.
+ *
+ * @param {{anonymizedValue?: string}} rel The entity relation.
+ * @return {string|null} The key, or null when it holds no placeholder.
+ */
+function placeholderKey(rel) {
+	const [ph] = parsePlaceholders(rel.anonymizedValue || '')
+	return ph ? `${ph.type}:${ph.entityId}` : null
+}
+
+/**
+ * Records a relation under its placeholder key, the first one per key winning.
+ *
+ * @param {Map<string, object>} byPlaceholder The relations so far.
+ * @param {{entityId?: string, bases?: Array<string>, anonymizedValue?: string}} rel The entity relation.
+ * @return {void}
+ */
+function addPlaceholderRelation(byPlaceholder, rel) {
+	const key = placeholderKey(rel)
+	if (!key || !rel.entityId || byPlaceholder.has(key)) {
+		return
+	}
+	byPlaceholder.set(key, {
+		entityId: rel.entityId,
+		bases: Array.isArray(rel.bases) ? rel.bases : [],
+	})
+}
+
+/**
  * The entity id behind each placeholder of a source file's last run, keyed
  * `<TYPE>:<number>`. OpenRegister records the exact placeholder it emitted on
  * each anonymised relation (`anonymizedValue`), so the scope-local number is
@@ -428,14 +475,7 @@ async function placeholderEntityIds(sourceFileId) {
 			{ params: { fileId: sourceFileId } },
 		)
 		for (const rel of r.data?.results || []) {
-			const [ph] = parsePlaceholders(rel.anonymizedValue || '')
-			const key = ph ? `${ph.type}:${ph.entityId}` : null
-			if (key && rel.entityId && !byPlaceholder.has(key)) {
-				byPlaceholder.set(key, {
-					entityId: rel.entityId,
-					bases: Array.isArray(rel.bases) ? rel.bases : [],
-				})
-			}
+			addPlaceholderRelation(byPlaceholder, rel)
 		}
 	} catch (err) {
 		console.error(`Failed to read the relations of file ${sourceFileId}:`, err)

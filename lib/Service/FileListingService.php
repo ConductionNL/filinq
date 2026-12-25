@@ -117,10 +117,7 @@ class FileListingService implements FileListingServiceInterface {
 			'status' => $entityStats['status'],
 			'riskLevel' => $riskLevel,
 			'modified' => $file->getMTime(),
-			'ocrProcessed' => $ocr['ocrProcessed'],
-			'ocrConfidence' => $ocr['ocrConfidence'],
-			'ocrAvailable' => $ocr['ocrAvailable'],
-		];
+		] + $ocr;
 
 	}//end buildFileInfo()
 
@@ -166,35 +163,7 @@ class FileListingService implements FileListingServiceInterface {
 	 */
 	public function listProcessedFiles(): array {
 		try {
-			// Ensures the user is authenticated (throws otherwise).
-			$this->fileUploadService->getCurrentUserId();
-			$filinqFolder = $this->fileUploadService->getFilinqFolder();
-
-			$files = $filinqFolder->getDirectoryListing();
-			$entityRelationMapper = $this->entityStatsService->tryGetEntityRelationMapper();
-			$riskLevelService = $this->entityStatsService->tryGetRiskLevelService();
-
-			$result = [];
-			foreach ($files as $file) {
-				if ($file instanceof \OCP\Files\File === false) {
-					continue;
-				}
-
-				$result[] = $this->buildFileInfo(
-					file: $file,
-					entityRelationMapper: $entityRelationMapper,
-					riskLevelService: $riskLevelService
-				);
-			}
-
-			usort(
-				$result,
-				function ($left, $right) {
-					return $right['modified'] - $left['modified'];
-				}
-			);
-
-			return $result;
+			return $this->processedFileInfos();
 		} catch (Exception $e) {
 			$this->logger->error(
 				'Failed to list processed files: ' . $e->getMessage(),
@@ -205,9 +174,52 @@ class FileListingService implements FileListingServiceInterface {
 				$e->getCode(),
 				$e
 			);
-		}//end try
+		}
 
 	}//end listProcessedFiles()
+
+	/**
+	 * The file info of every file in the current user's Filinq folder, newest first.
+	 *
+	 * @return array<int, array<string, mixed>> Array of file info
+	 *
+	 * @throws Exception When the user is not authenticated or the folder cannot be read.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function processedFileInfos(): array {
+		// Ensures the user is authenticated (throws otherwise).
+		$this->fileUploadService->getCurrentUserId();
+		$filinqFolder = $this->fileUploadService->getFilinqFolder();
+
+		$result = $this->fileInfosOf(files: $filinqFolder->getDirectoryListing());
+		usort($result, fn($left, $right) => ($right['modified'] - $left['modified']));
+
+		return $result;
+
+	}//end processedFileInfos()
+
+	/**
+	 * The file info of every file among the nodes of a folder listing.
+	 *
+	 * @param iterable<mixed> $files The nodes of the folder.
+	 *
+	 * @return array<int, array<string, mixed>> The file info, in listing order.
+	 */
+	private function fileInfosOf(iterable $files): array {
+		$entityRelationMapper = $this->entityStatsService->tryGetEntityRelationMapper();
+		$riskLevelService     = $this->entityStatsService->tryGetRiskLevelService();
+
+		$result = [];
+		foreach ($files as $file) {
+			if ($file instanceof \OCP\Files\File === true) {
+				$result[] = $this->buildFileInfo(file: $file, entityRelationMapper: $entityRelationMapper, riskLevelService: $riskLevelService);
+			}
+		}
+
+		return $result;
+
+	}//end fileInfosOf()
 
 	#[McpTool(
 		name: 'getDocumentStatus',
@@ -250,23 +262,51 @@ class FileListingService implements FileListingServiceInterface {
 			riskLevelService: $this->entityStatsService->tryGetRiskLevelService()
 		);
 
-		$mark = $this->reviewMark(fileId: $fileId);
+		$counts = $this->entityStatsService->entityCountsByType(fileId: $fileId, entityRelationMapper: $entityRelationMapper);
+
+		return $this->statusFields(info: ($info + ['fileId' => $fileId]), counts: $counts) + $this->records->forFile(fileId: $fileId);
+
+	}//end getFileStatus()
+
+	/**
+	 * The status fields of a file: its listing info, entity counts and review mark.
+	 *
+	 * @param array<string, mixed> $info   The listing info of the file, with its `fileId`.
+	 * @param array<string, mixed> $counts The entity counts by type.
+	 *
+	 * @return array<string, mixed> The status fields.
+	 */
+	private function statusFields(array $info, array $counts): array {
+		$mark = $this->reviewMark(fileId: $info['fileId']);
 
 		return [
-			'fileId' => $fileId,
+			'fileId' => $info['fileId'],
 			'status' => $info['status'],
 			'entityCount' => $info['entityCount'],
 			'anonymizedCount' => $info['anonymizedCount'],
-			'entityCounts' => $this->entityStatsService->entityCountsByType(fileId: $fileId, entityRelationMapper: $entityRelationMapper),
+			'entityCounts' => $counts,
 			'riskLevel' => $info['riskLevel'],
 			'reviewChecked' => $mark !== null,
 			'reviewCheckedAt' => ($mark['checkedAt'] ?? null),
+		] + $this->ocrFields(info: $info);
+
+	}//end statusFields()
+
+	/**
+	 * The OCR fields of a file's status.
+	 *
+	 * @param array<string, mixed> $info The listing info of the file.
+	 *
+	 * @return array<string, mixed> The OCR fields.
+	 */
+	private function ocrFields(array $info): array {
+		return [
 			'ocrAvailable' => $info['ocrAvailable'],
 			'ocrProcessed' => $info['ocrProcessed'],
 			'ocrConfidence' => $info['ocrConfidence'],
-		] + $this->records->forFile(fileId: $fileId);
+		];
 
-	}//end getFileStatus()
+	}//end ocrFields()
 
 	/**
 	 * The latest review mark of a file, or null when nobody checked it or it cannot be read.

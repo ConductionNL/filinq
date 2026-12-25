@@ -188,16 +188,28 @@ class DateExtractor {
 
 		// Dutch long-form: D MMMM YYYY.
 		if (preg_match('/^([0-9]{1,2})\s+([a-zA-Z]+)\s+([0-9]{4})$/', $raw, $parts) === 1) {
-			$monthName = strtolower($parts[2]);
-			if (isset(self::DUTCH_MONTHS[$monthName]) === false) {
-				return null;
-			}
-
-			return $this->buildIsoDate(year: (int)$parts[3], month: self::DUTCH_MONTHS[$monthName], day: (int)$parts[1]);
+			return $this->fromLongForm(parts: $parts);
 		}
 
 		return null;
 	}//end normalise()
+
+	/**
+	 * The ISO date of a Dutch long-form match (day, month name, year).
+	 *
+	 * @param array<int, string> $parts The pattern's groups; 1 is the day, 2 the month name, 3 the year.
+	 *
+	 * @return string|null The ISO date, or null for an unknown month or an impossible date.
+	 */
+	private function fromLongForm(array $parts): ?string {
+		$monthName = strtolower($parts[2]);
+		if (isset(self::DUTCH_MONTHS[$monthName]) === false) {
+			return null;
+		}
+
+		return $this->buildIsoDate(year: (int)$parts[3], month: self::DUTCH_MONTHS[$monthName], day: (int)$parts[1]);
+
+	}//end fromLongForm()
 
 	/**
 	 * Build a validated ISO 8601 date string, or null when the parts do not

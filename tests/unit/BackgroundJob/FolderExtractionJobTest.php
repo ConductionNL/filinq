@@ -171,9 +171,18 @@ class FolderExtractionJobTest extends TestCase {
 			}
 		);
 		$this->anon->expects($this->never())->method('anonymizeDocument');
+		$completed = [];
+		$this->logger->method('info')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$completed): void {
+				if ($message === 'FolderExtractionJob completed') {
+					$completed[] = $context;
+				}
+			}
+		);
 
 		$this->runJob(argument: ['batchId' => 'b-1']);
 
+		$this->assertSame([['batchId' => 'b-1', 'batchStatus' => 'review']], $completed);
 		$this->assertSame([1, 2, 3], $order);
 		$this->assertSame('review', $this->stored['status']);
 		$this->assertSame('extracting', $this->statuses[0]);
@@ -254,6 +263,22 @@ class FolderExtractionJobTest extends TestCase {
 	}//end testABatchInReviewIsNotExtractedAgain()
 
 	/**
+	 * A batch interrupted mid-extraction is extracted further.
+	 *
+	 * @return void
+	 */
+	public function testABatchAlreadyExtractingIsResumed(): void {
+		$this->store(count: 2, extra: ['status' => 'extracting']);
+		$this->anon->method('extractAndDetectEntities')->willReturn(['entityCount' => 1]);
+
+		$this->runJob(argument: ['batchId' => 'b-1']);
+
+		$this->assertSame('review', $this->stored['status']);
+		$this->assertSame(['extracted', 'extracted'], array_column($this->stored['files'], 'status'));
+
+	}//end testABatchAlreadyExtractingIsResumed()
+
+	/**
 	 * A missing batch id or an unknown batch is logged as an error.
 	 *
 	 * @return void
@@ -262,6 +287,9 @@ class FolderExtractionJobTest extends TestCase {
 		$this->logger->expects($this->exactly(2))->method('error')->with(
 			$this->logicalOr('FolderExtractionJob: missing batchId', 'FolderExtractionJob: batch not found')
 		);
+
+		// Neither run reaches the extraction loop, so neither reports a completed run.
+		$this->logger->expects($this->never())->method('info');
 
 		$this->runJob(argument: []);
 		$this->runJob(argument: ['batchId' => 'gone']);

@@ -228,4 +228,42 @@ class BatchUploadServiceTest extends TestCase {
 		$this->assertSame(['batchId' => 'b-1'], $result);
 
 	}//end testProcessBatchUploadRecordsAnUnreadableFile()
+
+	/**
+	 * A readable upload is stored and enters the batch as `uploaded`, under the stored file's id and name.
+	 *
+	 * @return void
+	 */
+	public function testProcessBatchUploadEntersAStoredFileAsUploaded(): void {
+		$tmpFile = tempnam(sys_get_temp_dir(), 'phpunit_batchupload_');
+		file_put_contents($tmpFile, 'fake pdf content');
+
+		$this->mockUploadService->expects($this->once())->method('uploadFile')
+			->with('brief.pdf', 'fake pdf content')
+			->willReturn(['fileId' => 42, 'fileName' => 'brief (2).pdf']);
+		$this->mockStateService->expects($this->once())->method('createBatch')
+			->with(
+				'user1',
+				[
+					[
+						'fileId' => 42,
+						'fileName' => 'brief (2).pdf',
+						'status' => 'uploaded',
+						'entityCount' => 0,
+						'replacementCount' => 0,
+						'error' => null,
+					],
+				]
+			)
+			->willReturn(['batchId' => 'b-2']);
+
+		try {
+			$result = $this->service->processBatchUpload('user1', [['name' => 'brief.pdf', 'tmp_name' => $tmpFile, 'error' => UPLOAD_ERR_OK]]);
+		} finally {
+			unlink($tmpFile);
+		}
+
+		$this->assertSame(['batchId' => 'b-2'], $result);
+
+	}//end testProcessBatchUploadEntersAStoredFileAsUploaded()
 }//end class

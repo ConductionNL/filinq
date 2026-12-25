@@ -107,10 +107,7 @@ class ObjectTypeBindingProvisioner {
 		}//end try
 
 		if ($written > 0) {
-			$this->logger->info(
-				'[ObjectTypeBindingProvisioner] Provisioned object type bindings',
-				['app' => $this->appName, 'count' => $written, 'register' => $register['id']]
-			);
+			$this->logProvisioned(count: $written, registerId: $register['id']);
 		}
 
 		return $written;
@@ -118,22 +115,30 @@ class ObjectTypeBindingProvisioner {
 	}//end provision()
 
 	/**
+	 * Log how many object type bindings were written.
+	 *
+	 * @param int   $count      The bindings written.
+	 * @param mixed $registerId The register they belong to.
+	 *
+	 * @return void
+	 */
+	private function logProvisioned(int $count, mixed $registerId): void {
+		$this->logger->info(
+			'[ObjectTypeBindingProvisioner] Provisioned object type bindings',
+			['app' => $this->appName, 'count' => $count, 'register' => $registerId]
+		);
+
+	}//end logProvisioned()
+
+	/**
 	 * The app's register, by slug.
 	 *
 	 * @return array<string, mixed>|null The serialised register, or null when absent.
 	 */
 	private function findRegister(): ?array {
-		$registers = $this->container->get(self::REGISTER_SERVICE)->findAll(
-			limit: null,
-			offset: null,
-			filters: [],
-			searchConditions: [],
-			searchParams: []
-		);
-
-		foreach ((array) $registers as $register) {
+		foreach ($this->registers() as $register) {
 			$data = self::serialise(entity: $register);
-			if (($data['slug'] ?? '') === self::REGISTER_SLUG && (string) ($data['id'] ?? '') !== '') {
+			if ($this->isOurRegister(data: $data) === true) {
 				return $data;
 			}
 		}
@@ -141,6 +146,34 @@ class ObjectTypeBindingProvisioner {
 		return null;
 
 	}//end findRegister()
+
+	/**
+	 * Every register OpenRegister holds.
+	 *
+	 * @return array The register entities.
+	 */
+	private function registers(): array {
+		return (array) $this->container->get(self::REGISTER_SERVICE)->findAll(
+			limit: null,
+			offset: null,
+			filters: [],
+			searchConditions: [],
+			searchParams: []
+		);
+
+	}//end registers()
+
+	/**
+	 * Whether a serialised register is the filinq register and has an id.
+	 *
+	 * @param array $data The serialised register.
+	 *
+	 * @return bool True for the filinq register.
+	 */
+	private function isOurRegister(array $data): bool {
+		return ($data['slug'] ?? '') === self::REGISTER_SLUG && (string) ($data['id'] ?? '') !== '';
+
+	}//end isOurRegister()
 
 	/**
 	 * The schemas of a register, slug to id. A schema that cannot be read is skipped.

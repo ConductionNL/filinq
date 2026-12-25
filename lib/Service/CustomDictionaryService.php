@@ -109,20 +109,27 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 			return [];
 		}
 
-		$rows = $this->repository->listBySchema(schema: self::SCHEMA_DICTIONARY);
-		$accessible = array_values(
+		return array_map(
+			fn (array $record): array => $this->enrichWithTermCount(dictionary: $record),
+			$this->accessibleDictionaries()
+		);
+
+	}//end listDictionaries()
+
+	/**
+	 * The dictionaries the caller's organisations may see.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function accessibleDictionaries(): array {
+		return array_values(
 			array_filter(
-				$rows,
+				$this->repository->listBySchema(schema: self::SCHEMA_DICTIONARY),
 				fn (array $record): bool => $this->accessGate->callerHasAccess(record: $record)
 			)
 		);
 
-		return array_map(
-			fn (array $record): array => $this->enrichWithTermCount(dictionary: $record),
-			$accessible
-		);
-
-	}//end listDictionaries()
+	}//end accessibleDictionaries()
 
 	/**
 	 * Get a single dictionary, organisation-gated.
@@ -254,21 +261,35 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 		$this->accessGate->assertMayMaintain();
 		$dictionary = $this->findDictionaryOrFail(uuid: $dictionaryUuid);
 
-		$value = trim((string)($data['value'] ?? ''));
-		if ($value === '') {
-			throw new InvalidArgumentException('Term value must not be blank.');
-		}
-
 		return $this->repository->save(
 			schema: self::SCHEMA_TERM,
 			data: [
-				'value' => $value,
+				'value' => $this->requiredValue(data: $data),
 				'label' => $this->normaliser->stringOrNull(value: ($data['label'] ?? null)),
 				'dictionary' => (string)($dictionary['id'] ?? $dictionaryUuid),
 			]
 		);
 
 	}//end createTerm()
+
+	/**
+	 * The trimmed value of a term write, which must not be blank.
+	 *
+	 * @param array<string, mixed> $data The term fields.
+	 *
+	 * @return string The value.
+	 *
+	 * @throws InvalidArgumentException When the value is blank.
+	 */
+	private function requiredValue(array $data): string {
+		$value = trim((string)($data['value'] ?? ''));
+		if ($value === '') {
+			throw new InvalidArgumentException('Term value must not be blank.');
+		}
+
+		return $value;
+
+	}//end requiredValue()
 
 	/**
 	 * Delete a single term, verifying it belongs to the given dictionary.
@@ -426,21 +447,11 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 
 			$result = [];
 			foreach ($this->listDictionaries() as $dictionary) {
-				if (($dictionary['active'] ?? false) !== true) {
-					continue;
+				$entry = $this->detectionEntryOf(dictionary: $dictionary);
+				if ($entry !== null) {
+					$result[] = $entry;
 				}
-
-				$termRows = $this->buildDetectionTermRows(dictionary: $dictionary);
-				if (empty($termRows) === true) {
-					continue;
-				}
-
-				$result[] = [
-					'label' => (new LanguageMapText())->text(value: ($dictionary['label'] ?? '')),
-					'matchMode' => $this->normaliser->sanitizeMatchMode(mode: ($dictionary['matchMode'] ?? null)),
-					'terms' => $termRows,
-				];
-			}//end foreach
+			}
 
 			return $result;
 		} catch (Throwable $e) {
@@ -452,6 +463,33 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 		}//end try
 
 	}//end listActiveDictionariesForDetection()
+
+	/**
+	 * The detection entry of one dictionary, or null when it is inactive or holds no terms.
+	 *
+	 * @param array<string, mixed> $dictionary The dictionary.
+	 *
+	 * @return array<string, mixed>|null The entry: label, matchMode and terms.
+	 *
+	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 */
+	private function detectionEntryOf(array $dictionary): ?array {
+		if (($dictionary['active'] ?? false) !== true) {
+			return null;
+		}
+
+		$termRows = $this->buildDetectionTermRows(dictionary: $dictionary);
+		if (empty($termRows) === true) {
+			return null;
+		}
+
+		return [
+			'label' => (new LanguageMapText())->text(value: ($dictionary['label'] ?? '')),
+			'matchMode' => $this->normaliser->sanitizeMatchMode(mode: ($dictionary['matchMode'] ?? null)),
+			'terms' => $termRows,
+		];
+
+	}//end detectionEntryOf()
 
 	/**
 	 * Build one dictionary's detection-shaped term rows: non-blank values

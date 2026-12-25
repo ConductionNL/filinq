@@ -190,6 +190,7 @@ class ProhibitionOverrideCommitterTest extends TestCase {
 		} catch (RuntimeException $e) {
 			$this->assertSame('ProhibitionGate: refusing to commit override without audit entry: write denied', $e->getMessage());
 			$this->assertSame(500, $e->getCode());
+			$this->assertSame('write denied', $e->getPrevious()?->getMessage());
 		}
 	}//end testAFailedAuditAbortsBeforeThePatch()
 

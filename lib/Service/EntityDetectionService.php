@@ -167,39 +167,54 @@ class EntityDetectionService {
 			$text = (string)($entity['value'] ?? $entity['text'] ?? '');
 			$type = strtoupper((string)($entity['type'] ?? $entity['entityType'] ?? 'UNKNOWN'));
 
-			if ($text === '') {
-				continue;
-			}
-
-			// Typed PII (BSN/IBAN/PHONE/…): always redact. Otherwise
-			// apply a character-based (NOT byte-based) length floor to
-			// avoid forwarding single-character noise tokens.
-			if (in_array($type, self::TYPED_PII_TYPES, true) === false
-				&& mb_strlen($text) < self::UNTYPED_MIN_LENGTH
-			) {
-				continue;
-			}
-
-			if (isset($seen[$text]) === true) {
+			if ($text === '' || $this->isShortUntypedNoise(text: $text, type: $type) === true || isset($seen[$text]) === true) {
 				continue;
 			}
 
 			$seen[$text] = true;
-			$mapped = [
-				'text' => $text,
-				'entityType' => $type,
-				'key' => $this->generateUuid(),
-			];
-
-			if (isset($entity['bases']) === true) {
-				$mapped['bases'] = $entity['bases'];
-			}
-
-			$mappedEntities[] = $mapped;
+			$mappedEntities[] = $this->withBases(
+				mapped: ['text' => $text, 'entityType' => $type, 'key' => $this->generateUuid()],
+				entity: $entity
+			);
 		}//end foreach
 
 		return $mappedEntities;
 	}//end mapEntitiesForAnonymization()
+
+	/**
+	 * Whether an untyped entity is too short to forward.
+	 *
+	 * Typed PII (BSN/IBAN/PHONE/…) is always redacted; any other type needs
+	 * UNTYPED_MIN_LENGTH characters, counted by characters and not bytes.
+	 *
+	 * @param string $text The entity text.
+	 * @param string $type The upper-cased entity type.
+	 *
+	 * @return bool True when the entity is single-character noise.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function isShortUntypedNoise(string $text, string $type): bool {
+		return in_array($type, self::TYPED_PII_TYPES, true) === false && mb_strlen($text) < self::UNTYPED_MIN_LENGTH;
+	}//end isShortUntypedNoise()
+
+	/**
+	 * Carry the entity's legal bases over to its mapped form.
+	 *
+	 * @param array<string, mixed> $mapped The mapped entity.
+	 * @param array<string, mixed> $entity The raw entity.
+	 *
+	 * @return array<string, mixed> The mapped entity, with `bases` when the raw one has them.
+	 *
+	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-2
+	 */
+	private function withBases(array $mapped, array $entity): array {
+		if (isset($entity['bases']) === true) {
+			$mapped['bases'] = $entity['bases'];
+		}
+
+		return $mapped;
+	}//end withBases()
 
 	/**
 	 * Parse anonymization result into a structured array

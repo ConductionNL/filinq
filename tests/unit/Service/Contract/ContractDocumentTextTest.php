@@ -155,4 +155,24 @@ class ContractDocumentTextTest extends TestCase {
 		$this->assertSame($before, glob(sys_get_temp_dir() . '/filinq_contract_*') ?: []);
 
 	}//end testAnUnconvertiblePdfYieldsNoText()
+
+	/**
+	 * A readable PDF yields its embedded text, and leaves no temporary file behind.
+	 *
+	 * @return void
+	 */
+	public function testAReadablePdfYieldsItsEmbeddedText(): void {
+		if (trim((string) shell_exec('command -v pdftotext')) === '') {
+			$this->markTestSkipped('pdftotext is not installed.');
+		}
+
+		$before = glob(sys_get_temp_dir() . '/filinq_contract_*') ?: [];
+		$pdf = (string) file_get_contents(__DIR__ . '/../../../sample-documents/pdfa/pdfa3b-rendered.pdf');
+
+		$text = $this->reader([$this->file(mime: 'application/pdf', content: $pdf)])->textOf(userId: 'alice', fileId: 42);
+
+		$this->assertStringContainsString('Voorbeeldtekst voor een gegenereerd besluit', $text);
+		$this->assertSame($before, glob(sys_get_temp_dir() . '/filinq_contract_*') ?: []);
+
+	}//end testAReadablePdfYieldsItsEmbeddedText()
 }//end class

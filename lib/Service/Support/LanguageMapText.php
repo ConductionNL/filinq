@@ -49,8 +49,19 @@ final class LanguageMapText {
 			return '';
 		}
 
+		return self::preferredOf(map: $value);
+	}//end text()
+
+	/**
+	 * A language map's Dutch text, else its English, else its first non-empty text, else ''.
+	 *
+	 * @param array<mixed> $map The language map.
+	 *
+	 * @return string The preferred text.
+	 */
+	private static function preferredOf(array $map): string {
 		$texts = array_filter(
-			$value,
+			$map,
 			static fn (mixed $candidate): bool => is_scalar($candidate) === true && (string) $candidate !== ''
 		);
 		$preferred = ($texts['nl'] ?? $texts['en'] ?? reset($texts));
@@ -60,5 +71,6 @@ final class LanguageMapText {
 		}
 
 		return (string) $preferred;
-	}//end text()
+
+	}//end preferredOf()
 }//end class

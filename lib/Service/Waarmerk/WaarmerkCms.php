@@ -109,20 +109,8 @@ class WaarmerkCms implements WaarmerkCmsInterface {
 			return null;
 		}
 
-		$content = $this->tempFile(content: $hash);
-		$signature = $this->tempFile(content: $der);
-		$signers = $this->tempFile(content: '');
-		try {
-			$valid = @openssl_cms_verify($content, self::VERIFY_FLAGS, $signers, [], null, null, null, $signature, OPENSSL_ENCODING_DER);
-			$signerPem = (string) file_get_contents($signers);
-		} finally {
-			$this->drainErrors();
-			@unlink($content);
-			@unlink($signature);
-			@unlink($signers);
-		}
-
-		if ($valid !== true || $signerPem === '') {
+		$signerPem = $this->verifiedSigner(hash: $hash, der: $der);
+		if ($signerPem === null) {
 			return null;
 		}
 
@@ -138,6 +126,56 @@ class WaarmerkCms implements WaarmerkCmsInterface {
 		return $signerPem;
 
 	}//end verify()
+
+	/**
+	 * Verify the detached CMS signature over the hash and return the signer certificate as PEM.
+	 *
+	 * @param string $hash The signed hash.
+	 * @param string $der  The DER-encoded CMS signature.
+	 *
+	 * @return string|null The signer PEM, or null when the signature does not verify.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) OpenSSL reports failure through the return value;
+	 * a temp-file unlink is best-effort cleanup.
+	 */
+	private function verifiedSigner(string $hash, string $der): ?string {
+		[$valid, $signerPem] = $this->cmsVerify(hash: $hash, der: $der);
+		if ($valid !== true || $signerPem === '') {
+			return null;
+		}
+
+		return $signerPem;
+
+	}//end verifiedSigner()
+
+	/**
+	 * Run OpenSSL's detached CMS verification over the hash, through temporary files that are always removed.
+	 *
+	 * @param string $hash The signed hash.
+	 * @param string $der  The DER-encoded CMS signature.
+	 *
+	 * @return array{0: bool, 1: string} Whether the signature verified, and the signer certificate PEM it produced.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) OpenSSL reports failure through the return value;
+	 * a temp-file unlink is best-effort cleanup.
+	 */
+	private function cmsVerify(string $hash, string $der): array {
+		$content = $this->tempFile(content: $hash);
+		$signature = $this->tempFile(content: $der);
+		$signers = $this->tempFile(content: '');
+		try {
+			$valid = @openssl_cms_verify($content, self::VERIFY_FLAGS, $signers, [], null, null, null, $signature, OPENSSL_ENCODING_DER);
+			$signerPem = (string) file_get_contents($signers);
+		} finally {
+			$this->drainErrors();
+			@unlink($content);
+			@unlink($signature);
+			@unlink($signers);
+		}
+
+		return [($valid === true), $signerPem];
+
+	}//end cmsVerify()
 
 	/**
 	 * A temporary file holding some bytes.

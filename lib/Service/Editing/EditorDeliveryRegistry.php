@@ -109,32 +109,48 @@ class EditorDeliveryRegistry {
 	 * @return array<string, array{suite: string, adapter: string|null}> The editors.
 	 */
 	private function editors(): array {
-		if ($this->editors !== null) {
-			return $this->editors;
-		}
-
-		$this->editors = [];
-		if (is_file($this->path) === false || is_readable($this->path) === false) {
-			return $this->editors;
-		}
-
-		$raw = (string)file_get_contents($this->path);
-
-		try {
-			$decoded = json_decode($raw, true, 8, JSON_THROW_ON_ERROR);
-		} catch (JsonException) {
-			return $this->editors;
-		}
-
-		foreach ((array)($decoded['editors'] ?? []) as $owner => $entry) {
-			$editor = $this->entryOf(entry: $entry);
-			if ($editor !== null) {
-				$this->editors[strtolower((string)$owner)] = $editor;
-			}
+		if ($this->editors === null) {
+			$this->editors = $this->declaredEditors();
 		}
 
 		return $this->editors;
 	}//end editors()
+
+	/**
+	 * Read and decode the registry file into its declared editors.
+	 *
+	 * @return array<string, array{suite: string, adapter: string|null}> The editors.
+	 */
+	private function declaredEditors(): array {
+		$editors = [];
+		foreach ($this->decodedEntries() as $owner => $entry) {
+			$editor = $this->entryOf(entry: $entry);
+			if ($editor !== null) {
+				$editors[strtolower((string)$owner)] = $editor;
+			}
+		}
+
+		return $editors;
+	}//end declaredEditors()
+
+	/**
+	 * The registry file's `editors` entries as decoded; empty when the file is absent or invalid.
+	 *
+	 * @return array<mixed> The entries, keyed by owner.
+	 */
+	private function decodedEntries(): array {
+		if (is_file($this->path) === false || is_readable($this->path) === false) {
+			return [];
+		}
+
+		try {
+			$decoded = json_decode((string)file_get_contents($this->path), true, 8, JSON_THROW_ON_ERROR);
+		} catch (JsonException) {
+			return [];
+		}
+
+		return (array)($decoded['editors'] ?? []);
+	}//end decodedEntries()
 
 	/**
 	 * One declared editor, or null when the entry is incomplete.
@@ -159,15 +175,27 @@ class EditorDeliveryRegistry {
 			return null;
 		}
 
-		if ($entry['adapter'] === null) {
+		return $this->withAdapter(suite: $suite, adapter: $entry['adapter']);
+	}//end entryOf()
+
+	/**
+	 * A suite paired with its adapter; null when the adapter is blank.
+	 *
+	 * @param string $suite   The suite name.
+	 * @param mixed  $adapter The declared adapter: null for none, otherwise a name.
+	 *
+	 * @return array{suite: string, adapter: string|null}|null The editor.
+	 */
+	private function withAdapter(string $suite, mixed $adapter): ?array {
+		if ($adapter === null) {
 			return ['suite' => $suite, 'adapter' => null];
 		}
 
-		$adapter = trim((string)$entry['adapter']);
-		if ($adapter === '') {
+		$name = trim((string)$adapter);
+		if ($name === '') {
 			return null;
 		}
 
-		return ['suite' => $suite, 'adapter' => $adapter];
-	}//end entryOf()
+		return ['suite' => $suite, 'adapter' => $name];
+	}//end withAdapter()
 }//end class

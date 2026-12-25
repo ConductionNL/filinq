@@ -189,19 +189,33 @@ class BlockStyleCodec {
 		}
 
 		foreach (array_keys($style) as $key) {
-			if (in_array((string)$key, self::STYLE_KEYS, true) === false) {
-				throw new RuntimeException(
-					sprintf(
-						'Unknown style property "%s". Supported: %s.',
-						(string)$key,
-						implode(', ', self::STYLE_KEYS)
-					)
-				);
-			}
+			$this->assertKnownKey(key: (string) $key);
 		}
 
 		$this->assertKnownValues(style: $style);
 	}//end assertKnownKeys()
+
+	/**
+	 * Reject one style key the codec does not understand.
+	 *
+	 * @param string $key The style key.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the key is not understood.
+	 */
+	private function assertKnownKey(string $key): void {
+		if (in_array($key, self::STYLE_KEYS, true) === false) {
+			throw new RuntimeException(
+				sprintf(
+					'Unknown style property "%s". Supported: %s.',
+					$key,
+					implode(', ', self::STYLE_KEYS)
+				)
+			);
+		}
+
+	}//end assertKnownKey()
 
 	/**
 	 * Reject values that name something the codec cannot express.
@@ -216,6 +230,20 @@ class BlockStyleCodec {
 	 * @throws RuntimeException When a value is not understood.
 	 */
 	private function assertKnownValues(array $style): void {
+		$this->assertKnownAlignment(style: $style);
+		$this->assertKnownHeading(style: $style);
+	}//end assertKnownValues()
+
+	/**
+	 * Refuse an alignment that is not supported.
+	 *
+	 * @param array $style The style properties.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the alignment is not understood.
+	 */
+	private function assertKnownAlignment(array $style): void {
 		$alignment = ($style['alignment'] ?? null);
 		if ($alignment !== null && in_array((string)$alignment, self::ALIGNMENTS, true) === false) {
 			throw new RuntimeException(
@@ -226,7 +254,18 @@ class BlockStyleCodec {
 				)
 			);
 		}
+	}//end assertKnownAlignment()
 
+	/**
+	 * Refuse a heading level outside 0 to 9.
+	 *
+	 * @param array $style The style properties.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the level is not understood.
+	 */
+	private function assertKnownHeading(array $style): void {
 		$heading = ($style['heading'] ?? null);
 		if ($heading === null) {
 			return;
@@ -235,5 +274,5 @@ class BlockStyleCodec {
 		if (is_numeric($heading) === false || (int)$heading < 0 || (int)$heading > 9) {
 			throw new RuntimeException('Heading level must be between 0 (body text) and 9.');
 		}
-	}//end assertKnownValues()
+	}//end assertKnownHeading()
 }//end class

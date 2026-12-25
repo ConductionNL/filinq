@@ -25,11 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
-use Throwable;
-use Twig\Environment;
-use Twig\Loader\ArrayLoader;
-use Twig\Source;
-use Twig\Token;
+use OCA\Filinq\Service\Template\TwigPrintedPaths;
 
 /**
  * Extracts and resolves a template's merge fields.
@@ -52,97 +48,8 @@ class TemplateMergeFieldService {
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
 	public function paths(string $content): array {
-		$tokens = $this->tokens(content: $content);
-		$bound = $this->boundNames(tokens: $tokens);
-		$paths = [];
-		foreach ($this->printedPaths(tokens: $tokens) as $path) {
-			$root = explode('.', $path)[0];
-			if (isset($bound[$root]) === true || in_array($path, $paths, true) === true) {
-				continue;
-			}
-
-			$paths[] = $path;
-		}
-
-		return $paths;
+		return (new TwigPrintedPaths())->paths(content: $content);
 	}//end paths()
-
-	/**
-	 * The tokens of a template; none when it does not lex.
-	 *
-	 * @param string $content The Twig template content.
-	 *
-	 * @return array<int, Token> The tokens.
-	 */
-	private function tokens(string $content): array {
-		try {
-			$twig = new Environment(loader: new ArrayLoader(templates: []));
-			$stream = $twig->tokenize(source: new Source(code: $content, name: 'merge-fields'));
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		$tokens = [];
-		while ($stream->isEOF() === false) {
-			$tokens[] = $stream->next();
-		}
-
-		return $tokens;
-	}//end tokens()
-
-	/**
-	 * Every variable path inside `{{ … }}` tags, in order and with repeats.
-	 *
-	 * Filters, attributes after a filter and function or method calls are
-	 * left out.
-	 *
-	 * @param array<int, Token> $tokens The template's tokens.
-	 *
-	 * @return array<int, string> The paths.
-	 */
-	private function printedPaths(array $tokens): array {
-		$paths = [];
-		$inPrint = false;
-		$count = count($tokens);
-		for ($i = 0; $i < $count; $i++) {
-			$token = $tokens[$i];
-			if ($token->test(type: Token::VAR_START_TYPE) === true || $token->test(type: Token::VAR_END_TYPE) === true) {
-				$inPrint = $token->test(type: Token::VAR_START_TYPE);
-				continue;
-			}
-
-			if ($inPrint === false || $this->startsPath(tokens: $tokens, index: $i) === false) {
-				continue;
-			}
-
-			[$path, $next] = $this->readPath(tokens: $tokens, start: $i);
-			$i = $next - 1;
-			$following = $tokens[$next] ?? null;
-			if ($following === null || $this->isSymbol(token: $following, symbols: ['(']) === false) {
-				$paths[] = $path;
-			}
-		}
-
-		return $paths;
-	}//end printedPaths()
-
-	/**
-	 * Whether a path starts at this token: a name that no filter bar or
-	 * attribute dot precedes.
-	 *
-	 * @param array<int, Token> $tokens The template's tokens.
-	 * @param int               $index  The index of the token.
-	 *
-	 * @return bool True when a path starts here.
-	 */
-	private function startsPath(array $tokens, int $index): bool {
-		if ($tokens[$index]->test(type: Token::NAME_TYPE) === false) {
-			return false;
-		}
-
-		$previous = $tokens[$index - 1] ?? null;
-		return $previous === null || $this->isSymbol(token: $previous, symbols: ['|', '.']) === false;
-	}//end startsPath()
 
 	/**
 	 * The merge fields of a template in a data context.
@@ -160,30 +67,34 @@ class TemplateMergeFieldService {
 	 */
 	public function resolve(array $template, array $data): array {
 		$declared = $this->declaredFields(mergeFields: (array)($template['mergeFields'] ?? []));
-		$paths = array_keys($declared);
-		foreach ($this->paths(content: (string)($template['content'] ?? '')) as $path) {
-			if (isset($declared[$path]) === false) {
-				$paths[] = $path;
-			}
-		}
+		$paths = array_merge(array_keys($declared), array_diff($this->paths(content: (string)($template['content'] ?? '')), array_keys($declared)));
 
 		$fields = [];
-		$complete = true;
-		foreach ($paths as $path) {
-			$value = $this->valueAt(data: $data, path: $path);
-			$filled = $value !== '';
-			$complete = $complete && $filled;
-			$fields[] = [
-				'path'   => $path,
-				'label'  => ($declared[$path]['label'] ?? $path),
-				'source' => ($declared[$path]['source'] ?? ''),
-				'value'  => $value,
-				'filled' => $filled,
-			];
+		foreach (array_map('strval', $paths) as $path) {
+			$fields[] = $this->fieldOf(declaration: ['path' => $path] + ($declared[$path] ?? []), value: $this->valueAt(data: $data, path: $path));
 		}
 
-		return ['fields' => $fields, 'complete' => $complete];
+		return ['fields' => $fields, 'complete' => (in_array(false, array_column($fields, 'filled'), true) === false)];
 	}//end resolve()
+
+	/**
+	 * One resolved merge field.
+	 *
+	 * @param array<string, mixed> $declaration The variable `path`, with what the template declares for it.
+	 * @param string               $value       What the data holds at the path.
+	 *
+	 * @return array{path: string, label: string, source: string, value: string, filled: bool} The field.
+	 */
+	private function fieldOf(array $declaration, string $value): array {
+		return [
+			'path'   => $declaration['path'],
+			'label'  => ($declaration['label'] ?? $declaration['path']),
+			'source' => ($declaration['source'] ?? ''),
+			'value'  => $value,
+			'filled' => ($value !== ''),
+		];
+
+	}//end fieldOf()
 
 	/**
 	 * The declared merge fields by path, the first declaration of each path, trimmed;
@@ -197,95 +108,31 @@ class TemplateMergeFieldService {
 		$declared = [];
 		foreach ($mergeFields as $field) {
 			$path = trim((string)(((array)$field)['path'] ?? ''));
-			if ($path === '' || isset($declared[$path]) === true) {
-				continue;
+			if ($path !== '' && isset($declared[$path]) === false) {
+				$declared[$path] = $this->declaredEntry(field: (array) $field, path: $path);
 			}
-
-			$label = trim((string)(((array)$field)['label'] ?? ''));
-			if ($label === '') {
-				$label = $path;
-			}
-
-			$declared[$path] = [
-				'label'  => $label,
-				'source' => trim((string)(((array)$field)['source'] ?? '')),
-			];
 		}
 
 		return $declared;
 	}//end declaredFields()
 
 	/**
-	 * The names `{% for %}` and `{% set %}` tags bind.
+	 * The label and source a template declares for one path.
 	 *
-	 * @param array<int, Token> $tokens The template's tokens.
+	 * @param array<string, mixed> $field The declared merge field.
+	 * @param string               $path  Its variable path.
 	 *
-	 * @return array<string, true> The bound names.
+	 * @return array{label: string, source: string} The entry; the label falls back to the path.
 	 */
-	private function boundNames(array $tokens): array {
-		$bound = [];
-		$count = count($tokens);
-		for ($i = 0; $i < $count; $i++) {
-			if ($tokens[$i]->test(type: Token::BLOCK_START_TYPE) === false) {
-				continue;
-			}
-
-			$tag = ($tokens[$i + 1] ?? null);
-			if ($tag === null || $tag->test(type: Token::NAME_TYPE, values: ['for', 'set']) === false) {
-				continue;
-			}
-
-			for ($j = $i + 2; $j < $count; $j++) {
-				$token = $tokens[$j];
-				if ($token->test(type: Token::NAME_TYPE) === true) {
-					$bound[(string)$token->getValue()] = true;
-					continue;
-				}
-
-				if ($this->isSymbol(token: $token, symbols: [',']) === false) {
-					break;
-				}
-			}
-		}//end for
-
-		return $bound;
-	}//end boundNames()
-
-	/**
-	 * Read a dotted path starting at a name token.
-	 *
-	 * @param array<int, Token> $tokens The template's tokens.
-	 * @param int               $start  The index of the first name.
-	 *
-	 * @return array{0: string, 1: int} The path and the index after it.
-	 */
-	private function readPath(array $tokens, int $start): array {
-		$parts = [(string)$tokens[$start]->getValue()];
-		$index = $start + 1;
-		while (isset($tokens[$index], $tokens[$index + 1]) === true
-			&& $this->isSymbol(token: $tokens[$index], symbols: ['.']) === true
-			&& $tokens[$index + 1]->test(type: Token::NAME_TYPE) === true
-		) {
-			$parts[] = (string)$tokens[$index + 1]->getValue();
-			$index += 2;
+	private function declaredEntry(array $field, string $path): array {
+		$label = trim((string)($field['label'] ?? ''));
+		if ($label === '') {
+			$label = $path;
 		}
 
-		return [implode('.', $parts), $index];
-	}//end readPath()
+		return ['label' => $label, 'source' => trim((string)($field['source'] ?? ''))];
 
-	/**
-	 * Whether a token is one of these symbols. Twig lexes `.` as an operator
-	 * and `|`, `(` and `,` as punctuation, so both types are asked.
-	 *
-	 * @param Token              $token   The token.
-	 * @param array<int, string> $symbols The symbols.
-	 *
-	 * @return bool True when it is one of them.
-	 */
-	private function isSymbol(Token $token, array $symbols): bool {
-		return $token->test(type: Token::PUNCTUATION_TYPE, values: $symbols) === true
-			|| $token->test(type: Token::OPERATOR_TYPE, values: $symbols) === true;
-	}//end isSymbol()
+	}//end declaredEntry()
 
 	/**
 	 * The value at a dotted path, as text; '' when absent or empty.
@@ -309,11 +156,24 @@ class TemplateMergeFieldService {
 			return trim((string)$value);
 		}
 
-		if (is_array($value) === true) {
-			$items = array_filter($value, static fn ($item): bool => is_scalar($item) === true && trim((string)$item) !== '');
-			return implode(', ', array_map('strval', $items));
+		return $this->listed(value: $value);
+	}//end valueAt()
+
+	/**
+	 * The filled scalar entries of a list, joined; nothing for a non-list.
+	 *
+	 * @param mixed $value The value at a path.
+	 *
+	 * @return string The entries joined by commas, '' when the value is not an array.
+	 */
+	private function listed(mixed $value): string {
+		if (is_array($value) === false) {
+			return '';
 		}
 
-		return '';
-	}//end valueAt()
+		$items = array_filter($value, static fn ($item): bool => is_scalar($item) === true && trim((string)$item) !== '');
+
+		return implode(', ', array_map('strval', $items));
+
+	}//end listed()
 }//end class

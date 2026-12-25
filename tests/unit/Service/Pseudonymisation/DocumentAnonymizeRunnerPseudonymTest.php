@@ -172,4 +172,21 @@ class DocumentAnonymizeRunnerPseudonymTest extends TestCase {
 		$this->assertSame(2, $link['runCount']);
 
 	}//end testTheRunnerKeepsTheKeyOnlyWhenAsked()
+
+	/**
+	 * A reversible run keeps its key under the scope and the user the run was asked with.
+	 *
+	 * @return void
+	 */
+	public function testTheKeyKeepsTheRunsScopeAndUser(): void {
+		$this->entityRows = ['Jan Jansen' => ['id' => 41, 'type' => 'PERSON']];
+		$options = ['appendBasisSummary' => false, 'outputFormat' => 'preserve', 'unredactedEntities' => [], 'scope' => 'dossier', 'dossierKey' => null, 'userId' => 'alice', 'reversible' => true];
+
+		$this->runner()->run(fileId: 812200, entities: [['value' => 'Jan Jansen', 'type' => 'PERSON']], options: $options);
+
+		$map = array_values($this->rows['pseudonymMap'])[0];
+		$this->assertSame('dossier', $map['scope']);
+		$this->assertSame('alice', $map['storedBy']);
+
+	}//end testTheKeyKeepsTheRunsScopeAndUser()
 }//end class

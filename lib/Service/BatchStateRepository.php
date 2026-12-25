@@ -203,6 +203,19 @@ class BatchStateRepository {
 			return [];
 		}
 
+		return $this->batchesOldestFirst(rows: $rows);
+	}//end findAll()
+
+	/**
+	 * The batches stored in the given rows, rows without a batch id left out, oldest first.
+	 *
+	 * @param array<int|string, mixed> $rows The stored rows.
+	 *
+	 * @return array<int, array<string, mixed>> The batches, oldest first.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+	 */
+	private function batchesOldestFirst(array $rows): array {
 		$batches = [];
 		foreach ($rows as $row) {
 			$batch = $this->fromStoredShape(stored: $this->toArray(value: $row));
@@ -216,7 +229,7 @@ class BatchStateRepository {
 			static fn (array $a, array $b): int => ((int)($a['createdAt'] ?? 0) <=> (int)($b['createdAt'] ?? 0))
 		);
 		return $batches;
-	}//end findAll()
+	}//end batchesOldestFirst()
 
 	/**
 	 * Persist a batch record, creating it when it does not exist yet.
@@ -244,31 +257,72 @@ class BatchStateRepository {
 			);
 		}
 
+		$this->persist(batchId: $batchId, batch: $batch);
+
+	}//end save()
+
+	/**
+	 * Writes the batch record through OpenRegister, turning any failure into a RuntimeException.
+	 *
+	 * @param string               $batchId Batch identifier (used as the object UUID).
+	 * @param array<string, mixed> $batch   The full batch record.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function persist(string $batchId, array $batch): void {
 		$objectService = $this->openRegister->getObjectService();
 
 		try {
 			$objectService->saveObject(
 				object: $this->toStoredShape(batch: $batch),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-					uuid: $batchId
-				),
+				options: $this->saveOptions(batchId: $batchId),
 				_rbac: false,
 				_multitenancy: false
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'BatchStateRepository: failed to persist batch state',
-				['batchId' => $batchId, 'error' => $e->getMessage()]
-			);
-			throw new RuntimeException(
-				'Failed to persist anonymization batch state: ' . $e->getMessage(),
-				0,
-				$e
-			);
+			throw $this->persistFailure(batchId: $batchId, error: $e);
 		}//end try
 
-	}//end save()
+	}//end persist()
+
+	/**
+	 * Log a failed batch write and turn it into the RuntimeException persist() throws.
+	 *
+	 * @param string    $batchId Batch identifier.
+	 * @param Throwable $error   The failure the write raised.
+	 *
+	 * @return RuntimeException The exception to throw.
+	 */
+	private function persistFailure(string $batchId, Throwable $error): RuntimeException {
+		$this->logger->error(
+			'BatchStateRepository: failed to persist batch state',
+			['batchId' => $batchId, 'error' => $error->getMessage()]
+		);
+
+		return new RuntimeException(
+			'Failed to persist anonymization batch state: ' . $error->getMessage(),
+			0,
+			$error
+		);
+
+	}//end persistFailure()
+
+	/**
+	 * The save options that write a batch record under its own id.
+	 *
+	 * @param string $batchId Batch identifier (used as the object UUID).
+	 *
+	 * @return ObjectSaveOptions The options for saveObject().
+	 */
+	private function saveOptions(string $batchId): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+			uuid: $batchId
+		);
+
+	}//end saveOptions()
 
 	/**
 	 * Remove a batch record.

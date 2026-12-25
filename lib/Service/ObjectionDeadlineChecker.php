@@ -152,31 +152,35 @@ class ObjectionDeadlineChecker {
 				throw new Exception('Consent record not found: ' . $consentId);
 			}
 
-			$objectData = $object->getObject();
-			$deadline = $objectData['objectionDeadline'] ?? null;
-
-			if ($deadline === null) {
-				return false;
-			}
-
-			$deadlineDate = new DateTime($deadline);
-			$now = new DateTime();
-
-			return $now > $deadlineDate;
+			return $this->deadlineHasPassed(deadline: ($object->getObject()['objectionDeadline'] ?? null));
 		} catch (Exception $e) {
 			$this->logger->error(
 				'Failed to check objection deadline: ' . $e->getMessage(),
-				[
-					'consentId' => $consentId,
-					'exception' => $e,
-				]
+				['consentId' => $consentId, 'exception' => $e]
 			);
-			throw new Exception(
-				'Failed to check objection deadline: ' . $e->getMessage(),
-				0,
-				$e
-			);
+			throw new Exception('Failed to check objection deadline: ' . $e->getMessage(), 0, $e);
 		}//end try
 
 	}//end checkObjectionDeadline()
+
+	/**
+	 * Whether an objection deadline lies in the past; no deadline means it has not passed.
+	 *
+	 * @param mixed $deadline The stored deadline, or null.
+	 *
+	 * @return bool
+	 *
+	 * @throws Exception When the stored deadline is not a date.
+	 */
+	private function deadlineHasPassed(mixed $deadline): bool {
+		if ($deadline === null) {
+			return false;
+		}
+
+		$deadlineDate = new DateTime($deadline);
+		$now = new DateTime();
+
+		return $now > $deadlineDate;
+
+	}//end deadlineHasPassed()
 }//end class

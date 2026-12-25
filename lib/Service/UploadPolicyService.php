@@ -228,6 +228,23 @@ class UploadPolicyService implements UploadPolicyServiceInterface {
 	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
 	 */
 	public function activePolicy(): ?array {
+		$results = $this->activePolicyRows();
+		if (is_array($results) === false || $results === []) {
+			return null;
+		}
+
+		return $this->policyOf(row: $results[0]);
+
+	}//end activePolicy()
+
+	/**
+	 * The stored rows of the active upload policy; null when they cannot be read.
+	 *
+	 * @return mixed The search result, or null after a failed read.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	private function activePolicyRows(): mixed {
 		try {
 			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
 			// `searchObjects` answers a slug with zero rows and no error, so
@@ -240,19 +257,39 @@ class UploadPolicyService implements UploadPolicyServiceInterface {
 				filters: ['active' => true]
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[UploadPolicyService] could not read the upload policy',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+			$this->logUnreadablePolicy(failure: $e);
 
 			return null;
 		}
 
-		if (is_array($results) === false || $results === []) {
-			return null;
-		}
+		return $results;
+	}//end activePolicyRows()
 
-		$row = $results[0];
+	/**
+	 * Log an upload policy that could not be read.
+	 *
+	 * @param Throwable $failure The read failure.
+	 *
+	 * @return void
+	 */
+	private function logUnreadablePolicy(Throwable $failure): void {
+		$this->logger->warning(
+			message: '[UploadPolicyService] could not read the upload policy',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $failure->getMessage()]
+		);
+
+	}//end logUnreadablePolicy()
+
+	/**
+	 * The policy fields of one stored row, whether it is an entity, an array or an envelope around `object`.
+	 *
+	 * @param mixed $row The first search row.
+	 *
+	 * @return array<string, mixed>|null The policy, or null when the row is not one.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	private function policyOf(mixed $row): ?array {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
 			$row = $row->jsonSerialize();
 		}
@@ -261,13 +298,12 @@ class UploadPolicyService implements UploadPolicyServiceInterface {
 			return null;
 		}
 
-		if (isset($row['object']) === true && is_array($row['object']) === true) {
+		if (is_array($row['object'] ?? null) === true) {
 			return $row['object'];
 		}
 
 		return $row;
-
-	}//end activePolicy()
+	}//end policyOf()
 
 	/**
 	 * The media type of some bytes.

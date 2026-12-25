@@ -257,25 +257,7 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 		$decisions = $this->decisions(fileId: $fileId, certainFrom: $this->thresholds->certainFrom());
 		$this->assertCheckable(rendition: $rendition, decisions: $decisions, byEye: $byEye, decided: $decided);
 
-		$mark = [
-			'fileId' => $fileId,
-			'checkedOn' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'checkedBy' => $userId,
-			'entityCountAtCheck' => $decisions['count'],
-			'manualEntityCount' => $decisions['manual'],
-			'decisionFingerprint' => $decisions['fingerprint'],
-		];
-		if ($rendition !== null) {
-			$mark['renditionSha256'] = (string)($rendition['sha256'] ?? '');
-		}
-
-		if ($byEye === true) {
-			$mark['readByEye'] = true;
-		}
-
-		if ($note !== '') {
-			$mark['note'] = $note;
-		}
+		$mark = $this->withExtras(mark: $this->markOf(who: [$fileId, $userId], decisions: $decisions), extras: [$rendition, $byEye, $note]);
 
 		// A re-check replaces the earlier mark by creating a new one and then
 		// removing the old: the schema lets a woo officer create a mark but not
@@ -294,6 +276,53 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 		return $this->status(fileId: $fileId);
 
 	}//end check()
+
+	/**
+	 * The review mark as stored, before its optional fields.
+	 *
+	 * @param array $who       The file id and the checking user.
+	 * @param array $decisions The decision summary (count, manual, fingerprint).
+	 *
+	 * @return array<string, mixed> The mark.
+	 */
+	private function markOf(array $who, array $decisions): array {
+		[$fileId, $userId] = $who;
+		return [
+			'fileId' => $fileId,
+			'checkedOn' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'checkedBy' => $userId,
+			'entityCountAtCheck' => $decisions['count'],
+			'manualEntityCount' => $decisions['manual'],
+			'decisionFingerprint' => $decisions['fingerprint'],
+		];
+
+	}//end markOf()
+
+	/**
+	 * The mark with the fields that only some checks carry.
+	 *
+	 * @param array $mark   The mark from markOf().
+	 * @param array $extras The rendition record (or null), whether it was read by eye, and the note.
+	 *
+	 * @return array<string, mixed> The mark.
+	 */
+	private function withExtras(array $mark, array $extras): array {
+		[$rendition, $byEye, $note] = $extras;
+		if ($rendition !== null) {
+			$mark['renditionSha256'] = (string)($rendition['sha256'] ?? '');
+		}
+
+		if ($byEye === true) {
+			$mark['readByEye'] = true;
+		}
+
+		if ($note !== '') {
+			$mark['note'] = $note;
+		}
+
+		return $mark;
+
+	}//end withExtras()
 
 	/**
 	 * Refuse a check that cannot hold: nothing to review, unread pages, or an undecided uncertain finding.
@@ -327,6 +356,26 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 		$this->assertUncertainDecided(undecidedUncertain: $decisions['undecidedUncertain'], decided: $decided);
 
 	}//end assertCheckable()
+
+	/**
+	 * The uncertain findings whose relation id is not among the decided ones.
+	 *
+	 * @param array<int, array<string, mixed>> $uncertain The uncertain findings.
+	 * @param array<int, mixed>                $decided   The relation ids decided on.
+	 *
+	 * @return array<int, array<string, mixed>> The findings still undecided.
+	 */
+	private static function undecidedAmong(array $uncertain, array $decided): array {
+		$decidedIds = array_map('intval', $decided);
+
+		return array_values(
+			array_filter(
+				$uncertain,
+				static fn (array $finding): bool => in_array($finding['relationId'], $decidedIds, true) === false
+			)
+		);
+
+	}//end undecidedAmong()
 
 	/**
 	 * Refuse a check of a rendition detection could not read, unless the reviewer read it by eye.
@@ -371,13 +420,7 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	private function assertUncertainDecided(array $undecidedUncertain, array $decided): void {
-		$decidedIds = array_map('intval', $decided);
-		$undecided = array_values(
-			array_filter(
-				$undecidedUncertain,
-				static fn (array $finding): bool => in_array($finding['relationId'], $decidedIds, true) === false
-			)
-		);
+		$undecided = self::undecidedAmong(uncertain: $undecidedUncertain, decided: $decided);
 		if ($undecided !== []) {
 			throw new DocumentReviewRefusedException(
 				reason: 'uncertain_undecided',
@@ -423,8 +466,35 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
 	 */
 	private function decisions(int $fileId, float $certainFrom): ?array {
+		$relations = $this->relationsOf(fileId: $fileId);
+		if ($relations === null) {
+			return null;
+		}
+
+		$tally = ['rows' => [], 'manual' => 0, 'uncertain' => 0, 'undecided' => []];
+		foreach ($relations as $relation) {
+			$data = $this->rowOf(relation: $relation);
+			if ($data !== null) {
+				$tally = $this->tally(tally: $tally, data: $data, certainFrom: $certainFrom);
+			}
+		}
+
+		return $this->summaryOf(tally: $tally);
+
+	}//end decisions()
+
+	/**
+	 * The file's entity relations; null when they cannot be read.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return array<int, mixed>|null The relations.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
+	 */
+	private function relationsOf(int $fileId): ?array {
 		try {
-			$relations = $this->locator->get(className: self::RELATION_MAPPER)->findByFileId($fileId);
+			return (array)$this->locator->get(className: self::RELATION_MAPPER)->findByFileId($fileId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[DocumentReviewService] could not read the entity decisions; the document counts as unchecked',
@@ -432,15 +502,19 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 			);
 			return null;
 		}
+	}//end relationsOf()
 
-		$tally = ['rows' => [], 'manual' => 0, 'uncertain' => 0, 'undecided' => []];
-		foreach ((array)$relations as $relation) {
-			$data = $this->rowOf(relation: $relation);
-			if ($data !== null) {
-				$tally = $this->tally(tally: $tally, data: $data, certainFrom: $certainFrom);
-			}
-		}
-
+	/**
+	 * A finished tally as the file's decision summary, rows and undecided findings in a stable order.
+	 *
+	 * @param array{rows: list<array<int, mixed>>, manual: int, uncertain: int, undecided: list<array<string, mixed>>} $tally The tally.
+	 *
+	 * @return array{count: int, manual: int, fingerprint: string, uncertain: int,
+	 *               undecidedUncertain: list<array{relationId: int, entityId: int, confidence: float}>} The summary.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
+	 */
+	private function summaryOf(array $tally): array {
 		$rows = $tally['rows'];
 		$undecided = $tally['undecided'];
 		usort($rows, static fn (array $a, array $b): int => $a[0] <=> $b[0]);
@@ -453,8 +527,7 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 			'uncertain' => $tally['uncertain'],
 			'undecidedUncertain' => $undecided,
 		];
-
-	}//end decisions()
+	}//end summaryOf()
 
 	/**
 	 * Count one relation into the running tally of a file's decisions.

@@ -129,20 +129,67 @@ class BatchJobCoordinator extends TimedJob {
 			return;
 		}
 
+		$batchId = $this->nextBatchId();
+		if ($batchId === null) {
+			return;
+		}
+
+		$this->runUnit(batchId: $batchId);
+
+	}//end run()
+
+	/**
+	 * The active background batch to work on this tick, or null when there is none or the list failed.
+	 *
+	 * @return string|null The batch id.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 */
+	private function nextBatchId(): ?string {
 		try {
 			$batches = $this->stateService->listActiveBackground();
 		} catch (Throwable $e) {
 			$this->logger->warning('BatchJobCoordinator: could not list background batches', ['error' => $e->getMessage()]);
-			return;
+			return null;
 		}
 
 		if ($batches === []) {
+			return null;
+		}
+
+		return (string)$batches[0]['batchId'];
+
+	}//end nextBatchId()
+
+	/**
+	 * Run one bounded work unit of the batch and log how it went.
+	 *
+	 * @param string $batchId The batch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 */
+	private function runUnit(string $batchId): void {
+		$outcome = $this->unitOutcome(batchId: $batchId);
+		if ($outcome === null) {
 			return;
 		}
 
-		$batchId = (string)$batches[0]['batchId'];
+		$this->logger->info('BatchJobCoordinator: work unit done', $outcome);
+
+	}//end runUnit()
+
+	/**
+	 * Run one unit of a batch; a unit that fails is logged and answers null.
+	 *
+	 * @param string $batchId The batch.
+	 *
+	 * @return array<string, mixed>|null What the unit reports, or null after a failure.
+	 */
+	private function unitOutcome(string $batchId): ?array {
 		try {
-			$outcome = $this->workUnit->run(
+			return $this->workUnit->run(
 				batchId: $batchId,
 				maxFiles: $this->filesPerTick(),
 				maxSeconds: $this->secondsPerTick()
@@ -152,10 +199,9 @@ class BatchJobCoordinator extends TimedJob {
 				'BatchJobCoordinator: work unit failed',
 				['batchId' => $batchId, 'error' => $e->getMessage()]
 			);
-			return;
+
+			return null;
 		}
 
-		$this->logger->info('BatchJobCoordinator: work unit done', $outcome);
-
-	}//end run()
+	}//end unitOutcome()
 }//end class

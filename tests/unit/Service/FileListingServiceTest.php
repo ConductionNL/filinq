@@ -198,6 +198,44 @@ class FileListingServiceTest extends TestCase {
 	}//end testTheListingReflectsRealOcrRunsOnly()
 
 	/**
+	 * A file's status carries its review mark and the records that point at it.
+	 *
+	 * @return void
+	 */
+	public function testTheFileStatusCarriesTheReviewMarkAndTheRecords(): void {
+		$resolver = $this->createMock(\OCA\Filinq\Service\ReadableFileResolver::class);
+		$resolver->method('node')->willReturn($this->ocrFile(id: 7));
+		$bridge = $this->createMock(originalClassName: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class);
+		$bridge->method('marksFor')->willReturn([7 => ['checkedAt' => '2026-12-24T00:00:00Z']]);
+		$records = $this->createMock(\OCA\Filinq\Service\FileRecordReferences::class);
+		$records->method('forFile')->willReturn(['generatedDocumentId' => 'gd-1']);
+		$this->mockEntityStatsService->method('getEntityStats')->willReturn(
+			['entityCount' => 2, 'anonymizedCount' => 1, 'status' => 'extracted']
+		);
+		$this->mockEntityStatsService->method('entityCountsByType')->willReturn(['PERSON' => 2]);
+		$service = new FileListingService(
+			$this->mockLogger,
+			$this->mockFileUploadService,
+			$this->mockEntityStatsService,
+			$this->ocrResultRepository(),
+			$this->ocrRunService($this->ocrService()),
+			$resolver,
+			$bridge,
+			$records
+		);
+
+		$status = $service->getFileStatus(fileId: 7);
+
+		$this->assertTrue($status['reviewChecked']);
+		$this->assertSame('2026-12-24T00:00:00Z', $status['reviewCheckedAt']);
+		$this->assertSame(['PERSON' => 2], $status['entityCounts']);
+		$this->assertSame(2, $status['entityCount']);
+		$this->assertSame(1, $status['anonymizedCount']);
+		$this->assertSame('gd-1', $status['generatedDocumentId']);
+
+	}//end testTheFileStatusCarriesTheReviewMarkAndTheRecords()
+
+	/**
 	 * Folders in the listing are skipped; an OCR status that cannot be read
 	 * is logged and reported as not processed.
 	 *

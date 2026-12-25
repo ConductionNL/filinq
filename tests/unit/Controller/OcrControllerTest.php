@@ -184,6 +184,35 @@ class OcrControllerTest extends TestCase {
 	}//end testFailuresAndUnresolvableFiles()
 
 	/**
+	 * Each reason an OCR run was skipped answers its own status and message; an unknown reason is a failure.
+	 *
+	 * @return void
+	 */
+	public function testEverySkipReasonHasItsStatusAndMessage(): void {
+		$controller = $this->controller(ocr: $this->createMock(OcrService::class));
+		$refused = new \ReflectionMethod($controller, 'refused');
+		$expected = [
+			'ocr_disabled' => [409, 'OCR is switched off by an administrator.'],
+			'tesseract_unavailable' => [503, 'OCR is not available: Tesseract is not installed on the server.'],
+			'not_candidate' => [400, 'OCR reads images and PDF files only.'],
+			'no_text_recovered' => [200, 'OCR found no text in this file.'],
+			'ocr_failed' => [500, 'OCR failed on this file.'],
+			'something_new' => [500, 'OCR failed on this file.'],
+		];
+		foreach ($expected as $reason => [$status, $message]) {
+			$response = $refused->invoke($controller, 812004, $reason);
+
+			$this->assertSame($status, $response->getStatus(), $reason);
+			$this->assertSame(
+				['fileId' => 812004, 'ocrProcessed' => false, 'reason' => $reason, 'error' => $message, 'textLength' => 0],
+				$response->getData(),
+				$reason
+			);
+		}
+
+	}//end testEverySkipReasonHasItsStatusAndMessage()
+
+	/**
 	 * Build the controller.
 	 *
 	 * @param OcrService $ocr The engine.

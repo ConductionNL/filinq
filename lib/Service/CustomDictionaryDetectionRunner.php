@@ -108,35 +108,7 @@ class CustomDictionaryDetectionRunner {
 		}
 
 		try {
-			$dictionaries = $this->customDictionary->listActiveDictionariesForDetection();
-			if (empty($dictionaries) === true) {
-				return null;
-			}
-
-			$chunkMapper = $this->getOpenRegisterService(className: 'OCA\OpenRegister\Files\Db\ChunkMapper');
-			$chunks = $chunkMapper->findBySource('file', $fileId);
-			if (empty($chunks) === true) {
-				return null;
-			}
-
-			$entityRelationMapper = $this->getOpenRegisterService(
-				className: 'OCA\OpenRegister\Db\EntityRelationMapper'
-			);
-			$gdprEntityMapper = $this->getOpenRegisterService(
-				className: 'OCA\OpenRegister\Db\GdprEntityMapper'
-			);
-
-			$this->clearRelations(fileId: $fileId, entityRelationMapper: $entityRelationMapper);
-
-			$rowsToInsert = $this->matchDictionariesAgainstChunks(
-				chunks: $chunks,
-				scan: new DictionaryMatchScan(dictionaries: $dictionaries, fileId: $fileId, entityMapper: $gdprEntityMapper)
-			);
-
-			if (empty($rowsToInsert) === false) {
-				$entityRelationMapper->insertBatch(rows: $rowsToInsert);
-			}
-
+			$this->detect(fileId: $fileId);
 			return null;
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -144,9 +116,60 @@ class CustomDictionaryDetectionRunner {
 				['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'error' => $e->getMessage()]
 			);
 			return 'Custom dictionary matching did not run: ' . $e->getMessage();
-		}//end try
+		}
 
 	}//end run()
+
+	/**
+	 * Match every active dictionary against the file's chunks and store the relations.
+	 *
+	 * @param int $fileId The Nextcloud file ID.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When OpenRegister or a matcher fails.
+	 *
+	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 */
+	private function detect(int $fileId): void {
+		$dictionaries = $this->customDictionary->listActiveDictionariesForDetection();
+		if (empty($dictionaries) === true) {
+			return;
+		}
+
+		$chunks = $this->getOpenRegisterService(className: 'OCA\OpenRegister\Files\Db\ChunkMapper')->findBySource('file', $fileId);
+		if (empty($chunks) === true) {
+			return;
+		}
+
+		$this->replaceRelations(chunks: $chunks, scan: new DictionaryMatchScan(
+			dictionaries: $dictionaries,
+			fileId: $fileId,
+			entityMapper: $this->getOpenRegisterService(className: 'OCA\OpenRegister\Db\GdprEntityMapper')
+		));
+
+	}//end detect()
+
+	/**
+	 * Clear the file's earlier relations and store the ones this pass matched.
+	 *
+	 * @param array<int, mixed>   $chunks OpenRegister `Chunk` entities of the file.
+	 * @param DictionaryMatchScan $scan   The dictionaries, file and catalogue of this pass.
+	 *
+	 * @return void
+	 */
+	private function replaceRelations(array $chunks, DictionaryMatchScan $scan): void {
+		$entityRelationMapper = $this->getOpenRegisterService(
+			className: 'OCA\OpenRegister\Db\EntityRelationMapper'
+		);
+		$this->clearRelations(fileId: $scan->fileId, entityRelationMapper: $entityRelationMapper);
+
+		$rowsToInsert = $this->matchDictionariesAgainstChunks(chunks: $chunks, scan: $scan);
+		if (empty($rowsToInsert) === false) {
+			$entityRelationMapper->insertBatch(rows: $rowsToInsert);
+		}
+
+	}//end replaceRelations()
 
 	/**
 	 * Run every active dictionary's matcher against every chunk and build
@@ -295,6 +318,18 @@ class CustomDictionaryDetectionRunner {
 			return (int)$existing->getId();
 		}
 
+		$inserted = $gdprEntityMapper->insert($this->newEntity(value: $value));
+		return (int)$inserted->getId();
+	}//end lookupOrCreateEntity()
+
+	/**
+	 * A fresh GDPR entity for a value.
+	 *
+	 * @param string $value The detected value.
+	 *
+	 * @return object The entity, not yet stored.
+	 */
+	private function newEntity(string $value): object {
 		// Instantiated by FQCN string (not a hard `use` import) so this class
 		// stays loadable without OpenRegister installed, mirroring
 		// `getOpenRegisterService()`'s own lazy-resolution convention. A
@@ -311,9 +346,8 @@ class CustomDictionaryDetectionRunner {
 		$entity->setDetectedAt($now);
 		$entity->setUpdatedAt($now);
 
-		$inserted = $gdprEntityMapper->insert($entity);
-		return (int)$inserted->getId();
-	}//end lookupOrCreateEntity()
+		return $entity;
+	}//end newEntity()
 
 	/**
 	 * Clear this file's prior `custom_dictionary` relations so a re-run

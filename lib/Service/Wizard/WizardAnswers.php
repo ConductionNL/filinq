@@ -100,28 +100,11 @@ class WizardAnswers {
 	public function translate(array $wizard, array $answers): array {
 		$questions = $this->questions(wizard: $wizard);
 		$kept = $this->keptAnswers(questions: $questions, answers: $answers);
-		$dataRefs = [];
-		$adHocData = [];
-		foreach ($questions as $question) {
-			$key = (string) ($question['key'] ?? '');
-			if (array_key_exists($key, $kept) === false) {
-				continue;
-			}
-
-			if (($question['type'] ?? '') === 'registerObject') {
-				$dataRefs[] = $this->dataRefOf(question: $question, answer: $kept[$key]);
-				continue;
-			}
-
-			$path = trim((string) ($question['mapsTo'] ?? ''));
-			if ($path !== '') {
-				$this->setPath(data: $adHocData, path: $path, value: $kept[$key]);
-			}
-		}//end foreach
+		$placed = $this->placed(questions: $questions, kept: $kept);
 
 		return [
-			'dataRefs' => $dataRefs,
-			'adHocData' => $adHocData,
+			'dataRefs' => $placed['dataRefs'],
+			'adHocData' => $placed['adHocData'],
 			'wizardContext' => [
 				'wizardId' => (string) ($wizard['uuid'] ?? ''),
 				'wizardVersion' => (string) ($wizard['version'] ?? ''),
@@ -130,6 +113,55 @@ class WizardAnswers {
 		];
 
 	}//end translate()
+
+	/**
+	 * Place each kept answer: register-object answers as dataRefs, the rest at the path they map to.
+	 *
+	 * @param array<int, array<string, mixed>> $questions The questions.
+	 * @param array<string, mixed>             $kept      The kept answers by question key.
+	 *
+	 * @return array{dataRefs: array<int, array<string, string>>, adHocData: array<string, mixed>} The placed answers.
+	 *
+	 * @spec openspec/changes/archive/2026-10-01-guided-document-wizard/tasks.md#2-3
+	 */
+	private function placed(array $questions, array $kept): array {
+		$placed = ['dataRefs' => [], 'adHocData' => []];
+		foreach ($questions as $question) {
+			$key = (string) ($question['key'] ?? '');
+			if (array_key_exists($key, $kept) === false) {
+				continue;
+			}
+
+			$placed = $this->place(placed: $placed, item: ['question' => $question, 'answer' => $kept[$key]]);
+		}//end foreach
+
+		return $placed;
+	}//end placed()
+
+	/**
+	 * Place one kept answer: a register-object answer as a dataRef, any other at the path its question maps to.
+	 *
+	 * @param array{dataRefs: array<int, array<string, string>>, adHocData: array<string, mixed>} $placed The answers placed so far.
+	 * @param array<string, mixed>                                                               $item   The question (question) and its kept answer
+	 *                                                                                                   (answer).
+	 *
+	 * @return array{dataRefs: array<int, array<string, string>>, adHocData: array<string, mixed>} The placed answers.
+	 */
+	private function place(array $placed, array $item): array {
+		$question = $item['question'];
+		if (($question['type'] ?? '') === 'registerObject') {
+			$placed['dataRefs'][] = $this->dataRefOf(question: $question, answer: $item['answer']);
+			return $placed;
+		}
+
+		$path = trim((string) ($question['mapsTo'] ?? ''));
+		if ($path !== '') {
+			$this->setPath(data: $placed['adHocData'], path: $path, value: $item['answer']);
+		}
+
+		return $placed;
+
+	}//end place()
 
 	/**
 	 * The answers of the visible, answered questions, by key, in question order.

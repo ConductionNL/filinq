@@ -110,7 +110,17 @@ class EmploymentContractParser {
 			return [];
 		}
 
-		$full = trim(preg_replace('/\s+/u', ' ', $match[1]));
+		return $this->splitName(full: trim(preg_replace('/\s+/u', ' ', $match[1])));
+	}//end name()
+
+	/**
+	 * A full name as first and last name; a single word is a last name.
+	 *
+	 * @param string $full The name, single spaced.
+	 *
+	 * @return array<string, array{value: string, confidence: float}> The name fields.
+	 */
+	private function splitName(string $full): array {
 		$parts = preg_split('/\s+/u', $full);
 		if (count($parts) < 2) {
 			return ['lastName' => ['value' => $full, 'confidence' => self::PHRASED]];
@@ -122,7 +132,7 @@ class EmploymentContractParser {
 			'firstName' => ['value' => $first, 'confidence' => self::PHRASED],
 			'lastName' => ['value' => implode(' ', $parts), 'confidence' => self::PHRASED],
 		];
-	}//end name()
+	}//end splitName()
 
 	/**
 	 * The start and end date after their labels.

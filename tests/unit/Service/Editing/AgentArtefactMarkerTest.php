@@ -180,6 +180,7 @@ class AgentArtefactMarkerTest extends TestCase {
 		$manager->method('createTag')->willThrowException(new RuntimeException('read-only database'));
 
 		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Could not create the agent-authored tag: read-only database');
 
 		(new AgentArtefactMarker($manager, $this->createMock(ISystemTagObjectMapper::class)))->mark(42);
 

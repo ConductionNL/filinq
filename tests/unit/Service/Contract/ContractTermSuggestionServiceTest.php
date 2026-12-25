@@ -97,6 +97,23 @@ class ContractTermSuggestionServiceTest extends TestCase {
 	}//end testSuggestionsAreProposalsOnly()
 
 	/**
+	 * A term found in two documents in the same pass is proposed once, from the first.
+	 *
+	 * @return void
+	 */
+	public function testATermFoundTwiceInOnePassIsProposedOnce(): void {
+		$store = new InMemoryContracts();
+		$uuid = $store->seed(['title' => 'Schoonmaak', 'status' => 'active', 'documents' => ['42', '42']]);
+		$service = $this->service(store: $store, toggle: '1');
+
+		$result = $service->suggest(contract: $store->find(uuid: $uuid), userId: 'alice');
+
+		$this->assertSame(3, $result['added']);
+		$this->assertCount(3, $store->rows[$uuid]['keyTermSuggestions']);
+
+	}//end testATermFoundTwiceInOnePassIsProposedOnce()
+
+	/**
 	 * Switched off, nothing runs and nothing is written.
 	 *
 	 * @return void
