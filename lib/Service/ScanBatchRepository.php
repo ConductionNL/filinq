@@ -111,11 +111,7 @@ class ScanBatchRepository implements ScanBatchRepositoryInterface {
 				)
 			);
 		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'Could not store the scan batch: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			throw new RuntimeException(message: 'Could not store the scan batch: ' . $e->getMessage(), code: 0, previous: $e);
 		}
 
 		return $stored;

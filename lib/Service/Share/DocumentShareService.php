@@ -147,7 +147,7 @@ class DocumentShareService implements DocumentShareServiceInterface {
 
 		$link = $this->links->createLink(fileId: $fileId, uid: $uid, expires: $expires, password: $password, note: trim($note));
 		$record = $this->recordDocument(
-			record: $this->documentRecord(file: $file, fileId: $fileId, label: $label, link: $link, uid: $uid, expires: $expires, note: $note),
+			record: $this->documentRecord(document: ['file' => $file, 'fileId' => $fileId, 'label' => $label, 'link' => $link], grant: new ShareGrant(uid: $uid, expires: $expires, password: $password, note: $note)),
 			shareId: (string) $link['id']
 		);
 
@@ -156,32 +156,42 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	}//end shareDocument()
 
 	/**
+	 * The fields every share record carries, whatever was shared.
+	 *
+	 * @param ShareGrant $grant The terms the link was made under.
+	 *
+	 * @return array<string, mixed> The shared fields.
+	 */
+	private function grantRecord(ShareGrant $grant): array {
+		return [
+			'sharedBy' => $grant->uid,
+			'sharedAt' => $this->now()->format(DateTimeInterface::ATOM),
+			'expiresAt' => $grant->expires->format('Y-m-d'),
+			'note' => trim($grant->note),
+			'status' => 'active',
+		];
+
+	}//end grantRecord()
+
+	/**
 	 * The history record of a document share, before it is written.
 	 *
-	 * @param File                 $file    The shared document.
-	 * @param int                  $fileId  The document's file id.
-	 * @param string               $label   The document's label, empty when it has none.
-	 * @param array<string, mixed> $link    The link Nextcloud made (id, url).
-	 * @param string               $uid     The sharer.
-	 * @param DateTimeImmutable    $expires The link's last day.
-	 * @param string               $note    Who the link is for.
+	 * @param array<string, mixed> $document What was shared: file (File), fileId, label (empty when none) and link (id, url).
+	 * @param ShareGrant           $grant    The terms the link was made under.
 	 *
 	 * @return array<string, mixed> The record to save.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.2
 	 */
-	private function documentRecord(File $file, int $fileId, string $label, array $link, string $uid, DateTimeImmutable $expires, string $note): array {
+	private function documentRecord(array $document, ShareGrant $grant): array {
+		$file  = $document['file'];
+		$label = (string) $document['label'];
 		return [
 			'kind' => 'document',
-			'files' => [['fileId' => $fileId, 'name' => $file->getName(), 'version' => (string) $file->getEtag(), 'label' => $label]],
-			'shareId' => $link['id'],
-			'sharedBy' => $uid,
-			'sharedAt' => $this->now()->format(DateTimeInterface::ATOM),
-			'expiresAt' => $expires->format('Y-m-d'),
-			'note' => trim($note),
+			'files' => [['fileId' => $document['fileId'], 'name' => $file->getName(), 'version' => (string) $file->getEtag(), 'label' => $label]],
+			'shareId' => $document['link']['id'],
 			'labelConfirmed' => $label !== '',
-			'status' => 'active',
-		];
+		] + $this->grantRecord(grant: $grant);
 
 	}//end documentRecord()
 
@@ -394,11 +404,11 @@ class DocumentShareService implements DocumentShareServiceInterface {
 		$built = $this->archives->buildFromFiles(fileIds: $fileIds, folderPath: self::BUNDLE_FOLDER, name: $name);
 		$archiveFileId = (int) $built['archive']['fileId'];
 
-		$link = $this->linkOrDiscard(archiveFileId: $archiveFileId, uid: $uid, expires: $expires, password: $password, note: $note);
+		$grant = new ShareGrant(uid: $uid, expires: $expires, password: $password, note: $note);
+		$link = $this->linkOrDiscard(archiveFileId: $archiveFileId, grant: $grant);
 		$record = $this->recordBundle(
-			record: $this->bundleRecord(built: $built, labels: $labels, link: $link, uid: $uid, expires: $expires, note: $note),
-			shareId: (string) $link['id'],
-			uid: $uid
+			record: $this->bundleRecord(bundle: ['built' => $built, 'labels' => $labels, 'link' => $link], grant: $grant),
+			shareId: (string) $link['id']
 		);
 
 		return [
@@ -414,11 +424,8 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	/**
 	 * Make the link of a bundle's archive, taking the archive back when Nextcloud refuses.
 	 *
-	 * @param int               $archiveFileId The archive's file id.
-	 * @param string            $uid           The sharer.
-	 * @param DateTimeImmutable $expires       The link's last day.
-	 * @param string|null       $password      The link password, or null for none.
-	 * @param string            $note          Who the link is for.
+	 * @param int        $archiveFileId The archive's file id.
+	 * @param ShareGrant $grant         The terms the link is made under.
 	 *
 	 * @return array<string, mixed> The link Nextcloud made (id, url).
 	 *
@@ -426,12 +433,12 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
 	 */
-	private function linkOrDiscard(int $archiveFileId, string $uid, DateTimeImmutable $expires, ?string $password, string $note): array {
+	private function linkOrDiscard(int $archiveFileId, ShareGrant $grant): array {
 		try {
-			return $this->links->createLink(fileId: $archiveFileId, uid: $uid, expires: $expires, password: $password, note: trim($note));
+			return $this->links->createLink(fileId: $archiveFileId, uid: $grant->uid, expires: $grant->expires, password: $grant->password, note: trim($grant->note));
 		} catch (Throwable $e) {
 			// No link, so no archive left lying in the sharer's Files.
-			$this->archiveFiles->discardById(userId: $uid, fileId: $archiveFileId);
+			$this->archiveFiles->discardById(userId: $grant->uid, fileId: $archiveFileId);
 			throw $e;
 		}
 
@@ -440,31 +447,25 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	/**
 	 * The history record of a bundle share, before it is written.
 	 *
-	 * @param array<string, mixed>  $built   The archive CaseArchiveService built (archive, job, included).
-	 * @param array<int, string>	$labels  The labels per file id.
-	 * @param array<string, mixed>  $link	The link Nextcloud made (id, url).
-	 * @param string				$uid	 The sharer.
-	 * @param DateTimeImmutable	 $expires The link's last day.
-	 * @param string				$note	Who the link is for.
+	 * @param array<string, mixed> $bundle What was shared: built (what CaseArchiveService built: archive, job, included),
+	 *                                     labels (per file id) and link (id, url).
+	 * @param ShareGrant           $grant  The terms the link was made under.
 	 *
 	 * @return array<string, mixed> The record to save.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
 	 */
-	private function bundleRecord(array $built, array $labels, array $link, string $uid, DateTimeImmutable $expires, string $note): array {
+	private function bundleRecord(array $bundle, ShareGrant $grant): array {
+		$built  = $bundle['built'];
+		$labels = $bundle['labels'];
 		return [
 			'kind' => 'bundle',
 			'files' => $this->bundleFiles(included: $built['included'], labels: $labels),
-			'shareId' => $link['id'],
+			'shareId' => $bundle['link']['id'],
 			'archiveJob' => (string) ($built['job']['uuid'] ?? ''),
 			'archiveFileId' => (int) $built['archive']['fileId'],
-			'sharedBy' => $uid,
-			'sharedAt' => $this->now()->format(DateTimeInterface::ATOM),
-			'expiresAt' => $expires->format('Y-m-d'),
-			'note' => trim($note),
 			'labelConfirmed' => $this->terms->labelled(labels: $labels) !== [],
-			'status' => 'active',
-		];
+		] + $this->grantRecord(grant: $grant);
 
 	}//end bundleRecord()
 
@@ -473,7 +474,6 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	 *
 	 * @param array<string, mixed> $record  The record to save (carries archiveFileId).
 	 * @param string			   $shareId The Nextcloud share id of the link.
-	 * @param string			   $uid	 The sharer, whose Files hold the archive.
 	 *
 	 * @return array<string, mixed> The saved record.
 	 *
@@ -481,13 +481,13 @@ class DocumentShareService implements DocumentShareServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
 	 */
-	private function recordBundle(array $record, string $shareId, string $uid): array {
+	private function recordBundle(array $record, string $shareId): array {
 		try {
 			return $this->store->save(record: $record);
 		} catch (Throwable $e) {
 			// A link nobody can see in the history must not stay open.
 			$this->links->delete(shareId: $shareId);
-			$this->archiveFiles->discardById(userId: $uid, fileId: (int) $record['archiveFileId']);
+			$this->archiveFiles->discardById(userId: (string) $record['sharedBy'], fileId: (int) $record['archiveFileId']);
 			throw new RuntimeException('The share could not be recorded, so the link was taken back again', 500, $e);
 		}
 

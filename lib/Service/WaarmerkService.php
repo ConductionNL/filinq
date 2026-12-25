@@ -114,7 +114,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 		// Before composing anything: an unresolvable key leaves no artifact at all.
 		$key = $this->keys->resolve(certificate: $certificate);
 
-		$seal = $this->sealFields(documentName: $documentName, sealType: $sealType, userId: $userId, now: $now, anonymizationLinkId: $anonymizationLinkId);
+		$seal = $this->sealFields(seal: compact('documentName', 'sealType', 'userId', 'anonymizationLinkId'), now: $now);
 		$sealed = $this->stamped(pdf: $pdf, seal: $seal + ['organisation' => $certificate->organisation]);
 
 		$hash = hash('sha256', $sealed);
@@ -360,22 +360,20 @@ class WaarmerkService implements WaarmerkServiceInterface {
 	/**
 	 * The seal's fields before the document hash and signature are known.
 	 *
-	 * @param string            $documentName        The document name.
-	 * @param string            $sealType            The seal type.
-	 * @param string            $userId              Who seals it.
-	 * @param DateTimeInterface $now                 The sealing time.
-	 * @param string|null       $anonymizationLinkId The anonymisation link, if any.
+	 * @param array<string, string|null> $seal The `documentName`, the `sealType`, who seals it (`userId`) and the
+	 *                                         `anonymizationLinkId`, if any.
+	 * @param DateTimeInterface          $now  The sealing time.
 	 *
 	 * @return array<string, mixed> The seal fields.
 	 */
-	private function sealFields(string $documentName, string $sealType, string $userId, DateTimeInterface $now, ?string $anonymizationLinkId): array {
+	private function sealFields(array $seal, DateTimeInterface $now): array {
 		return [
-			'documentName' => $documentName,
-			'sealType' => $sealType,
+			'documentName' => $seal['documentName'],
+			'sealType' => $seal['sealType'],
 			'verificationCode' => $this->verificationCode(),
 			'sealedAt' => $now->format(DateTimeInterface::ATOM),
-			'sealedBy' => $userId,
-			'anonymizationLinkId' => $anonymizationLinkId,
+			'sealedBy' => $seal['userId'],
+			'anonymizationLinkId' => $seal['anonymizationLinkId'],
 		];
 
 	}//end sealFields()

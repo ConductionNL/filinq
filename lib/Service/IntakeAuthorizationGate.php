@@ -124,21 +124,28 @@ class IntakeAuthorizationGate {
 
 			return $objectService->getCurrentSchemaEntity();
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[IntakeAuthorizationGate] could not read the schema rights, refusing the write',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'register' => $register,
-					'schema' => $schema,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logSchemaFailure(where: ['register' => $register, 'schema' => $schema], error: $e);
 
 			return null;
 		}//end try
 
 	}//end schemaEntity()
+
+	/**
+	 * Log a schema whose rights could not be read.
+	 *
+	 * @param array{register: string, schema: string} $where The register and schema slugs.
+	 * @param Throwable                               $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logSchemaFailure(array $where, Throwable $error): void {
+		$this->logger->warning(
+			message: '[IntakeAuthorizationGate] could not read the schema rights, refusing the write',
+			context: ['file' => __FILE__, 'line' => __LINE__] + $where + ['error' => $error->getMessage()]
+		);
+
+	}//end logSchemaFailure()
 
 	/**
 	 * May the current user file a document onto this record?

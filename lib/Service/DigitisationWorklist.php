@@ -186,9 +186,9 @@ class DigitisationWorklist implements DigitisationWorklistInterface {
 
 		$uuid = (string)$original['id'];
 		unset($original['@self']);
-		$original['check'] = self::checkRecord(result: $result, checkedBy: $checkedBy, note: $note);
+		$original['check'] = self::checkRecord(verdict: compact('result', 'checkedBy', 'note'));
 
-		return $this->saveVerdict(original: $original, uuid: $uuid, result: $result);
+		return $this->saveVerdict(original: $original, uuid: $uuid);
 
 	}//end check()
 
@@ -221,18 +221,17 @@ class DigitisationWorklist implements DigitisationWorklistInterface {
 	/**
 	 * The check entry stored on an original.
 	 *
-	 * @param string $result    passed or rejected.
-	 * @param string $checkedBy The checker's user id.
-	 * @param string $note      The trimmed note.
+	 * @param array{result: string, checkedBy: string, note: string} $verdict passed or rejected, the checker's
+	 *                                                                        user id and the trimmed note.
 	 *
 	 * @return array<string, string> The check entry.
 	 */
-	private static function checkRecord(string $result, string $checkedBy, string $note): array {
+	private static function checkRecord(array $verdict): array {
 		return [
-			'result' => $result,
-			'checkedBy' => $checkedBy,
+			'result' => $verdict['result'],
+			'checkedBy' => $verdict['checkedBy'],
 			'checkedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'note' => $note,
+			'note' => $verdict['note'],
 		];
 
 	}//end checkRecord()
@@ -240,14 +239,13 @@ class DigitisationWorklist implements DigitisationWorklistInterface {
 	/**
 	 * Save an original under its verdict: checked, or rejected and back to registered.
 	 *
-	 * @param array<string, mixed> $original The original with its check entry.
+	 * @param array<string, mixed> $original The original with its check entry, whose result is passed or rejected.
 	 * @param string               $uuid     The original's uuid.
-	 * @param string               $result   passed or rejected.
 	 *
 	 * @return array<string, mixed> The original as saved.
 	 */
-	private function saveVerdict(array $original, string $uuid, string $result): array {
-		if ($result === self::PASSED) {
+	private function saveVerdict(array $original, string $uuid): array {
+		if ($original['check']['result'] === self::PASSED) {
 			$original['status'] = DigitisationProjectService::CHECKED;
 			$this->save(original: $original, uuid: $uuid);
 			return $original;

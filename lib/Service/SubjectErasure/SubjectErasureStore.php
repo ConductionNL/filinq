@@ -154,7 +154,7 @@ class SubjectErasureStore {
 			$existing = $uuid;
 		}
 
-		$stored = $this->persist(schema: $schema, row: $row, uuid: $existing);
+		$stored = $this->persist(target: ['schema' => $schema, 'uuid' => $existing], row: $row);
 
 		$saved = ($this->storedEntityFields(row: $stored) + ['uuid' => '']);
 		if ($saved['uuid'] === '') {
@@ -168,9 +168,8 @@ class SubjectErasureStore {
 	/**
 	 * Hand a row to OpenRegister without RBAC, as an unowned save.
 	 *
-	 * @param string               $schema The schema slug.
-	 * @param array<string, mixed> $row    The row, without its identifiers.
-	 * @param string|null          $uuid   The uuid to update, null for a create.
+	 * @param array{schema: string, uuid: string|null} $target The schema slug, and the uuid to update (null for a create).
+	 * @param array<string, mixed>                     $row    The row, without its identifiers.
 	 *
 	 * @return mixed What OpenRegister stored.
 	 *
@@ -178,19 +177,19 @@ class SubjectErasureStore {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-1.1
 	 */
-	private function persist(string $schema, array $row, ?string $uuid): mixed {
+	private function persist(array $target, array $row): mixed {
 		try {
 			return $this->objectResolver->resolve()->saveObject(
 				object: $row,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: $schema),
-					uuid: $uuid,
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: $target['schema']),
+					uuid: $target['uuid'],
 					actor: new SaveActor(unowned: true)
 				),
 				_rbac: false
 			);
 		} catch (Throwable $e) {
-			throw new RuntimeException(message: 'The ' . $schema . ' could not be saved: ' . $e->getMessage(), code: 0, previous: $e);
+			throw new RuntimeException(message: 'The ' . $target['schema'] . ' could not be saved: ' . $e->getMessage(), code: 0, previous: $e);
 		}
 
 	}//end persist()

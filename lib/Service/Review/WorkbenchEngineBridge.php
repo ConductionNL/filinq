@@ -194,8 +194,9 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 		$detections = $relations->findDetectionsForReview($fileId);
 		$runId = $this->runIdOf(detections: $detections);
 
-		$this->insertMark(fileId: $fileId, runId: $runId, userId: $userId);
-		$record = $this->reviewRecord(fileId: $fileId, runId: $runId, userId: $userId, entityCount: count($detections), note: $note);
+		$run = ['fileId' => $fileId, 'runId' => $runId, 'userId' => $userId];
+		$this->insertMark(run: $run);
+		$record = $this->reviewRecord(run: $run, details: ['entityCount' => count($detections), 'note' => $note]);
 		$this->records->save(mark: $record);
 
 		return array_intersect_key($record, array_flip(['checkedBy', 'checkedAt', 'entityCount']));
@@ -221,9 +222,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	/**
 	 * Insert the engine's review mark for a document.
 	 *
-	 * @param int    $fileId The document.
-	 * @param string $runId  The detection run fingerprint.
-	 * @param string $userId The reviewer.
+	 * @param array<string, mixed> $run The document (fileId), the detection run fingerprint (runId) and the reviewer (userId).
 	 *
 	 * @return void
 	 *
@@ -231,12 +230,12 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	 *
 	 * @psalm-suppress UndefinedClass The mark entity lives in the openregister app, which psalm does not scan.
 	 */
-	private function insertMark(int $fileId, string $runId, string $userId): void {
+	private function insertMark(array $run): void {
 		$class = self::MARK_ENTITY;
 		$mark = new $class();
-		$mark->setFileId($fileId);
-		$mark->setRunFingerprint($runId);
-		$mark->setCheckedBy($userId);
+		$mark->setFileId($run['fileId']);
+		$mark->setRunFingerprint($run['runId']);
+		$mark->setCheckedBy($run['userId']);
 		$mark->setCheckedAt(new DateTime());
 		$this->locator->get(className: self::MARK_MAPPER)->insert($mark);
 
@@ -245,26 +244,23 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 	/**
 	 * The review record kept for a document.
 	 *
-	 * @param int    $fileId      The document.
-	 * @param string $runId       The detection run fingerprint.
-	 * @param string $userId      The reviewer.
-	 * @param int    $entityCount How many detections were reviewed.
-	 * @param string $note        An optional note.
+	 * @param array<string, mixed> $run     The document (fileId), the detection run fingerprint (runId) and the reviewer (userId).
+	 * @param array<string, mixed> $details How many detections were reviewed (entityCount) and an optional note (note).
 	 *
 	 * @return array<string, mixed> The record.
 	 *
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
-	private function reviewRecord(int $fileId, string $runId, string $userId, int $entityCount, string $note): array {
+	private function reviewRecord(array $run, array $details): array {
 		$record = [
-			'document' => (string)$fileId,
-			'detectionRun' => $runId,
-			'checkedBy' => $userId,
+			'document' => (string)$run['fileId'],
+			'detectionRun' => $run['runId'],
+			'checkedBy' => $run['userId'],
 			'checkedAt' => gmdate(format: 'c'),
-			'entityCount' => $entityCount,
+			'entityCount' => $details['entityCount'],
 		];
-		if (trim($note) !== '') {
-			$record['note'] = trim($note);
+		if (trim($details['note']) !== '') {
+			$record['note'] = trim($details['note']);
 		}
 
 		return $record;

@@ -100,7 +100,7 @@ class AnonymizationPersistenceService {
 	 */
 	public function recordAnonymizationLink(int $fileId, mixed $sourceNode, array $resultInfo): array {
 		try {
-			$linkId = $this->saveLink(fileId: $fileId, sourceNode: $sourceNode, resultInfo: $resultInfo);
+			$linkId = $this->saveLink(fileId: $fileId, source: ['node' => $sourceNode, 'result' => $resultInfo]);
 			if ($linkId !== null) {
 				$resultInfo['anonymizationLinkId'] = $linkId;
 			}
@@ -117,23 +117,17 @@ class AnonymizationPersistenceService {
 	/**
 	 * Save the anonymisation link object and note it in the log.
 	 *
-	 * @param int                  $fileId     The anonymised file.
-	 * @param mixed                $sourceNode The source node, when known.
-	 * @param array<string, mixed> $resultInfo The anonymisation result.
+	 * @param int                                              $fileId The anonymised file.
+	 * @param array{node: mixed, result: array<string, mixed>} $source The source node (when known) and the anonymisation result.
 	 *
 	 * @return string|null The saved link's id, when one came back.
 	 */
-	private function saveLink(int $fileId, mixed $sourceNode, array $resultInfo): ?string {
-		$objectService = $this->locator->get(
-			className: 'OCA\OpenRegister\Service\ObjectService'
+	private function saveLink(int $fileId, array $source): ?string {
+		$objectService = $this->locator->get(className: 'OCA\OpenRegister\Service\ObjectService');
+		$object        = $this->applySourceNodeMetadata(
+			object: $this->buildLinkObject(objectService: $objectService, fileId: $fileId, resultInfo: $source['result']),
+			sourceNode: $source['node']
 		);
-
-		$object = $this->buildLinkObject(
-			objectService: $objectService,
-			fileId: $fileId,
-			resultInfo: $resultInfo
-		);
-		$object = $this->applySourceNodeMetadata(object: $object, sourceNode: $sourceNode);
 
 		$saved = $objectService->saveObject(
 			object: $object,

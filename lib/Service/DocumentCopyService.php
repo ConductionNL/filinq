@@ -123,7 +123,7 @@ class DocumentCopyService implements DocumentCopyServiceInterface {
 		$folder = $this->targetFolder(uid: $uid, target: $target);
 		$copy = $folder->newFile($folder->getNonExistingName($file->getName()), $file->getContent());
 
-		$record = $this->saveDraftRecord(copy: $copy, target: $target, uid: $uid);
+		$record = $this->saveDraftRecord(copy: $copy, draft: ['domains' => [$target], 'createdByUser' => $uid]);
 
 		$copyId = (int)$copy->getId();
 		$this->auditCopy(records: [$source, $target], copied: ['fileId' => $fileId, 'copyFileId' => $copyId, 'name' => $copy->getName(), 'by' => $uid]);
@@ -135,21 +135,18 @@ class DocumentCopyService implements DocumentCopyServiceInterface {
 	/**
 	 * Save the draft document record for a copied file.
 	 *
-	 * @param File   $copy   The copied file.
-	 * @param array             $target The target record reference.
-	 * @param string            $uid    The copying user.
+	 * @param File                 $copy  The copied file.
+	 * @param array<string, mixed> $draft `domains` (the target record reference) and `createdByUser` (the copying user).
 	 *
 	 * @return array The saved record.
 	 */
-	private function saveDraftRecord(File $copy, array $target, string $uid): array {
+	private function saveDraftRecord(File $copy, array $draft): array {
 		return $this->documents->save(
 			record: [
 				'fileId' => (int)$copy->getId(),
 				'documentName' => $copy->getName(),
 				'status' => FinalDocumentRepositoryInterface::STATUS_DRAFT,
-				'domains' => [$target],
-				'createdByUser' => $uid,
-			]
+			] + $draft
 		);
 
 	}//end saveDraftRecord()

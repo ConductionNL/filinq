@@ -140,6 +140,18 @@ class LegalBasisCatalog {
 			return null;
 		}
 
+		return $this->cleanedTypes(types: $types);
+
+	}//end listedTypes()
+
+	/**
+	 * The unique, non-empty type names of a backend answer.
+	 *
+	 * @param mixed $types What the backend returned.
+	 *
+	 * @return array<int, string>|null The cleaned names, or null when the answer is not a list or holds none.
+	 */
+	private function cleanedTypes(mixed $types): ?array {
 		if (is_array($types) === false) {
 			return null;
 		}
@@ -151,7 +163,7 @@ class LegalBasisCatalog {
 
 		return $types;
 
-	}//end listedTypes()
+	}//end cleanedTypes()
 
 	/**
 	 * The entity types the anonymisation backend reports, through OpenRegister.

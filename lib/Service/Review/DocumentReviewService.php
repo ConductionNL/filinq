@@ -257,7 +257,7 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 		$decisions = $this->decisions(fileId: $fileId, certainFrom: $this->thresholds->certainFrom());
 		$this->assertCheckable(rendition: $rendition, decisions: $decisions, byEye: $byEye, decided: $decided);
 
-		$mark = $this->markOf(who: [$fileId, $userId], decisions: $decisions, extras: [$rendition, $byEye, $note]);
+		$mark = $this->withExtras(mark: $this->markOf(who: [$fileId, $userId], decisions: $decisions), extras: [$rendition, $byEye, $note]);
 
 		// A re-check replaces the earlier mark by creating a new one and then
 		// removing the old: the schema lets a woo officer create a mark but not
@@ -278,18 +278,16 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 	}//end check()
 
 	/**
-	 * The review mark as stored.
+	 * The review mark as stored, before its optional fields.
 	 *
 	 * @param array $who       The file id and the checking user.
 	 * @param array $decisions The decision summary (count, manual, fingerprint).
-	 * @param array $extras    The rendition record (or null), whether it was read by eye, and the note.
 	 *
 	 * @return array<string, mixed> The mark.
 	 */
-	private function markOf(array $who, array $decisions, array $extras): array {
-		[$fileId, $userId]           = $who;
-		[$rendition, $byEye, $note] = $extras;
-		$mark = [
+	private function markOf(array $who, array $decisions): array {
+		[$fileId, $userId] = $who;
+		return [
 			'fileId' => $fileId,
 			'checkedOn' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 			'checkedBy' => $userId,
@@ -297,6 +295,19 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 			'manualEntityCount' => $decisions['manual'],
 			'decisionFingerprint' => $decisions['fingerprint'],
 		];
+
+	}//end markOf()
+
+	/**
+	 * The mark with the fields that only some checks carry.
+	 *
+	 * @param array $mark   The mark from markOf().
+	 * @param array $extras The rendition record (or null), whether it was read by eye, and the note.
+	 *
+	 * @return array<string, mixed> The mark.
+	 */
+	private function withExtras(array $mark, array $extras): array {
+		[$rendition, $byEye, $note] = $extras;
 		if ($rendition !== null) {
 			$mark['renditionSha256'] = (string)($rendition['sha256'] ?? '');
 		}
@@ -311,7 +322,7 @@ class DocumentReviewService implements DocumentCheckServiceInterface {
 
 		return $mark;
 
-	}//end markOf()
+	}//end withExtras()
 
 	/**
 	 * Refuse a check that cannot hold: nothing to review, unread pages, or an undecided uncertain finding.

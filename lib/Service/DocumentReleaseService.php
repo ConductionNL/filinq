@@ -135,7 +135,7 @@ class DocumentReleaseService implements DocumentReleaseServiceInterface {
 			throw new RuntimeException(message: 'That document is not on that record.');
 		}
 
-		$release = $this->releaseOf(document: $document, record: $record, release: ['uuid' => $uuid, 'kind' => $kind, 'contactRef' => $contactRef]);
+		$release = $this->releaseOf(document: $document, release: ['uuid' => $uuid, 'kind' => $kind, 'contactRef' => $contactRef] + $record);
 
 		return $this->store(release: $release, uuid: null);
 
@@ -145,22 +145,22 @@ class DocumentReleaseService implements DocumentReleaseServiceInterface {
 	 * The release row of a document for a contact.
 	 *
 	 * @param array<string, mixed> $document The document.
-	 * @param array<string, mixed> $record   The record the document is on.
-	 * @param array<string, mixed> $release  `uuid`, `kind` and `contactRef` of the release.
+	 * @param array<string, mixed> $release  `uuid`, `kind` and `contactRef` of the release, with the `register`,
+	 *                                       `schema` and `id` of the record the document is on.
 	 *
 	 * @return array<string, mixed> The release row.
 	 *
 	 * @spec openspec/specs/document-register/spec.md
 	 */
-	private function releaseOf(array $document, array $record, array $release): array {
+	private function releaseOf(array $document, array $release): array {
 		return [
 			'document' => $release['uuid'],
 			'documentName' => (string)($document['documentName'] ?? ''),
 			'kind' => $release['kind'],
 			'fileId' => (int)($document['fileId'] ?? 0),
-			'recordRegister' => $record['register'],
-			'recordSchema' => $record['schema'],
-			'recordId' => $record['id'],
+			'recordRegister' => $release['register'],
+			'recordSchema' => $release['schema'],
+			'recordId' => $release['id'],
 			'contactRef' => $release['contactRef'],
 			'releasedBy' => $this->currentUserId(),
 			'releasedAt' => $this->now(),

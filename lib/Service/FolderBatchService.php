@@ -204,7 +204,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 
 		$batch = array_merge(
 			$this->stateService->createBatch($userId, $batchFiles),
-			$this->folderFields(folder: $node, userFolder: $userFolder, recursive: $recursive)
+			$this->folderFields(resolved: ['folder' => $node, 'userFolder' => $userFolder], recursive: $recursive)
 		);
 		if ($path === BatchRouting::BACKGROUND) {
 			return $this->startInBackground(batch: $batch);
@@ -219,7 +219,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 		$this->jobList->add(JobQueueInterface::FOLDER_EXTRACTION, ['batchId' => $batch['batchId']]);
 		$this->scheduleExtraction(batchId: $batch['batchId']);
 
-		$this->logCreated(batch: $batch, fileCount: count($batchFiles), byId: $source['folderId'] !== null);
+		$this->logCreated(batch: $batch, created: ['fileCount' => count($batchFiles), 'byId' => ($source['folderId'] !== null)]);
 
 		return $batch;
 	}//end createBatchFromFolder()
@@ -227,17 +227,17 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	/**
 	 * The folder's canonical identifiers, stored and returned whichever input method the caller used.
 	 *
-	 * @param Folder $folder     The resolved folder.
-	 * @param Folder $userFolder The user's root folder.
-	 * @param bool   $recursive  Whether subfolders are included.
+	 * @param array{folder: Folder, userFolder: Folder} $resolved  The resolved folder and the user's root folder.
+	 * @param bool                                     $recursive Whether subfolders are included.
 	 *
 	 * @return array<string, mixed> The source type, folder id and path, and `recursive` when set.
 	 */
-	private function folderFields(Folder $folder, Folder $userFolder, bool $recursive): array {
+	private function folderFields(array $resolved, bool $recursive): array {
+		$folder = $resolved['folder'];
 		$fields = [
 			'sourceType' => 'folder',
 			'folderId' => $folder->getId(),
-			'folderPath' => ($userFolder->getRelativePath($folder->getPath()) ?? $folder->getPath()),
+			'folderPath' => ($resolved['userFolder']->getRelativePath($folder->getPath()) ?? $folder->getPath()),
 		];
 
 		if ($recursive === true) {
@@ -250,15 +250,15 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	/**
 	 * Log a folder batch whose extraction job was fired.
 	 *
-	 * @param array<string, mixed> $batch     The batch.
-	 * @param int                  $fileCount The number of files in it.
-	 * @param bool                 $byId      Whether the caller named the folder by id rather than by path.
+	 * @param array<string, mixed>                 $batch   The batch.
+	 * @param array{fileCount: int, byId: bool}    $created The number of files in it, and whether the caller named the folder by id rather than by path.
 	 *
 	 * @return void
 	 */
-	private function logCreated(array $batch, int $fileCount, bool $byId): void {
+	private function logCreated(array $batch, array $created): void {
+		$fileCount   = $created['fileCount'];
 		$inputMethod = 'path';
-		if ($byId === true) {
+		if ($created['byId'] === true) {
 			$inputMethod = 'id';
 		}
 

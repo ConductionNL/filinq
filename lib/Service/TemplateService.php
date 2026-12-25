@@ -404,7 +404,7 @@ class TemplateService implements TemplateServiceInterface {
 			throw new Exception(message: 'Template is locked by another user', code: 409);
 		}
 
-		$merged = self::mergedDraft(existing: $existing, data: $data, id: $id);
+		$merged = self::mergedDraft(existing: $existing, data: array_merge($data, ['id' => $id]));
 
 		$result = $objectService->saveObject(
 			object: $merged,
@@ -427,19 +427,17 @@ class TemplateService implements TemplateServiceInterface {
 	/**
 	 * The edited template as it is saved: the changes over the stored one, as an unlocked draft.
 	 *
-	 * @param array  $existing The stored template.
-	 * @param array  $data     The changes.
-	 * @param string $id       The template.
+	 * @param array $existing The stored template.
+	 * @param array $data     The changes, with the template's `id`.
 	 *
 	 * @return array The template to save.
 	 */
-	private static function mergedDraft(array $existing, array $data, string $id): array {
+	private static function mergedDraft(array $existing, array $data): array {
 		// Namespace is immutable after creation.
 		unset($data['namespace']);
 		// Only publishTemplate() moves the published version.
 		unset($data['status'], $data['publishedVersion']);
 
-		$data['id'] = $id;
 		$merged = array_merge($existing, $data);
 		// The version is read from the chain, never stored on the template.
 		unset($merged['version']);
@@ -672,18 +670,33 @@ class TemplateService implements TemplateServiceInterface {
 			'category' => $original['category'] ?? '',
 			'tags' => $original['tags'] ?? [],
 		];
-		// An office template's copy points at the same source file: sources are
-		// stored once per checksum and never change, so the copy and the original
-		// can each be edited without touching the other's file.
+
+		return array_merge($copy, self::officeFieldsOf(original: $original));
+
+	}//end copyOf()
+
+	/**
+	 * The office source fields a template's copy keeps, those the original has set.
+	 *
+	 * An office template's copy points at the same source file: sources are
+	 * stored once per checksum and never change, so the copy and the original
+	 * can each be edited without touching the other's file.
+	 *
+	 * @param array<string, mixed> $original The template copied.
+	 *
+	 * @return array<string, mixed> The office fields to copy.
+	 */
+	private static function officeFieldsOf(array $original): array {
+		$fields = [];
 		foreach (self::OFFICE_FIELDS as $officeField) {
 			if (array_key_exists($officeField, $original) === true && $original[$officeField] !== null) {
-				$copy[$officeField] = $original[$officeField];
+				$fields[$officeField] = $original[$officeField];
 			}
 		}
 
-		return $copy;
+		return $fields;
 
-	}//end copyOf()
+	}//end officeFieldsOf()
 
 	/**
 	 * Acquire an edit lock on a template

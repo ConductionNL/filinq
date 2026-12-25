@@ -248,7 +248,10 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 		$heuristic = $this->runExtraction(text: $textResult['text'], docType: $request['docType']);
 		$pipeline  = $this->applyAiEnhancement(text: $textResult['text'], result: $heuristic, requestedBy: $requestedBy);
 
-		$payload = $this->extractionPayload(request: $request, data: $data, requestedBy: $requestedBy, pipeline: $pipeline);
+		$payload = $this->extractionPayload(
+			request: ($request + ['requestedBy' => $requestedBy, 'capturedFileId' => ($data['capturedFileId'] ?? null)]),
+			pipeline: $pipeline
+		);
 
 		// The unattended verdict, judged once and stored with the threshold it
 		// used, so it says what held when a consumer acted (REQ-ERP-003).
@@ -272,35 +275,42 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 	/**
 	 * The extraction object a run stores, before its unattended verdict.
 	 *
-	 * @param array<string, mixed> $request     The resolved request parameters.
-	 * @param array<string, mixed> $data        The request data.
-	 * @param string               $requestedBy The requesting user.
-	 * @param array<string, mixed> $pipeline    The extraction result after any AI enhancement.
+	 * @param array<string, mixed> $request  The resolved request parameters, with the requesting user as `requestedBy` and the request's `capturedFileId`.
+	 * @param array<string, mixed> $pipeline The extraction result after any AI enhancement.
 	 *
 	 * @return array<string, mixed> The payload.
 	 *
 	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 */
-	private function extractionPayload(array $request, array $data, string $requestedBy, array $pipeline): array {
-		$payload = [
+	private function extractionPayload(array $request, array $pipeline): array {
+		return [
 			'documentUri' => $request['effectiveDocumentUri'],
 			'docType' => $request['docType'],
-			'requestedBy' => $requestedBy,
+			'requestedBy' => $request['requestedBy'],
 			'sourceApp' => $request['sourceApp'],
 			'fields' => $pipeline['fields'],
 			'fieldConfidence' => $this->storableConfidence(confidence: $pipeline['fieldConfidence']),
 			'overallConfidence' => $pipeline['overallConfidence'],
 			'corrections' => [],
-		];
-
-		// The photo a captured receipt was read from (REQ-ERP-001).
-		if (is_numeric($data['capturedFileId'] ?? null) === true && (int)$data['capturedFileId'] > 0) {
-			$payload['capturedFileId'] = (int)$data['capturedFileId'];
-		}
-
-		return $payload;
+		] + $this->capturedFileField(captured: $request['capturedFileId']);
 
 	}//end extractionPayload()
+
+	/**
+	 * The photo a captured receipt was read from (REQ-ERP-001), when the request names one.
+	 *
+	 * @param mixed $captured The request's `capturedFileId`.
+	 *
+	 * @return array<string, int> `capturedFileId`, or nothing.
+	 */
+	private function capturedFileField(mixed $captured): array {
+		if (is_numeric($captured) === true && (int)$captured > 0) {
+			return ['capturedFileId' => (int)$captured];
+		}
+
+		return [];
+
+	}//end capturedFileField()
 
 	/**
 	 * Store a financial extraction in the configured register and schema.
@@ -519,7 +529,7 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 		}
 
 		$data = $this->toArray(object: $object);
-		$corrections = $this->withCorrections(data: $data, correctedFields: $correctedFields, correctedBy: $correctedBy);
+		$corrections = $this->withCorrections(data: $data, correction: ['fields' => $correctedFields, 'by' => $correctedBy]);
 
 		// Additive only — the original extraction result (`fields`,
 		// `fieldConfidence`, `overallConfidence`) is left untouched.
@@ -537,24 +547,23 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 	 * The stored corrections of an extraction with the new ones appended.
 	 *
 	 * @param array<string, mixed> $data            The stored extraction.
-	 * @param array<string, mixed> $correctedFields The corrected values by field name.
-	 * @param string               $correctedBy     The correcting user.
+	 * @param array{fields: array<string, mixed>, by: string} $correction The corrected values by field name, and the correcting user.
 	 *
 	 * @return array<int, array<string, mixed>> The corrections.
 	 *
 	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 */
-	private function withCorrections(array $data, array $correctedFields, string $correctedBy): array {
+	private function withCorrections(array $data, array $correction): array {
 		$originalFields = (array)($data['fields'] ?? []);
 		$corrections    = (array)($data['corrections'] ?? []);
 		$now            = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 
-		foreach ($correctedFields as $fieldName => $correctedValue) {
+		foreach ($correction['fields'] as $fieldName => $correctedValue) {
 			$corrections[] = [
 				'field' => (string)$fieldName,
 				'original' => ($originalFields[$fieldName] ?? null),
 				'corrected' => $correctedValue,
-				'correctedBy' => $correctedBy,
+				'correctedBy' => $correction['by'],
 				'correctedAt' => $now,
 			];
 		}

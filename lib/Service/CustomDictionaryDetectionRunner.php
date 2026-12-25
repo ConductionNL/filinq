@@ -137,31 +137,39 @@ class CustomDictionaryDetectionRunner {
 			return;
 		}
 
-		$chunkMapper = $this->getOpenRegisterService(className: 'OCA\OpenRegister\Files\Db\ChunkMapper');
-		$chunks = $chunkMapper->findBySource('file', $fileId);
+		$chunks = $this->getOpenRegisterService(className: 'OCA\OpenRegister\Files\Db\ChunkMapper')->findBySource('file', $fileId);
 		if (empty($chunks) === true) {
 			return;
 		}
 
+		$this->replaceRelations(chunks: $chunks, scan: new DictionaryMatchScan(
+			dictionaries: $dictionaries,
+			fileId: $fileId,
+			entityMapper: $this->getOpenRegisterService(className: 'OCA\OpenRegister\Db\GdprEntityMapper')
+		));
+
+	}//end detect()
+
+	/**
+	 * Clear the file's earlier relations and store the ones this pass matched.
+	 *
+	 * @param array<int, mixed>   $chunks OpenRegister `Chunk` entities of the file.
+	 * @param DictionaryMatchScan $scan   The dictionaries, file and catalogue of this pass.
+	 *
+	 * @return void
+	 */
+	private function replaceRelations(array $chunks, DictionaryMatchScan $scan): void {
 		$entityRelationMapper = $this->getOpenRegisterService(
 			className: 'OCA\OpenRegister\Db\EntityRelationMapper'
 		);
-		$gdprEntityMapper = $this->getOpenRegisterService(
-			className: 'OCA\OpenRegister\Db\GdprEntityMapper'
-		);
+		$this->clearRelations(fileId: $scan->fileId, entityRelationMapper: $entityRelationMapper);
 
-		$this->clearRelations(fileId: $fileId, entityRelationMapper: $entityRelationMapper);
-
-		$rowsToInsert = $this->matchDictionariesAgainstChunks(
-			chunks: $chunks,
-			scan: new DictionaryMatchScan(dictionaries: $dictionaries, fileId: $fileId, entityMapper: $gdprEntityMapper)
-		);
-
+		$rowsToInsert = $this->matchDictionariesAgainstChunks(chunks: $chunks, scan: $scan);
 		if (empty($rowsToInsert) === false) {
 			$entityRelationMapper->insertBatch(rows: $rowsToInsert);
 		}
 
-	}//end detect()
+	}//end replaceRelations()
 
 	/**
 	 * Run every active dictionary's matcher against every chunk and build
