@@ -368,7 +368,7 @@ class AnonymizationController extends Controller {
 				return $this->payloadResponse(payload: $validated['error']);
 			}
 
-			return $this->anonymizeValidated(fileId: $fileId, params: $params, request: $validated['request']);
+			return $this->anonymizeValidated(fileId: $fileId, body: ['params' => $params, 'request' => $validated['request']]);
 		} catch (\Throwable $e) {
 			return $this->anonymizeFailedResponse(exception: $e);
 		}//end try
@@ -381,36 +381,37 @@ class AnonymizationController extends Controller {
 	 * Whether a person checked this document is the engine's question (REQ-RWB-02): OpenRegister's
 	 * anonymise call refuses it with 409, which comes back as RedactionNotReviewedException.
 	 *
-	 * @param int                  $fileId The Nextcloud file ID.
-	 * @param array<string, mixed> $params The request parameters.
-	 * @param array<string, mixed> $request The validated request.
+	 * @param int                                                                $fileId The Nextcloud file ID.
+	 * @param array{params: array<string, mixed>, request: array<string, mixed>} $body   The request parameters and the
+	 *                                                                                   validated request.
 	 *
 	 * @return JSONResponse The response.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
-	private function anonymizeValidated(int $fileId, array $params, array $request): JSONResponse {
-		$refusal = $this->accessOrProhibitionRefusal(fileId: $fileId, unredactedEntities: $request['unredactedEntities']);
+	private function anonymizeValidated(int $fileId, array $body): JSONResponse {
+		$refusal = $this->accessOrProhibitionRefusal(fileId: $fileId, unredactedEntities: $body['request']['unredactedEntities']);
 		if ($refusal !== null) {
 			return $this->payloadResponse(payload: $refusal);
 		}
 
-		return $this->runWithOptions(fileId: $fileId, params: $params, request: $request);
+		return $this->runWithOptions(fileId: $fileId, body: $body);
 
 	}//end anonymizeValidated()
 
 	/**
 	 * Resolve the output options and run: per-call `outputFormat` and `sanitize` override the tenant defaults ('pdf-only', false).
 	 *
-	 * @param int                  $fileId  The Nextcloud file ID.
-	 * @param array<string, mixed> $params  The request parameters.
-	 * @param array<string, mixed> $request The validated request.
+	 * @param int                                                                $fileId The Nextcloud file ID.
+	 * @param array{params: array<string, mixed>, request: array<string, mixed>} $body   The request parameters and the
+	 *                                                                                   validated request.
 	 *
 	 * @return JSONResponse The response.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
-	private function runWithOptions(int $fileId, array $params, array $request): JSONResponse {
+	private function runWithOptions(int $fileId, array $body): JSONResponse {
+		['params' => $params, 'request' => $request] = $body;
 		$outputFormat = $this->resolveOutputFormat(params: $params);
 		if ($outputFormat === null) {
 			return $this->invalidOutputFormatResponse();
