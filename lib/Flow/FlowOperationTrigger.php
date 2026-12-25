@@ -171,8 +171,7 @@ class FlowOperationTrigger {
 	 * @return array<string, mixed>|null The run, or null.
 	 */
 	private function runOf(AbstractFileOperation $operation, array $event): ?array {
-		$eventName = $event['name'];
-		$file      = $event['file'];
+		$file  = $event['file'];
 		$owner = (string) ($file->getOwner()?->getUID() ?? '');
 		if ($owner === '') {
 			return null;
@@ -183,7 +182,7 @@ class FlowOperationTrigger {
 			'fileId' => (int) $file->getId(),
 			'fileName' => $file->getName(),
 			'ownerUserId' => $owner,
-			'triggerEvent' => (self::EVENT_NAMES[$eventName] ?? $this->shortName(eventName: $eventName)),
+			'triggerEvent' => (self::EVENT_NAMES[$event['name']] ?? $this->shortName(eventName: $event['name'])),
 			'resultSummary' => [],
 		];
 

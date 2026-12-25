@@ -152,15 +152,7 @@ class DocumentFileActionListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-register/spec.md#requirement-every-action-on-a-document-is-in-its-audit-trail-req-scr-007
 	 */
 	private function nodeActionOf(AbstractNodeEvent $event): array {
-		$action = '';
-		if ($event instanceof NodeWrittenEvent) {
-			$action = 'edited';
-		}
-
-		if ($event instanceof BeforeNodeDeletedEvent) {
-			$action = 'deleted';
-		}
-
+		$action = $this->nodeActionName(event: $event);
 		if ($action === '') {
 			return [0, '', []];
 		}
@@ -173,6 +165,28 @@ class DocumentFileActionListener implements IEventListener {
 		return [(int) $node->getId(), $action, []];
 
 	}//end nodeActionOf()
+
+	/**
+	 * The audit action of a node event: edited, deleted, or '' for any other node event.
+	 *
+	 * @param AbstractNodeEvent $event The node event.
+	 *
+	 * @return string The action name.
+	 *
+	 * @spec exclude Helper of nodeActionOf(); the behaviour is specified there.
+	 */
+	private function nodeActionName(AbstractNodeEvent $event): string {
+		if ($event instanceof NodeWrittenEvent) {
+			return 'edited';
+		}
+
+		if ($event instanceof BeforeNodeDeletedEvent) {
+			return 'deleted';
+		}
+
+		return '';
+
+	}//end nodeActionName()
 
 	/**
 	 * The signed file of a completed signing request, with the request and level.

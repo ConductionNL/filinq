@@ -219,7 +219,7 @@ class SigningTaskListener implements IEventListener {
 
 		$position = $this->read(subject: $task, getter: 'getSequencePosition');
 		if ($this->isSignersTurn(task: $task, position: $position) === false) {
-			$this->warnUnsigned(message: self::NO_SIGNER_ASKED, task: $task, taskKey: 'taskUuid', context: compact('sequenceUuid', 'objectUuid'));
+			$this->warnUnsigned(message: self::NO_SIGNER_ASKED, context: compact('sequenceUuid', 'objectUuid') + ['taskUuid' => $this->uuidOf(task: $task)]);
 			return;
 		}
 
@@ -402,7 +402,10 @@ class SigningTaskListener implements IEventListener {
 		}
 
 		if ($this->isApprovedByEverySigner(sequenceUuid: $sequenceUuid, finalTask: $finalTask) === false) {
-			$this->warnUnsigned(message: self::NO_CHAIN_EVENT, task: $finalTask, taskKey: 'finalTaskUuid', context: compact('sequenceUuid', 'objectUuid'));
+			$this->warnUnsigned(
+				message: self::NO_CHAIN_EVENT,
+				context: compact('sequenceUuid', 'objectUuid') + ['finalTaskUuid' => $this->uuidOf(task: $finalTask)]
+			);
 			return;
 		}
 
@@ -420,19 +423,26 @@ class SigningTaskListener implements IEventListener {
 	 * Log that a position or sequence lacks an approving outcome and signer, so nothing is dispatched.
 	 *
 	 * @param string               $message What was refused.
-	 * @param object               $task    The task the refusal is about.
-	 * @param string               $taskKey The log context key for the task uuid.
-	 * @param array<string, mixed> $context The sequence and object uuids.
+	 * @param array<string, mixed> $context The sequence, object and task uuids.
 	 *
 	 * @return void
 	 */
-	private function warnUnsigned(string $message, object $task, string $taskKey, array $context): void {
-		$this->logger->warning(
-			'SigningTaskListener: ' . $message,
-			$context + [$taskKey => (string) ($this->read(subject: $task, getter: 'getUuid') ?? '')]
-		);
+	private function warnUnsigned(string $message, array $context): void {
+		$this->logger->warning('SigningTaskListener: ' . $message, $context);
 
 	}//end warnUnsigned()
+
+	/**
+	 * The uuid of a task, for a log context; empty when it has none.
+	 *
+	 * @param object $task The task.
+	 *
+	 * @return string The uuid.
+	 */
+	private function uuidOf(object $task): string {
+		return (string) ($this->read(subject: $task, getter: 'getUuid') ?? '');
+
+	}//end uuidOf()
 
 	/**
 	 * Whether every position of a sequence was completed with an approving
