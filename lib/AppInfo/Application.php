@@ -25,7 +25,7 @@ namespace OCA\Filinq\AppInfo;
 
 use OCA\Filinq\Kernel\AppIdentity;
 use OCP\AppFramework\App;
-use OCA\Filinq\Mcp\FilinqScannableServices;
+use OCA\Filinq\Service\Mcp\FilinqScannableServices;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;

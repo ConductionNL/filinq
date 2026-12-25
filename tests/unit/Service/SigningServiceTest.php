@@ -25,6 +25,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 require_once __DIR__ . '/SignerAuth/AssuranceGateHarness.php';
 
+use OCA\Filinq\Event\SigningConcludedEvent;
 use OCA\Filinq\Event\SigningConcludedEventFactory;
 use OCA\Filinq\Service\FinalDocumentService;
 use OCA\Filinq\Service\SettingsService;
@@ -147,6 +148,13 @@ class SigningServiceTest extends TestCase {
 	private $files;
 
 	/**
+	 * The event dispatcher the conclusion emitter dispatches through.
+	 *
+	 * @var IEventDispatcher&MockObject
+	 */
+	private IEventDispatcher $eventDispatcher;
+
+	/**
 	 * Set up test environment
 	 *
 	 * @return void
@@ -215,6 +223,7 @@ class SigningServiceTest extends TestCase {
 		$this->providerFactory = $this->createMock(SigningProviderFactory::class);
 		$logger = $this->createMock(LoggerInterface::class);
 		$eventDispatcher = $this->createMock(IEventDispatcher::class);
+		$this->eventDispatcher = $eventDispatcher;
 		$this->rootFolder = $this->createMock(\OCP\Files\IRootFolder::class);
 		$this->userFolder = $this->defaultUserFolder();
 		$this->rootFolder->method('getUserFolder')->willReturnCallback(fn (): Folder => $this->userFolder);
@@ -731,6 +740,49 @@ class SigningServiceTest extends TestCase {
 		$this->assertCount(2, $result['signerIds']);
 
 	}//end testCreateRequestStoresTheSignersItIsGiven()
+
+	/**
+	 * A parallel request stores a record for every signer at once, each with the
+	 * signer's user id and outside any envelope, so the signerRecord
+	 * `signingRequested` rule tells every one of them a document waits.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-signer-hears-a-document-waits
+	 */
+	public function testAParallelRequestStoresEverySignerOutsideAnEnvelope(): void {
+		$saved = [];
+		$this->providerFactory->method('getProvider')->willReturn($this->makeSupportingProvider());
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved): array {
+				$saved[] = $object;
+				$object['id'] = (isset($object['initiatorUserId']) === true) ? 'req-1220' : 'signer-'.count($saved);
+				return $object;
+			}
+		);
+
+		$this->service->createRequest(
+			data: [
+				'documentFileId' => '1001',
+				'documentName' => 'besluit.pdf',
+				'signatureLevel' => 'SES',
+				'signingMode' => 'parallel',
+				'signers' => [
+					['displayName' => 'Anna', 'userId' => 'anna'],
+					['displayName' => 'Bert', 'userId' => 'bert'],
+					['displayName' => 'Cees', 'userId' => 'cees'],
+				],
+			]
+		);
+
+		$signerRecords = array_values(array_filter($saved, static fn (array $o) => isset($o['signingRequestId']) === true));
+		$this->assertSame(['anna', 'bert', 'cees'], array_column($signerRecords, 'userId'));
+		foreach ($signerRecords as $record) {
+			$this->assertSame('PENDING', $record['status']);
+			$this->assertSame('', (string) ($record['envelopeRef'] ?? ''));
+		}
+
+	}//end testAParallelRequestStoresEverySignerOutsideAnEnvelope()
 
 	/**
 	 * A signer named only by user id is stored without an e-mail key, and
@@ -1777,6 +1829,53 @@ class SigningServiceTest extends TestCase {
 	}//end testCancelRequestTransitionsToCancel()
 
 	/**
+	 * Cancelling a request moves its PENDING signer records to CANCELLED and leaves the others alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-initiator-cancels-a-signing-request
+	 */
+	public function testCancelRequestMarksPendingSignerRecordsCancelled(): void {
+		$records = [
+			'req-001' => ['id' => 'req-001', 'status' => 'PENDING', 'signerIds' => ['s1', 's2', 's3']],
+			's1' => ['id' => 's1', 'status' => 'PENDING'],
+			's2' => ['id' => 's2', 'status' => 'SIGNED'],
+			's3' => ['id' => 's3', 'status' => 'PENDING'],
+			's4' => ['id' => 's4', 'status' => 'PENDING'],
+		];
+		$records['req-001']['signerIds'][] = 's4';
+		$records['req-001']['signerIds'][] = 's5';
+		$this->objectService->method('find')->willReturnCallback(
+			static function (mixed ...$args) use ($records): array {
+				$id = $args['id'] ?? $args[0];
+				if ($id === 's5') {
+					throw new RuntimeException('signer record unreadable');
+				}
+
+				return $records[$id];
+			}
+		);
+		$saved = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static function (mixed ...$args) use (&$saved): array {
+				$object = $args['object'] ?? $args[0];
+				$saved[] = [$object['id'] ?? '', $object['status'] ?? ''];
+				return $object;
+			}
+		);
+		$this->persistAuditsThroughTheRealService();
+
+		$result = $this->service->cancelRequest(requestId: 'req-001');
+
+		$this->assertSame('CANCELLED', $result['status']);
+		$this->assertContains(['s1', 'CANCELLED'], $saved);
+		$this->assertContains(['s3', 'CANCELLED'], $saved);
+		$this->assertContains(['s4', 'CANCELLED'], $saved, 'An unreadable record does not stop the rest.');
+		$this->assertNotContains(['s2', 'CANCELLED'], $saved);
+
+	}//end testCancelRequestMarksPendingSignerRecordsCancelled()
+
+	/**
 	 * With OpenRegister's lifecycle engine, cancelRequest() applies the declared
 	 * `cancel` transition on filinq's behalf instead of hand-setting the status.
 	 *
@@ -1848,6 +1947,216 @@ class SigningServiceTest extends TestCase {
 		}
 
 	}//end testARefusedTransitionRecordsNoCancellation()
+
+	/**
+	 * Cancel a request through the declared lifecycle and capture what the
+	 * conclusion emitter dispatches.
+	 *
+	 * @param array<string, mixed> $request The stored request.
+	 *
+	 * @return array<int, object> The dispatched events.
+	 */
+	private function cancelAndCaptureEvents(array $request): array {
+		$engine = new class {
+			/**
+			 * @param string $objectId The object.
+			 * @param string $action   The transition.
+			 * @param string $app      The app.
+			 *
+			 * @return null
+			 */
+			public function transitionAsSystem(string $objectId, string $action, string $app) {
+				return null;
+			}
+		};
+		$this->settingsService->method('getTransitionEngine')->willReturn($engine);
+		$this->objectService->method('find')->willReturn($request);
+		$dispatched = [];
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (object $event) use (&$dispatched): void {
+				$dispatched[] = $event;
+			}
+		);
+
+		$this->service->cancelRequest(requestId: (string)$request['id']);
+
+		return $dispatched;
+
+	}//end cancelAndCaptureEvents()
+
+	/**
+	 * A cancelled request a consumer raised dispatches SigningConcludedEvent with
+	 * status cancelled and the consumer's provenance.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-a-declined-or-cancelled-delegated-request-emits-the-event
+	 */
+	public function testCancellingADelegatedRequestEmitsTheConclusion(): void {
+		$events = $this->cancelAndCaptureEvents([
+			'id' => 'req-001', 'status' => 'PENDING', 'initiatorUserId' => 'alice', 'signerIds' => ['bob'],
+			'sourceApp' => 'shillinq', 'subjectRegister' => 'finance', 'subjectSchema' => 'invoice', 'subjectId' => 'inv-1',
+			'externalReference' => 'INV-1', 'correlationId' => 'corr-1',
+		]);
+
+		$this->assertCount(expectedCount: 1, haystack: $events);
+		$this->assertInstanceOf(SigningConcludedEvent::class, $events[0]);
+		$this->assertSame(expected: 'cancelled', actual: $events[0]->getStatus());
+		$this->assertSame(expected: 'req-001', actual: $events[0]->getSigningRequestId());
+		$this->assertSame(expected: ['shillinq', 'finance', 'invoice', 'inv-1', 'INV-1', 'corr-1'], actual: [
+			$events[0]->getSourceApp(), $events[0]->getSubjectRegister(), $events[0]->getSubjectSchema(),
+			$events[0]->getSubjectId(), $events[0]->getExternalReference(), $events[0]->getCorrelationId(),
+		]);
+
+	}//end testCancellingADelegatedRequestEmitsTheConclusion()
+
+	/**
+	 * Cancelling an internal request (no sourceApp) dispatches no conclusion.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-an-internal-request-does-not-emit
+	 */
+	public function testCancellingAnInternalRequestEmitsNothing(): void {
+		$events = $this->cancelAndCaptureEvents(['id' => 'req-002', 'status' => 'PENDING', 'initiatorUserId' => 'alice', 'signerIds' => ['bob']]);
+
+		$this->assertSame(expected: [], actual: array_values(array_filter($events, static fn (object $e): bool => $e instanceof SigningConcludedEvent)));
+
+	}//end testCancellingAnInternalRequestEmitsNothing()
+
+	/**
+	 * Completing a request a consumer raised dispatches SigningConcludedEvent
+	 * with status signed, the provenance and the stored signed reference.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-a-completed-delegated-request-emits-the-event
+	 */
+	public function testCompletingADelegatedRequestEmitsTheSignedConclusion(): void {
+		$request = [
+			'id' => 'req-001',
+			'status' => 'IN_PROGRESS',
+			'signatureLevel' => 'SES',
+			'provider' => 'native',
+			'initiatorUserId' => 'alice',
+			'documentFileId' => '42',
+			'signerIds' => ['signer-001'],
+			'sourceApp' => 'shillinq',
+			'externalReference' => 'INV-1',
+		];
+		$signerPending = ['id' => 'signer-001', 'signingRequestId' => 'req-001', 'userId' => 'alice', 'status' => 'PENDING'];
+		$signerSigned = ['id' => 'signer-001', 'signingRequestId' => 'req-001', 'userId' => 'alice', 'status' => 'SIGNED'];
+
+		$this->objectService->method('find')->willReturnOnConsecutiveCalls(
+			$signerPending,
+			$request,
+			$signerSigned,
+			$request
+		);
+
+		$captured = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$captured): array {
+				if (($object['status'] ?? '') === 'COMPLETED') {
+					$captured = $object;
+				}
+
+				return $object;
+			}
+		);
+
+		// Provider produces signed bytes.
+		$provider = $this->createMock(\OCA\Filinq\Service\Signing\SigningProviderInterface::class);
+		$provider->method('produceSignedArtifact')->willReturn('SIGNED-BYTES');
+		$this->providerFactory->method('getProvider')->willReturn($provider);
+
+		// File resolves through the initiator folder; putContent creates the version.
+		$file = $this->createMock(\OCP\Files\File::class);
+		$file->method('getContent')->willReturn('original-bytes');
+		$stored = null;
+		$file->method('putContent')->willReturnCallback(function ($bytes) use (&$stored): void {
+			$stored = $bytes;
+		});
+
+		$folder = $this->createMock(\OCP\Files\Folder::class);
+		$folder->method('getById')->willReturn([$file]);
+		$this->userFolder = $folder;
+
+		$events = [];
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (object $event) use (&$events): void {
+				$events[] = $event;
+			}
+		);
+
+		$this->service->sign(requestId: 'req-001', signerId: 'signer-001');
+
+		$concluded = array_values(array_filter($events, static fn (object $e): bool => $e instanceof SigningConcludedEvent));
+		$this->assertCount(expectedCount: 1, haystack: $concluded);
+		$this->assertSame(expected: 'signed', actual: $concluded[0]->getStatus());
+		$this->assertSame(expected: 'shillinq', actual: $concluded[0]->getSourceApp());
+		$this->assertSame(expected: 'INV-1', actual: $concluded[0]->getExternalReference());
+		$this->assertSame(expected: $captured['signedDocumentRef'] ?? null, actual: $concluded[0]->getSignedDocumentRef());
+
+		$this->assertSame('SIGNED-BYTES', $stored, 'The signed bytes must be stored as a new file version.');
+		$this->assertSame('COMPLETED', $captured['status'] ?? null);
+		$expectedRef = '42:signed:' . substr(hash('sha256', 'SIGNED-BYTES'), 0, 16);
+		$this->assertSame($expectedRef, $captured['signedDocumentRef'] ?? null);
+		$this->assertStringStartsWith('42:signed:', $captured['signedDocumentRef'] ?? '');
+		$this->assertNotSame('42', $captured['signedDocumentRef'] ?? null, 'Ref must not be the unsigned original file id.');
+
+	}//end testCompletingADelegatedRequestEmitsTheSignedConclusion()
+
+	/**
+	 * Declining a request a consumer raised dispatches SigningConcludedEvent with
+	 * status declined and the provenance.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-a-declined-or-cancelled-delegated-request-emits-the-event
+	 */
+	public function testDecliningADelegatedRequestEmitsTheDeclinedConclusion(): void {
+		$requestData = [
+			'id' => 'req-001',
+			'status' => 'IN_PROGRESS',
+			'signatureLevel' => 'SES',
+			'provider' => 'native',
+			'sourceApp' => 'shillinq',
+			'correlationId' => 'corr-1',
+		];
+		$signerData = [
+			'id' => 'signer-001',
+			'signingRequestId' => 'req-001',
+			'userId' => 'alice',
+			'status' => 'PENDING',
+		];
+
+		$this->stubFindById(rows: ['req-001' => $requestData, 'signer-001' => $signerData]);
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+
+		$this->persistAuditsThroughTheRealService();
+
+		$events = [];
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (object $event) use (&$events): void {
+				$events[] = $event;
+			}
+		);
+
+		$result = $this->service->decline(requestId: 'req-001', signerId: 'signer-001', reason: 'changed my mind');
+
+		$concluded = array_values(array_filter($events, static fn (object $e): bool => $e instanceof SigningConcludedEvent));
+		$this->assertCount(expectedCount: 1, haystack: $concluded);
+		$this->assertSame(expected: 'declined', actual: $concluded[0]->getStatus());
+		$this->assertSame(expected: 'shillinq', actual: $concluded[0]->getSourceApp());
+		$this->assertSame(expected: 'corr-1', actual: $concluded[0]->getCorrelationId());
+
+		$this->assertSame('DECLINED', $result['status']);
+		$this->assertSame('changed my mind', $result['declineReason']);
+		$this->assertPersistedAudit(action: 'docudesk.signing.DECLINED', context: ['signRequestId' => 'req-001', 'actorUserId' => 'alice', 'actorDisplayName' => 'Alice', 'ipAddress' => '127.0.0.1', 'signatureLevel' => 'SES', 'provider' => 'native', 'extraKeys' => ['reason', 'identityEvidence']]);
+		$this->assertSame('changed my mind', $this->persistedAudits[0][1]['extra']['reason']);
+
+	}//end testDecliningADelegatedRequestEmitsTheDeclinedConclusion()
 
 	/**
 	 * cancelRequest() answers null for a request that does not exist, and writes nothing.
@@ -1931,6 +2240,45 @@ class SigningServiceTest extends TestCase {
 		$this->assertFalse($results['req-001']['success']);
 
 	}//end testBulkSignReturnsResultsPerRequest()
+
+	/**
+	 * A bulk sign runs each request in order, writes one SIGNED audit entry per signed request
+	 * and answers success or failure for every request, whatever happened to the others.
+	 *
+	 * @return void
+	 */
+	public function testBulkSignSignsEachRequestAndAuditsEachOne(): void {
+		$rows = [];
+		foreach (['req-A' => 'sig-A', 'req-B' => 'sig-B'] as $requestId => $signerId) {
+			$rows[$requestId] = ['id' => $requestId, 'status' => 'PENDING', 'signatureLevel' => 'SES', 'provider' => 'native', 'initiatorUserId' => 'bob', 'signerIds' => [$signerId]];
+			$rows[$signerId] = ['id' => $signerId, 'signingRequestId' => $requestId, 'userId' => 'alice', 'status' => 'PENDING'];
+		}
+
+		// req-C names a signer record that belongs to someone else: no signer for alice.
+		$rows['req-C'] = ['id' => 'req-C', 'status' => 'PENDING', 'signatureLevel' => 'SES', 'provider' => 'native', 'initiatorUserId' => 'alice', 'signerIds' => ['sig-C']];
+		$rows['sig-C'] = ['id' => 'sig-C', 'signingRequestId' => 'req-C', 'userId' => 'carol', 'status' => 'PENDING'];
+
+		$this->objectService->method('find')->willReturnCallback(static fn (string $id): ?array => ($rows[$id] ?? null));
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+
+		$audited = [];
+		$this->auditService->method('logEvent')->willReturnCallback(
+			static function (SigningAuditEvent $event) use (&$audited): array {
+				$audited[] = [$event->request->id, $event->action];
+				return [];
+			}
+		);
+
+		$results = $this->service->bulkSign(requestIds: ['req-A', 'req-missing', 'req-C', 'req-B']);
+
+		$this->assertSame(['req-A', 'req-missing', 'req-C', 'req-B'], array_keys($results));
+		$this->assertTrue($results['req-A']['success']);
+		$this->assertTrue($results['req-B']['success']);
+		$this->assertFalse($results['req-missing']['success']);
+		$this->assertFalse($results['req-C']['success']);
+		$this->assertSame([['req-A', 'SIGNED'], ['req-B', 'SIGNED']], $audited);
+
+	}//end testBulkSignSignsEachRequestAndAuditsEachOne()
 
 	/**
 	 * Build a permissive SigningProviderInterface double (supportsLevel: true).

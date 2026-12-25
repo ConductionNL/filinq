@@ -152,18 +152,30 @@ export function detectionNotice(data) {
 		return { provider: null, fellBack: false, warning: null }
 	}
 	const fellBack = data.detectionFellBack === true
-	let warning = null
-	if (fellBack) {
-		warning =
-			typeof data.detectionWarning === 'string'
-			&& data.detectionWarning.trim() !== ''
-				? data.detectionWarning
-				: t(
-						'filinq',
-						'The language model could not run, so the default detection was used. It may miss entities that depend on context.',
-					)
+	return {
+		provider: data.detectionProvider,
+		fellBack,
+		warning: fellBack ? fallbackWarning(data) : null,
 	}
-	return { provider: data.detectionProvider, fellBack, warning }
+}
+
+/**
+ * The warning a run that fell back shows: the server's, or a default one.
+ *
+ * @param {object} data The extract endpoint's answer.
+ * @return {string} The warning.
+ * @spec openspec/changes/archive/2026-11-24-llm-entity-detection-provider/tasks.md#task-3.2
+ */
+function fallbackWarning(data) {
+	const sent =
+		typeof data.detectionWarning === 'string'
+		&& data.detectionWarning.trim() !== ''
+	return sent
+		? data.detectionWarning
+		: t(
+				'filinq',
+				'The language model could not run, so the default detection was used. It may miss entities that depend on context.',
+			)
 }
 
 /**

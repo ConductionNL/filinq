@@ -103,6 +103,7 @@ test.describe('Document webhooks in the admin settings', () => {
 	/**
 	 * @spec openspec/changes/archive/2026-11-25-connect-document-webhooks/specs/document-webhooks/spec.md#requirement-an-admin-sets-up-a-receiver-from-filinqs-settings-req-cdw-003
 	 */
+	// @e2e document-webhooks::no-secret-no-receiver
 	test('refuses to save a receiver without a secret @spec REQ-CDW-003', async ({
 		page,
 	}) => {

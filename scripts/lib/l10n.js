@@ -308,7 +308,9 @@ function loadSourceCatalogue(l10nDir) {
 	)
 	return {
 		app: js.app,
-		translations: { ...(doc.translations || {}), ...js.translations },
+		// Only the source's own keys: en.js also carries the library's strings
+		// (build-l10n-js.js merges them in), which are not this app's keys.
+		translations: { ...(doc.translations || {}) },
 		pluralForm: js.pluralForm,
 	}
 }

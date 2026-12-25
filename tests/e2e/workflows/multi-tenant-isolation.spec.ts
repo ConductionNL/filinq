@@ -120,6 +120,7 @@ test.describe('multi-tenant isolation between two organisations', () => {
 		await tearDownTenants(tenants)
 	})
 
+	// @e2e multi-tenant-hardening::gh-283-cross-tenant-consent-forgery-fails
 	test('GH #283: a user of A cannot approve a consent of B, and the record is unchanged', async () => {
 		const id = String(consentB.id ?? consentB.uuid ?? '')
 		expect(id, 'the seeded consent of B has an id').not.toBe('')
@@ -152,6 +153,7 @@ test.describe('multi-tenant isolation between two organisations', () => {
 		expect(record.publicationDecision ?? 'pending').toBe('pending')
 	})
 
+	// @e2e multi-tenant-hardening::organisation-bs-objects-are-invisible-in-organisation-a
 	test("B's objects are absent from A's filinq routes and OpenRegister listings", async () => {
 		const consentsA = await call(
 			tenants.adminA.api,

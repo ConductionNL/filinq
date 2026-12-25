@@ -47,6 +47,14 @@ import { resolveBaseUrl } from './base-url.ts'
 
 const APP_ROOT = path.resolve(__dirname, '..', '..')
 
+/**
+ * Set by quality.yml on every leg when `e2e-shards` is above 1. Each shard is
+ * its own Playwright process on its own runner, so the globalTimeout below is
+ * per shard.
+ */
+const SHARD_TOTAL = Number(process.env.E2E_SHARD_TOTAL ?? 1)
+const SHARDED = SHARD_TOTAL > 1
+
 export default defineConfig({
 	testDir: __dirname,
 	globalSetup: path.resolve(__dirname, 'global-setup.ts'),
@@ -65,10 +73,14 @@ export default defineConfig({
 	// run you most need to read is the one that leaves nothing behind, and it
 	// still renders as "fail" in `gh pr checks` while carrying no information.
 	// Runs cancelled at ~45m16s have been observed in this fleet. Measured
-	// overhead before `Run Playwright tests` starts is 2.0-2.4 min and the
-	// uploads after it take seconds, so 38m keeps ~7 min of margin while
-	// guaranteeing both a tally and the artifacts that explain it.
-	globalTimeout: 38 * 60_000,
+	// overhead before `Run Playwright tests` starts was 2.0-2.4 min, but on
+	// main's scheduled run of 19 Dec 2026 (50437175363) it was 8.7 min and the
+	// unsharded suite (643 tests, one worker) was cancelled at 45m with ~300
+	// tests run and no tally. So CI runs it in shards (`e2e-shards` in
+	// .github/workflows/ci.yml): 25m per shard, and 34m when unsharded, both
+	// leaving room for a slow setup while still guaranteeing a tally and the
+	// artifacts that explain it.
+	globalTimeout: (SHARDED ? 25 : 34) * 60_000,
 	reporter: [
 		[
 			'html',

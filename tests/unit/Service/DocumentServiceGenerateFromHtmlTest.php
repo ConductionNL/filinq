@@ -46,12 +46,12 @@ use OCA\Filinq\Service\Wizard\WizardGenerationGate;
 use OCA\Filinq\Service\Wizard\WizardRepository;
 use OCA\Filinq\Tests\Unit\Service\Wizard\WizardFixtures;
 use OCA\Filinq\Tests\Unit\Service\Wizard\WizardObjectStore;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Finishing produces, files and logs the stored HTML through the direct path,
@@ -182,7 +182,7 @@ class DocumentServiceGenerateFromHtmlTest extends TestCase {
 			templateId: 'template-1',
 			html: '<p>Brief</p>',
 			options: ['format' => 'html', 'userId' => 'alice'],
-			log: false
+			recordFields: null
 		);
 
 		$this->assertSame([], $this->logged);

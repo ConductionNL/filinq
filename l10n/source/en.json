@@ -4836,7 +4836,7 @@
         "Batch size exceeds maximum": "Batch size exceeds maximum",
         "Extraction has not started": "Extraction has not started",
         "No files uploaded": "No files uploaded",
-        "No entities provided": "No entities provided",
+        "No entities provided for anonymization": "No entities provided for anonymization",
         "appendBasisSummary must be a boolean": "appendBasisSummary must be a boolean",
         "unredactedEntities must be an array": "unredactedEntities must be an array",
         "Either folderId or folderPath must be provided": "Either folderId or folderPath must be provided",

@@ -29,8 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Flow;
 
+use OCA\Filinq\Kernel\Contracts\IntakeRepositoryInterface;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
-use OCA\Filinq\Service\IntakeRepository;
 use OCA\Filinq\Service\ReadsStoredObjectRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -97,7 +97,7 @@ class FlowOperationRunRepository {
 			$stored = $this->objectResolver->resolve()->saveObject(
 				object: $run,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+					target: new ObjectFindTarget(register: IntakeRepositoryInterface::REGISTER, schema: self::SCHEMA),
 					uuid: $targetUuid
 				),
 				_rbac: false,
@@ -186,7 +186,7 @@ class FlowOperationRunRepository {
 	private function search(array $filters): array {
 		try {
 			$results = $this->objectResolver->slugSearch(_rbac: false, _multitenancy: false)->search(
-				register: IntakeRepository::REGISTER,
+				register: IntakeRepositoryInterface::REGISTER,
 				schema: self::SCHEMA,
 				filters: $filters
 			);

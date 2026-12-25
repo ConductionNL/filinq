@@ -280,6 +280,8 @@ class PolicyMatchServiceTest extends TestCase {
 		self::assertNotNull($svc->match('Alice Doe', 'PERSON'));
 		self::assertNull($svc->match('alice doe', 'PERSON'));
 		self::assertNull($svc->match('Alice  Doe', 'PERSON'));
+		self::assertNull($svc->match('A. Doe', 'PERSON'));
+		self::assertNull($svc->match('Alice Does', 'PERSON'));
 
 	}//end testExactRuleMatchesLiteralOnly()
 
@@ -309,9 +311,36 @@ class PolicyMatchServiceTest extends TestCase {
 
 		self::assertNotNull($svc->match('pieter de vries', 'PERSON'));
 		self::assertNotNull($svc->match('Piéter dé Vries', 'PERSON'));
+		self::assertNotNull($svc->match('PIETER DE VRIES', 'PERSON'));
 		self::assertNull($svc->match('Jan de Vries', 'PERSON'));
 
 	}//end testNormalizedRuleStripsCaseAndAccents()
+
+	/**
+	 * A normalized rule matches a detected name with a double space or stray edge whitespace.
+	 *
+	 * @return void
+	 */
+	public function testNormalizedRuleCollapsesWhitespaceRuns(): void {
+		if (extension_loaded('intl') === false) {
+			self::markTestSkipped('ext-intl not available — accent-stripping normalizer not functional');
+		}
+
+		$svc = $this->buildService([
+			[
+				'@self' => ['id' => 'rule-ws'],
+				'active' => true,
+				'entityType' => 'PERSON',
+				'primaryName' => 'Andre',
+				'matchRules' => [['type' => 'normalized', 'value' => 'andre dupont']],
+			],
+		]);
+
+		self::assertNotNull($svc->match('André  Dupont', 'PERSON'));
+		self::assertNotNull($svc->match("ANDRE\t Dupont ", 'PERSON'));
+		self::assertNull($svc->match('Andre Dupond', 'PERSON'));
+
+	}//end testNormalizedRuleCollapsesWhitespaceRuns()
 
 	/**
 	 * BSN-type rule resolves through resolvedIdentifiers.bsn; missing BSN never matches.
@@ -481,6 +510,41 @@ class PolicyMatchServiceTest extends TestCase {
 		self::assertSame('a-first', $match['uuid'], 'Deterministic tie-break must pick the lexicographically-lowest UUID.');
 
 	}//end testLowerUuidWinsOnMultiMatch()
+
+	/**
+	 * After a prohibition is deleted and the cache is invalidated, the same entity no longer matches it.
+	 *
+	 * @return void
+	 */
+	public function testADeletedProhibitionNoLongerMatchesAfterInvalidation(): void {
+		$rules = [
+			[
+				'@self' => ['id' => 'R-PROHIBIT-X'],
+				'active' => true,
+				'entityType' => 'PERSON',
+				'primaryName' => 'Jan Janssen',
+				'matchRules' => [['type' => 'exact', 'value' => 'Jan Janssen']],
+			],
+		];
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
+		$objects->method('searchObjectsBySlug')->willReturnCallback(
+			static function (string $registerSlug, string $schemaSlug) use (&$rules): array {
+				return $schemaSlug === 'publicationProhibition' ? $rules : [];
+			}
+		);
+		$svc = new PolicyMatchService($this->createMock(LoggerInterface::class), $this->createMock(IAppConfig::class), $objects);
+
+		$before = $svc->match('Jan Janssen', 'PERSON');
+		self::assertNotNull($before);
+		self::assertSame('R-PROHIBIT-X', $before['uuid']);
+
+		$rules = [];
+		$svc->invalidateCache();
+
+		self::assertNull($svc->match('Jan Janssen', 'PERSON'), 'A deleted prohibition must not match future detections.');
+
+	}//end testADeletedProhibitionNoLongerMatchesAfterInvalidation()
 
 	/**
 	 * `matchProhibitionHint` convenience wrapper returns the ruleId + ruleName shape.

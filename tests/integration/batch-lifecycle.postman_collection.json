@@ -12,6 +12,51 @@
 			"name": "0. Setup",
 			"item": [
 				{
+					"name": "app password for admin",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+									"const t = pm.response.json().ocs.data.apppassword;",
+									"pm.test('a token', () => pm.expect(t).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('adminToken', t);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{baseUrl}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
 					"name": "make the batch folder (WebDAV MKCOL)",
 					"event": [
 						{
@@ -50,7 +95,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -102,7 +147,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -172,7 +217,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -252,7 +297,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -316,7 +361,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -380,7 +425,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -449,7 +494,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -512,7 +557,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -587,7 +632,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -650,7 +695,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -851,7 +896,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -897,7 +942,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{adminPass}}",
+									"value": "{{adminToken}}",
 									"type": "string"
 								}
 							]
@@ -930,6 +975,10 @@
 		},
 		{
 			"key": "batchId",
+			"value": ""
+		},
+		{
+			"key": "adminToken",
 			"value": ""
 		}
 	]

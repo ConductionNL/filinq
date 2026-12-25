@@ -105,7 +105,7 @@ class RecordArchiveConfigurationTest extends TestCase {
 	 * @return void
 	 */
 	public function testADocumentTakesItsCategoryFromItsRetentionClass(): void {
-		$document = $this->schemas()['document'];
+		$document = $this->schemas()['managedDocument'];
 		$archive = $document['archive'];
 
 		$this->assertArrayNotHasKey(key: 'x-openregister-archival', array: $document);

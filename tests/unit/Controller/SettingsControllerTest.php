@@ -349,8 +349,7 @@ class SettingsControllerTest extends TestCase {
 		return new SettingsController(
 			$request,
 			new AppConfiguration(apps: ($appManager ?? $this->createMock(IAppManager::class)), config: $this->createMock(IConfig::class)),
-			$groupManager,
-			$userSession,
+			new \OCA\Filinq\Service\CurrentCaller($userSession, $groupManager),
 			new NullLogger(),
 			new SettingsBackends(settings: $settingsService, anonymiser: ($backendClient ?? $this->createMock(AnonymiserBackendStateClient::class)), integrityScan: $this->createMock(IntegrityScanService::class), integrityNotices: $this->createMock(IntegrityScanJob::class))
 		);

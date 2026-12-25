@@ -106,6 +106,12 @@ class ProcessingCertificateServiceTest extends TestCase {
 		$this->assertSame('link-1', $data['anonymizationLinkId']);
 		$this->assertSame(4, $data['replacementCount']);
 		$this->assertSame('alice', $data['anonymizedBy']);
+		// The link's recorded fields travel with it (AVG art. 5(2) accountability).
+		$this->assertSame('besluit.docx', $data['sourceFileName']);
+		$this->assertSame('besluit-geanonimiseerd.pdf', $data['anonymizedFileName']);
+		$this->assertSame('pdf', $data['outputFormat']);
+		$this->assertSame(1, $data['runCount']);
+		$this->assertSame('2026-11-14T09:00:00+00:00', $data['anonymizedAt']);
 		$this->assertArrayNotHasKey('mappingRef', $data);
 		$this->assertStringNotContainsString('Jan Jansen', (string) json_encode($data));
 

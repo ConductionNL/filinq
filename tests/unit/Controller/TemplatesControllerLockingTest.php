@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use Exception;
+use OCA\Filinq\Controller\TemplateLockController;
 use OCA\Filinq\Controller\TemplateRequestHandler;
 use OCA\Filinq\Controller\TemplatesController;
 use OCA\Filinq\Service\TemplateService;
@@ -100,6 +101,24 @@ class TemplatesControllerLockingTest extends TestCase {
 		);
 
 	}//end buildController()
+
+	/**
+	 * Build the lock controller for a given session.
+	 *
+	 * @param IUserSession $session The session the controller should see.
+	 *
+	 * @return TemplateLockController The controller under test.
+	 */
+	private function buildLockController(IUserSession $session): TemplateLockController {
+		return new TemplateLockController(
+			'filinq',
+			$this->createMock(IRequest::class),
+			$this->templateService,
+			new TemplateRequestHandler($this->createMock(LoggerInterface::class)),
+			$session
+		);
+
+	}//end buildLockController()
 
 	/**
 	 * Build a session with a logged-in user.
@@ -199,7 +218,7 @@ class TemplatesControllerLockingTest extends TestCase {
 			->with('uuid-1', 'alice')
 			->willReturn($locked);
 
-		$response = $this->controller->lock('uuid-1');
+		$response = $this->buildLockController($this->authenticatedSession())->lock('uuid-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame($locked, $response->getData());
@@ -223,7 +242,7 @@ class TemplatesControllerLockingTest extends TestCase {
 		$this->templateService->method('acquireLock')
 			->willThrowException(new Exception((string)json_encode($conflict), 409));
 
-		$response = $this->controller->lock('uuid-1');
+		$response = $this->buildLockController($this->authenticatedSession())->lock('uuid-1');
 
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 		$this->assertSame($conflict, $response->getData());
@@ -240,7 +259,7 @@ class TemplatesControllerLockingTest extends TestCase {
 		$this->templateService->method('acquireLock')
 			->willThrowException(new Exception('Template is locked by bob', 409));
 
-		$response = $this->controller->lock('uuid-1');
+		$response = $this->buildLockController($this->authenticatedSession())->lock('uuid-1');
 
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 		$this->assertSame(['error' => 'Template is locked by bob'], $response->getData());
@@ -255,7 +274,7 @@ class TemplatesControllerLockingTest extends TestCase {
 	public function testLockRejectsAnonymousCaller(): void {
 		$this->templateService->expects($this->never())->method('acquireLock');
 
-		$response = $this->buildController($this->anonymousSession())->lock('uuid-1');
+		$response = $this->buildLockController($this->anonymousSession())->lock('uuid-1');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 
@@ -275,7 +294,7 @@ class TemplatesControllerLockingTest extends TestCase {
 			->with('uuid-1', 'alice')
 			->willReturn($unlocked);
 
-		$response = $this->controller->unlock('uuid-1');
+		$response = $this->buildLockController($this->authenticatedSession())->unlock('uuid-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame($unlocked, $response->getData());
@@ -292,7 +311,7 @@ class TemplatesControllerLockingTest extends TestCase {
 		$this->templateService->method('releaseLock')
 			->willThrowException(new Exception('Lock held by another user', 403));
 
-		$response = $this->controller->unlock('uuid-1');
+		$response = $this->buildLockController($this->authenticatedSession())->unlock('uuid-1');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame(['error' => 'Lock held by another user'], $response->getData());
@@ -307,7 +326,7 @@ class TemplatesControllerLockingTest extends TestCase {
 	public function testUnlockRejectsAnonymousCaller(): void {
 		$this->templateService->expects($this->never())->method('releaseLock');
 
-		$response = $this->buildController($this->anonymousSession())->unlock('uuid-1');
+		$response = $this->buildLockController($this->anonymousSession())->unlock('uuid-1');
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 

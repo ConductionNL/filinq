@@ -153,11 +153,12 @@ labelled as covering all organisations.
 
 #### Scenario: Batch report is labelled with its organisation
 
+<!-- @e2e exclude covered by tests/unit/Service/BatchReportServiceTest.php::testEveryRowNamesTheBatchOrganisation and tests/unit/Service/ReportOrganisationLabelTest.php (phpunit) — a completed batch run needs the document store and the anonymiser; the report names the organisation's name and UUID on every row and holds only the one batch's documents -->
+
 - GIVEN a completed batch anonymisation run in organisation A
 - WHEN its report is generated
 - THEN the report states organisation A's name and UUID as its scope
 - AND contains no documents from any other organisation
-- @e2e tests/e2e/spec-coverage/multi-tenant.spec.ts
 
 ### Requirement: Legacy objects are backfilled to the default organisation (REQ-DDMTH-006)
 

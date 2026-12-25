@@ -96,11 +96,13 @@ class GuardedWriterTest extends TestCase {
 	 */
 	public function testAStaleVersionRefusesTheWrite(): void {
 		$transformed = false;
+		$file = $this->file('etag-now');
+		$file->expects($this->never())->method('putContent');
 
 		try {
 			$this->writer()->runSession(
 				uid: 'alice',
-				file: $this->file('etag-now'),
+				file: $file,
 				transform: static function (string $bytes, string $ext) use (&$transformed): array {
 					$transformed = true;
 					return ['bytes' => 'edited bytes', 'applied' => []];

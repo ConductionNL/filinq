@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\BackgroundJob;
 
 use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
-use OCA\Filinq\Service\BatchWorkUnit;
+use OCA\Filinq\Kernel\Contracts\BatchWorkUnitInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -59,7 +59,7 @@ class FolderExtractionJob extends QueuedJob {
 	 *
 	 * @param ITimeFactory               $time         Time factory (parent requirement)
 	 * @param BatchStateServiceInterface $stateService Batch state persistence
-	 * @param BatchWorkUnit              $workUnit     Runs one bounded unit of the batch
+	 * @param BatchWorkUnitInterface              $workUnit     Runs one bounded unit of the batch
 	 * @param LoggerInterface            $logger       Logger
 	 *
 	 * @return void
@@ -67,7 +67,7 @@ class FolderExtractionJob extends QueuedJob {
 	public function __construct(
 		ITimeFactory $time,
 		private readonly BatchStateServiceInterface $stateService,
-		private readonly BatchWorkUnit $workUnit,
+		private readonly BatchWorkUnitInterface $workUnit,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);

@@ -235,16 +235,25 @@ class PhpWordBackendTest extends TestCase {
 	}//end testCannotHandleImageMime()
 
 	/**
-	 * Test that canHandle() returns true for application/msword (legacy DOC)
+	 * Test that canHandle() refuses legacy DOC, by MIME type and by extension, so the
+	 * cascade moves on to the next backend (PhpWord's MsDoc reader is not production grade).
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-phpword-rejects-legacy-doc
 	 *
 	 * @return void
 	 */
-	public function testCanHandleLegacyDocMime(): void {
-		$this->assertTrue(
+	public function testRejectsLegacyDoc(): void {
+		$this->assertFalse(
 			condition: $this->backend->canHandle(mimeType: 'application/msword', extension: 'doc')
 		);
+		$this->assertFalse(
+			condition: $this->backend->canHandle(mimeType: 'application/octet-stream', extension: 'doc')
+		);
+		$this->assertFalse(
+			condition: $this->backend->canHandle(mimeType: 'application/msword', extension: '')
+		);
 
-	}//end testCanHandleLegacyDocMime()
+	}//end testRejectsLegacyDoc()
 
 	/**
 	 * Test that canHandle() returns true for text/rtf MIME

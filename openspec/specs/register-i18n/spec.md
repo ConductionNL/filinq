@@ -55,12 +55,16 @@ Filinq-specific fields MUST support multi-language content via OpenRegister's `t
 The system MUST follow Nextcloud user language preference with a defined fallback chain.
 
 #### Scenario: User language available
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateLanguageServiceTest.php::testResolveUserLanguageWithSupportedLanguage + tests/unit/Service/TemplateLanguageServiceTest.php::testResolveFieldValueReturnsPreferredLanguage (phpunit) — language resolution is a service rule; the tests assert a user whose language is en resolves to en and that a field with an English translation returns it in en without a fallback flag -->
 - GIVEN a user with language preference "en"
 - AND the template has an English translation
 - WHEN the template is displayed
 - THEN the English version is shown
 
 #### Scenario: User language not available, fallback to nl
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateLanguageServiceTest.php::testResolveFieldValueFallsBackToNl + tests/unit/Service/TemplateLanguageServiceTest.php::testResolveUserLanguageWithUnsupportedLanguageFallsBack (phpunit) — language resolution is a service rule; the tests assert a German preference over a nl and en field returns the Dutch value with language nl and the fallback flag set that the UI shows as the indicator -->
 - GIVEN a user with language preference "de" (German)
 - AND the template has no German translation but has Dutch
 - WHEN the template is displayed
@@ -68,6 +72,8 @@ The system MUST follow Nextcloud user language preference with a defined fallbac
 - AND a fallback indicator is displayed
 
 #### Scenario: Full fallback chain
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateLanguageServiceTest.php::testResolveFieldValueFallsBackToFirstAvailable (phpunit) — language resolution is a service rule; the test asserts a French preference over a field with only Spanish returns the Spanish value with language es and the fallback flag set that the UI shows as the displayed-language indicator -->
 - GIVEN a user with language preference "fr"
 - AND the template has no French, Dutch, or English translations
 - AND the only available translation is Spanish
@@ -114,12 +120,16 @@ Users MUST be able to switch between available translations on detail pages with
 API responses MUST respect language preferences via headers and query parameters.
 
 #### Scenario: Accept-Language header
+
+<!-- @e2e exclude covered by tests/unit/Middleware/LanguageNegotiationMiddlewareTest.php::testAcceptLanguageHeaderResolvesWhenNoQueryOverride + tests/unit/Middleware/LanguageNegotiationMiddlewareTest.php::testAfterControllerAddsContentLanguageHeader (phpunit) — negotiation is a middleware rule with no rendered surface; the tests assert the Accept-Language header selects the language with the accepted list kept, and that the response carries a Content-Language header for the language served -->
 - GIVEN an API request with `Accept-Language: en`
 - WHEN GET /api/templates is called
 - THEN template content is returned in English (if available)
 - AND the response includes `Content-Language: en` header
 
 #### Scenario: Query parameter override
+
+<!-- @e2e exclude covered by tests/unit/Middleware/LanguageNegotiationMiddlewareTest.php::testQueryLangOverridesAcceptLanguage + tests/unit/Middleware/LanguageNegotiationMiddlewareTest.php::testLanguageQueryParameterAliasResolves (phpunit) — negotiation is a middleware rule with no rendered surface; the tests assert a language query parameter wins over the Accept-Language header and is recorded as the query source (the parameter is _lang, with language as an alias) -->
 - GIVEN an API request with `Accept-Language: nl` and `?lang=en`
 - WHEN the API processes the request
 - THEN the `?lang=en` parameter takes precedence

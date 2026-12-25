@@ -17,6 +17,8 @@ translated (not copied verbatim from English) in `l10n/nl.json`.
 
 #### Scenario: Parity check fails on a missing nl.json key
 
+<!-- @e2e exclude covered by tests/vitest/nlLocaleParityCheck.spec.js::exits non-zero and lists a key the Dutch catalogue lacks (vitest) — a command-line check without a page; the test runs the real check script over a temporary app and asserts a non-zero exit with the missing key listed -->
+
 - GIVEN `l10n/en.json` contains a key `"Example string"`
 - AND `l10n/nl.json` does not contain that key
 - WHEN `npm run test:l10n` is executed
@@ -24,6 +26,8 @@ translated (not copied verbatim from English) in `l10n/nl.json`.
   missing Dutch translation
 
 #### Scenario: Parity check passes when every key is translated
+
+<!-- @e2e exclude covered by tests/vitest/nlLocaleParityCheck.spec.js::exits zero when every key has a Dutch value (vitest) — a command-line check without a page; the test runs the real check script over a temporary app with a full Dutch catalogue and asserts exit zero -->
 
 - GIVEN every key in `l10n/en.json` has a corresponding non-empty entry in
   `l10n/nl.json`

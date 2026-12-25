@@ -34,6 +34,7 @@ use Stringable;
  * @uses   \OCA\Filinq\Exception\ConversionFailedException
  * @uses \OCA\Filinq\Service\MpdfHtmlWriter
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\PdfHouseStyle::class)]
 class PdfGeneratePdfGoldenTest extends TestCase {
 
 	/**

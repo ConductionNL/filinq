@@ -23,6 +23,7 @@ namespace OCA\Filinq\Service;
 
 use DateTimeZone;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
+use OCA\Filinq\Kernel\Contracts\IntakeAcknowledgementServiceInterface;
 use OCA\Filinq\Service\Intake\AnsweringRegistration;
 use OCA\Filinq\Service\Intake\SenderReach;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -44,7 +45,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-25-intake-acknowledge-and-stamp
  */
-class IntakeAcknowledgementService {
+class IntakeAcknowledgementService implements IntakeAcknowledgementServiceInterface {
 
 	public const STATUS_SENT = 'sent';
 

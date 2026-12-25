@@ -8170,7 +8170,7 @@
             {
                 "@self": {
                     "register": "filinq",
-                    "schema": "documentType",
+                    "schema": "managedDocumentType",
                     "slug": "voorbeeld-brief"
                 },
                 "name": "Voorbeeld brief",
@@ -8202,7 +8202,7 @@
             {
                 "@self": {
                     "register": "filinq",
-                    "schema": "documentType",
+                    "schema": "managedDocumentType",
                     "slug": "voorbeeld-besluit"
                 },
                 "name": "Voorbeeld besluit",
@@ -8234,7 +8234,7 @@
             {
                 "@self": {
                     "register": "filinq",
-                    "schema": "documentType",
+                    "schema": "managedDocumentType",
                     "slug": "voorbeeld-rapport"
                 },
                 "name": "Voorbeeld rapport",
@@ -8249,7 +8249,7 @@
             {
                 "@self": {
                     "register": "filinq",
-                    "schema": "document",
+                    "schema": "managedDocument",
                     "slug": "document-voorbeeld-1"
                 },
                 "title": "Voorbeeld document 1",
@@ -8262,7 +8262,7 @@
             {
                 "@self": {
                     "register": "filinq",
-                    "schema": "document",
+                    "schema": "managedDocument",
                     "slug": "document-voorbeeld-2"
                 },
                 "title": "Voorbeeld document 2",
@@ -8275,7 +8275,7 @@
             {
                 "@self": {
                     "register": "filinq",
-                    "schema": "document",
+                    "schema": "managedDocument",
                     "slug": "document-voorbeeld-3"
                 },
                 "title": "Voorbeeld document 3",

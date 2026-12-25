@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\Detection\DetectionMode;
 use OCA\Filinq\Service\Detection\DetectionProviderResolver;
 use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\Detection\DetectionResult;
@@ -118,12 +119,12 @@ class AnonymizationServiceTailTest extends TestCase {
 		$resolver = $this->createMock(DetectionProviderResolver::class);
 		$resolver->expects($this->once())->method('runForActiveOrganisation')
 			->with($this->callback(static fn (DetectionRequest $request): bool => $request->fileId === 9 && $request->force === true))
-			->willReturn(new DetectionResult(entities: [], providerUsed: 'default', fellBack: true, warning: 'LLM unreachable'));
+			->willReturn(new DetectionResult(entities: [], providerUsed: 'default', warning: 'LLM unreachable'));
 		$class = new ReflectionClass(AnonymizationService::class);
 		$service = $class->newInstanceWithoutConstructor();
 		$class->getProperty('detectionResolver')->setValue($service, $resolver);
 
-		$payload = $class->getMethod('runDetectionProvider')->invoke($service, new DetectionRequest(fileId: 9, force: true));
+		$payload = $class->getMethod('runDetectionProvider')->invoke($service, new DetectionRequest(fileId: 9, mode: DetectionMode::Reanalyse));
 
 		$this->assertSame(['detectionProvider' => 'default', 'detectionFellBack' => true, 'detectionWarning' => 'LLM unreachable'], $payload);
 

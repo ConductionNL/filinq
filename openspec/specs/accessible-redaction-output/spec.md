@@ -61,12 +61,14 @@ and MUST NOT crash.
 - GIVEN a redaction whose processing result reports `preserved: true` with equal before/after tag counts
 - WHEN the operator opens the document report
 - THEN an "accessibility preserved" state is shown with the tag counts
+- @e2e exclude covered by vitest `tests/vitest/redactionAccessibility.spec.js` ("shows a preserved copy as preserved, with the tag counts": the note the report sidebar renders)
 
 #### Scenario: Degraded redaction shows a prominent flag with loss reasons
 
 - GIVEN a redaction whose result reports `requested: true, preserved: false` with a `lossReasons` entry
 - WHEN the report renders
 - THEN a prominent "accessibility degraded" flag is shown with the loss reasons
+- @e2e exclude covered by vitest `tests/vitest/redactionAccessibility.spec.js` ("flags a degraded copy with readable loss reasons": a warning note titled "Accessibility lost" with each reason in words)
 
 #### Scenario: Absent block is reported as unknown, never false-preserved
 

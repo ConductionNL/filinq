@@ -21,9 +21,9 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\BackgroundJob;
 
-use OCA\Filinq\Service\BatchRouting;
-use OCA\Filinq\Service\BatchStateService;
-use OCA\Filinq\Service\BatchWorkUnit;
+use OCA\Filinq\Kernel\Contracts\BatchRoutingInterface;
+use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
+use OCA\Filinq\Kernel\Contracts\BatchWorkUnitInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -60,9 +60,9 @@ class BatchJobCoordinator extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory      $time         The clock.
-	 * @param BatchStateService $stateService Lists the batches with work left.
-	 * @param BatchWorkUnit     $workUnit     Runs one unit of a batch.
-	 * @param BatchRouting      $routing      The engine switch.
+	 * @param BatchStateServiceInterface $stateService Lists the batches with work left.
+	 * @param BatchWorkUnitInterface     $workUnit     Runs one unit of a batch.
+	 * @param BatchRoutingInterface      $routing      The engine switch.
 	 * @param IAppConfig        $appConfig    The tick budgets.
 	 * @param LoggerInterface   $logger       Logger.
 	 *
@@ -70,9 +70,9 @@ class BatchJobCoordinator extends TimedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly BatchStateService $stateService,
-		private readonly BatchWorkUnit $workUnit,
-		private readonly BatchRouting $routing,
+		private readonly BatchStateServiceInterface $stateService,
+		private readonly BatchWorkUnitInterface $workUnit,
+		private readonly BatchRoutingInterface $routing,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {

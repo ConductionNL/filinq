@@ -31,6 +31,7 @@ namespace OCA\Filinq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\Filinq\Kernel\Contracts\IntegrityScanServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\Files\File;
@@ -43,7 +44,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-20-whole-collection-integrity-scan/tasks.md#task-1-the-scan-service-finds-the-three-kinds
  */
-class IntegrityScanService {
+class IntegrityScanService implements IntegrityScanServiceInterface {
 	use ReadsStoredObjectRows;
 
 	/**
@@ -55,11 +56,6 @@ class IntegrityScanService {
 	 * The schema a run is stored in.
 	 */
 	public const SCHEMA = 'integrityScan';
-
-	/**
-	 * The three kinds of finding.
-	 */
-	public const KINDS = ['missing', 'changed', 'orphaned'];
 
 	/**
 	 * Constructor.

@@ -79,6 +79,7 @@ use ReflectionParameter;
  * @uses \OCA\Filinq\Service\Signing\FieldValueChecker
  * @uses \OCA\Filinq\Service\Support\IntakeSignals
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryPartsFactory::class)]
 class ConstructorWiringGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__.'/golden/constructor-wiring.json';

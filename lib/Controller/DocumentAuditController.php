@@ -23,8 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
+use OCA\Filinq\Kernel\Contracts\DocumentActionAuditInterface;
 use OCA\Filinq\Kernel\Contracts\ReadableFileResolverInterface;
-use OCA\Filinq\Service\Audit\DocumentActionAudit;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -43,7 +43,7 @@ class DocumentAuditController extends Controller {
 	 *
 	 * @param string                        $appName App name.
 	 * @param IRequest                      $request Request object.
-	 * @param DocumentActionAudit           $audit   The document trail.
+	 * @param DocumentActionAuditInterface           $audit   The document trail.
 	 * @param ReadableFileResolverInterface $files   The file behind an id, as the reader may read it.
 	 *
 	 * @return void
@@ -51,7 +51,7 @@ class DocumentAuditController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly DocumentActionAudit $audit,
+		private readonly DocumentActionAuditInterface $audit,
 		private readonly ReadableFileResolverInterface $files,
 	) {
 		parent::__construct(appName: $appName, request: $request);

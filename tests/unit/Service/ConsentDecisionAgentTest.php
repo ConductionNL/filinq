@@ -21,7 +21,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\ConsentCrudServiceInterface;
-use OCA\Filinq\Mcp\FilinqScannableServices;
+use OCA\Filinq\Service\Mcp\FilinqScannableServices;
 use OCA\Filinq\Service\ConsentDecisionAgent;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\IGroupManager;

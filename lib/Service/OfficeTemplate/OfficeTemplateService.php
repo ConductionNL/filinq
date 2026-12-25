@@ -27,6 +27,7 @@ namespace OCA\Filinq\Service\OfficeTemplate;
 
 use Exception;
 use OCA\Filinq\Exception\OfficeSourceRefusedException;
+use OCA\Filinq\Kernel\Contracts\OfficeTemplateServiceInterface;
 use OCA\Filinq\Kernel\Contracts\OpenRegisterResolverInterface;
 use OCA\Filinq\Kernel\Contracts\TemplateServiceInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -47,7 +48,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
  */
-class OfficeTemplateService {
+class OfficeTemplateService implements OfficeTemplateServiceInterface {
 
 	/**
 	 * The app whose settings hold the template limits.

@@ -260,17 +260,23 @@ without filinq's catalogue.
 
 #### Scenario: No filinq widget on the layout
 
+<!-- @e2e exclude covered by tests/vitest/entryBundles.spec.js::the dashboard widgets registers both widgets under their frozen ids, and loads none of them and imports nothing from Vue, pinia or the library, so a Dashboard without filinq widgets loads none of it (vitest) — the entry script is asserted without a Dashboard page; the tests assert registering mounts nothing and requests no catalogue, and the dashboard entry imports none of the shared bundles -->
+
 - **GIVEN** a Dutch user whose Dashboard layout holds no filinq widget
 - **WHEN** the Dashboard loads
 - **THEN** filinq-shared-nc-vue.js, filinq-shared-vendor.js and apps/filinq/l10n/nl.js are not requested
 
 #### Scenario: A filinq widget on the layout
 
+<!-- @e2e exclude covered by tests/vitest/entryBundles.spec.js::the dashboard widgets: the catalogue in a page asks the catalogue once, when the first widget is drawn, and mounts after it (vitest) — the entry script is asserted without a Dashboard page; the test asserts two drawn widgets ask the catalogue once, with the page language and cache key, and mount only after it loads -->
+
 - **GIVEN** a Dutch user whose Dashboard layout holds the file entities widget
 - **WHEN** the Dashboard draws it
 - **THEN** the widgets module and apps/filinq/l10n/nl.js load once, before the widget mounts, and the widget renders as before
 
 #### Scenario: The catalogue does not load
+
+<!-- @e2e exclude covered by tests/vitest/entryBundles.spec.js::the dashboard widgets: the catalogue in a page mounts in English when the catalogue does not load (vitest) — the entry script is asserted without a Dashboard page; the test asserts a catalogue that errors still lets the widget mount -->
 
 - **GIVEN** the catalogue answers with an error
 - **WHEN** the Dashboard draws a filinq widget

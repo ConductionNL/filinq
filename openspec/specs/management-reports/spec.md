@@ -109,6 +109,8 @@ Rows: `det-overview` (filinq matrix)
 
 #### Scenario: Two documents hold personal data
 
+<!-- @e2e exclude covered by tests/unit/Service/Reports/PersonalDataReportTest.php::testTwoDocumentsWithPersonalDataAreListed (phpunit) — the report is a service read; the test asserts the two documents with findings are listed with entity types and counts only, the one without an anonymised copy is marked missing, and the one without findings is left out -->
+
 - GIVEN two documents with detected names and a BSN, one of them anonymised, and one document without findings
 - WHEN a privacy officer opens the personal data report
 - THEN the two documents are listed with their entity types and counts

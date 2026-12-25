@@ -90,6 +90,7 @@ namespace OCA\Filinq\Tests\Unit\Service {
 	 * @covers \OCA\Filinq\Service\DossierPlaceholderRanker
 	 * @uses   \OCA\Filinq\Service\DossierObjectRepository
 	 */
+	#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
 	class DossierPlaceholderRankerTest extends TestCase {
 
 		/**
@@ -132,8 +133,7 @@ namespace OCA\Filinq\Tests\Unit\Service {
 			$repository = new DossierObjectRepository(
 				$appManager,
 				$container,
-				$this->createMock(IRootFolder::class),
-				$this->createMock(IUserSession::class),
+				new \OCA\Filinq\Service\DossierFolderResolver($this->createMock(IRootFolder::class), $this->createMock(IUserSession::class)),
 				$this->createMock(LoggerInterface::class)
 			);
 

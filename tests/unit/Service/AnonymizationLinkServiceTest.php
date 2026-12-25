@@ -279,6 +279,10 @@ class AnonymizationLinkServiceTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $os->captured['runCount'], message: 'runCount incremented.');
 		$newAnonId = $os->captured['anonymizedFileId'];
 		$this->assertSame(expected: 123, actual: $newAnonId, message: 'anonymizedFileId reflects new run.');
+		$this->assertSame(expected: 'doc_anonymized.pdf', actual: $os->captured['anonymizedFileName']);
+		$this->assertSame(expected: '/u/doc_anonymized.pdf', actual: $os->captured['anonymizedFilePath']);
+		$this->assertSame(expected: 8, actual: $os->captured['replacementCount']);
+		$this->assertNotEmpty(actual: $os->captured['anonymizedAt']);
 		$this->assertSame(expected: 'existing-uuid-007', actual: $result['anonymizationLinkId']);
 
 	}//end testRecordAnonymizationLinkUpdatesExistingRecord()

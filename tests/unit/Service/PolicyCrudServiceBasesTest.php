@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Filinq\Service\SettingsService
  * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\PolicyPermissionGate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class PolicyCrudServiceBasesTest extends TestCase {
 
 	/**

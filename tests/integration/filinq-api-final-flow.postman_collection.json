@@ -35,6 +35,14 @@
 		{
 			"key": "final_user_password",
 			"value": ""
+		},
+		{
+			"key": "final_admin_token",
+			"value": ""
+		},
+		{
+			"key": "final_user_token",
+			"value": ""
 		}
 	],
 	"item": [
@@ -101,6 +109,92 @@
 					}
 				},
 				{
+					"name": "app password for admin",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+									"const t = pm.response.json().ocs.data.apppassword;",
+									"pm.test('a token', () => pm.expect(t).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('final_admin_token', t);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "app password (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+									"const t = pm.response.json().ocs.data.apppassword;",
+									"pm.test('a token', () => pm.expect(t).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('final_user_token', t);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "newman-final-user"
+								},
+								{
+									"key": "password",
+									"value": "{{final_user_password}}"
+								}
+							]
+						}
+					}
+				},
+				{
 					"name": "make the folder",
 					"event": [
 						{
@@ -139,7 +233,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						}
@@ -176,7 +270,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -225,7 +319,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -280,7 +374,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						}
@@ -326,7 +420,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -376,7 +470,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -426,7 +520,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						}
@@ -472,7 +566,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -522,7 +616,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -572,7 +666,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -622,7 +716,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -672,7 +766,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						}
@@ -718,7 +812,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -768,7 +862,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						}
@@ -814,7 +908,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						}
@@ -865,7 +959,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -915,7 +1009,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{final_user_password}}"
+									"value": "{{final_user_token}}"
 								}
 							]
 						},
@@ -965,7 +1059,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{final_user_password}}"
+									"value": "{{final_user_token}}"
 								}
 							]
 						}
@@ -1011,7 +1105,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{final_user_password}}"
+									"value": "{{final_user_token}}"
 								}
 							]
 						}
@@ -1057,7 +1151,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{final_user_password}}"
+									"value": "{{final_user_token}}"
 								}
 							]
 						},
@@ -1182,7 +1276,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -1232,7 +1326,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{final_user_password}}"
+									"value": "{{final_user_token}}"
 								}
 							]
 						}
@@ -1282,7 +1376,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						},
@@ -1331,7 +1425,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{final_admin_token}}"
 								}
 							]
 						}

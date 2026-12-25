@@ -30,6 +30,7 @@ namespace OCA\Filinq\Service\VeraPdf;
 
 use OCA\Filinq\Exception\AccessibleRegenerationRefused;
 use OCA\Filinq\Exception\VeraPdfException;
+use OCA\Filinq\Kernel\Contracts\AccessibleRegenerationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\ReadsStoredObjectRows;
@@ -40,7 +41,7 @@ use Throwable;
 /**
  * Regenerate, validate, and replace only on a pass.
  */
-class AccessibleRegenerationService {
+class AccessibleRegenerationService implements AccessibleRegenerationServiceInterface {
 	use ReadsStoredObjectRows;
 
 	/**

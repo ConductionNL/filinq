@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Filinq\Service\DocumentRenderPipeline
  * @uses   \OCA\Filinq\Service\HuisstijlProfileMapper
+ * @uses \OCA\Filinq\Service\Support\HuisstijlReader
  * @uses   \OCA\Filinq\Service\Support\PdfRendering
  * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
  * @uses \OCA\Filinq\Service\SlugSearch

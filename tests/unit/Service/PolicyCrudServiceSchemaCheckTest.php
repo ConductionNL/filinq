@@ -174,4 +174,32 @@ class PolicyCrudServiceSchemaCheckTest extends TestCase {
 
 	}//end testWithoutAContainerTheRecordIsAnswered()
 
+	/**
+	 * A record that names the looked-up schema by its slug is answered without a lookup.
+	 *
+	 * @return void
+	 */
+	public function testARecordNamingTheSchemaSlugIsAnsweredWithoutALookup(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$service = $this->buildService(found: $this->record(schemaId: 'publicationProhibition'), container: $container);
+
+		$this->assertIsArray($service->getProhibition('abc'));
+
+	}//end testARecordNamingTheSchemaSlugIsAnsweredWithoutALookup()
+
+	/**
+	 * When the schema cannot be resolved the check stays lenient.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaLeavesTheRecordAnswered(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no SchemaMapper'));
+		$service = $this->buildService(found: $this->record(schemaId: '9'), container: $container);
+
+		$this->assertIsArray($service->getProhibition('abc'));
+
+	}//end testAnUnresolvableSchemaLeavesTheRecordAnswered()
+
 }//end class

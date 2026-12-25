@@ -136,6 +136,7 @@ class DataResolverServiceTest extends TestCase {
 		$this->assertArrayHasKey('data', $result);
 		$this->assertArrayHasKey('persoon', $result['data']);
 		$this->assertEquals('Test Persoon', $result['data']['persoon']['naam']);
+		$this->assertSame($objectData, $result['data']['persoon'], 'Every field of the object is available as a template variable.');
 		$this->assertEmpty($result['errors']);
 
 	}//end testResolveSingleReference()
@@ -191,6 +192,8 @@ class DataResolverServiceTest extends TestCase {
 		$this->assertEquals('brp', $result['errors'][0]['register']);
 		$this->assertEquals('persoon', $result['errors'][0]['schema']);
 		$this->assertEquals('nonexistent', $result['errors'][0]['id']);
+		$this->assertIsString($result['errors'][0]['message']);
+		$this->assertNotSame('', $result['errors'][0]['message'], 'The error says what went wrong for this reference.');
 
 	}//end testResolutionFailureProducesError()
 
@@ -239,6 +242,7 @@ class DataResolverServiceTest extends TestCase {
 		$this->assertArrayHasKey('persoon', $result['data']);
 		$this->assertCount(1, $result['errors']);
 		$this->assertEquals('bad-id', $result['errors'][0]['id']);
+		$this->assertSame('good-id', $result['data']['persoon']['id'], 'The reference that resolved is still available.');
 
 	}//end testPartialResolutionOnFailure()
 

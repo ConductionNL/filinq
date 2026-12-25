@@ -36,9 +36,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use OCP\Files\Folder;
-use OCP\Files\IRootFolder;
-use OCP\Files\NotFoundException;
-use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -69,8 +66,7 @@ class DossierObjectRepository {
 	 *
 	 * @param IAppManager $appManager App-availability check for OpenRegister.
 	 * @param ContainerInterface $container DI container for OpenRegister-side services.
-	 * @param IRootFolder $rootFolder Nextcloud file API entry point.
-	 * @param IUserSession $userSession Session-user lookup.
+	 * @param DossierFolderResolver $folders Resolves the dossier folder reference.
 	 * @param LoggerInterface $logger Structured logger.
 	 *
 	 * @return void
@@ -78,8 +74,7 @@ class DossierObjectRepository {
 	public function __construct(
 		private readonly IAppManager $appManager,
 		private readonly ContainerInterface $container,
-		private readonly IRootFolder $rootFolder,
-		private readonly IUserSession $userSession,
+		private readonly DossierFolderResolver $folders,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -93,40 +88,12 @@ class DossierObjectRepository {
 	 * @return Folder The dossier's folder.
 	 *
 	 * @throws RuntimeException When the reference cannot be resolved.
+	 *
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#requirement-a-per-dossier-summary-endpoint-must-exist
 	 */
 	public function resolveDossierFolder(mixed $folderRef): Folder {
-		if ($folderRef === null || $folderRef === '') {
-			throw new RuntimeException('Grondslagen summary: dossier has no @self.folder reference.');
-		}
+		return $this->folders->resolve(folderRef: $folderRef);
 
-		try {
-			$user = $this->userSession->getUser();
-			if ($user === null) {
-				throw new RuntimeException('Grondslagen summary: no session user to resolve folder.');
-			}
-
-			$userFolder = $this->rootFolder->getUserFolder($user->getUID());
-			$nodes = $userFolder->getById((int)$folderRef);
-			$node = ($nodes[0] ?? null);
-			if ($node === null) {
-				throw new RuntimeException(
-					'Grondslagen summary: folder node id ' . ((string)$folderRef) . ' not found for user ' . $user->getUID()
-				);
-			}
-		} catch (NotFoundException $e) {
-			throw new RuntimeException(
-				'Grondslagen summary: dossier folder not found (' . ((string)$folderRef) . '): ' . $e->getMessage(),
-				previous: $e
-			);
-		}
-
-		if (($node instanceof Folder) === false) {
-			throw new RuntimeException(
-				'Grondslagen summary: dossier @self.folder (' . ((string)$folderRef) . ') is not a folder node.'
-			);
-		}
-
-		return $node;
 	}//end resolveDossierFolder()
 
 	/**

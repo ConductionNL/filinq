@@ -32,6 +32,8 @@ serves nothing.
 
 #### Scenario: An installed suite with WOPI disabled resolves absent
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteCapabilityServiceTest.php::testWopiDisabledResolvesAbsent (phpunit) — the probe and scanner have no rendered surface; the test asserts the verdict is not available and the reason records the 404 probe failure -->
+
 - **GIVEN** a running, healthy, reachable suite whose WOPI is disabled
 - **WHEN** the capability is probed
 - **THEN** it MUST resolve absent
@@ -39,11 +41,15 @@ serves nothing.
 
 #### Scenario: A genuine CheckFileInfo success resolves available
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteCapabilityServiceTest.php::testGenuineCheckFileInfoResolvesAvailable (phpunit) — the probe and scanner have no rendered surface; the test asserts a 200 with BaseFileName and Size resolves available -->
+
 - **GIVEN** the endpoint returns 200 with `BaseFileName` and `Size`
 - **WHEN** the capability is probed
 - **THEN** it MUST resolve available
 
 #### Scenario: A reachable endpoint returning a malformed body resolves absent
+
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteCapabilityServiceTest.php::testNonJsonBodyResolvesAbsent (phpunit) — the probe and scanner have no rendered surface; the test asserts a 200 with a non-JSON body resolves absent with a non-JSON reason -->
 
 - **GIVEN** the WOPI endpoint answers `200 OK` with a body that is not valid JSON
 - **WHEN** the capability is probed
@@ -52,11 +58,15 @@ serves nothing.
 
 #### Scenario: A 2xx body missing required fields resolves absent
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteCapabilityServiceTest.php::testMissingRequiredFieldResolvesAbsent (phpunit) — the probe and scanner have no rendered surface; the test asserts valid JSON without BaseFileName resolves absent and the reason names the field -->
+
 - **GIVEN** the WOPI endpoint returns valid JSON lacking `BaseFileName`
 - **WHEN** the capability is probed
 - **THEN** the capability MUST resolve absent, because a `CheckFileInfo` response without the fields the protocol requires cannot support a session
 
 #### Scenario: The probe never blocks the request that triggered it
+
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteCapabilityServiceTest.php::testTheProbeIsBoundedAndNeverRaises (phpunit) — the probe is a service rule with no rendered surface; the test asserts both the WOPI and the discovery probe carry a timeout and connect timeout of at most ten seconds, and resolve absent without raising when the endpoint does not answer -->
 
 - **GIVEN** a WOPI endpoint that does not answer
 - **WHEN** the capability is probed during a user-facing request
@@ -72,17 +82,23 @@ is documentation, not a dependency.
 
 #### Scenario: Reading and editing work with no office suite installed
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/PackageCodecTest.php::testReadingYieldsTheVisibleTextOfEachParagraph and testReplacementKeepsTheParagraphsOwnFormatting (phpunit) — the in-package codec has no screen; the tests read a DOCX's paragraphs and replace one straight from the package bytes, with no office suite configured or reachable in the unit run -->
+
 - **GIVEN** no office suite is installed
 - **WHEN** a document is read and a paragraph edited
 - **THEN** both MUST succeed through the in-package codec
 
 #### Scenario: Prose naming a suite is not a dependency
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/SuiteIndependenceTest.php::testProseIsExemptButIdentifiersOnWordyLinesAreNot (phpunit) — the probe and scanner have no rendered surface; the test asserts a help text naming OnlyOffice and Collabora is not flagged while an identifier comparison is -->
+
 - **GIVEN** a translated label listing which suites give the best conversion fidelity
 - **WHEN** the conformance test runs
 - **THEN** it MUST NOT flag that label, because a check that pressures the removal of true documentation is measuring the wrong thing
 
 #### Scenario: A suite app id in executable code is rejected
+
+<!-- @e2e exclude covered by tests/unit/Service/Office/SuiteIndependenceTest.php::testScannerDetectsAnIntroducedDependency (phpunit) — the probe and scanner have no rendered surface; the test asserts the executable line is flagged with its line number and the comment naming the same id is not -->
 
 - **GIVEN** a source file under `lib/` or `src/` names a suite app id in executable code
 - **WHEN** the conformance test runs
@@ -100,11 +116,15 @@ When no suite is reachable the test MUST report **not run** and MUST NOT pass.
 
 #### Scenario: A vacuous round-trip is rejected
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/AnchorRoundTripHarnessTest.php::testAPassthroughSuiteIsRejectedAsVacuous (phpunit) — a test-harness rule with no screen; it points AnchorRoundTripTest at a local passthrough suite that returns the document unchanged and asserts the run fails naming the round-trip vacuous, without reporting on anchors -->
+
 - **GIVEN** the suite returned a package whose `word/document.xml` is byte-identical to the input
 - **WHEN** the test runs
 - **THEN** it MUST fail, naming the round-trip as vacuous, rather than reporting that anchors survived
 
 #### Scenario: An absent suite yields "not run", never a pass
+
+<!-- @e2e exclude covered by tests/unit/Service/Office/AnchorRoundTripHarnessTest.php::testAnAbsentSuiteIsReportedAsNotRun (phpunit) — a test-harness rule with no screen; it runs AnchorRoundTripTest in a child PHPUnit with no suite configured and asserts a skipped NOT MEASURED result, not a plain pass -->
 
 - **GIVEN** no suite is reachable
 - **WHEN** the test runs
@@ -124,6 +144,8 @@ Collabora and ONLYOFFICE, MUST state ONLYOFFICE's WOPI-disabled
 default, and MUST start neither suite by default.
 
 #### Scenario: Neither suite starts by default
+
+<!-- @e2e exclude covered by tests/unit/Service/Office/OfficeSuiteDefaultProfileTest.php::testNeitherSuiteStartsWithoutAProfile (phpunit) — a development-environment rule with no screen; the test parses docker-compose.yml (no office suite image) and docker-compose.office.yml (every onlyoffice, euro-office, collabora and libreoffice service carries a profile, so a plain up starts none) -->
 
 - **GIVEN** the environment is started with no profile selected
 - **WHEN** running containers are listed

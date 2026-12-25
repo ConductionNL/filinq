@@ -31,6 +31,7 @@ namespace OCA\Filinq\Service\Intake;
 use OCA\Filinq\Exception\IntakeRefusedException;
 use OCA\Filinq\Kernel\Contracts\IntakeRepositoryInterface;
 use OCA\Filinq\Kernel\Contracts\PartySuggestionServiceInterface;
+use OCA\Filinq\Kernel\Contracts\RegistrySuggestionDecisionInterface;
 use OCA\Filinq\Service\IntakeAuthorizationGate;
 use OCA\Filinq\Service\IntakeRepository;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -47,7 +48,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
  */
-class RegistrySuggestionDecision {
+class RegistrySuggestionDecision implements RegistrySuggestionDecisionInterface {
 
 	/**
 	 * The decisions a registrar can take.

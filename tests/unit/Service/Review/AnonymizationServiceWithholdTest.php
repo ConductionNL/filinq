@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\AnonymizeOptions;
 use OCA\Filinq\Service\DocumentAnonymizeRunner;
 use OCA\Filinq\Service\Review\ImageRedactionService;
 use OCA\Filinq\Service\Review\ImageSeamGateway;
@@ -73,7 +74,8 @@ class AnonymizationServiceWithholdTest extends TestCase {
 		$runner = $this->createMock(originalClassName: DocumentAnonymizeRunner::class);
 		$runner->expects($this->never())->method('run');
 
-		$result = $this->service(scopes: $scopes, runner: $runner)->anonymizeDocumentAs(fileId: 812004, entities: [], userId: 'alice');
+		$options = (new AnonymizeOptions())->withUserId(userId: 'alice');
+		$result = $this->service(scopes: $scopes, runner: $runner)->anonymizeDocument(fileId: 812004, entities: [], options: $options);
 
 		$this->assertTrue(condition: $result['withheld']);
 		$this->assertSame(expected: ['5.1.1.c'], actual: $result['withheldBases']);

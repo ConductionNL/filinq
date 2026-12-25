@@ -30,15 +30,15 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Flow\Operation;
 
+use OCA\Filinq\Kernel\Contracts\FileUploadServiceInterface;
 use OCA\Filinq\Kernel\Contracts\Pdfa3ConversionServiceInterface;
 use OCA\Filinq\Flow\FlowOperationOutcome;
 use OCA\Filinq\Flow\FlowOperationTrigger;
+use OCA\Filinq\Kernel\Contracts\PdfConversionServiceInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-use OCA\Filinq\Service\FileUploadService;
-use OCA\Filinq\Service\PdfConversionService;
 use Throwable;
 use UnexpectedValueException;
 
@@ -82,8 +82,8 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 	 * @param IURLGenerator        $urlGenerator Builds the icon URL.
 	 * @param FlowOperationTrigger $trigger      Queues the run.
 	 * @param Pdfa3ConversionServiceInterface $pdfa    Converts a PDF to PDF/A-3.
-	 * @param PdfConversionService            $pdf     Converts other formats to PDF first.
-	 * @param FileUploadService               $uploads Picks a free file name.
+	 * @param PdfConversionServiceInterface            $pdf     Converts other formats to PDF first.
+	 * @param FileUploadServiceInterface               $uploads Picks a free file name.
 	 *
 	 * @return void
 	 */
@@ -92,8 +92,8 @@ class ConvertToPdfaOperation extends AbstractFileOperation {
 		IURLGenerator $urlGenerator,
 		FlowOperationTrigger $trigger,
 		private readonly Pdfa3ConversionServiceInterface $pdfa,
-		private readonly PdfConversionService $pdf,
-		private readonly FileUploadService $uploads,
+		private readonly PdfConversionServiceInterface $pdf,
+		private readonly FileUploadServiceInterface $uploads,
 	) {
 		parent::__construct(l10n: $l10n, urlGenerator: $urlGenerator, trigger: $trigger);
 

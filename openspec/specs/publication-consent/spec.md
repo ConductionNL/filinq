@@ -21,6 +21,8 @@ and filinq exposes none of OR's data-subject-rights verbs.
 
 #### Scenario: Consent CRUD stays on the app-local publication-consent service
 
+<!-- @e2e exclude covered by tests/unit/Architecture/ConsentCrudBoundaryTest.php::testConsentCrudIsServedByTheAppLocalServices and tests/unit/Architecture/ConsentCrudBoundaryTest.php::testNoOpenRegisterGdprServiceOrBridgeIsUsed (phpunit) — a routing boundary has no rendered surface; the tests assert every api/consents route is a consent# route of ConsentController, which takes ConsentCrudServiceInterface, whose implementation takes ConsentService, and that no lib/ file references DataSubjectRequestService, the OR Gdpr namespace or an OrGdprBridge -->
+
 - GIVEN a consent officer creating, listing, viewing, or updating a publication-consent
   record via `/api/consents/*`
 - WHEN the request is handled
@@ -48,6 +50,8 @@ would change a legal control.
 
 #### Scenario: Objection deadline keeps the configurable WOO period
 
+<!-- @e2e exclude covered by tests/unit/Service/ObjectionDeadlineCheckerTest.php::testCalculateDeadlineReturnsFutureDate and tests/unit/Service/ObjectionDeadlineCheckerTest.php::testGetObjectionPeriodDaysReturnsConfiguredValue (phpunit) — the calculation has no rendered surface; the tests assert the deadline is now plus the 28-day default and the period is read from publication_objection_period_days -->
+
 - GIVEN a new publication-consent record being created
 - WHEN its `objectionDeadline` is computed
 - THEN it SHALL be `now + publication_objection_period_days` (default 28) via
@@ -55,6 +59,8 @@ would change a legal control.
 - AND it SHALL NOT be computed from `DataSubjectDeadline::computeDueAt()` (art-12(3) one month)
 
 #### Scenario: NER anonymisation pipeline is unaffected
+
+<!-- @e2e exclude covered by tests/unit/Architecture/AnonymisationPipelineBoundaryTest.php::testThePipelineClassesKeepTheirEntryPoints and testTheAnonymisationRoutesRemain (phpunit) — an architecture boundary with no rendered surface; the tests assert the three pipeline services stay concrete with their public entry points, reference no OR GDPR service, and that the extract, anonymise and batch-anonymise routes remain -->
 
 - GIVEN filinq's document anonymisation pipeline (`AnonymizationService`,
   `BatchAnonymizeService`, `AnonymiserBackendStateClient`)

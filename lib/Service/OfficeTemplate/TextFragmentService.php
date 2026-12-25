@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\OfficeTemplate;
 
 use Exception;
+use OCA\Filinq\Kernel\Contracts\TextFragmentServiceInterface;
 use Throwable;
 
 /**
@@ -41,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-reusable-text-fragments-bouwstenen-resolve-in-templates-req-ddota-004
  */
-class TextFragmentService {
+class TextFragmentService implements TextFragmentServiceInterface {
 
 	/**
 	 * The schema slug.

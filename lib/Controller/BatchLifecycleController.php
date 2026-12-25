@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Service\BatchLifecycleService;
+use OCA\Filinq\Kernel\Contracts\BatchLifecycleServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -48,7 +48,7 @@ class BatchLifecycleController extends Controller {
 	 *
 	 * @param string                $appName     The app id.
 	 * @param IRequest              $request     The request.
-	 * @param BatchLifecycleService $lifecycle   Cancels and resumes batches.
+	 * @param BatchLifecycleServiceInterface $lifecycle   Cancels and resumes batches.
 	 * @param IUserSession          $userSession The session.
 	 * @param IL10N                 $l10n        Translations.
 	 *
@@ -57,7 +57,7 @@ class BatchLifecycleController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly BatchLifecycleService $lifecycle,
+		private readonly BatchLifecycleServiceInterface $lifecycle,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 	) {

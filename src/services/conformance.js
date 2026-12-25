@@ -65,35 +65,29 @@ export async function checkConformance(fileId) {
  * @spec openspec/changes/archive/2026-09-29-verapdf-validation/tasks.md#task-3.1
  */
 export function guidanceText(key) {
-	switch (key) {
-		case 'regenerate':
-			return t(
-				'filinq',
-				'Filinq made this document before its fonts were embedded. Generate it again in Filinq to embed them.',
-			)
-		case 'reconvertFromSource':
-			return t(
-				'filinq',
-				'The fonts sit in pages imported whole, and Filinq cannot embed fonts in those afterwards. Convert again from the original file (for example the Word document), or expect an e-depot to reject this PDF.',
-			)
-		case 'regenerateAccessible':
-			return t(
-				'filinq',
-				'Filinq made this document. Generate it again in Filinq with the accessible output option.',
-			)
-		case 'reauthorFromSource':
-			return t(
-				'filinq',
-				'Filinq does not retag imported pages. Create the document again from an accessible source, for example the original Word document with headings and alternative texts.',
-			)
-		case 'ruleReferences':
-			return t(
-				'filinq',
-				'Look up the rules listed in the PDF/A standard, fix the source and create the PDF again.',
-			)
-		default:
-			return ''
+	const advice = {
+		regenerate: t(
+			'filinq',
+			'Filinq made this document before its fonts were embedded. Generate it again in Filinq to embed them.',
+		),
+		reconvertFromSource: t(
+			'filinq',
+			'The fonts sit in pages imported whole, and Filinq cannot embed fonts in those afterwards. Convert again from the original file (for example the Word document), or expect an e-depot to reject this PDF.',
+		),
+		regenerateAccessible: t(
+			'filinq',
+			'Filinq made this document. Generate it again in Filinq with the accessible output option.',
+		),
+		reauthorFromSource: t(
+			'filinq',
+			'Filinq does not retag imported pages. Create the document again from an accessible source, for example the original Word document with headings and alternative texts.',
+		),
+		ruleReferences: t(
+			'filinq',
+			'Look up the rules listed in the PDF/A standard, fix the source and create the PDF again.',
+		),
 	}
+	return Object.hasOwn(advice, key) ? advice[key] : ''
 }
 
 /**

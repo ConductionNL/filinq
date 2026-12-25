@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\Intake;
 
 use DateTimeZone;
+use OCA\Filinq\Kernel\Contracts\AnsweringRegistrationInterface;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\StoredRecordFields;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -41,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-25-intake-acknowledge-and-stamp
  */
-class AnsweringRegistration {
+class AnsweringRegistration implements AnsweringRegistrationInterface {
 
 	/**
 	 * The register the post register lives in.

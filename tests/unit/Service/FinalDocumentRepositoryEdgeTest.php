@@ -42,6 +42,7 @@ use RuntimeException;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\FinalDocumentRows::class)]
 class FinalDocumentRepositoryEdgeTest extends TestCase {
 
 	/**

@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Kernel\Contracts\PdfConversionServiceInterface;
 use OCA\Filinq\Service\Conversion\ConversionBackendInterface;
 use OCA\Filinq\Service\Conversion\PdfConversionCascade;
 use OCA\Filinq\Service\Conversion\TaggedPdfConversion;
@@ -58,7 +59,7 @@ use Throwable;
  *
  * @spec openspec/specs/document-editing/spec.md#requirement-conversion-routes-through-the-nextcloud-conversion-broker
  */
-class PdfConversionService {
+class PdfConversionService implements PdfConversionServiceInterface {
 	/**
 	 * The source types {@see getCapabilities()} asks every backend about.
 	 */

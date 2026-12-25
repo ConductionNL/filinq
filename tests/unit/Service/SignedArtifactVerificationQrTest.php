@@ -24,6 +24,7 @@ use OCA\Filinq\Service\SignatureVerificationLinkService;
 use OCA\Filinq\Service\SignedArtifactProducer;
 use OCA\Filinq\Service\Signing\SigningProviderFactory;
 use OCA\Filinq\Service\Signing\SigningProviderInterface;
+use OCA\Filinq\Service\VerificationQrPlacement;
 use OCA\Filinq\Service\VerificationQrStamp;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -51,6 +52,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\VerificationQrPlacement::class)]
 class SignedArtifactVerificationQrTest extends TestCase {
 
 	/**
@@ -170,9 +172,7 @@ class SignedArtifactVerificationQrTest extends TestCase {
 			finalDocuments: $this->createMock(FinalDocumentService::class),
 			verificationLinks: $this->links,
 			logger: $this->logger,
-			qrStamp: $this->stamp,
-			urlGenerator: $urls,
-			l10n: $l10n,
+			qrPlacement: new VerificationQrPlacement(stamp: $this->stamp, urlGenerator: $urls, l10n: $l10n, logger: $this->logger),
 		);
 	}//end producer()
 

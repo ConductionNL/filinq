@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\BackgroundJob;
 
-use OCA\Filinq\Service\VeraPdf\PdfUaVerdictTagger;
+use OCA\Filinq\Kernel\Contracts\PdfUaVerdictTaggerInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\Files\File;
@@ -45,7 +45,7 @@ class PdfUaAttachCheckJob extends QueuedJob {
 	 *
 	 * @param ITimeFactory                    $clock       The clock.
 	 * @param AttachedPdfUaCheck              $conformance The PDF/UA-1 check, run as the system.
-	 * @param PdfUaVerdictTagger              $tagger      Tags the verdict.
+	 * @param PdfUaVerdictTaggerInterface              $tagger      Tags the verdict.
 	 * @param IRootFolder                     $rootFolder  The file tree.
 	 * @param LoggerInterface                 $logger      The log.
 	 *
@@ -54,7 +54,7 @@ class PdfUaAttachCheckJob extends QueuedJob {
 	public function __construct(
 		ITimeFactory $clock,
 		private readonly AttachedPdfUaCheck $conformance,
-		private readonly PdfUaVerdictTagger $tagger,
+		private readonly PdfUaVerdictTaggerInterface $tagger,
 		private readonly IRootFolder $rootFolder,
 		private readonly LoggerInterface $logger,
 	) {

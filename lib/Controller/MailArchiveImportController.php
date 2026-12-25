@@ -29,7 +29,7 @@ namespace OCA\Filinq\Controller;
 
 use OCA\Filinq\Controller\Support\AnswersMissingRecord;
 use InvalidArgumentException;
-use OCA\Filinq\Service\MailArchive\MailArchiveImportService;
+use OCA\Filinq\Kernel\Contracts\MailArchiveImportServiceInterface;
 use OCA\Filinq\Service\MailArchive\MailArchiveSettings;
 use OCA\Filinq\Settings\FilinqAdmin;
 use OCP\AppFramework\Controller;
@@ -56,7 +56,7 @@ class MailArchiveImportController extends Controller {
 	 *
 	 * @param string                   $appName     The app id.
 	 * @param IRequest                 $request     The request.
-	 * @param MailArchiveImportService $imports     The imports.
+	 * @param MailArchiveImportServiceInterface $imports     The imports.
 	 * @param MailArchiveSettings      $settings    The per-run limit and readpst status.
 	 * @param IUserSession             $userSession The session.
 	 * @param LoggerInterface          $logger      The logger.
@@ -66,7 +66,7 @@ class MailArchiveImportController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly MailArchiveImportService $imports,
+		private readonly MailArchiveImportServiceInterface $imports,
 		private readonly MailArchiveSettings $settings,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,

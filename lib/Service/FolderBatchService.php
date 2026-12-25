@@ -152,7 +152,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-1
 	 */
 	public function createFolderBatch(?int $folderId = null, ?string $folderPath = null): array {
-		return $this->createBatchFromFolder(folderId: $folderId, folderPath: $folderPath, recursive: false);
+		return $this->createBatchFromFolder(source: ['folderId' => $folderId, 'folderPath' => $folderPath], recursive: false);
 	}//end createFolderBatch()
 
 	/**
@@ -172,27 +172,29 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
 	 */
 	public function createRecursiveFolderBatch(?int $folderId = null, ?string $folderPath = null): array {
-		return $this->createBatchFromFolder(folderId: $folderId, folderPath: $folderPath, recursive: true);
+		return $this->createBatchFromFolder(source: ['folderId' => $folderId, 'folderPath' => $folderPath], recursive: true);
 	}//end createRecursiveFolderBatch()
 
 	/**
 	 * Create a folder batch, flat or over the whole tree.
 	 *
-	 * @param int|null    $folderId   Node ID of the folder, or null
-	 * @param string|null $folderPath Path relative to the user's root folder, or null
-	 * @param bool        $recursive  Whether subfolders are included
+	 * $source names the folder by node id (`folderId`) or by its path relative
+	 * to the user's root folder (`folderPath`); exactly one is set.
+	 *
+	 * @param array{folderId: int|null, folderPath: string|null} $source    The folder, by id or path
+	 * @param bool                                               $recursive Whether subfolders are included
 	 *
 	 * @return array<string, mixed> The batch
 	 *
 	 * @throws Exception If input is invalid, folder is not found, not a folder, empty, or too large
 	 */
-	private function createBatchFromFolder(?int $folderId, ?string $folderPath, bool $recursive): array {
-		$userId = $this->getCurrentUserId();
+	private function createBatchFromFolder(array $source, bool $recursive): array {
+		$userId     = $this->getCurrentUserId();
 		$userFolder = $this->rootFolder->getUserFolder($userId);
 
 		$node = $this->enumerator->resolveFolder(
-			folderId: $folderId,
-			folderPath: $folderPath,
+			folderId: $source['folderId'],
+			folderPath: $source['folderPath'],
 			userFolder: $userFolder
 		);
 
@@ -227,7 +229,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 		$this->scheduleExtraction(batchId: $batch['batchId']);
 
 		$inputMethod = 'path';
-		if ($folderId !== null) {
+		if ($source['folderId'] !== null) {
 			$inputMethod = 'id';
 		}
 
@@ -368,11 +370,6 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	private function scheduleExtraction(string $batchId): void {
 		register_shutdown_function(
 			function () use ($batchId): void {
-				// Flush the response to the client before doing heavy work.
-				if (function_exists('fastcgi_finish_request') === true) {
-					fastcgi_finish_request();
-				}
-
 				$this->extractAtShutdown(batchId: $batchId);
 			}
 		);
@@ -380,7 +377,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	}//end scheduleExtraction()
 
 	/**
-	 * Run the extraction of a batch at shutdown, then release the file locks it took.
+	 * Flush the response, run the extraction of a batch at shutdown, then release the file locks it took.
 	 *
 	 * Nextcloud releases a request's file locks in a shutdown function it registers
 	 * at boot, so that one runs BEFORE this app's. The shared locks the extraction
@@ -394,6 +391,11 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-sequential-batch-extraction
 	 */
 	private function extractAtShutdown(string $batchId): void {
+		// Flush the response to the client before doing heavy work.
+		if (function_exists('fastcgi_finish_request') === true) {
+			fastcgi_finish_request();
+		}
+
 		try {
 			$this->extractBatch(batchId: $batchId);
 		} finally {

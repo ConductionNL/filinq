@@ -100,4 +100,4 @@ Rows: `con-webhook` (filinq matrix)
 - GIVEN an OpenRegister without app-declared webhook events
 - WHEN an admin opens the "Document webhooks" section
 - THEN the section says "Delivery is not available on this server"
-- @e2e tests/e2e/workflows/document-webhooks.spec.ts
+- @e2e exclude covered by jest `src/views/settings/DocumentWebhooksSection.spec.js` ("an OpenRegister without filinq events says delivery is not available and still lists receivers")

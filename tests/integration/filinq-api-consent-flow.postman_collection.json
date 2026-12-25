@@ -31,6 +31,14 @@
 		{
 			"key": "consent_user_password",
 			"value": ""
+		},
+		{
+			"key": "consent_admin_token",
+			"value": ""
+		},
+		{
+			"key": "consent_user_token",
+			"value": ""
 		}
 	],
 	"item": [
@@ -95,6 +103,92 @@
 							"raw": "{\"userid\": \"newman-consent-user\", \"password\": \"{{consent_user_password}}\"}"
 						}
 					}
+				},
+				{
+					"name": "app password for admin",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+									"const t = pm.response.json().ocs.data.apppassword;",
+									"pm.test('a token', () => pm.expect(t).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('consent_admin_token', t);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "app password (non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+									"const t = pm.response.json().ocs.data.apppassword;",
+									"pm.test('a token', () => pm.expect(t).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('consent_user_token', t);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "newman-consent-user"
+								},
+								{
+									"key": "password",
+									"value": "{{consent_user_password}}"
+								}
+							]
+						}
+					}
 				}
 			]
 		},
@@ -141,7 +235,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						},
@@ -191,7 +285,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						}
@@ -237,7 +331,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						}
@@ -283,7 +377,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						},
@@ -333,7 +427,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						},
@@ -383,7 +477,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						},
@@ -433,7 +527,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						},
@@ -483,7 +577,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						},
@@ -533,7 +627,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						},
@@ -583,7 +677,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						},
@@ -633,7 +727,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						}
@@ -679,7 +773,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						},
@@ -734,7 +828,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{consent_user_password}}"
+									"value": "{{consent_user_token}}"
 								}
 							]
 						}
@@ -780,7 +874,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{consent_user_password}}"
+									"value": "{{consent_user_token}}"
 								}
 							]
 						},
@@ -830,7 +924,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{consent_user_password}}"
+									"value": "{{consent_user_token}}"
 								}
 							]
 						}
@@ -876,7 +970,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{consent_user_password}}"
+									"value": "{{consent_user_token}}"
 								}
 							]
 						},
@@ -926,7 +1020,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{consent_user_password}}"
+									"value": "{{consent_user_token}}"
 								}
 							]
 						}
@@ -972,7 +1066,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{consent_user_password}}"
+									"value": "{{consent_user_token}}"
 								}
 							]
 						},
@@ -1022,7 +1116,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{admin_password}}"
+									"value": "{{consent_admin_token}}"
 								}
 							]
 						}

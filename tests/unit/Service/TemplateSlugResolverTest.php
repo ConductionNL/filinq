@@ -351,4 +351,33 @@ class TemplateSlugResolverTest extends TestCase {
 		$this->addToAssertionCount(1);
 
 	}//end testAssertAvailableAllowsSameSlugForDifferentTenant()
+
+	/**
+	 * The same slug in another namespace is free: the availability search is
+	 * scoped to the namespace asked for, and an empty answer accepts the slug.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-slug-is-optional-and-namespace-scoped
+	 */
+	public function testAssertAvailableSearchesOnlyTheNamespaceAskedFor(): void {
+		$asked = [];
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('buildSearchQuery')->willReturnCallback(
+			function (array $requestParams) use (&$asked): array {
+				$asked[] = $requestParams;
+				return [];
+			}
+		);
+		// "learniq" holds report-card; "billing" holds nothing under that slug.
+		$mockObjectService->method('searchObjectsPaginated')->willReturn(['results' => [], 'total' => 0]);
+
+		$resolver = $this->buildResolver($mockObjectService);
+		$resolver->assertAvailable('billing', 'report-card', null);
+
+		$this->assertCount(expectedCount: 1, haystack: $asked);
+		$this->assertSame(expected: 'billing', actual: $asked[0]['namespace']);
+		$this->assertSame(expected: 'report-card', actual: $asked[0]['slug']);
+
+	}//end testAssertAvailableSearchesOnlyTheNamespaceAskedFor()
 }//end class

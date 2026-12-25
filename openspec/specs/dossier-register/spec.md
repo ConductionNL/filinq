@@ -67,6 +67,9 @@ the scenarios below define. Existing objects SHALL NOT be migrated.
 - @e2e exclude register/API contract for the new relation property — covered by register-import PHPUnit assertions and the membership scenarios in tests/e2e/workflows/dossier-management.spec.ts
 
 #### Scenario: Lifecycle transitions are declaratively guarded
+
+<!-- @e2e exclude covered by tests/unit/Settings/DossierRegisterConfigTest.php::testDossierLifecycleDeclaresTheCanonicalTransitions (phpunit) — the dossier lifecycle on field status starts at open, declares open->in-review and pins the exact edge set, which has no in-review->closed; OpenRegister's lifecycle guard refuses any undeclared edge -->
+
 - **GIVEN** a dossier without a `status` value (treated as `open`)
 - **WHEN** a client saves `status: "in-review"` and subsequently attempts `status: "closed"` directly
 - **THEN** the first save succeeds and the second is rejected by OpenRegister's lifecycle guard (`in-review → closed` is not a declared transition)
@@ -80,6 +83,8 @@ the scenarios below define. Existing objects SHALL NOT be migrated.
 - @e2e exclude schema shape — covered by register-import PHPUnit assertions
 
 #### Scenario: Membership without documents comes from the home folder
+
+<!-- @e2e exclude covered by tests/unit/Service/DossierContextServiceTest.php::testMembershipWithoutDocumentsIsTheHomeFolderAlone + tests/unit/Service/DossierContextServiceTest.php::testMembershipIsAUnionAndNeverListsAFileTwice + tests/unit/Service/DossierContextServiceTest.php::testAnUnresolvableReferenceIsMarkedMissingAndCounted (phpunit) — a service rule with no rendered surface; the tests assert a dossier without documents lists only its home-folder files, the union lists a shared file once, and an unresolvable reference is shown as missing and counted -->
 - **GIVEN** a dossier without `documents`
 - **WHEN** its membership is read
 - **THEN** it is the files in its bound `@self.folder` home folder alone
