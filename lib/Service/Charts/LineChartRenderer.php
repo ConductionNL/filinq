@@ -133,28 +133,43 @@ class LineChartRenderer extends CartesianChartRenderer {
 	 */
 	private function segmentsOf(ChartRequest $chart, array $plot): array {
 		$values = ($chart->normalized['series'][$plot['series']]['values'] ?? []);
-		$numLabels = count($chart->normalized['labels']);
-		$segments = [];
-		$segment = [];
-
-		for ($i = 0; $i < $numLabels; $i++) {
+		$segments = [[]];
+		for ($i = 0, $numLabels = count($chart->normalized['labels']); $i < $numLabels; $i++) {
 			$value = $values[$i] ?? null;
 			if ($value === null) {
-				$segments[] = $segment;
-				$segment = [];
+				$segments[] = [];
 				continue;
 			}
 
-			$segment[] = [
-				$plot['marginLeft'] + ($i * $plot['stepX']),
-				$plot['baselineY'] - (($value / $plot['niceMax']) * $plot['plotHeight']),
-			];
+			$segments[array_key_last($segments)][] = [$this->xAt(plot: $plot, index: $i), $this->yAt(plot: $plot, value: $value)];
 		}
-
-		$segments[] = $segment;
 
 		return array_values(array_filter($segments, static fn (array $run): bool => $run !== []));
 	}//end segmentsOf()
+
+	/**
+	 * The x coordinate of a category on the line.
+	 *
+	 * @param array $plot  The plot geometry.
+	 * @param int   $index The category index.
+	 *
+	 * @return float|int The x coordinate.
+	 */
+	private function xAt(array $plot, int $index): float|int {
+		return $plot['marginLeft'] + ($index * $plot['stepX']);
+	}//end xAt()
+
+	/**
+	 * The y coordinate of a value on the line.
+	 *
+	 * @param array $plot  The plot geometry.
+	 * @param mixed $value The value (a number).
+	 *
+	 * @return float|int The y coordinate.
+	 */
+	private function yAt(array $plot, mixed $value): float|int {
+		return $plot['baselineY'] - (($value / $plot['niceMax']) * $plot['plotHeight']);
+	}//end yAt()
 
 	/**
 	 * Draw the x-axis category labels, bounded by the label-volume cap.
