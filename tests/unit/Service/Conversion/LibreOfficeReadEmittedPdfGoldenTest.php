@@ -34,6 +34,7 @@ use ReflectionMethod;
  * @covers \OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend
  * @uses   \OCA\Filinq\Exception\ConversionFailedException
  * @uses   \OCA\Filinq\Service\Conversion\SofficeProcessRunner
+ * @uses \OCA\Filinq\Service\Conversion\BackendFailure
  */
 class LibreOfficeReadEmittedPdfGoldenTest extends TestCase {
 
