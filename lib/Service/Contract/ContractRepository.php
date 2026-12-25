@@ -115,12 +115,7 @@ class ContractRepository implements ContractRepositoryInterface {
 
 		$stored = $this->write(contract: $contract, target: $target);
 
-		$normalised = $this->storedFields(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
+		return $this->savedFields(row: $stored, uuid: $uuid);
 
 	}//end save()
 
