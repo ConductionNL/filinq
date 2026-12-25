@@ -194,7 +194,7 @@ class DossierObjectRepository {
 		try {
 			$object = $this->readDossier(objectService: $objectService, dossierUuid: $dossierUuid);
 			if ($object !== null) {
-				$this->saveGrondslagen(objectService: $objectService, object: $object, dossierUuid: $dossierUuid, summaryFileId: $summaryFileId);
+				$this->saveGrondslagen(objectService: $objectService, dossier: ['object' => $object, 'uuid' => $dossierUuid, 'summaryFileId' => $summaryFileId]);
 			}
 		} catch (Exception $e) {
 			$this->logger->warning(
@@ -226,36 +226,45 @@ class DossierObjectRepository {
 	/**
 	 * Write the dossier back with its grondslagen configuration, keeping its folder reference.
 	 *
-	 * @param object $objectService The OpenRegister ObjectService.
-	 * @param mixed  $object        The dossier object as found.
-	 * @param string $dossierUuid   The OR dossier object UUID.
-	 * @param int    $summaryFileId The newly-written summary file's NC node id.
+	 * @param object                                                 $objectService The OpenRegister ObjectService.
+	 * @param array{object: mixed, uuid: string, summaryFileId: int} $dossier       The dossier object as found, its OR
+	 *                                                                            object UUID and the newly-written
+	 *                                                                            summary file's NC node id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#requirement-a-per-dossier-summary-endpoint-must-exist
 	 */
-	private function saveGrondslagen(object $objectService, mixed $object, string $dossierUuid, int $summaryFileId): void {
-		$payload = $this->withGrondslagenConfiguration(
-			payload: $this->payloadOf(object: $object),
-			summaryFileId: $summaryFileId
-		);
-
+	private function saveGrondslagen(object $objectService, array $dossier): void {
 		$objectService->saveObject(
-			object: $this->withPreservedFolderRef(
-				object: $object,
-				payload: $payload,
-				dossierUuid: $dossierUuid
-			),
+			object: $this->grondslagenPayload(dossier: $dossier),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: 'filinq', schema: 'dossier'),
-				uuid: $dossierUuid
+				uuid: $dossier['uuid']
 			),
 			_rbac: false,
 			_multitenancy: false
 		);
 
 	}//end saveGrondslagen()
+
+	/**
+	 * The dossier's payload with its grondslagen configuration, keeping its folder reference.
+	 *
+	 * @param array{object: mixed, uuid: string, summaryFileId: int} $dossier The dossier object as found, its OR object
+	 *                                                                      UUID and the summary file's NC node id.
+	 *
+	 * @return array<string, mixed> The payload to save.
+	 */
+	private function grondslagenPayload(array $dossier): array {
+		$payload = $this->withGrondslagenConfiguration(
+			payload: $this->payloadOf(object: $dossier['object']),
+			summaryFileId: $dossier['summaryFileId']
+		);
+
+		return $this->withPreservedFolderRef(object: $dossier['object'], payload: $payload, dossierUuid: $dossier['uuid']);
+
+	}//end grondslagenPayload()
 
 	/**
 	 * Resolve one dossier object with RBAC disabled, or throw.

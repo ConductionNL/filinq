@@ -226,15 +226,7 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 	 */
 	private function readGenerated(): array {
 		try {
-			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
-			// `searchObjects` answers a slug with zero rows and no error, so
-			// the review-due screen reported `total: 0` forever and a
-			// document past its review date reached nobody.
-			$results = $this->objectResolver->slugSearch()->search(
-				register: IntakeRepository::REGISTER,
-				schema: self::SCHEMA,
-				filters: []
-			);
+			$results = $this->searchGenerated();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[DocumentReviewService] could not read the generated documents',
@@ -251,6 +243,26 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 		return $results;
 
 	}//end readGenerated()
+
+	/**
+	 * Search every generated document row by its slugs.
+	 *
+	 * @return mixed The raw search result.
+	 *
+	 * @throws Throwable When the store cannot be read.
+	 */
+	private function searchGenerated(): mixed {
+		// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
+		// `searchObjects` answers a slug with zero rows and no error, so
+		// the review-due screen reported `total: 0` forever and a
+		// document past its review date reached nobody.
+		return $this->objectResolver->slugSearch()->search(
+			register: IntakeRepository::REGISTER,
+			schema: self::SCHEMA,
+			filters: []
+		);
+
+	}//end searchGenerated()
 
 	/**
 	 * Record that somebody reviewed a document, and set the next date.
@@ -308,11 +320,7 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 				)
 			);
 		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'Could not record the review: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			throw $this->failure(message: 'Could not record the review: ', previous: $e);
 		}
 
 	}//end storeReviewed()
@@ -335,11 +343,7 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 				options: new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
 			);
 		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'Could not read that document: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			throw $this->failure(message: 'Could not read that document: ', previous: $e);
 		}
 
 		if ($found === null) {
@@ -349,5 +353,18 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 		return $found;
 
 	}//end generatedDocument()
+
+	/**
+	 * A RuntimeException that says what failed, followed by the cause's message.
+	 *
+	 * @param string    $message  What failed, ending in ': '.
+	 * @param Throwable $previous The cause.
+	 *
+	 * @return RuntimeException The exception to throw.
+	 */
+	private function failure(string $message, Throwable $previous): RuntimeException {
+		return new RuntimeException(message: $message . $previous->getMessage(), code: 0, previous: $previous);
+
+	}//end failure()
 
 }//end class
