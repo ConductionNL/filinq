@@ -222,7 +222,8 @@ class CaseArchiveWriter {
 	/**
 	 * Put the finished zip into the user's folder under a free name.
 	 *
-	 * @param array{userFolder: Folder, folderPath: string, archiveName: string} $target  The user's files root, the folder to write into and the wanted file name.
+	 * @param array{userFolder: Folder, folderPath: string, archiveName: string} $target  The user's files root, the folder to write into and the
+	 *                                                                                    wanted file name.
 	 * @param string                                                             $zipPath The temporary zip on disk.
 	 *
 	 * @return File The stored file.

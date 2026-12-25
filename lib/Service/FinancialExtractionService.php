@@ -275,7 +275,8 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 	/**
 	 * The extraction object a run stores, before its unattended verdict.
 	 *
-	 * @param array<string, mixed> $request  The resolved request parameters, with the requesting user as `requestedBy` and the request's `capturedFileId`.
+	 * @param array<string, mixed> $request  The resolved request parameters, with the requesting user as `requestedBy` and the request's
+	 *                                       `capturedFileId`.
 	 * @param array<string, mixed> $pipeline The extraction result after any AI enhancement.
 	 *
 	 * @return array<string, mixed> The payload.

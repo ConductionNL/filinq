@@ -105,7 +105,10 @@ class SubjectErasurePreview {
 			}
 		}//end foreach
 
-		return $this->summary(documents: ['listed' => $listed, 'unprocessable' => $unprocessable], counts: $tally + ['total' => count($documents), 'cap' => $cap]);
+		return $this->summary(
+			documents: ['listed' => $listed, 'unprocessable' => $unprocessable],
+			counts: $tally + ['total' => count($documents), 'cap' => $cap]
+		);
 	}//end build()
 
 	/**
@@ -128,8 +131,15 @@ class SubjectErasurePreview {
 	/**
 	 * The preview as handed back: what was listed, and the totals beside it.
 	 *
-	 * @param array{listed: list<array<string, mixed>>, unprocessable: list<array{document: string, reason: string}>} $documents The listed documents, and the ones nobody can read.
-	 * @param array{occurrences: int, erasable: int, refused: int, total: int, cap: int}                              $counts    The counts over every document, how many documents there are, and the listing cap.
+	 * @param array{listed: list<array<string, mixed>>, unprocessable: list<array{document: string, reason: string}>} $documents The listed
+	 *                                                                                                                           documents, and the
+	 *                                                                                                                           ones nobody can
+	 *                                                                                                                           read.
+	 * @param array{occurrences: int, erasable: int, refused: int, total: int, cap: int}                              $counts    The counts over
+	 *                                                                                                                           every document, how
+	 *                                                                                                                           many documents
+	 *                                                                                                                           there are, and the
+	 *                                                                                                                           listing cap.
 	 *
 	 * @return array<string, mixed> The preview.
 	 *

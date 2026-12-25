@@ -470,7 +470,10 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 		$request = ['requestedBy' => $userId, 'ceilingBytes' => $ceiling];
 		$job     = $this->recordJob(request: $request + ['subject' => $subject], written: $written);
 
-		$manifest = $this->withArchive(manifest: $written['manifest'], placement: ['ceiling' => $ceiling, 'archive' => $written['file'], 'path' => (string) $written['path']]);
+		$manifest = $this->withArchive(
+			manifest: $written['manifest'],
+			placement: ['ceiling' => $ceiling, 'archive' => $written['file'], 'path' => (string) $written['path']]
+		);
 
 		return array_merge($manifest, ['job' => $job]);
 
@@ -479,7 +482,8 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 	/**
 	 * Store the job of a written archive; when the job cannot be stored the archive is discarded too.
 	 *
-	 * @param array{requestedBy: string, ceilingBytes: int, subject: array<string, mixed>} $request Who asked, the size ceiling and what the archive bundles.
+	 * @param array{requestedBy: string, ceilingBytes: int, subject: array<string, mixed>} $request Who asked, the size ceiling and what the archive
+	 *                                                                                              bundles.
 	 * @param array{manifest: array<string, mixed>, file: File}                           $written The written archive and its manifest.
 	 *
 	 * @return array<string, mixed> The stored job, with its uuid.

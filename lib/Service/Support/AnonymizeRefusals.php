@@ -196,8 +196,11 @@ final class AnonymizeRefusals {
 			return $this->gateUnavailable(backendReason: $backendReason);
 		}
 
+		// phpcs:ignore Generic.Files.LineLength.MaxExceeded -- one translatable string, it cannot be split.
+		$error = $this->l10n->t('Anonymisation blocked: one or more prohibition-listed entities are missing from the to-be-anonymised set or an override was rejected.');
+
 		return $this->unprocessable(
-			error: $this->l10n->t('Anonymisation blocked: one or more prohibition-listed entities are missing from the to-be-anonymised set or an override was rejected.'),
+			error: $error,
 			details: ['missingProhibitionMatches' => $gateError->getMissingProhibitionMatches(), 'rejectedOverrides' => $gateError->getRejectedOverrides()]
 		);
 

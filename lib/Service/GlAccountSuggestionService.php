@@ -208,7 +208,8 @@ class GlAccountSuggestionService implements GlAccountSuggestionServiceInterface 
 	/**
 	 * The booking object a correction is stored as.
 	 *
-	 * @param array{resolved: array, extraction: array, extractionId: string} $source  The supplier identity and its type, the extraction the correction is for, and its id.
+	 * @param array{resolved: array, extraction: array, extractionId: string} $source  The supplier identity and its type, the extraction the
+	 *                                                                                 correction is for, and its id.
 	 * @param array{0: string, 1: ?string}                                    $account The account code and label.
 	 *
 	 * @return array<string, mixed> The booking.

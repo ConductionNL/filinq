@@ -93,7 +93,8 @@ class NewRequestDraft {
 	 * The pending request the caller's data and the signing defaults describe, before it is validated.
 	 *
 	 * @param array<string, mixed>                                         $data     The caller's request data
-	 * @param array{initiatorUserId: string, toggles: array<string, mixed>} $defaults The initiating user and the feature toggles that default what the caller left out
+	 * @param array{initiatorUserId: string, toggles: array<string, mixed>} $defaults The initiating user and the feature toggles that default what
+	 *                                                                                the caller left out
 	 *
 	 * @return array<string, mixed> The draft request
 	 */
@@ -125,7 +126,8 @@ class NewRequestDraft {
 	 * back to the originating consumer. Internal requests omit these.
 	 *
 	 * @param array<string, mixed>                                                     $request The validated draft request
-	 * @param array{data: array<string, mixed>, signers: array<string, mixed>, via: string} $context The caller's request data, the signer entries and the channel the request came in through
+	 * @param array{data: array<string, mixed>, signers: array<string, mixed>, via: string} $context The caller's request data, the signer entries
+	 *                                                                                               and the channel the request came in through
 	 *
 	 * @return array<string, mixed> The request ready to store
 	 *

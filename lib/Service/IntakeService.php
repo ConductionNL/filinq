@@ -459,7 +459,8 @@ class IntakeService implements IntakeServiceInterface {
 	 * The document marked assigned: where to, by whom, when, and where its file now sits.
 	 *
 	 * @param array<string, mixed>                                $document   The waiting document.
-	 * @param array{to: array<string, string>, placedAt: string|null} $assignment The record, as register, schema and id, and the file's new path (null when it did not move).
+	 * @param array{to: array<string, string>, placedAt: string|null} $assignment The record, as register, schema and id, and the file's new path
+	 *                                                                            (null when it did not move).
 	 *
 	 * @return array<string, mixed> The assigned document.
 	 *
