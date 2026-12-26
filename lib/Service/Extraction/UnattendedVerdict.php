@@ -112,15 +112,14 @@ class UnattendedVerdict {
 	/**
 	 * Judge one extraction with the threshold in force and the duplicate check.
 	 *
-	 * @param array<string, mixed> $result      The pipeline result: fields, fieldConfidence and reconciled.
+	 * @param array<string, mixed> $result      The pipeline result: fields, fieldConfidence, reconciled, and `unsupportedType` when set.
 	 * @param list<string>         $modelFilled Fields the model filled that the heuristics left empty.
-	 * @param string|null          $unsupportedType The mime type of a file with no text path, when it has none.
 	 *
 	 * @return UnattendedOutcome The verdict.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/specs/financial-document-field-extraction/spec.md#requirement-each-extraction-carries-an-unattended-verdict-with-its-reasons-req-erp-003
 	 */
-	public function judge(array $result, array $modelFilled, ?string $unsupportedType = null): UnattendedOutcome {
+	public function judge(array $result, array $modelFilled): UnattendedOutcome {
 		$outcome = self::decide(
 			fields: $result['fields'],
 			confidence: $result['fieldConfidence'],
@@ -130,7 +129,7 @@ class UnattendedVerdict {
 			threshold: $this->threshold(),
 		);
 
-		if ($unsupportedType === null) {
+		if (isset($result['unsupportedType']) === false) {
 			return $outcome;
 		}
 

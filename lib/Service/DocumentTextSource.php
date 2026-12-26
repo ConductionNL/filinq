@@ -104,22 +104,15 @@ class DocumentTextSource {
 	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function resolveText(?int $fileId): array {
-		if ($fileId === null || $fileId <= 0) {
-			return ['text' => '', 'ocrConfidence' => 0.0];
-		}
-
-		$file = $this->resolveFile(fileId: $fileId);
+		$file = $this->resolveFile(fileId: (int)$fileId);
 		if ($file === null) {
 			return ['text' => '', 'ocrConfidence' => 0.0];
 		}
 
 		$mimeType = $file->getMimeType();
-		if (str_starts_with($mimeType, 'text/') === true) {
-			return $this->plainText(file: $file);
-		}
-
-		if ($this->hasTextPath(mimeType: $mimeType) === false) {
-			return ['text' => '', 'ocrConfidence' => 0.0, 'unsupportedType' => $mimeType];
+		$direct = $this->withoutOcr(file: $file, mimeType: $mimeType);
+		if ($direct !== null) {
+			return $direct;
 		}
 
 		$embedded = '';
@@ -140,16 +133,25 @@ class DocumentTextSource {
 	}//end resolveText()
 
 	/**
-	 * Whether a type is one the text source reads: a PDF or an image (text is handled before).
+	 * The answer for a file that needs no OCR: its text when it is plain text, its type when it has no text path.
 	 *
+	 * @param File   $file     The file.
 	 * @param string $mimeType The file's mime type.
 	 *
-	 * @return bool True for a PDF or an image.
+	 * @return array{text: string, ocrConfidence: float, unsupportedType?: string}|null Null for a PDF or an image.
 	 */
-	private function hasTextPath(string $mimeType): bool {
-		return ($mimeType === 'application/pdf' || str_starts_with($mimeType, 'image/') === true);
+	private function withoutOcr(File $file, string $mimeType): ?array {
+		if (str_starts_with($mimeType, 'text/') === true) {
+			return $this->plainText(file: $file);
+		}
 
-	}//end hasTextPath()
+		if ($mimeType === 'application/pdf' || str_starts_with($mimeType, 'image/') === true) {
+			return null;
+		}
+
+		return ['text' => '', 'ocrConfidence' => 0.0, 'unsupportedType' => $mimeType];
+
+	}//end withoutOcr()
 
 	/**
 	 * The text of a plain-text file, as it is. A file over the size cap or one that cannot be read yields no text.
@@ -273,6 +275,10 @@ class DocumentTextSource {
 	 * @return File|null The file, or null when not found/not accessible.
 	 */
 	private function resolveFile(int $fileId): ?File {
+		if ($fileId <= 0) {
+			return null;
+		}
+
 		return (new SessionUserFile(rootFolder: $this->rootFolder, userSession: $this->userSession))->find(fileId: $fileId);
 
 	}//end resolveFile()

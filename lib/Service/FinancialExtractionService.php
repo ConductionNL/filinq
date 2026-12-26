@@ -246,7 +246,8 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 		$textResult = $this->resolveText(fileId: $request['resolvedFileId']);
 
 		$heuristic = $this->runExtraction(text: $textResult['text'], docType: $request['docType']);
-		$pipeline  = $this->applyAiEnhancement(text: $textResult['text'], result: $heuristic, requestedBy: $requestedBy);
+		$pipeline  = $this->applyAiEnhancement(text: $textResult['text'], result: $heuristic, requestedBy: $requestedBy)
+			+ $this->unsupportedField(textResult: $textResult);
 
 		$payload = $this->extractionPayload(
 			request: ($request + ['requestedBy' => $requestedBy, 'capturedFileId' => ($data['capturedFileId'] ?? null)]),
@@ -255,15 +256,9 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 
 		// The unattended verdict, judged once and stored with the threshold it
 		// used, so it says what held when a consumer acted (REQ-ERP-003).
-		$unsupported = ($textResult['unsupportedType'] ?? null);
-		$outcome = $this->unattendedOutcome(heuristic: $heuristic, pipeline: $pipeline, unsupportedType: $unsupported);
+		$outcome = $this->unattendedOutcome(heuristic: $heuristic, pipeline: $pipeline);
 		if ($outcome !== null) {
 			$payload = $payload + $outcome->toStored();
-		}
-
-		// The type of a file with no text path is stored, so the extraction says why it is empty.
-		if ($unsupported !== null) {
-			$payload['unsupportedType'] = $unsupported;
 		}
 
 		$savedArray = $this->persistExtraction(payload: $payload);
@@ -299,9 +294,27 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 			'fieldConfidence' => $this->storableConfidence(confidence: $pipeline['fieldConfidence']),
 			'overallConfidence' => $pipeline['overallConfidence'],
 			'corrections' => [],
-		] + $this->capturedFileField(captured: $request['capturedFileId']);
+		] + $this->capturedFileField(captured: $request['capturedFileId'])
+			+ array_intersect_key($pipeline, ['unsupportedType' => true]);
 
 	}//end extractionPayload()
+
+	/**
+	 * The type of a file with no text path, so the extraction says why it is empty.
+	 *
+	 * @param array<string, mixed> $textResult The text source's answer.
+	 *
+	 * @return array<string, string> `unsupportedType`, or nothing.
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	private function unsupportedField(array $textResult): array {
+		if (isset($textResult['unsupportedType']) === true) {
+			return ['unsupportedType' => (string)$textResult['unsupportedType']];
+		}
+
+		return [];
+	}//end unsupportedField()
 
 	/**
 	 * The photo a captured receipt was read from (REQ-ERP-001), when the request names one.
@@ -352,21 +365,19 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 	 *
 	 * @param array<string, mixed> $heuristic The result before the model step.
 	 * @param array<string, mixed> $pipeline  The result after it.
-	 * @param string|null $unsupportedType The mime type of a file with no text path, when it has none.
 	 *
 	 * @return UnattendedOutcome|null The verdict.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/specs/financial-document-field-extraction/spec.md#requirement-each-extraction-carries-an-unattended-verdict-with-its-reasons-req-erp-003
 	 */
-	private function unattendedOutcome(array $heuristic, array $pipeline, ?string $unsupportedType = null): ?UnattendedOutcome {
+	private function unattendedOutcome(array $heuristic, array $pipeline): ?UnattendedOutcome {
 		if ($this->unattendedVerdict === null) {
 			return null;
 		}
 
 		return $this->unattendedVerdict->judge(
 			result: $pipeline,
-			modelFilled: self::modelFilledFields(heuristic: $heuristic['fields'], final: $pipeline['fields']),
-			unsupportedType: $unsupportedType
+			modelFilled: self::modelFilledFields(heuristic: $heuristic['fields'], final: $pipeline['fields'])
 		);
 	}//end unattendedOutcome()
 
