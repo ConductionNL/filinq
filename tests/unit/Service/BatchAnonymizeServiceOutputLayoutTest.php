@@ -162,6 +162,7 @@ class BatchAnonymizeServiceOutputLayoutTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-25-anonymisation-batch-output-folder-layout/tasks.md#task-10
 	 *
 	 * @spec openspec/specs/folder-analysis-anonymization/spec.md#scenario-folder-analysis-flow-uses-the-same-layout-as-batch
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-response-reports-the-subfolder-location
 	 */
 	public function testPostProcessMovePlacesFileAtExpectedPath(): void {
 		$this->mockStateService->method('getBatch')->willReturn($this->makeBatch());
@@ -186,6 +187,8 @@ class BatchAnonymizeServiceOutputLayoutTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-anonymisation-batch-output-folder-layout/tasks.md#task-10
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-filesystem-error-during-move-surfaces-as-a-warning
 	 */
 	public function testMoveFailurePreservesFileAtLegacyPathWithWarning(): void {
 		$this->mockStateService->method('getBatch')->willReturn($this->makeBatch());

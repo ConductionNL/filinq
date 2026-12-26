@@ -396,6 +396,8 @@ class CorrespondenceServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-correspondence-docx-behaviour-survives-the-extraction
 	 */
 	public function testDocxGoesThroughTheSharedConverter(): void {
 		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Test', 'content' => '<p>Hello</p>']);

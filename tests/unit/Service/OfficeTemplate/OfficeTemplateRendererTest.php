@@ -90,6 +90,8 @@ class OfficeTemplateRendererTest extends TestCase {
 	 * DOCX output is the filled source, with the namespace's fragments.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-office-template-delivers-its-filled-source-as-editable-docx
 	 */
 	public function testDocxIsTheFilledSourceWithItsFragments(): void {
 		$this->store->method('read')->with(42)->willReturn(OfficeFixtures::docx(paragraphs: ['Geachte ${aanvrager.naam},', '${fragment:groet}']));

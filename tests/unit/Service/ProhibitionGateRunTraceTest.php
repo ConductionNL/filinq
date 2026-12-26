@@ -184,6 +184,8 @@ class ProhibitionGateRunTraceTest extends TestCase {
 	 * A match at exactly the configured 0.85 threshold counts as high confidence at the gate: it is refused when left out.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-same-threshold-is-applied-at-extract-and-at-the-gate
 	 */
 	public function testAMatchAtExactlyTheThresholdIsHighConfidenceAtTheGate(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);

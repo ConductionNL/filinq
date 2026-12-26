@@ -51,6 +51,8 @@ class OfficeTemplateSeedTest extends TestCase {
 	 * an absent type reads as Twig because the field is not required.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-the-new-properties-and-their-shapes
 	 */
 	public function testTheOfficeDataModelIsPinned(): void {
 		$schemas = $this->descriptor(file: 'filinq_register.json')['components']['schemas'];
