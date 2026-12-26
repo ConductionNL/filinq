@@ -190,16 +190,37 @@ class VeraPdfProcess {
 		}
 
 		if (str_contains($binary, '/') === true) {
-			return is_file($binary) === true && is_executable($binary) === true;
+			return self::isExecutableFile(path: $binary);
 		}
 
+		return self::onPath(binary: $binary);
+	}//end isRunnable()
+
+	/**
+	 * Whether a path is a file the process may execute.
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return bool
+	 */
+	private static function isExecutableFile(string $path): bool {
+		return is_file($path) === true && is_executable($path) === true;
+	}//end isExecutableFile()
+
+	/**
+	 * Whether a bare binary name is an executable file in one of the PATH directories.
+	 *
+	 * @param string $binary The binary name.
+	 *
+	 * @return bool
+	 */
+	private static function onPath(string $binary): bool {
 		foreach (explode(PATH_SEPARATOR, (string) getenv('PATH')) as $dir) {
-			if ($dir !== '' && is_file($dir . '/' . $binary) === true && is_executable($dir . '/' . $binary) === true) {
+			if ($dir !== '' && self::isExecutableFile(path: $dir . '/' . $binary) === true) {
 				return true;
 			}
 		}
 
 		return false;
-
-	}//end isRunnable()
+	}//end onPath()
 }//end class
