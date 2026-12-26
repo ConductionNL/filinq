@@ -1,16 +1,21 @@
 <?php
 
 /**
- * Unit tests for the ReadsVersionContent trait.
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * Unit tests for ReadsVersionContent
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
- * @author   Conduction B.V. <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://www.filinq.app
+ *
+ * @author    Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.filinq.app
+ *
+ * @spec exclude version-read helper — carries no product behaviour of its own
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -21,99 +26,92 @@ use OCA\Filinq\Service\ReadsVersionContent;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A stored version is read as a string, whether the version manager hands back a string or a stream.
+ * Unit tests for the ReadsVersionContent trait.
  *
- * @covers \OCA\Filinq\Service\ReadsVersionContent
+ * @category Tests
+ * @package  OCA\Filinq\Tests\Unit\Service
+ * @author   Conduction B.V. <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://www.filinq.app
+ *
+ * @psalm-suppress PropertyNotSetInConstructor
  */
 class ReadsVersionContentTest extends TestCase {
 
 	/**
-	 * Read a version through the trait.
+	 * A user of the trait that exposes the private reader.
 	 *
-	 * @param mixed $answer What the version manager's read() returns.
-	 *
-	 * @return string The content the trait gives back.
+	 * @return object The reader.
 	 */
-	private function read(mixed $answer): string {
-		$manager = new class($answer) {
-			/**
-			 * The versions read so far.
-			 *
-			 * @var array<int, mixed>
-			 */
-			public array $asked = [];
-
-			/**
-			 * Build the fake manager.
-			 *
-			 * @param mixed $answer The answer to every read.
-			 */
-			public function __construct(private readonly mixed $answer) {
-			}//end __construct()
-
-			/**
-			 * Answer a read.
-			 *
-			 * @param mixed $version The version asked for.
-			 *
-			 * @return mixed The answer.
-			 */
-			public function read(mixed $version): mixed {
-				$this->asked[] = $version;
-				return $this->answer;
-			}//end read()
-		};
-
-		$reader = new class {
+	private function reader(): object {
+		return new class {
 			use ReadsVersionContent;
 
 			/**
-			 * Expose the trait's private method.
+			 * Call the private reader.
 			 *
-			 * @param mixed $manager The version manager.
-			 * @param mixed $version The version.
+			 * @param mixed $versionManager The version manager.
+			 * @param mixed $version        The version.
 			 *
 			 * @return string The content.
 			 */
-			public function contentFor(mixed $manager, mixed $version): string {
-				return $this->contentOf(versionManager: $manager, version: $version);
-			}//end contentFor()
+			public function read(mixed $versionManager, mixed $version): string {
+				return $this->contentOf($versionManager, $version);
+			}
+		};
+	}//end reader()
+
+	/**
+	 * A manager that hands back a string gives that string.
+	 *
+	 * @return void
+	 */
+	public function testStringContentIsReturnedAsIs(): void {
+		$manager = new class {
+			public function read(mixed $version): string {
+				return 'version ' . $version;
+			}
 		};
 
-		$content = $reader->contentFor(manager: $manager, version: 'v1');
-		$this->assertSame(['v1'], $manager->asked);
+		$this->assertSame('version 3', $this->reader()->read($manager, 3));
 
-		return $content;
-	}//end read()
+	}//end testStringContentIsReturnedAsIs()
 
 	/**
-	 * A string answer is returned as it is.
+	 * A manager that hands back a stream gives the whole stream's bytes.
 	 *
 	 * @return void
 	 */
-	public function testAStringIsReturnedAsItIs(): void {
-		$this->assertSame('%PDF-1.7 body', $this->read(answer: '%PDF-1.7 body'));
-	}//end testAStringIsReturnedAsItIs()
-
-	/**
-	 * A stream answer is read to its end.
-	 *
-	 * @return void
-	 */
-	public function testAStreamIsReadToItsEnd(): void {
+	public function testStreamContentIsReadToTheEnd(): void {
 		$stream = fopen('php://memory', 'r+');
-		fwrite($stream, 'streamed version bytes');
+		fwrite($stream, 'streamed bytes');
 		rewind($stream);
+		$manager = new class ($stream) {
+			public function __construct(private $stream) {
+			}
 
-		$this->assertSame('streamed version bytes', $this->read(answer: $stream));
-	}//end testAStreamIsReadToItsEnd()
+			public function read(mixed $version): mixed {
+				return $this->stream;
+			}
+		};
+
+		$this->assertSame('streamed bytes', $this->reader()->read($manager, 1));
+
+	}//end testStreamContentIsReadToTheEnd()
 
 	/**
-	 * An empty answer becomes an empty string.
+	 * A manager that answers nothing gives an empty string, not null.
 	 *
 	 * @return void
 	 */
-	public function testNothingBecomesAnEmptyString(): void {
-		$this->assertSame('', $this->read(answer: null));
-	}//end testNothingBecomesAnEmptyString()
+	public function testNothingReadGivesEmptyString(): void {
+		$manager = new class {
+			public function read(mixed $version): mixed {
+				return null;
+			}
+		};
+
+		$this->assertSame('', $this->reader()->read($manager, 1));
+
+	}//end testNothingReadGivesEmptyString()
 }//end class

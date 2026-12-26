@@ -766,4 +766,46 @@ class TemplateServiceTest extends TestCase {
 		$this->assertSame(['oud', 11, 'aaa', 1, 'office'], [$template['content'], $template['sourceFileId'], $template['contentHash'], $template['version'], $template['templateType']]);
 		$this->assertArrayNotHasKey('editor', $template);
 	}//end testAnOlderOfficeVersionRendersItsOwnSource()
+
+	/**
+	 * Reading one template answers every field of the stored object.
+	 *
+	 * Scenario: Get single template (template-management).
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testGetTemplateAnswersEveryFieldOfTheStoredObject(): void {
+		$stored = ['id' => 'abc-123', 'namespace' => 'larpingapp', 'name' => 'Sheet', 'content' => '<p>x</p>', 'description' => 'd'];
+		$entity = $this->createMock(ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn($stored);
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->expects($this->once())->method('find')->willReturn($entity);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockRegisterResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
+
+		$this->assertSame($stored, $this->templateService->getTemplate('abc-123'));
+	}//end testGetTemplateAnswersEveryFieldOfTheStoredObject()
+
+	/**
+	 * A raw array from the object service is answered as it is, with no error.
+	 *
+	 * Scenario: Non-object results (template-management).
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARawArrayFromTheObjectServiceIsAnsweredAsItIs(): void {
+		$stored = ['id' => 'abc-123', 'namespace' => 'larpingapp', 'name' => 'Sheet', 'content' => '<p>x</p>'];
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('find')->willReturn($stored);
+		$mockObjectService->method('saveObject')->willReturn($stored);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockRegisterResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
+
+		$this->assertSame($stored, $this->templateService->getTemplate('abc-123'));
+		$this->assertSame($stored, $this->templateService->createTemplate(['namespace' => 'larpingapp', 'name' => 'Sheet', 'content' => '<p>x</p>']));
+	}//end testARawArrayFromTheObjectServiceIsAnsweredAsItIs()
 }//end class
