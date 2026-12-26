@@ -49,7 +49,7 @@ interface CustomDictionaryAccessGateInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function isAvailable(): bool;
 
@@ -73,7 +73,7 @@ interface CustomDictionaryAccessGateInterface {
 	 *
 	 * @throws RuntimeException When the caller is neither an admin nor a maintainer.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function assertMayMaintain(): void;
 
@@ -88,7 +88,7 @@ interface CustomDictionaryAccessGateInterface {
 	 *
 	 * @return bool True when the current caller may read/write this record.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function callerHasAccess(array $record): bool;
 
@@ -99,7 +99,7 @@ interface CustomDictionaryAccessGateInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function selfMeta(array $record): array;
 }//end interface

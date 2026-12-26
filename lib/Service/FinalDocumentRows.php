@@ -31,7 +31,7 @@ use Throwable;
 /**
  * The write half and the row shape of the final-document records.
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 class FinalDocumentRows {
 
@@ -45,7 +45,7 @@ class FinalDocumentRows {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function __construct(
 		private readonly DocumentObjectServiceResolver $objectResolver,
@@ -64,7 +64,7 @@ class FinalDocumentRows {
 	 *
 	 * @throws RuntimeException When the write fails.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function write(array $record, ?string $uuid): array {
 		$normalised = $this->normalise(row: $this->store(record: $record, uuid: $uuid));
@@ -86,7 +86,7 @@ class FinalDocumentRows {
 	 *
 	 * @throws RuntimeException When the write fails.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function store(array $record, ?string $uuid): mixed {
 		$target = new ObjectFindTarget(register: FinalDocumentRepositoryInterface::REGISTER, schema: FinalDocumentRepositoryInterface::SCHEMA);
@@ -110,7 +110,7 @@ class FinalDocumentRows {
 	 *
 	 * @return RuntimeException The exception to throw.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function failure(array $record, Throwable $error): RuntimeException {
 		$this->logger->error(

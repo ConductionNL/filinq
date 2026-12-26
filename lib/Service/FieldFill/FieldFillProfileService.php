@@ -13,7 +13,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  */
 class FieldFillProfileService implements FieldFillProfileServiceInterface {
 
@@ -85,7 +85,7 @@ class FieldFillProfileService implements FieldFillProfileServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The profile.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function activeFor(string $register, string $schema): ?array {
 		if ($register === '' || $schema === '') {
@@ -107,7 +107,7 @@ class FieldFillProfileService implements FieldFillProfileServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The profiles.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function all(): array {
 		return $this->search(filters: []);
@@ -124,7 +124,7 @@ class FieldFillProfileService implements FieldFillProfileServiceInterface {
 	 *
 	 * @throws FieldFillRefused 400 when the profile is incomplete, names an unknown field or a bsn field.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function save(array $profile, ?string $uuid = null): array {
 		$clean = $this->cleaned(profile: $profile);
@@ -185,7 +185,7 @@ class FieldFillProfileService implements FieldFillProfileServiceInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The properties; empty when the schema cannot be read.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function properties(string $schema): array {
 		try {
@@ -220,7 +220,7 @@ class FieldFillProfileService implements FieldFillProfileServiceInterface {
 	 *
 	 * @return bool True for the bsn format.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function isBsn(array $property): bool {
 		return strtolower(trim((string)($property['format'] ?? ''))) === 'bsn';
@@ -234,7 +234,7 @@ class FieldFillProfileService implements FieldFillProfileServiceInterface {
 	 *
 	 * @return array<int, string> The field names.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function fieldNames(array $profile): array {
 		$fields = ($profile['fields'] ?? []);

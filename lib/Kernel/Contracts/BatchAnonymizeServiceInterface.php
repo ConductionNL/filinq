@@ -75,9 +75,9 @@ interface BatchAnonymizeServiceInterface {
 	 * sanitize the delivered output, an option of the same run (like the output format), not a second
 	 * responsibility.
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-3
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
 	 */
 	public function anonymizeBatch(
 		string $batchId,
@@ -112,9 +112,9 @@ interface BatchAnonymizeServiceInterface {
 	 * sanitize the delivered output, an option of the same run (like the output format), not a second
 	 * responsibility.
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-3
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
 	 */
 	public function anonymizeBatchWithBasisSummary(
 		string $batchId,

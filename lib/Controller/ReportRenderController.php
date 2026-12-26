@@ -20,7 +20,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md
+ * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md
+ * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md
  */
 class ReportRenderController extends Controller {
 
@@ -91,7 +91,7 @@ class ReportRenderController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
 	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#requirement-the-caller-can-ask-for-the-pdf-itself-req-rra-04
 	 */
 	#[PublicPage]
@@ -130,7 +130,7 @@ class ReportRenderController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-batch-render-and-zip-req-rra-03
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-batch-render-and-zip-req-rra-03
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -168,7 +168,7 @@ class ReportRenderController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the request may go on.
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md
 	 */
 	private function refusedRequest(): ?JSONResponse {
 		$unauthorised = $this->requireValidToken() ?? $this->refuseNamedStorageUser();
@@ -277,7 +277,7 @@ class ReportRenderController extends Controller {
 	 * @return JSONResponse|null A 401 response when the token is missing,
 	 *                           mismatched, or unconfigured; null when valid.
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-shared-secret-authentication-req-rra-00
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-shared-secret-authentication-req-rra-00
 	 */
 	private function requireValidToken(): ?JSONResponse {
 		$configured = $this->appConfig->getValueString(

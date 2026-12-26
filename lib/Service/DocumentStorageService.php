@@ -23,7 +23,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/document-output-destinations-and-bulk-retention/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/tasks.md#task-1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/document-output-destinations-and-bulk-retention/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/tasks.md#task-1
  */
 class DocumentStorageService {
 
@@ -105,7 +105,7 @@ class DocumentStorageService {
 	 *
 	 * @throws Exception Code 400 if the path is invalid
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/tasks.md#task-1
 	 */
 	public function validateTargetPath(string $targetPath): void {
 		if (trim($targetPath) === '') {
@@ -137,7 +137,7 @@ class DocumentStorageService {
 	 *
 	 * @throws Exception Code 400 if the segment is invalid
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/tasks.md#task-1
 	 */
 	private function validateSegment(string $segment): void {
 		$problem = $this->segmentProblem(segment: $segment);
@@ -190,8 +190,8 @@ class DocumentStorageService {
 	 * @throws Exception Code 400 for an invalid targetPath, code 507 for a
 	 *                   storage-layer execution failure
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/tasks.md#task-1
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function store(
 		string $userId,
@@ -310,7 +310,7 @@ class DocumentStorageService {
 	 *
 	 * @throws DocumentFinalException When a document of this name is already final here.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function refuseWhenTargetIsFinal(string $userId, string $targetPath, string $filename): void {
 		try {

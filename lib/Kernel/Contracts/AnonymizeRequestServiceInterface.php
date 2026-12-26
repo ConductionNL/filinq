@@ -81,7 +81,7 @@ interface AnonymizeRequestServiceInterface {
 	 *               request: array<string, mixed>|null} The first validation failure, or the
 	 *                                                   normalised request under `request`.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	public function validateBody(array $params): array;
 
@@ -92,7 +92,7 @@ interface AnonymizeRequestServiceInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null The 422 payload, or null when clear.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
 	 */
 	public function checkUnredactedProhibitions(array $unredactedEntities): ?array;
 
@@ -110,8 +110,8 @@ interface AnonymizeRequestServiceInterface {
 	 * @throws \OCA\Filinq\Exception\ConversionFailedException When the PDF cascade is exhausted.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-11
 	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-2
 	 */
 	public function executeAnonymize(AnonymizeCall $call, string $userId): array;
@@ -124,7 +124,7 @@ interface AnonymizeRequestServiceInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The response payload.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	public function applyRelationDecision(int $relationId, array $params): array;
 }//end interface

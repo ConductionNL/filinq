@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
  */
 
 declare(strict_types=1);
@@ -75,7 +75,7 @@ class DownloadAgreementRepository {
 	 *
 	 * @throws AgreementStoreUnreadableException When the store could not be read.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function forDocument(string $document): ?array {
 		$rows = $this->rowsFor(document: $document);
@@ -141,7 +141,7 @@ class DownloadAgreementRepository {
 	 *
 	 * @throws AgreementStoreUnreadableException When the store could not be read.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function acceptanceOf(string $document, string $person): ?array {
 		if (trim($person) === '') {
@@ -215,7 +215,7 @@ class DownloadAgreementRepository {
 	 *
 	 * @throws RuntimeException When the write fails, which stops the download.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function recordAcceptance(string $document, string $person, string $version, string $text): array {
 		$stored = $this->saveAcceptance(

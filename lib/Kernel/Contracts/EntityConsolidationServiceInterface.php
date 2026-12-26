@@ -54,9 +54,9 @@ interface EntityConsolidationServiceInterface {
 	 * @return array<int, array<string, mixed>> Consolidated, confidence-sorted list of entities.
 	 *
 	 * @spec openspec/specs/anonymization-entity-review/spec.md#requirement-consolidated-entity-list-endpoint
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-1
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-2
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-3
 	 */
 	public function consolidateEntities(array $batch, float $minConfidence = 0.0): array;
 }//end interface

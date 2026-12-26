@@ -69,7 +69,7 @@ final class BatchAnonymizeRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
 	 */
 	public function skipProhibited(int|string $index, array $violations): void {
 		$this->batch['files'][$index]['status'] = 'prohibitionViolation';

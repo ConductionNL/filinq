@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
  */
 class ProhibitionOverrideCommitter {
 	/**
@@ -98,7 +98,7 @@ class ProhibitionOverrideCommitter {
 	 *
 	 * @throws RuntimeException When the audit write or the OR PATCH fails.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	public function commit(array $released, int $fileId, string $userId): void {
 		$now = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
@@ -183,7 +183,7 @@ class ProhibitionOverrideCommitter {
 	 *
 	 * @throws RuntimeException When OpenRegister is unavailable or the write fails: no release without its audit.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	public function recordRelease(string $ruleId, int $relationId, int $fileId, string $reason, string $userId): void {
 		try {
@@ -222,7 +222,7 @@ class ProhibitionOverrideCommitter {
 	 *
 	 * @throws RuntimeException When the audit write fails.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function writeAudit(mixed $objectService, array $auditEntry): void {
 		try {
@@ -254,7 +254,7 @@ class ProhibitionOverrideCommitter {
 	 *
 	 * @return RuntimeException The refusal to throw.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function auditRefusal(array $auditEntry, Throwable $failure): RuntimeException {
 		$this->logAuditFailure(auditEntry: $auditEntry, failure: $failure);
@@ -299,7 +299,7 @@ class ProhibitionOverrideCommitter {
 	 *
 	 * @throws RuntimeException When the OR PATCH fails.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function patchSkipFlag(
 		mixed $entityRelationMapper,

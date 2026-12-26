@@ -66,8 +66,8 @@ interface ReportRenderServiceInterface {
 	 *                   missing storage user, or whatever the render/store
 	 *                   layers raise.
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-print-quality-output-option-req-rra-02
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-print-quality-output-option-req-rra-02
 	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#requirement-the-caller-can-ask-for-the-pdf-itself-req-rra-04
 	 */
 	public function render(string $templateSlug, ?string $tenantId, array $data, array $options = []): array;
@@ -86,7 +86,7 @@ interface ReportRenderServiceInterface {
 	 * @throws Exception Code 404 if the slug cannot be resolved, 400 for
 	 *                   empty items or a missing storage user.
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-batch-render-and-zip-req-rra-03
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#requirement-batch-render-and-zip-req-rra-03
 	 */
 	public function renderBatch(string $templateSlug, ?string $tenantId, array $items, array $options = []): array;
 }//end interface

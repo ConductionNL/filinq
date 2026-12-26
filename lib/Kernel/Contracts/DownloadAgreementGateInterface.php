@@ -70,7 +70,7 @@ interface DownloadAgreementGateInterface {
 	 *
 	 * @return array<string, mixed> `mayDownload`, and the agreement to show when not.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function check(string $document, string $person): array;
 
@@ -83,7 +83,7 @@ interface DownloadAgreementGateInterface {
 	 *
 	 * @return array<string, mixed> `mayDownload`, and why not when it is false.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function accept(string $document, string $person, string $version): array;
 }//end interface

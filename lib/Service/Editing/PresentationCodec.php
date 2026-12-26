@@ -27,7 +27,7 @@
  *
  * @link https://filinq.app
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#2-presentation
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#2-presentation
  */
 
 declare(strict_types=1);
@@ -79,7 +79,7 @@ class PresentationCodec {
 	 *
 	 * @return bool True when handled.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function supports(string $extension): bool {
 		return ($this->codecFor(extension: $extension) !== null);
@@ -95,7 +95,7 @@ class PresentationCodec {
 	 *
 	 * @throws RuntimeException When the extension is not a presentation.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function readShapes(string $packageBytes, string $extension): array {
 		return $this->requireCodec(extension: $extension)->readShapes(packageBytes: $packageBytes);
@@ -112,7 +112,7 @@ class PresentationCodec {
 	 *
 	 * @throws RuntimeException When an edit is refused.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#2-presentation
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#2-presentation
 	 */
 	public function applyShapeEdits(string $packageBytes, string $extension, array $edits): array {
 		$this->assertEditCount(edits: $edits);

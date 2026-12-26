@@ -138,7 +138,7 @@ class GuardedWriter {
 	 *
 	 * @throws RuntimeException On any refusal or failure.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function runSession(string $uid, File $file, callable $transform, string $version, string $mode): array {
 		$lock = new LockContext($file, ILock::TYPE_APP, AppIdentity::APP_ID);

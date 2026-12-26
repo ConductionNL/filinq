@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
+ * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ namespace OCA\Filinq\Service;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
+ * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md
  */
 final class ConfidentialityLabel {
 	/**
@@ -57,7 +57,7 @@ final class ConfidentialityLabel {
 	 *
 	 * @return string The display name of the matched label/tag
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md
 	 */
 	public function getLabel(): string {
 		return $this->label;
@@ -68,7 +68,7 @@ final class ConfidentialityLabel {
 	 *
 	 * @return int The normalised level on the configured vocabulary scale
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md
 	 */
 	public function getLevel(): int {
 		return $this->level;
@@ -79,7 +79,7 @@ final class ConfidentialityLabel {
 	 *
 	 * @return array{label: string, level: int}
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md
 	 */
 	public function toArray(): array {
 		return [

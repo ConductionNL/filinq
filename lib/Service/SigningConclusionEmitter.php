@@ -21,7 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+ * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+ * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
  */
 class SigningConclusionEmitter {
 	/**
@@ -78,7 +78,7 @@ class SigningConclusionEmitter {
 	 * @param string $status Normalised status (signed|declined|expired|cancelled)
 	 * @param string|null $signedDocumentRef Reference to the signed document, when signed
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 *
 	 * @return void
 	 */

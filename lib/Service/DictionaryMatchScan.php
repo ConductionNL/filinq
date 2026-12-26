@@ -13,7 +13,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -28,7 +28,7 @@ namespace OCA\Filinq\Service;
  * the pass has seen so far: the absolute ranges already matched and the
  * catalogue entity id per matched value.
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 final class DictionaryMatchScan {
 
@@ -66,7 +66,7 @@ final class DictionaryMatchScan {
 	 *
 	 * @return bool True when the range was free and is now claimed.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function claim(int $start, int $end): bool {
 		$this->claimed ??= new ClaimedRanges();
@@ -80,7 +80,7 @@ final class DictionaryMatchScan {
 	 *
 	 * @return int|null The entity id.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function entityIdOf(string $value): ?int {
 		return $this->entityIds[$value] ?? null;
@@ -94,7 +94,7 @@ final class DictionaryMatchScan {
 	 *
 	 * @return int The entity id.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function remember(string $value, int $entityId): int {
 		$this->entityIds[$value] = $entityId;

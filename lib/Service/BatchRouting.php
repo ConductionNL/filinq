@@ -34,7 +34,7 @@ use OCP\IAppConfig;
  * switch `batch.engine` (`background` default, `legacy-sync` kill switch)
  * restores the old behaviour, in which the synchronous cap is the only cap.
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
  */
 class BatchRouting implements BatchRoutingInterface {
 
@@ -78,7 +78,7 @@ class BatchRouting implements BatchRoutingInterface {
 	 *
 	 * @return bool False only when `batch.engine` is `legacy-sync`.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
 	 */
 	public function backgroundEnabled(): bool {
 		$engine = trim($this->appConfig->getValueString('filinq', 'batch.engine', self::BACKGROUND));
@@ -91,7 +91,7 @@ class BatchRouting implements BatchRoutingInterface {
 	 *
 	 * @return int The most files processed in-request.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
 	 */
 	public function syncCap(): int {
 		return $this->stateService->getMaxFiles();
@@ -103,7 +103,7 @@ class BatchRouting implements BatchRoutingInterface {
 	 *
 	 * @return int The most files one batch may hold.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
 	 */
 	public function backgroundCap(): int {
 		$cap = (int)$this->appConfig->getValueString(
@@ -128,7 +128,7 @@ class BatchRouting implements BatchRoutingInterface {
 	 *
 	 * @throws Exception With code 400, naming the maximum, when the batch is above the cap that applies.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
 	 */
 	public function route(int $fileCount): string {
 		$syncCap = $this->syncCap();
@@ -163,7 +163,7 @@ class BatchRouting implements BatchRoutingInterface {
 	 *
 	 * @return bool True above the synchronous cap with the background engine on.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 */
 	public function anonymizesInBackground(int $fileCount): bool {
 		return $this->backgroundEnabled() === true && $fileCount > $this->syncCap();

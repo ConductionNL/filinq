@@ -23,7 +23,7 @@
  *
  * @link https://filinq.app
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ class XlsxSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 *
 	 * @return bool True when handled.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function supports(string $extension): bool {
 		return (strtolower($extension) === 'xlsx');
@@ -65,7 +65,7 @@ class XlsxSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 *
 	 * @return string The part path.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function valuePart(): string {
 		return 'xl/worksheets/sheet1.xml';
@@ -79,7 +79,7 @@ class XlsxSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 *
 	 * @return array<int, array{cell: string, value: string, formula: string|null}> The cells.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function readCells(string $xml, string $packageBytes): array {
 		$shared = $this->sharedStrings(packageBytes: $packageBytes);
@@ -209,7 +209,7 @@ class XlsxSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 *
 	 * @throws RuntimeException When the cell is absent.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function writeCell(string $xml, string $cell, string $value): string {
 		$ref = $this->bareRef(cell: $cell);

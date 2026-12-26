@@ -18,7 +18,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
+ * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
+ * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
  */
 class TemplateSlugResolver {
 
@@ -83,7 +83,7 @@ class TemplateSlugResolver {
 	 *
 	 * @throws Exception When no template matches (code 404).
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
 	 */
 	public function resolve(string $namespace, string $slug, ?string $tenantId = null): array {
 		$template = $this->tenantTemplate(filters: ['namespace' => $namespace, 'slug' => $slug, 'tenantId' => $tenantId]);
@@ -111,7 +111,7 @@ class TemplateSlugResolver {
 	 *
 	 * @return array|null The template, or null.
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
 	 */
 	private function tenantTemplate(array $filters): ?array {
 		if ($filters['tenantId'] === null || $filters['tenantId'] === '') {
@@ -136,7 +136,7 @@ class TemplateSlugResolver {
 	 *
 	 * @return array|null The template, or null.
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
 	 */
 	private function defaultTemplate(string $namespace, string $slug): ?array {
 		$namespaceMatch = $this->query(filters: ['namespace' => $namespace, 'slug' => $slug], limit: 20);
@@ -196,7 +196,7 @@ class TemplateSlugResolver {
 	 *
 	 * @throws Exception When a template already holds that exact combination (code 400).
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#scenario-duplicate-slug-within-the-same-namespace-and-tenant-is-rejected
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/template-management/spec.md#scenario-duplicate-slug-within-the-same-namespace-and-tenant-is-rejected
 	 */
 	public function assertAvailable(string $namespace, string $slug, ?string $tenantId): void {
 		$filters = [

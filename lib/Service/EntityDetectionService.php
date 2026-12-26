@@ -157,7 +157,7 @@ class EntityDetectionService {
 	 *
 	 * @return array<int, array<string, mixed>> Mapped entities
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-2
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
 	public function mapEntitiesForAnonymization(array $entities): array {
@@ -206,7 +206,7 @@ class EntityDetectionService {
 	 *
 	 * @return array<string, mixed> The mapped entity, with `bases` when the raw one has them.
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-2
 	 */
 	private function withBases(array $mapped, array $entity): array {
 		if (isset($entity['bases']) === true) {

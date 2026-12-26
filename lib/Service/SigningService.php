@@ -1001,7 +1001,7 @@ class SigningService implements SigningServiceInterface {
 	 *
 	 * @param array<string, mixed> $request The persisted (EXPIRED) signing-request array
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 *
 	 * @return void
 	 */

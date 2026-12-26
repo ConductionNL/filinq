@@ -24,13 +24,13 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/anonymization/spec.md
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-4
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-5
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
  */
 
 declare(strict_types=1);
@@ -68,8 +68,8 @@ use Throwable;
  * @link     https://www.filinq.app
  *
  * @spec openspec/specs/anonymization/spec.md
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
- * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The collaborator that took this
  * over the line was the review gate; that gate is OpenRegister's now
@@ -178,9 +178,9 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @throws Exception If extraction or detection fails
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-5
 	 * @spec openspec/specs/anonymization/spec.md
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-surface-the-label-in-the-document-report-and-entity-review-context-req-ddfcl-002
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-surface-the-label-in-the-document-report-and-entity-review-context-req-ddfcl-002
 	 */
 	public function extractAndDetectEntities(int $fileId): array {
 		return $this->runExtraction(fileId: $fileId, options: ['force' => false]);
@@ -299,7 +299,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @throws Exception If extraction or detection fails
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-5
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
 	public function reExtractAndDetectEntities(int $fileId): array {
@@ -644,7 +644,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @return array<string, mixed> The extraction result payload.
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-surface-the-label-in-the-document-report-and-entity-review-context-req-ddfcl-002
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-surface-the-label-in-the-document-report-and-entity-review-context-req-ddfcl-002
 	 */
 	private function buildExtractionResult(int $fileId, array $detected): array {
 		// Development riskLevel feature (RiskLevelService via
@@ -688,7 +688,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @return array{status: 200|404|422, body: array<string, mixed>} HTTP status + response body.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	public function applyRelationSkipDecision(int $relationId, bool $skip, ?array $bases, bool $force): array {
 		return $this->prohibitionPolicy->applyRelationSkipDecision(
@@ -710,7 +710,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Absolute-tier violations (may be empty).
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
 	 */
 	public function absoluteProhibitionViolations(int $fileId): array {
 		return $this->prohibitionPolicy->absoluteProhibitionViolations($fileId);
@@ -726,7 +726,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Violation records: [{entityId, entityText, ruleId, ruleName}]
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
 	 */
 	public function checkUnredactedProhibitions(array $unredactedEntities): array {
 		return $this->prohibitionPolicy->checkUnredactedProhibitions(
@@ -751,10 +751,10 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *
 	 * @throws ProhibitionGateException When the gate blocks the call.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
 	 */
 	public function runProhibitionGate(
 		int $fileId,
@@ -811,10 +811,10 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @throws EngineVerificationMissingException When the installed OpenRegister does not verify the copy.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-4
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 */
 	public function anonymizeDocument(int $fileId, array $entities, ?AnonymizeOptions $options = null): array {
@@ -847,7 +847,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @throws DetectionUnavailableException When no live entity detector is behind the run.
 	 * @throws EngineVerificationMissingException When the installed OpenRegister does not verify the copy.
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-2
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 */
@@ -874,8 +874,8 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @throws EngineVerificationMissingException When the installed OpenRegister does not verify the copy.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-6.2

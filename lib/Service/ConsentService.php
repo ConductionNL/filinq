@@ -28,17 +28,17 @@
  * @spec openspec/specs/consent-management/spec.md
  * @spec openspec/specs/consent-management/spec.md
  * @spec openspec/specs/consent-management/spec.md
- * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-5
- * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-6
- * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-7
- * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-8
- * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-9
- * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-10
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-1
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-2
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-3
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-4
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-9
+ * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-5
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ use Psr\Log\LoggerInterface;
  * @link     https://www.filinq.app
  *
  * @spec openspec/specs/consent-management/spec.md
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-1
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The thirteenth to fifteenth
  * classes are ConsentUpdate, RegisterObjectRef and ConsentStatusChange: the
@@ -137,12 +137,12 @@ class ConsentService implements ConsentServiceInterface {
 	 * @throws PolicyRejectedException If a prohibition rule matches the entity.
 	 * @throws Exception If consent creation/update fails.
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-1
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-2
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-4
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-5
 	 * @spec openspec/specs/consent-management/spec.md
-	 * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-6
 	 */
 	public function createConsentRequest(
 		string $documentId,
@@ -381,8 +381,8 @@ class ConsentService implements ConsentServiceInterface {
 	 * @throws \InvalidArgumentException When the transition is blocked by policy-match
 	 * @throws Exception When the update fails
 	 *
-	 * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-7
-	 * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-8
 	 */
 	public function validateAndUpdateConsent(ConsentUpdate $update, ?IUser $user = null): array {
 		$existing = $this->recordWriter->loadConsentRecord(
@@ -512,7 +512,7 @@ class ConsentService implements ConsentServiceInterface {
 	 *
 	 * @throws \InvalidArgumentException When data violates scope constraints
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
 	 */
 	public function validatePublicationConsentData(array $data): void {
 		$this->recordWriter->validatePublicationConsentData(data: $data);

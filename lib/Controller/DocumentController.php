@@ -129,7 +129,7 @@ class DocumentController extends Controller {
 	 *
 	 * @spec openspec/changes/document-creatie-sjablonen/tasks.md#task-1
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md
 	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-3.1
 	 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.3
 	 */
@@ -493,7 +493,7 @@ class DocumentController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The formatted response
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-001
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-001
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-vendor-render-goes-to-integriq-and-never-falls-back-req-tev-002
 	 */
 	private function buildDocumentResponse(
@@ -551,7 +551,7 @@ class DocumentController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The response carrying the document
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-001
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-001
 	 */
 	private function inlineDocumentResponse(array $result, string $filename): DataDownloadResponse|JSONResponse {
 		$format = $result['format'];
@@ -591,7 +591,7 @@ class DocumentController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-001
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-001
 	 */
 	private function addStoredFileHeaders(Response $response, array $output): void {
 		if (($output['mode'] ?? 'return') !== 'both' || isset($output['fileId']) === false) {

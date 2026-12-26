@@ -446,7 +446,7 @@ class IntakeController extends Controller {
 	 *
 	 * @return JSONResponse The saved intake document.
 	 *
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+	 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 	 */
 	#[NoAdminRequired]
 	public function decideRegistry(

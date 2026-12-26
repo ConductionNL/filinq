@@ -31,7 +31,7 @@ use Throwable;
  * back to the queue with its retry count raised, and becomes an error only
  * when the bounded retries are used up.
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
  */
 final class BatchRetryPolicy {
 
@@ -57,7 +57,7 @@ final class BatchRetryPolicy {
 	 *
 	 * @return bool True when it, or anything it wraps, is a lock miss.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
 	 */
 	public function isLockMiss(Throwable $error): bool {
 		for ($current = $error; $current !== null; $current = $current->getPrevious()) {
@@ -83,7 +83,7 @@ final class BatchRetryPolicy {
 	 *
 	 * @return bool True when its recorded conversion attempts name the lock.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
 	 */
 	public function entryIsLockMiss(array $entry): bool {
 		if (($entry['status'] ?? '') !== 'error') {
@@ -103,7 +103,7 @@ final class BatchRetryPolicy {
 	 *
 	 * @return array<string, mixed> The entry, queued again or failed with the lock category.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
 	 */
 	public function retryOrFail(array $entry, string $queueStatus, string $message): array {
 		$retries = ((int)($entry['retryCount'] ?? 0) + 1);

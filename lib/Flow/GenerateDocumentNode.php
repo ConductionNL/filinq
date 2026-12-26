@@ -29,7 +29,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+ * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use OCP\IURLGenerator;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+ * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
  */
 class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
 
@@ -137,7 +137,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 *
 	 * @return string The type identifier.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function getId(): string {
 		return self::NODE_ID;
@@ -148,7 +148,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function getDisplayName(): string {
 		return $this->l10n->t('Generate document');
@@ -159,7 +159,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function getDescription(): string {
 		return $this->l10n->t('Render a Filinq template for each item and file the document with its object.');
@@ -170,7 +170,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function getIcon(): string {
 		return $this->urls->getAbsoluteURL($this->urls->imagePath('filinq', 'app.svg'));
@@ -183,7 +183,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 *
 	 * @return bool Whether it is available.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function isAvailableForScope(int $scope): bool {
 		unset($scope);
@@ -196,7 +196,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 *
 	 * @return string The kind.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
@@ -207,7 +207,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 *
 	 * @return string The category.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_OBJECTS;
@@ -218,7 +218,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 *
 	 * @return array<int, string> The accepted keys.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function configKeys(): array {
 		return self::CONFIG_KEYS;
@@ -229,7 +229,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function configForm(): array {
 		$form = [];
@@ -288,7 +288,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 *
 	 * @throws \UnexpectedValueException When the configuration is unusable.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-configuration-that-cannot-run-is-refused-when-the-flow-is-saved
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-configuration-that-cannot-run-is-refused-when-the-flow-is-saved
 	 */
 	public function validateConfig(array $config): void {
 		$this->generator->validate(request: $config);
@@ -309,7 +309,7 @@ class GenerateDocumentNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowN
 	 *
 	 * @throws \Exception When a document cannot be generated.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-flow-step-generates-a-document-per-item
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$step = $this->stepOf(call: $call);
