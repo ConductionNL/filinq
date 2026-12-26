@@ -98,6 +98,13 @@ class FormatMatrixServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The format matrix and the conversion failure give the same reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/multi-format-output/spec.md#scenario-libreoffice-absence-disables-docx-and-odf-with-a-reason
+	 */
 	public function testMatrixAndFailureShareReason(): void {
 		$matrix = $this->matrix(enabled: false)->forInstance();
 

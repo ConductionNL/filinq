@@ -180,6 +180,13 @@ class MultiFormatOutputProducerTest extends TestCase {
 		$this->assertSame(['format', 'status', 'fileId', 'fileName', 'downloadUrl', 'size'], array_keys($result['outputs'][0]));
 	}
 
+	/**
+	 * One failing output format does not stop the other formats.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-one-failing-conversion-does-not-sink-the-job
+	 */
 	public function testPartialFormatFailure(): void {
 		$result = $this->service(odtFails: true)->generate('tmpl-1', [], ['formats' => ['pdf', 'odf'], 'userId' => 'clerk']);
 
@@ -190,6 +197,13 @@ class MultiFormatOutputProducerTest extends TestCase {
 		$this->assertSame(['document.pdf'], array_keys($this->filed));
 	}
 
+	/**
+	 * The audit object lists every output format, failures included.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-audit-object-lists-all-outputs-including-failures
+	 */
 	public function testMultiFormatAuditOutputs(): void {
 		$this->service(odtFails: true)->generate('tmpl-1', [], ['formats' => ['odf', 'pdf'], 'userId' => 'clerk']);
 
