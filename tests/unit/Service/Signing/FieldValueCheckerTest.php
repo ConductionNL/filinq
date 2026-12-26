@@ -152,6 +152,8 @@ class FieldValueCheckerTest extends TestCase {
 	 * A wrong check digit is refused with the message on that field, and the message holds no value.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-field-validation/spec.md#scenario-a-typing-error-is-caught
 	 */
 	public function testAWrongCheckDigitIsRefusedOnThatField(): void {
 		$refusal = $this->refusal(
@@ -167,6 +169,8 @@ class FieldValueCheckerTest extends TestCase {
 	 * A valid German IBAN passes the any-IBAN check but not the Dutch one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-field-validation/spec.md#scenario-a-foreign-iban-under-the-dutch-check
 	 */
 	public function testAForeignIbanPassesOnlyTheAnyIbanCheck(): void {
 		$refusal = $this->refusal(
@@ -244,6 +248,8 @@ class FieldValueCheckerTest extends TestCase {
 	 * A check OpenRegister lacks refuses the request at creation with a 400 per field.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-field-validation/spec.md#scenario-an-older-openregister
 	 */
 	public function testAMissingFormatRefusesTheRequest(): void {
 		$checker = new FieldValueChecker(formatLookup: fn (string $name): ?object => null);

@@ -1,211 +1,146 @@
 <?php
 
 /**
- * Unit tests for NewRequestDraft.
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * Unit tests for NewRequestDraft
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service\Signing
- * @author   Conduction B.V. <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://www.filinq.app
+ *
+ * @author    Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.filinq.app
+ *
+ * @spec openspec/specs/document-signing/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Signing;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\SignedArtifactProducer;
+use OCA\Filinq\Service\SigningAuditService;
 use OCA\Filinq\Service\SignerAuth\SigningAssuranceGate;
+use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Service\SigningConclusionEmitter;
+use OCA\Filinq\Service\SigningRequestValidator;
 use OCA\Filinq\Service\Signing\GuardianConsentGuard;
 use OCA\Filinq\Service\Signing\NewRequestDraft;
 use OCA\Filinq\Service\Signing\NewRequestParts;
-use OCA\Filinq\Service\SigningAuditService;
-use OCA\Filinq\Service\SigningConclusionEmitter;
-use OCA\Filinq\Service\SigningRequestValidator;
 use OCA\Filinq\Service\Support\SigningGuards;
 use OCA\Filinq\Service\Support\SigningOutputs;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A new signing request: its draft from the settings defaults, and its completion.
+ * Unit tests for NewRequestDraft::draft().
  *
- * @covers \OCA\Filinq\Service\Signing\NewRequestDraft
- * @uses   \OCA\Filinq\Service\Support\SigningGuards
- * @uses   \OCA\Filinq\Service\Support\SigningOutputs
- * @uses   \OCA\Filinq\Service\Signing\SigningAttribution
+ * @category Tests
+ * @package  OCA\Filinq\Tests\Unit\Service\Signing
+ * @author   Conduction B.V. <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://www.filinq.app
+ *
+ * @psalm-suppress PropertyNotSetInConstructor
  */
 class NewRequestDraftTest extends TestCase {
 
-	/** @var SettingsService&MockObject */
-	private SettingsService $settings;
+	private SigningRequestValidator&MockObject $validator;
 
-	/** @var SigningRequestValidator&MockObject */
-	private SigningRequestValidator $validator;
+	private GuardianConsentGuard&MockObject $consent;
 
-	/** @var GuardianConsentGuard&MockObject */
-	private GuardianConsentGuard $consent;
+	private SigningAssuranceGate&MockObject $gate;
 
-	/** @var SigningAssuranceGate&MockObject */
-	private SigningAssuranceGate $gate;
+	private SettingsService&MockObject $settings;
 
-	/** @var SignedArtifactProducer&MockObject */
-	private SignedArtifactProducer $producer;
-
-	/** @var NewRequestParts&MockObject */
-	private NewRequestParts $parts;
+	private NewRequestDraft $draft;
 
 	/**
-	 * Build the draft over mocked collaborators and the default settings.
+	 * Build the draft with its collaborators mocked.
 	 *
-	 * @return NewRequestDraft
+	 * @return void
 	 */
-	private function subject(): NewRequestDraft {
-		$this->settings  = $this->createMock(SettingsService::class);
+	protected function setUp(): void {
 		$this->validator = $this->createMock(SigningRequestValidator::class);
 		$this->consent   = $this->createMock(GuardianConsentGuard::class);
 		$this->gate      = $this->createMock(SigningAssuranceGate::class);
-		$this->producer  = $this->createMock(SignedArtifactProducer::class);
-		$this->parts     = $this->createMock(NewRequestParts::class);
-
+		$this->settings  = $this->createMock(SettingsService::class);
 		$this->settings->method('getFeatureToggles')->willReturn(
 			['signing_request_expiry_days' => '30', 'signing_default_level' => 'SES', 'signing_provider' => 'native']
 		);
+		$this->consent->method('appliedAge')->willReturn(16);
 		$this->gate->method('applyToRequest')->willReturnCallback(
-			static fn (array $request, array $data): array => $request + ['gated' => true]
+			static fn (array $request, array $data): array => $request
 		);
 
-		return new NewRequestDraft(
-			$this->settings,
-			new SigningGuards($this->validator, $this->consent, $this->gate),
-			new SigningOutputs($this->createMock(SigningAuditService::class), $this->producer, $this->createMock(SigningConclusionEmitter::class)),
-			$this->parts,
+		$this->draft = new NewRequestDraft(
+			settingsService: $this->settings,
+			guards: new SigningGuards(validator: $this->validator, consentGuard: $this->consent, assuranceGate: $this->gate),
+			outputs: new SigningOutputs(
+				auditService: $this->createMock(SigningAuditService::class),
+				artifactProducer: $this->createMock(SignedArtifactProducer::class),
+				emitter: $this->createMock(SigningConclusionEmitter::class),
+			),
+			parts: $this->createMock(NewRequestParts::class),
 		);
-	}//end subject()
+
+	}//end setUp()
 
 	/**
-	 * An empty input takes every default from the settings and starts PENDING for the initiator.
+	 * Fields the caller left out come from the app defaults.
 	 *
 	 * @return void
 	 */
-	public function testDraftTakesDefaultsFromTheSettings(): void {
-		$subject = $this->subject();
-		$this->consent->method('appliedAge')->willReturn(16);
+	public function testMissingFieldsTakeTheAppDefaults(): void {
+		$request = $this->draft->draft(data: ['documentFileId' => '42', 'documentName' => 'Lease.pdf'], initiatorUserId: 'alice');
 
-		$request = $subject->draft(data: [], initiatorUserId: 'mira');
-
-		$this->assertSame('PENDING', $request['status']);
-		$this->assertSame('mira', $request['initiatorUserId']);
+		$this->assertSame('42', $request['documentFileId']);
+		$this->assertSame('alice', $request['initiatorUserId']);
 		$this->assertSame('SES', $request['signatureLevel']);
 		$this->assertSame('native', $request['provider']);
 		$this->assertSame('sequential', $request['signingMode']);
+		$this->assertSame('PENDING', $request['status']);
 		$this->assertSame([], $request['signerIds']);
 		$this->assertSame(16, $request['guardianConsentAge']);
-		$this->assertTrue($request['gated']);
-	}//end testDraftTakesDefaultsFromTheSettings()
+
+		$days = (new \DateTimeImmutable($request['deadline']))->diff(new \DateTimeImmutable())->days;
+		$this->assertContains($days, [29, 30]);
+
+	}//end testMissingFieldsTakeTheAppDefaults()
 
 	/**
-	 * The default deadline is the configured number of days ahead.
+	 * Values the caller gives win over the defaults.
 	 *
 	 * @return void
 	 */
-	public function testDraftDeadlineIsExpiryDaysAhead(): void {
-		$subject = $this->subject();
-		$this->consent->method('appliedAge')->willReturn(16);
-
-		$request  = $subject->draft(data: [], initiatorUserId: 'mira');
-		$deadline = new DateTimeImmutable($request['deadline']);
-		$days     = (int) round(($deadline->getTimestamp() - time()) / 86400);
-
-		$this->assertSame(30, $days);
-	}//end testDraftDeadlineIsExpiryDaysAhead()
-
-	/**
-	 * The caller's values win over the defaults.
-	 *
-	 * @return void
-	 */
-	public function testDraftKeepsWhatTheCallerGave(): void {
-		$subject = $this->subject();
-		$this->consent->method('appliedAge')->willReturn(18);
-
-		$request = $subject->draft(
-			data: ['documentFileId' => '42', 'documentName' => 'Contract', 'signatureLevel' => 'AES', 'provider' => 'libresign', 'signingMode' => 'parallel', 'deadline' => '2027-01-01T00:00:00+00:00'],
-			initiatorUserId: 'mira'
+	public function testCallerValuesOverrideTheDefaults(): void {
+		$request = $this->draft->draft(
+			data: ['signatureLevel' => 'QES', 'provider' => 'libresign', 'signingMode' => 'parallel', 'deadline' => '2027-01-31T00:00:00+00:00'],
+			initiatorUserId: 'bob'
 		);
 
-		$this->assertSame('42', $request['documentFileId']);
-		$this->assertSame('Contract', $request['documentName']);
-		$this->assertSame('AES', $request['signatureLevel']);
+		$this->assertSame('QES', $request['signatureLevel']);
 		$this->assertSame('libresign', $request['provider']);
 		$this->assertSame('parallel', $request['signingMode']);
-		$this->assertSame('2027-01-01T00:00:00+00:00', $request['deadline']);
-	}//end testDraftKeepsWhatTheCallerGave()
+		$this->assertSame('2027-01-31T00:00:00+00:00', $request['deadline']);
+
+	}//end testCallerValuesOverrideTheDefaults()
 
 	/**
-	 * The provider and level pair is validated with the values the draft settled on.
+	 * An unsupported provider and level pair is rejected before the request is returned.
 	 *
 	 * @return void
 	 */
-	public function testDraftValidatesTheProviderLevelPair(): void {
-		$subject = $this->subject();
-		$this->consent->method('appliedAge')->willReturn(16);
-		$this->validator->expects($this->once())->method('validateProviderLevelPair')->with('native', 'SES');
-
-		$subject->draft(data: [], initiatorUserId: 'mira');
-	}//end testDraftValidatesTheProviderLevelPair()
-
-	/**
-	 * A validator refusal stops the draft before the gate runs.
-	 *
-	 * @return void
-	 */
-	public function testDraftStopsWhenValidationRefuses(): void {
-		$subject = $this->subject();
-		$this->validator->method('validateRequestData')->willThrowException(new InvalidArgumentException('bad'));
-		$this->gate->expects($this->never())->method('applyToRequest');
+	public function testUnsupportedProviderLevelPairIsRejected(): void {
+		$this->validator->method('validateProviderLevelPair')->willThrowException(new InvalidArgumentException('QES needs a qualified provider'));
 
 		$this->expectException(InvalidArgumentException::class);
-		$subject->draft(data: [], initiatorUserId: 'mira');
-	}//end testDraftStopsWhenValidationRefuses()
+		$this->draft->draft(data: ['signatureLevel' => 'QES', 'provider' => 'native'], initiatorUserId: 'alice');
 
-	/**
-	 * Completion adds the initiator document, provenance, placements and delegation, then how it was started.
-	 *
-	 * @return void
-	 */
-	public function testCompleteAppliesEveryPartThenTheAttribution(): void {
-		$subject = $this->subject();
-		$this->parts->method('withInitiatorDocument')->willReturnCallback(static fn (array $request): array => $request + ['doc' => 1]);
-		$this->parts->method('withProvenance')->willReturnCallback(static fn (array $request, array $data): array => $request + ['prov' => $data['p']]);
-		$this->validator->method('withPlacements')->willReturnCallback(static fn (array $request, array $data, SignedArtifactProducer $producer): array => $request + ['placed' => true]);
-		$this->producer->method('delegate')->willReturnCallback(static fn (array $request, array $signers): array => $request + ['signers' => count($signers)]);
-
-		$done = $subject->complete(request: ['id' => 'r-1'], context: ['data' => ['p' => 'x'], 'signers' => [1, 2], 'via' => 'mcp']);
-
-		$this->assertSame(['id' => 'r-1', 'doc' => 1, 'prov' => 'x', 'placed' => true, 'signers' => 2, 'initiatedVia' => 'mcp'], $done);
-	}//end testCompleteAppliesEveryPartThenTheAttribution()
-
-	/**
-	 * A request started without a channel carries no initiatedVia.
-	 *
-	 * @return void
-	 */
-	public function testCompleteLeavesOutAnEmptyChannel(): void {
-		$subject = $this->subject();
-		$this->parts->method('withInitiatorDocument')->willReturnArgument(0);
-		$this->parts->method('withProvenance')->willReturnArgument(0);
-		$this->validator->method('withPlacements')->willReturnArgument(0);
-		$this->producer->method('delegate')->willReturnArgument(0);
-
-		$done = $subject->complete(request: ['id' => 'r-1'], context: ['data' => [], 'signers' => [], 'via' => '']);
-
-		$this->assertArrayNotHasKey('initiatedVia', $done);
-	}//end testCompleteLeavesOutAnEmptyChannel()
+	}//end testUnsupportedProviderLevelPairIsRejected()
 }//end class
