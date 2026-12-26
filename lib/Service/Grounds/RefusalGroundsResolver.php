@@ -142,7 +142,7 @@ class RefusalGroundsResolver implements RefusalGroundsResolverInterface {
 	 * @return array{source: string, version: string, grounds: list<array<string, mixed>>}|null
 	 */
 	private function fromDossiq(bool $withRetired): ?array {
-		if ($this->appManager->isEnabledForAnyone('dossiq') === false || class_exists($this->groundsClass) === false) {
+		if ($this->dossiqAvailable() === false) {
 			return null;
 		}
 
@@ -151,13 +151,30 @@ class RefusalGroundsResolver implements RefusalGroundsResolverInterface {
 			return null;
 		}
 
-		$version = '';
+		return ['source' => 'dossiq', 'version' => $this->listVersion(), 'grounds' => array_values($grounds)];
+	}//end fromDossiq()
+
+	/**
+	 * The version dossiq declares for its list, empty when it declares none.
+	 *
+	 * @return string
+	 */
+	private function listVersion(): string {
 		if (defined($this->groundsClass . '::LIST_VERSION') === true) {
-			$version = (string)constant($this->groundsClass . '::LIST_VERSION');
+			return (string)constant($this->groundsClass . '::LIST_VERSION');
 		}
 
-		return ['source' => 'dossiq', 'version' => $version, 'grounds' => array_values($grounds)];
-	}//end fromDossiq()
+		return '';
+	}//end listVersion()
+
+	/**
+	 * Whether dossiq is enabled and its grounds class can be loaded.
+	 *
+	 * @return bool
+	 */
+	private function dossiqAvailable(): bool {
+		return $this->appManager->isEnabledForAnyone('dossiq') === true && class_exists($this->groundsClass) === true;
+	}//end dossiqAvailable()
 
 	/**
 	 * What dossiq's list returns, null when dossiq says it cannot read it.
