@@ -297,8 +297,18 @@ class DossierRegisterConfigTest extends TestCase {
 			$this->seedObjectsForSchema('base')
 		);
 
+		$formerCanonicalSlugs = [
+			'persoonsgegevens',
+			'bijzondere-persoonsgegevens',
+			'strafrechtelijk',
+			'bedrijfs-fabricagegegevens',
+			'onevenredige-benadeling',
+			'nationale-veiligheid',
+		];
+
 		foreach ($foundSlugs as $slug) {
 			$this->assertDoesNotMatchRegularExpression('/^(art-5-|5\.\d)/', $slug, "Seed base '$slug' is a Woo ground");
+			$this->assertNotContains($slug, $formerCanonicalSlugs, "Seed base '$slug' is a former canonical ground");
 		}
 	}
 
