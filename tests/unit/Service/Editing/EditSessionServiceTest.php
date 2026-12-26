@@ -646,6 +646,8 @@ class EditSessionServiceTest extends TestCase {
 	 * radius has no blast radius.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-caller-cannot-widen-to-in-place
 	 */
 	public function testAnAgentCannotWidenTheConfiguredOutputMode(): void {
 		$this->appConfig = $this->createMock(IAppConfig::class);
@@ -711,6 +713,8 @@ class EditSessionServiceTest extends TestCase {
 	 * re-identification, invisibly to whoever relies on the redaction.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-anonymisation-output-is-refused
 	 */
 	public function testAnonymisationOutputIsRefused(): void {
 		$this->guard->method('anonymisationRefusal')->willReturn('This document is anonymisation output.');
