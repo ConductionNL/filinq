@@ -115,10 +115,7 @@ class DocumentTextSource {
 			return $direct;
 		}
 
-		$embedded = '';
-		if ($mimeType === 'application/pdf') {
-			$embedded = $this->extractEmbeddedPdfText(file: $file);
-		}
+		$embedded = $this->embeddedText(file: $file, mimeType: $mimeType);
 
 		if ($this->ocrService->needsOcr(mimeType: $mimeType, existingText: $embedded) === false) {
 			return ['text' => $embedded, 'ocrConfidence' => 1.0];
@@ -131,6 +128,23 @@ class DocumentTextSource {
 
 		return $this->runOcr(file: $file, embedded: $embedded);
 	}//end resolveText()
+
+	/**
+	 * The embedded text of a PDF; other types have none.
+	 *
+	 * @param File   $file     The file.
+	 * @param string $mimeType The file's mime type.
+	 *
+	 * @return string The embedded text, or '' when there is none.
+	 */
+	private function embeddedText(File $file, string $mimeType): string {
+		if ($mimeType !== 'application/pdf') {
+			return '';
+		}
+
+		return $this->extractEmbeddedPdfText(file: $file);
+
+	}//end embeddedText()
 
 	/**
 	 * The answer for a file that needs no OCR: its text when it is plain text, its type when it has no text path.

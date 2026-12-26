@@ -246,8 +246,7 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 		$textResult = $this->resolveText(fileId: $request['resolvedFileId']);
 
 		$heuristic = $this->runExtraction(text: $textResult['text'], docType: $request['docType']);
-		$pipeline  = $this->applyAiEnhancement(text: $textResult['text'], result: $heuristic, requestedBy: $requestedBy)
-			+ $this->unsupportedField(textResult: $textResult);
+		$pipeline = $this->applyAiEnhancement(text: $textResult['text'], result: $heuristic, requestedBy: $requestedBy) + $this->typeOf(read: $textResult);
 
 		$payload = $this->extractionPayload(
 			request: ($request + ['requestedBy' => $requestedBy, 'capturedFileId' => ($data['capturedFileId'] ?? null)]),
@@ -300,21 +299,21 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 	}//end extractionPayload()
 
 	/**
-	 * The type of a file with no text path, so the extraction says why it is empty.
+	 * The type of a file with no text path (`unsupportedType`), so the extraction says why it is empty.
 	 *
-	 * @param array<string, mixed> $textResult The text source's answer.
+	 * @param array<string, mixed> $read The text source's answer.
 	 *
 	 * @return array<string, string> `unsupportedType`, or nothing.
 	 *
 	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
 	 */
-	private function unsupportedField(array $textResult): array {
-		if (isset($textResult['unsupportedType']) === true) {
-			return ['unsupportedType' => (string)$textResult['unsupportedType']];
+	private function typeOf(array $read): array {
+		if (isset($read['unsupportedType']) === true) {
+			return ['unsupportedType' => (string)$read['unsupportedType']];
 		}
 
 		return [];
-	}//end unsupportedField()
+	}//end typeOf()
 
 	/**
 	 * The photo a captured receipt was read from (REQ-ERP-001), when the request names one.
