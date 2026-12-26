@@ -222,6 +222,8 @@ class DossierContextServiceTest extends TestCase {
 	 * and a file present in both is listed once.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-register/spec.md#membership-without-documents-comes-from-the-home-folder
 	 */
 	public function testMembershipIsAUnionAndNeverListsAFileTwice(): void {
 		$inFolder = $this->node(41, 'report.pdf');
@@ -248,6 +250,8 @@ class DossierContextServiceTest extends TestCase {
 	 * A dossier without `documents` lists the files of its home folder alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-register/spec.md#membership-without-documents-comes-from-the-home-folder
 	 */
 	public function testMembershipWithoutDocumentsIsTheHomeFolderAlone(): void {
 		$first  = $this->node(41, 'report.pdf');
@@ -271,6 +275,8 @@ class DossierContextServiceTest extends TestCase {
 	 * is counted separately so the total cannot hide it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-register/spec.md#membership-without-documents-comes-from-the-home-folder
 	 */
 	public function testAnUnresolvableReferenceIsMarkedMissingAndCounted(): void {
 		$this->serveById([]);
