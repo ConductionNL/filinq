@@ -49,7 +49,7 @@ class UnattendedVerdictTest extends TestCase {
 		];
 	}
 
-	private static function decide(array $fields, array $confidence, bool $reconciled = true, array $modelFilled = [], bool $duplicate = false, float $threshold = 0.9): UnattendedOutcome {
+	private static function decide(array $fields, array $confidence, bool $reconciled = true, array $modelFilled = [], bool $duplicate = false, float $threshold = 0.9, ?string $unsupportedType = null): UnattendedOutcome {
 		return UnattendedVerdict::decide(
 			fields: $fields,
 			confidence: $confidence,
@@ -57,7 +57,18 @@ class UnattendedVerdictTest extends TestCase {
 			modelFilled: $modelFilled,
 			duplicate: $duplicate,
 			threshold: $threshold,
+			unsupportedType: $unsupportedType,
 		);
+	}
+
+	/**
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	public function testAFileWithNoTextPathGoesToReviewNamingTheType(): void {
+		$outcome = self::decide(fields: [], confidence: [], unsupportedType: 'application/zip');
+
+		$this->assertSame('review', $outcome->verdict);
+		$this->assertSame('unsupported-type', $outcome->reasons[0]);
 	}
 
 	public function testACleanInvoiceFromAKnownSupplierPasses(): void {

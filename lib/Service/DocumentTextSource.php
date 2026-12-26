@@ -47,6 +47,11 @@ use Throwable;
 class DocumentTextSource {
 
 	/**
+	 * The most bytes of a plain-text file that are read; a larger file is left unread.
+	 */
+	public const MAX_PLAIN_TEXT_BYTES = 5242880;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRootFolder     $rootFolder  Root folder, to find the file.
@@ -89,8 +94,13 @@ class DocumentTextSource {
 	 *
 	 * @param int|null $fileId The Nextcloud file id, or null when unresolvable.
 	 *
-	 * @return array{text: string, ocrConfidence: float}
+	 * A plain-text file (`text/*`) is read as it is, with confidence 1.0. A type with no
+	 * text path (neither text, PDF nor image) yields no text and names itself in
+	 * `unsupportedType`, so a caller can say why nothing was read.
 	 *
+	 * @return array{text: string, ocrConfidence: float, unsupportedType?: string}
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
 	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function resolveText(?int $fileId): array {
@@ -104,6 +114,14 @@ class DocumentTextSource {
 		}
 
 		$mimeType = $file->getMimeType();
+		if (str_starts_with($mimeType, 'text/') === true) {
+			return $this->plainText(file: $file);
+		}
+
+		if ($this->hasTextPath(mimeType: $mimeType) === false) {
+			return ['text' => '', 'ocrConfidence' => 0.0, 'unsupportedType' => $mimeType];
+		}
+
 		$embedded = '';
 		if ($mimeType === 'application/pdf') {
 			$embedded = $this->extractEmbeddedPdfText(file: $file);
@@ -120,6 +138,45 @@ class DocumentTextSource {
 
 		return $this->runOcr(file: $file, embedded: $embedded);
 	}//end resolveText()
+
+	/**
+	 * Whether a type is one the text source reads: a PDF or an image (text is handled before).
+	 *
+	 * @param string $mimeType The file's mime type.
+	 *
+	 * @return bool True for a PDF or an image.
+	 */
+	private function hasTextPath(string $mimeType): bool {
+		return ($mimeType === 'application/pdf' || str_starts_with($mimeType, 'image/') === true);
+
+	}//end hasTextPath()
+
+	/**
+	 * The text of a plain-text file, as it is. A file over the size cap or one that cannot be read yields no text.
+	 *
+	 * @param File $file The text file.
+	 *
+	 * @return array{text: string, ocrConfidence: float}
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	private function plainText(File $file): array {
+		$empty = ['text' => '', 'ocrConfidence' => 0.0];
+		if ($file->getSize() > self::MAX_PLAIN_TEXT_BYTES) {
+			$this->logger->warning('Filinq: plain-text file is larger than the read cap and was left unread.');
+			return $empty;
+		}
+
+		try {
+			$content = $file->getContent();
+		} catch (Throwable $e) {
+			$this->logger->warning('Filinq: plain-text file could not be read: ' . $e->getMessage());
+			return $empty;
+		}
+
+		return ['text' => trim((string)$content), 'ocrConfidence' => 1.0];
+
+	}//end plainText()
 
 	/**
 	 * Stage the file to a temp path and run Tesseract OCR on it. Absent-safe:

@@ -255,9 +255,15 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 
 		// The unattended verdict, judged once and stored with the threshold it
 		// used, so it says what held when a consumer acted (REQ-ERP-003).
-		$outcome = $this->unattendedOutcome(heuristic: $heuristic, pipeline: $pipeline);
+		$unsupported = ($textResult['unsupportedType'] ?? null);
+		$outcome = $this->unattendedOutcome(heuristic: $heuristic, pipeline: $pipeline, unsupportedType: $unsupported);
 		if ($outcome !== null) {
 			$payload = $payload + $outcome->toStored();
+		}
+
+		// The type of a file with no text path is stored, so the extraction says why it is empty.
+		if ($unsupported !== null) {
+			$payload['unsupportedType'] = $unsupported;
 		}
 
 		$savedArray = $this->persistExtraction(payload: $payload);
@@ -346,19 +352,21 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 	 *
 	 * @param array<string, mixed> $heuristic The result before the model step.
 	 * @param array<string, mixed> $pipeline  The result after it.
+	 * @param string|null $unsupportedType The mime type of a file with no text path, when it has none.
 	 *
 	 * @return UnattendedOutcome|null The verdict.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/specs/financial-document-field-extraction/spec.md#requirement-each-extraction-carries-an-unattended-verdict-with-its-reasons-req-erp-003
 	 */
-	private function unattendedOutcome(array $heuristic, array $pipeline): ?UnattendedOutcome {
+	private function unattendedOutcome(array $heuristic, array $pipeline, ?string $unsupportedType = null): ?UnattendedOutcome {
 		if ($this->unattendedVerdict === null) {
 			return null;
 		}
 
 		return $this->unattendedVerdict->judge(
 			result: $pipeline,
-			modelFilled: self::modelFilledFields(heuristic: $heuristic['fields'], final: $pipeline['fields'])
+			modelFilled: self::modelFilledFields(heuristic: $heuristic['fields'], final: $pipeline['fields']),
+			unsupportedType: $unsupportedType
 		);
 	}//end unattendedOutcome()
 
@@ -1062,7 +1070,7 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 	 *
 	 * @param int|null $fileId The Nextcloud file id, or null when unresolvable.
 	 *
-	 * @return array{text: string, ocrConfidence: float}
+	 * @return array{text: string, ocrConfidence: float, unsupportedType?: string}
 	 */
 	private function resolveText(?int $fileId): array {
 		return (new DocumentTextSource(

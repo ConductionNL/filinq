@@ -55,6 +55,8 @@ class UnattendedVerdict {
 
 	public const REASON_DUPLICATE = 'possible-duplicate';
 
+	public const REASON_UNSUPPORTED_TYPE = 'unsupported-type';
+
 	/**
 	 * Fields a pass needs besides one supplier identifier.
 	 */
@@ -112,12 +114,13 @@ class UnattendedVerdict {
 	 *
 	 * @param array<string, mixed> $result      The pipeline result: fields, fieldConfidence and reconciled.
 	 * @param list<string>         $modelFilled Fields the model filled that the heuristics left empty.
+	 * @param string|null          $unsupportedType The mime type of a file with no text path, when it has none.
 	 *
 	 * @return UnattendedOutcome The verdict.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/specs/financial-document-field-extraction/spec.md#requirement-each-extraction-carries-an-unattended-verdict-with-its-reasons-req-erp-003
 	 */
-	public function judge(array $result, array $modelFilled): UnattendedOutcome {
+	public function judge(array $result, array $modelFilled, ?string $unsupportedType = null): UnattendedOutcome {
 		return self::decide(
 			fields: $result['fields'],
 			confidence: $result['fieldConfidence'],
@@ -125,6 +128,7 @@ class UnattendedVerdict {
 			modelFilled: $modelFilled,
 			duplicate: $this->duplicates->hasEarlier(fields: $result['fields']),
 			threshold: $this->threshold(),
+			unsupportedType: $unsupportedType,
 		);
 	}//end judge()
 
@@ -137,6 +141,7 @@ class UnattendedVerdict {
 	 * @param list<string>         $modelFilled Fields filled by the model alone.
 	 * @param bool                 $duplicate   Whether an earlier extraction is the same invoice.
 	 * @param float                $threshold   The confidence a field needs.
+	 * @param string|null          $unsupportedType The mime type of a file with no text path, when it has none.
 	 *
 	 * @return UnattendedOutcome The verdict.
 	 *
@@ -149,8 +154,14 @@ class UnattendedVerdict {
 		array $modelFilled,
 		bool $duplicate,
 		float $threshold,
+		?string $unsupportedType = null,
 	): UnattendedOutcome {
 		$reasons = self::confidenceReasons(fields: $fields, scores: ['confidence' => $confidence, 'threshold' => $threshold]);
+
+		// A file with no text path is named as such, whatever the empty fields say.
+		if ($unsupportedType !== null) {
+			array_unshift($reasons, self::REASON_UNSUPPORTED_TYPE);
+		}
 
 		if ($reconciled === false) {
 			$reasons[] = self::REASON_NOT_RECONCILED;
