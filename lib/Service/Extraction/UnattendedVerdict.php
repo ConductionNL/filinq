@@ -121,16 +121,38 @@ class UnattendedVerdict {
 	 * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/specs/financial-document-field-extraction/spec.md#requirement-each-extraction-carries-an-unattended-verdict-with-its-reasons-req-erp-003
 	 */
 	public function judge(array $result, array $modelFilled, ?string $unsupportedType = null): UnattendedOutcome {
-		return self::decide(
+		$outcome = self::decide(
 			fields: $result['fields'],
 			confidence: $result['fieldConfidence'],
 			reconciled: $result['reconciled'],
 			modelFilled: $modelFilled,
 			duplicate: $this->duplicates->hasEarlier(fields: $result['fields']),
 			threshold: $this->threshold(),
-			unsupportedType: $unsupportedType,
 		);
+
+		if ($unsupportedType === null) {
+			return $outcome;
+		}
+
+		return self::withUnsupportedType(outcome: $outcome);
 	}//end judge()
+
+	/**
+	 * The verdict of a file with no text path: review, with that reason first.
+	 *
+	 * @param UnattendedOutcome $outcome The verdict judged on the (empty) result.
+	 *
+	 * @return UnattendedOutcome The verdict with the reason `unsupported-type` added.
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	public static function withUnsupportedType(UnattendedOutcome $outcome): UnattendedOutcome {
+		return new UnattendedOutcome(
+			verdict: UnattendedOutcome::REVIEW,
+			reasons: [self::REASON_UNSUPPORTED_TYPE, ...$outcome->reasons],
+			threshold: $outcome->threshold,
+		);
+	}//end withUnsupportedType()
 
 	/**
 	 * The verdict for given facts. Pure.
@@ -141,7 +163,6 @@ class UnattendedVerdict {
 	 * @param list<string>         $modelFilled Fields filled by the model alone.
 	 * @param bool                 $duplicate   Whether an earlier extraction is the same invoice.
 	 * @param float                $threshold   The confidence a field needs.
-	 * @param string|null          $unsupportedType The mime type of a file with no text path, when it has none.
 	 *
 	 * @return UnattendedOutcome The verdict.
 	 *
@@ -154,14 +175,8 @@ class UnattendedVerdict {
 		array $modelFilled,
 		bool $duplicate,
 		float $threshold,
-		?string $unsupportedType = null,
 	): UnattendedOutcome {
 		$reasons = self::confidenceReasons(fields: $fields, scores: ['confidence' => $confidence, 'threshold' => $threshold]);
-
-		// A file with no text path is named as such, whatever the empty fields say.
-		if ($unsupportedType !== null) {
-			array_unshift($reasons, self::REASON_UNSUPPORTED_TYPE);
-		}
 
 		if ($reconciled === false) {
 			$reasons[] = self::REASON_NOT_RECONCILED;
