@@ -45,7 +45,7 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/quality.yml@00c461411833093e667b9d3d46e01700f3c7a49e
     with:
       app-name: filinq
       php-version: '8.4'
@@ -78,7 +78,7 @@ jobs:
   # required check reports skipped instead of pending (ADR-144).
   branch-protection:
     if: github.event_name == 'pull_request'
-    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@00c461411833093e667b9d3d46e01700f3c7a49e
     with:
       branch-model: main
 
@@ -91,7 +91,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@00c461411833093e667b9d3d46e01700f3c7a49e
 
   checks:
     # A draft pull request runs no CI (ADR-144).
@@ -100,7 +100,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/ci.yml@02c3e4b0b0244f8315624da7680e1e4146e930fc
+    uses: ConductionNL/.github/.github/workflows/ci.yml@00c461411833093e667b9d3d46e01700f3c7a49e
     with:
       app-name: filinq
       l10n: true
