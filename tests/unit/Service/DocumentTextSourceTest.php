@@ -306,4 +306,90 @@ class DocumentTextSourceTest extends TestCase {
 
 		$this->assertSame(['text' => '', 'ocrConfidence' => 0.0], $result);
 	}//end testAnUnreadableFileIsNotStaged()
+
+	/**
+	 * A plain-text file is read as it is, with full confidence and without OCR.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	public function testAPlainTextFileIsRead(): void {
+		$this->ocr->expects($this->never())->method('needsOcr');
+		$this->ocr->expects($this->never())->method('isTesseractAvailable');
+		$file = $this->file(mime: 'text/plain', name: 'factuur.txt', content: "  Factuurnummer 2026-0412\nTotaal EUR 121,00\n");
+
+		$result = $this->source(nodes: [$file])->resolveText(fileId: 5);
+
+		$this->assertSame(['text' => "Factuurnummer 2026-0412\nTotaal EUR 121,00", 'ocrConfidence' => 1.0], $result);
+	}//end testAPlainTextFileIsRead()
+
+	/**
+	 * Another text type (CSV) is read the same way.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	public function testAnotherTextTypeIsRead(): void {
+		$file = $this->file(mime: 'text/csv', name: 'regels.csv', content: "a;b\n1;2");
+
+		$result = $this->source(nodes: [$file])->resolveText(fileId: 5);
+
+		$this->assertSame(['text' => "a;b\n1;2", 'ocrConfidence' => 1.0], $result);
+	}//end testAnotherTextTypeIsRead()
+
+	/**
+	 * A text file over the size cap is left unread, with a warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	public function testATextFileOverTheCapIsLeftUnread(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getMimeType')->willReturn('text/plain');
+		$file->method('getSize')->willReturn(DocumentTextSource::MAX_PLAIN_TEXT_BYTES + 1);
+		$file->expects($this->never())->method('getContent');
+		$this->logger->expects($this->once())->method('warning');
+
+		$result = $this->source(nodes: [$file])->resolveText(fileId: 5);
+
+		$this->assertSame(['text' => '', 'ocrConfidence' => 0.0], $result);
+	}//end testATextFileOverTheCapIsLeftUnread()
+
+	/**
+	 * A text file whose content cannot be read yields no text, with a warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	public function testAnUnreadableTextFileYieldsNothing(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getMimeType')->willReturn('text/plain');
+		$file->method('getContent')->willThrowException(new RuntimeException('storage offline'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('Filinq: plain-text file could not be read: storage offline');
+
+		$result = $this->source(nodes: [$file])->resolveText(fileId: 5);
+
+		$this->assertSame(['text' => '', 'ocrConfidence' => 0.0], $result);
+	}//end testAnUnreadableTextFileYieldsNothing()
+
+	/**
+	 * A type with no text path yields no text and names itself, and is not sent to OCR.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	public function testATypeWithNoTextPathNamesItself(): void {
+		$this->ocr->expects($this->never())->method('needsOcr');
+		$this->ocr->expects($this->never())->method('extractTextFromPdf');
+
+		$result = $this->source(nodes: [$this->file(mime: 'application/zip', name: 'archief.zip', content: 'PK')])->resolveText(fileId: 5);
+
+		$this->assertSame(['text' => '', 'ocrConfidence' => 0.0, 'unsupportedType' => 'application/zip'], $result);
+	}//end testATypeWithNoTextPathNamesItself()
 }//end class
