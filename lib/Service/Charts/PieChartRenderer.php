@@ -82,24 +82,14 @@ class PieChartRenderer {
 			return new ChartRenderError(message: 'chart error: no data');
 		}
 
-		$title = $chart->title();
 		$showLegend = (bool)($chart->options['showLegend'] ?? true);
 
 		$pie['geometry'] = $this->geometry(chart: $chart, showLegend: $showLegend);
-		$geometry = $pie['geometry'];
 
-		$parts = [];
-		$parts[] = $this->svg->svgOpenTag(width: $chart->width, height: $chart->height);
-
-		if ($title !== '') {
-			$parts[] = $this->svg->textEl(position: new SvgPoint(x: $chart->width / 2, y: 18), text: new SvgText(content: $title, style: SvgTextStyle::Title));
-		}
-
+		$parts = [$this->svg->svgOpenTag(width: $chart->width, height: $chart->height)];
+		$parts[] = $this->drawTitle(chart: $chart);
 		$parts[] = $this->drawSlices(pie: $pie, chart: $chart);
-
-		if ($geometry['innerRadius'] > 0.0) {
-			$parts[] = $this->donutHole(geometry: $geometry);
-		}
+		$parts[] = $this->drawHole(geometry: $pie['geometry']);
 
 		if ($showLegend === true) {
 			$parts[] = $this->drawLegend(pie: $pie, chart: $chart);
@@ -111,19 +101,38 @@ class PieChartRenderer {
 	}//end render()
 
 	/**
-	 * Draw the white centre that turns a pie into a donut.
+	 * Render the chart title, or nothing when the chart has none.
 	 *
-	 * @param array{cx: float, cy: float, innerRadius: float} $geometry The plot geometry.
+	 * @param ChartRequest $chart The chart whose title and width place the text.
 	 *
-	 * @return string The `<circle>` element.
+	 * @return string SVG markup fragment.
 	 */
-	private function donutHole(array $geometry): string {
+	private function drawTitle(ChartRequest $chart): string {
+		$title = $chart->title();
+		if ($title === '') {
+			return '';
+		}
+
+		return $this->svg->textEl(position: new SvgPoint(x: $chart->width / 2, y: 18), text: new SvgText(content: $title, style: SvgTextStyle::Title));
+	}//end drawTitle()
+
+	/**
+	 * Render the white donut hole, or nothing for a plain pie.
+	 *
+	 * @param array $geometry The geometry from {@see geometry()}.
+	 *
+	 * @return string SVG markup fragment.
+	 */
+	private function drawHole(array $geometry): string {
+		if ($geometry['innerRadius'] <= 0.0) {
+			return '';
+		}
+
 		return $this->svg->circleEl(
 			circle: new SvgCircle(center: new SvgPoint(x: $geometry['cx'], y: $geometry['cy']), radius: $geometry['innerRadius']),
 			color: '#FFFFFF'
 		);
-
-	}//end donutHole()
+	}//end drawHole()
 
 	/**
 	 * The width reserved for the legend column.
