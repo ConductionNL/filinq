@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Filinq\EventListener\EditorRelayScriptListener
  * @uses \OCA\Filinq\Service\Editing\EditorDeliveryRegistry
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 class EditorRelayScriptListenerTest extends TestCase {
 
@@ -157,7 +157,7 @@ class EditorRelayScriptListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
 	 */
 	public function testTheRelayIsAddedWithoutTheCatalogue(): void {
 		self::assertStringContainsString(needle: 'l10n', haystack: EditorRelayScriptListener::SCRIPT);

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/document-waarmerk-certification/tasks.md#1-register--data-model
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/tasks.md#1-register--data-model
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

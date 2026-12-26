@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * Tests for the OOXML presentation codec.
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
  */
 class PptxPresentationCodecTest extends TestCase {
 	/**
@@ -116,7 +116,7 @@ class PptxPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function testSlideShapesAreReportedAgainstTheirSlide(): void {
 		$codec = new PptxPresentationCodec($this->io($this->deck()));
@@ -139,7 +139,7 @@ class PptxPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.2
 	 */
 	public function testNotesAreReadAndBelongToTheirSlide(): void {
 		$codec = new PptxPresentationCodec($this->io($this->deck()));
@@ -159,7 +159,7 @@ class PptxPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function testUnrelatedPartsAreNotWalked(): void {
 		$codec = new PptxPresentationCodec($this->io($this->deck()));
@@ -176,7 +176,7 @@ class PptxPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function testShapesAreAddressedById(): void {
 		$codec = new PptxPresentationCodec($this->io($this->deck()));
@@ -192,7 +192,7 @@ class PptxPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.2
 	 */
 	public function testWritingNotesDoesNotTouchTheSlide(): void {
 		$io = $this->io($this->deck());
@@ -220,7 +220,7 @@ class PptxPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testItSupportsOnlyItsOwnFormat(): void {
 		$codec = new PptxPresentationCodec($this->io($this->deck()));

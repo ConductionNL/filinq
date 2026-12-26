@@ -72,7 +72,7 @@ class FilinqDashboardWidgetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
 	 */
 	public function testLoadAsksOnlyForTheRegistrar(): void {
 		(new AnonymizationWidget($this->createMock(IURLGenerator::class)))->load();

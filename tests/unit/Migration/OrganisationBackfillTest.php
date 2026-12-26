@@ -12,7 +12,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-2.5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

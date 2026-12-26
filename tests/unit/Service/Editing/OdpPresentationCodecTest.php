@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for the ODF presentation codec.
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
  */
 class OdpPresentationCodecTest extends TestCase {
 	/**
@@ -116,7 +116,7 @@ class OdpPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function testShapesAreAddressedByName(): void {
 		$codec = new OdpPresentationCodec($this->io($this->deck()));
@@ -133,7 +133,7 @@ class OdpPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.2
 	 */
 	public function testNotesAreADistinctRegionFromSlideContent(): void {
 		$codec = new OdpPresentationCodec($this->io($this->deck()));
@@ -155,7 +155,7 @@ class OdpPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.2
 	 */
 	public function testWritingNotesDoesNotTouchTheSlide(): void {
 		$io = $this->io($this->deck());
@@ -186,7 +186,7 @@ class OdpPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.2
 	 */
 	public function testWritingTheSlideDoesNotTouchTheNotes(): void {
 		$io = $this->io($this->deck());
@@ -214,7 +214,7 @@ class OdpPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function testWrittenTextIsEscaped(): void {
 		$io = $this->io($this->deck());
@@ -245,7 +245,7 @@ class OdpPresentationCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testItSupportsOnlyItsOwnFormat(): void {
 		$codec = new OdpPresentationCodec($this->io($this->deck()));

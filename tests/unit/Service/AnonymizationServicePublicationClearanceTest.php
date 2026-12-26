@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use Psr\Log\NullLogger;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-7
  */
 class AnonymizationServicePublicationClearanceTest extends TestCase {
 	use BuildsAnonymizationService;
@@ -102,8 +102,8 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-7
 	 */
 	public function testCheckUnredactedProhibitionsReturnsEmptyWhenPolicyServiceUnavailable(): void {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
@@ -131,8 +131,8 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-7
 	 */
 	public function testCheckUnredactedProhibitionsReturnsViolationsOnMatch(): void {
 		$fakePolicyService = new class {
@@ -189,8 +189,8 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-7
 	 */
 	public function testAnonymizeDocumentSignatureAcceptsUnredactedEntitiesParam(): void {
 		$options = (new AnonymizeOptions())->withConsents(unredactedEntities: [['text' => 'Gemeente']], overrides: []);
@@ -209,8 +209,8 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-4
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-7
 	 */
 	public function testCreateConsentsForUnredactedEntitiesMethodExists(): void {
 		$this->assertTrue(
@@ -228,8 +228,8 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-7
 	 */
 	public function testCreateConsentsCallsConsentServiceOncePerEntry(): void {
 		// @var ConsentCrudService|MockObject $consentCrud
@@ -295,8 +295,8 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-7
 	 */
 	public function testCreateConsentsReturnsEmptyWhenConsentConfigNull(): void {
 		// @var ConsentCrudService|MockObject $consentCrud
@@ -336,7 +336,7 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-7
 	 */
 	public function testCreateConsentsPreservesEntryOrder(): void {
 		// @var ConsentCrudService|MockObject $consentCrud

@@ -7,7 +7,7 @@
  * shows an empty state without an active organisation, and reports a
  * refused save.
  *
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
  */
 
 import axios from '@nextcloud/axios'

@@ -44,7 +44,7 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 /**
  * Tests for CustomDictionaryService's organisation gate and import parsing.
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 class CustomDictionaryServiceTest extends TestCase {
 
@@ -379,7 +379,7 @@ class CustomDictionaryServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function testTranslatableLabelsReachDetectionAsText(): void {
 		$dictionary = [

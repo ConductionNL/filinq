@@ -11,7 +11,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/document-validation-checks/specs/document-validation-checks/spec.md
+ * @spec openspec/changes/archive/2026-06-15-document-validation-checks/specs/document-validation-checks/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

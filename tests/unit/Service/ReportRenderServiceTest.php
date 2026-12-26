@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md
+ * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
@@ -139,7 +139,7 @@ class ReportRenderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-successful-render-returns-a-document-reference
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-successful-render-returns-a-document-reference
 	 */
 	public function testRenderReturnsDocumentRef(): void {
 		$this->slugResolver->expects($this->once())
@@ -217,7 +217,7 @@ class ReportRenderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-print-quality-routes-through-pdfa-3-conversion
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-print-quality-routes-through-pdfa-3-conversion
 	 */
 	public function testRenderWithPrintQualityUsesPdfa3Conversion(): void {
 		$this->slugResolver->method('resolveForRenderEndpoint')->willReturn(self::TEMPLATE);
@@ -254,7 +254,7 @@ class ReportRenderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-print-quality-routes-through-pdfa-3-conversion
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-print-quality-routes-through-pdfa-3-conversion
 	 */
 	public function testPrintConversionCarriesHtmlTitleAndPageSetup(): void {
 		$this->slugResolver->method('resolveForRenderEndpoint')
@@ -282,7 +282,7 @@ class ReportRenderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-no-storage-user-available-is-rejected
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-no-storage-user-available-is-rejected
 	 */
 	public function testRenderThrowsWhenNoStorageUserAvailable(): void {
 		$this->appConfig->method('getValueString')->willReturn('');
@@ -321,7 +321,7 @@ class ReportRenderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-unknown-slug-returns-404
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-unknown-slug-returns-404
 	 */
 	public function testRenderPropagates404FromSlugResolution(): void {
 		$this->slugResolver->method('resolveForRenderEndpoint')
@@ -339,7 +339,7 @@ class ReportRenderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-empty-items-array-is-rejected
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-empty-items-array-is-rejected
 	 */
 	public function testRenderBatchRejectsEmptyItems(): void {
 		$this->slugResolver->expects($this->never())->method('resolveForRenderEndpoint');
@@ -357,7 +357,7 @@ class ReportRenderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-batch-render-produces-one-zip
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-batch-render-produces-one-zip
 	 */
 	public function testRenderBatchAllSuccess(): void {
 		$this->slugResolver->method('resolveForRenderEndpoint')->willReturn(self::TEMPLATE);
@@ -386,7 +386,7 @@ class ReportRenderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-one-items-render-failure-does-not-abort-the-batch
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-one-items-render-failure-does-not-abort-the-batch
 	 */
 	public function testRenderBatchContinuesAfterOneItemFails(): void {
 		$this->slugResolver->method('resolveForRenderEndpoint')->willReturn(self::TEMPLATE);

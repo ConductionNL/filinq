@@ -125,7 +125,7 @@ class BatchAnonymizationControllerBasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 */
 	public function testBatchAnonymizeIgnoresStrayNonArrayBases(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -162,7 +162,7 @@ class BatchAnonymizationControllerBasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 */
 	public function testBatchAnonymizeIgnoresStrayNonStringBasesEntries(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -199,7 +199,7 @@ class BatchAnonymizationControllerBasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 */
 	public function testBatchAnonymizeSucceedsWhenBasesIsValidStringArray(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -233,7 +233,7 @@ class BatchAnonymizationControllerBasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 */
 	public function testBatchAnonymizeSucceedsWhenBasesAbsent(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -267,7 +267,7 @@ class BatchAnonymizationControllerBasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 */
 	public function testBatchAnonymizeSucceedsWhenBasesIsEmptyArray(): void {
 		$this->mockRequest->method('getParams')->willReturn(

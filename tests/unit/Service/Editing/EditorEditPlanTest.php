@@ -31,7 +31,7 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\Editing\EditorEditPlan
  *
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
  */
 class EditorEditPlanTest extends TestCase {
 
@@ -143,7 +143,7 @@ class EditorEditPlanTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
 	 */
 	public function testTheManipulationCodeNamesNoSuite(): void {
 		$root = dirname(__DIR__, 4);

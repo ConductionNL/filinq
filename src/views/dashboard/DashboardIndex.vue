@@ -267,7 +267,7 @@ export default {
 		/**
 		 * Fetch anonymiser backend state to decide whether to show the warning banner.
 		 *
-		 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-7
+		 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-7
 		 */
 		async fetchAnonymiserBackendState() {
 			try {
@@ -303,7 +303,7 @@ export default {
 		/**
 		 * Handle the anonymiser backend warning being dismissed on the dashboard.
 		 *
-		 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-8
+		 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-8
 		 */
 		onAnonymiserWarningDismissed() {
 			this.anonymiserBackend = {

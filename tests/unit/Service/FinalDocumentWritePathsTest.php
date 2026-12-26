@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -125,7 +125,7 @@ class FinalDocumentWritePathsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testTheApiRefusesARestoreOfAFinalDocument(): void {
 		$file = $this->file();
@@ -159,7 +159,7 @@ class FinalDocumentWritePathsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testBothEditorsRefuseThroughTheSharedGuard(): void {
 		$guard = new DocumentGuard(
@@ -184,7 +184,7 @@ class FinalDocumentWritePathsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testTheMergeAndTheBatchPathRefuseToStoreOverAFinalDocument(): void {
 		$target = $this->createMock(Folder::class);
@@ -215,7 +215,7 @@ class FinalDocumentWritePathsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testTheAnonymisationOutputRefusesToAppendToAFinalDocument(): void {
 		$writer = new GrondslagenPdfWriter(
@@ -235,7 +235,7 @@ class FinalDocumentWritePathsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testTheSigningPathRefusesToWriteOverAFinalDocument(): void {
 		$producer = new SignedArtifactProducer(
@@ -257,7 +257,7 @@ class FinalDocumentWritePathsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testANonFinalTargetIsStoredAsBefore(): void {
 		$stored = $this->createMock(File::class);

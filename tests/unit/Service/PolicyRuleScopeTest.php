@@ -35,7 +35,7 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Service\PolicyRuleScope
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-shared-nothing-isolation-across-all-filinq-object-families-req-ddmth-003
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-shared-nothing-isolation-across-all-filinq-object-families-req-ddmth-003
  */
 class PolicyRuleScopeTest extends TestCase {
 

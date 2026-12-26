@@ -27,7 +27,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-6
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
@@ -59,7 +59,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  *
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-6
  */
 class EntityConsolidationProhibitionTest extends TestCase {
 
@@ -185,7 +185,7 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-6
 	 */
 	public function testProhibitionMatchIsNullWhenNoRules(): void {
 		$policyMatch = $this->createMock(PolicyMatchService::class);
@@ -213,7 +213,7 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-6
 	 */
 	public function testProhibitionMatchIsPopulatedWhenRuleMatches(): void {
 		$policyMatch = $this->createMock(PolicyMatchService::class);
@@ -250,7 +250,7 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-6
 	 */
 	public function testHighConfidenceTrueAtThresholdBoundary(): void {
 		$this->appConfig = $this->createMock(IAppConfig::class);
@@ -366,7 +366,7 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-6
 	 */
 	public function testHighConfidenceFalseBelowThreshold(): void {
 		$policyMatch = $this->createMock(PolicyMatchService::class);
@@ -399,7 +399,7 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-6
 	 */
 	public function testSuggestedBasesAttachedToEachEntity(): void {
 		$policyMatch = $this->createMock(PolicyMatchService::class);
@@ -433,7 +433,7 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-6
 	 */
 	public function testPreChangeFieldsRemainIntact(): void {
 		$policyMatch = $this->createMock(PolicyMatchService::class);

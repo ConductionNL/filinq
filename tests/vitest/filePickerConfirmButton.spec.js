@@ -10,7 +10,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @vitest-environment jsdom
- * @spec openspec/changes/intake-mailbox-archive-import/tasks.md#4-1
+ * @spec openspec/changes/archive/2026-11-25-intake-mailbox-archive-import/tasks.md#4-1
  */
 
 import { join } from 'node:path'

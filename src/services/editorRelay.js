@@ -17,7 +17,7 @@
  * it is keyed by the ADAPTER the backend names, never by a suite. Nothing in
  * this file decides what changes.
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 
 import { deliverEdit, flushOpenEditor } from './editorDelivery.js'
@@ -95,7 +95,7 @@ const POSTMESSAGE_FRAME =
  * @param {string|undefined} toolId The tool id (`filinq.editDocument`, `filinq__editDocument`, ...).
  * @param {string} name The tool name.
  * @return {boolean}
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 export function isFilinqTool(toolId, name) {
 	return new RegExp(`(^|[^A-Za-z0-9])filinq[^A-Za-z0-9]+${name}$`).test(
@@ -108,7 +108,7 @@ export function isFilinqTool(toolId, name) {
  *
  * @param {object} detail The tool-result event detail.
  * @return {object|null} The delivery.
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 export function editorDeliveryOf(detail) {
 	if (
@@ -148,7 +148,7 @@ function deliveryLabels(delivery) {
  * @param {unknown} result The tool answer.
  * @param {number} [depth] Guard against a self-wrapping answer.
  * @return {object|null}
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 export function resultOf(result, depth = 0) {
 	if (depth > 4) {
@@ -210,7 +210,7 @@ function innerAnswersOf(envelope) {
  * @param {Window} root The page's window.
  * @param {number} [depth] How many frame levels to descend.
  * @return {Array<Window>}
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 export function windowsOf(root, depth = FRAME_DEPTH) {
 	const found = [root]
@@ -263,7 +263,7 @@ const connectors = new WeakMap()
  * @param {Window} win The window to look in.
  * @param {Window} root The relay's own window, where the scope is set.
  * @return {object|null}
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 function connectorIn(win, root) {
 	const instances = win?.DocsAPI?.DocEditor?.instances
@@ -283,7 +283,7 @@ function connectorIn(win, root) {
 				 * @param {function(): unknown} command The fixed command.
 				 * @param {function(unknown): void} callback Receives its result.
 				 * @return {unknown}
-				 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+				 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 				 */
 				callCommand(command, callback) {
 					win.Asc = win.Asc ?? {}
@@ -356,7 +356,7 @@ function frameAddressOf(win, frame) {
  * @param {string} adapter The adapter the backend named (`connector`, `postMessage`).
  * @param {Window} root The page's window.
  * @return {object|null}
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 export function findEditorHandle(adapter, root) {
 	for (const win of windowsOf(root)) {
@@ -379,7 +379,7 @@ export function findEditorHandle(adapter, root) {
  *
  * @param {number} fileId The file id.
  * @return {Promise<object>} The read (`blocks`, ...).
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 export async function readStoredDocument(fileId) {
 	const path =
@@ -440,7 +440,7 @@ function toast(kind, message) {
  * @param {function(): Promise<void>} [options.translations] Loads filinq's catalogue before an outcome is worded (the relay's script carries none).
  * @param {function(string, string): void} [options.notify] Tells the user: `(kind, message)`.
  * @return {EditorRelay}
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 export function createEditorRelay({
 	root,
@@ -478,7 +478,7 @@ export function createEditorRelay({
 		 *
 		 * @param {object} detail The tool-call event detail.
 		 * @return {Promise<boolean>} Whether an editor was asked to save.
-		 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+		 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 		 */
 		async onToolCall(detail) {
 			if (isFilinqTool(detail?.toolId, 'readDocument') === false) {
@@ -503,7 +503,7 @@ export function createEditorRelay({
 		 *
 		 * @param {object} detail The tool-result event detail.
 		 * @return {Promise<object|null>} The outcome, or null when the answer is not for the editor.
-		 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+		 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 		 */
 		async onToolResult(detail) {
 			const delivery = editorDeliveryOf(detail)
@@ -553,7 +553,7 @@ export function createEditorRelay({
  * @param {Window} root The page's window.
  * @param {object} [options] Seams for {@link createEditorRelay}.
  * @return {EditorRelay} The relay.
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 export function installEditorRelay(root, options = {}) {
 	if (root.__filinqEditorRelay) {
