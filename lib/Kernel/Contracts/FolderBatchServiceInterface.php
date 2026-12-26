@@ -51,7 +51,7 @@ interface FolderBatchServiceInterface {
 	 * @throws Exception If input is invalid, folder is not found, not a folder, empty, or too large
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-creation-via-multi-file-upload
-	 * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-1
 	 */
 	public function createFolderBatch(?int $folderId = null, ?string $folderPath = null): array;
 
@@ -69,7 +69,7 @@ interface FolderBatchServiceInterface {
 	 *
 	 * @throws Exception If input is invalid, folder is not found, not a folder, empty, or too large
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
 	 */
 	public function createRecursiveFolderBatch(?int $folderId = null, ?string $folderPath = null): array;
 }//end interface

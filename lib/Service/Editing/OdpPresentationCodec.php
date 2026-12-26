@@ -27,7 +27,7 @@
  *
  * @link https://filinq.app
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#2-presentation
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#2-presentation
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ class OdpPresentationCodec implements PresentationFamilyCodec {
 	 *
 	 * @return bool True for odp.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function supports(string $extension): bool {
 		return (strtolower($extension) === 'odp');
@@ -78,7 +78,7 @@ class OdpPresentationCodec implements PresentationFamilyCodec {
 	 *
 	 * @return array<int, array{slide: string, shape: string, region: string, text: string}> The shapes.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function readShapes(string $packageBytes): array {
 		$xml = $this->io->readPart(packageBytes: $packageBytes, part: self::PART);
@@ -127,7 +127,7 @@ class OdpPresentationCodec implements PresentationFamilyCodec {
 	 *
 	 * @throws RuntimeException When the frame cannot be located.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function writeShape(string $packageBytes, string $slide, string $shape, string $region, string $text): string {
 		$xml = $this->io->readPart(packageBytes: $packageBytes, part: self::PART);

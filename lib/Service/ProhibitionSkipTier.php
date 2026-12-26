@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-5
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\Filinq\Service;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-5
  */
 class ProhibitionSkipTier {
 	/**
@@ -51,7 +51,7 @@ class ProhibitionSkipTier {
 	 *
 	 * @return string One of 'block_absolute', 'block_releasable', 'allow'.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-5
 	 */
 	public function classify(float $confidence, float $threshold, bool $force): string {
 		if ($confidence >= $threshold) {

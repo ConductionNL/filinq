@@ -43,7 +43,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
  */
 class WaarmerkVerifier implements WaarmerkVerifierInterface {
 
@@ -72,7 +72,7 @@ class WaarmerkVerifier implements WaarmerkVerifierInterface {
 	 *
 	 * @return array<string, mixed> status plus the fixed set of keys.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
 	 */
 	public function verify(string $code, string $sha256): array {
 		$code = strtolower(trim($code));
@@ -111,7 +111,7 @@ class WaarmerkVerifier implements WaarmerkVerifierInterface {
 	 *
 	 * @return array<string, mixed> status active|revoked|unknown plus the fixed set of keys.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
 	 */
 	public function page(string $code): array {
 		$seal = $this->lookup(code: strtolower(trim($code)));

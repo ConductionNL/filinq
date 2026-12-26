@@ -44,7 +44,7 @@ class BatchReportAggregator {
 	 * @return array<string, mixed> files, succeeded, failed, documentsPerHour (float|null), phaseMs (extract, anonymize:
 	 *                              int|null), failures (reason => count) and qaSamples (fileId => outcome).
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
 	 */
 	public function summarise(array $batch): array {
 		$files = array_values(array_filter((array)($batch['files'] ?? []), 'is_array'));
@@ -73,7 +73,7 @@ class BatchReportAggregator {
 	 *
 	 * @return array<string, int> Failed files by reason.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
 	 */
 	private static function failuresByReason(array $files): array {
 		$failures = [];
@@ -97,7 +97,7 @@ class BatchReportAggregator {
 	 *
 	 * @return array<string, string> QA outcomes by file id.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
 	 */
 	private static function qaSamplesOf(array $files): array {
 		$qaSamples = [];
@@ -119,7 +119,7 @@ class BatchReportAggregator {
 	 *
 	 * @return string The group.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
 	 */
 	public static function reasonOf(array $file): string {
 		$category = trim((string)($file['errorCategory'] ?? ''));

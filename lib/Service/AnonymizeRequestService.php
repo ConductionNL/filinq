@@ -29,8 +29,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/anonymization/spec.md
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-11
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-11
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -180,7 +180,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 *               request: array<string, mixed>|null} The first validation failure, or the
 	 *                                                   normalised request under `request`.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	public function validateBody(array $params): array {
 		return $this->validator->validateBody(params: $params);
@@ -193,7 +193,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null The 422 payload, or null when clear.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
 	 */
 	public function checkUnredactedProhibitions(array $unredactedEntities): ?array {
 		if (empty($unredactedEntities) === true) {
@@ -234,8 +234,8 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 * @throws \OCA\Filinq\Exception\ConversionFailedException When the PDF cascade is exhausted.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-11
 	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 */
@@ -286,7 +286,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 * @throws EngineVerificationMissingException When the installed OpenRegister does not verify the copy.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 * @spec openspec/changes/archive/2026-11-21-document-sanitization/tasks.md#3-4
 	 */
@@ -323,7 +323,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The response payload.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	public function applyRelationDecision(int $relationId, array $params): array {
 		try {
@@ -382,7 +382,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The response payload.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function errorResponse(int $status, string $message): array {
 		return [

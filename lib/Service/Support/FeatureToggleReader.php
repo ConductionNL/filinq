@@ -128,7 +128,7 @@ class FeatureToggleReader {
 	 * @return array{ocr_enabled: bool, ocr_languages: string, ocr_dpi: int, ocr_on_arrival: bool, 'intake.brp_lookup_enabled': bool} The settings.
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-intake-ocr-on-arrival/tasks.md#task-1.4
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-the-brp-is-asked-only-under-a-declared-purpose-req-ibr-002
+	 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-the-brp-is-asked-only-under-a-declared-purpose-req-ibr-002
 	 */
 	private function ocrSettings(): array {
 		return [
@@ -189,7 +189,7 @@ class FeatureToggleReader {
 	 *
 	 * @return array<string, mixed> The two settings.
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
 	 */
 	public function confidentiality(): array {
 		return [
@@ -219,7 +219,7 @@ class FeatureToggleReader {
 	 *
 	 * @return array<string, int> Map of label/tag name to normalised level
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
 	 */
 	private function confidentialityVocabulary(): array {
 		$raw = $this->config->getValueString($this->appName, ConfidentialityLabelService::VOCABULARY_KEY, '');

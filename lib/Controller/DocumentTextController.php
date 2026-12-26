@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use RuntimeException;
 /**
  * Serves `GET api/documents/{fileId}/text`.
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 class DocumentTextController extends Controller {
 
@@ -73,7 +73,7 @@ class DocumentTextController extends Controller {
 	 *
 	 * @return JSONResponse The read (`name`, `version`, `blocks`, ...), or 404.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	#[NoAdminRequired]
 	public function read(int $fileId): JSONResponse {
@@ -100,7 +100,7 @@ class DocumentTextController extends Controller {
 	 *
 	 * @return bool True when the caller may read the file.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	private function mayAccessFile(int $fileId): bool {
 		return $this->files->node(fileId: $fileId) !== null;
@@ -112,7 +112,7 @@ class DocumentTextController extends Controller {
 	 *
 	 * @return JSONResponse 404.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	private function notFound(): JSONResponse {
 		return new JSONResponse(data: ['error' => 'Document not found'], statusCode: Http::STATUS_NOT_FOUND);

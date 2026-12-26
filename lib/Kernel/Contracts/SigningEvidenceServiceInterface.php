@@ -47,7 +47,7 @@ interface SigningEvidenceServiceInterface {
 	 *
 	 * @throws WaarmerkRefusedException 404 unknown or not the caller's, 409 still open.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
 	 */
 	public function download(string $requestId, string $callerScope, string $userId): array;
 
@@ -62,7 +62,7 @@ interface SigningEvidenceServiceInterface {
 	 *
 	 * @throws WaarmerkRefusedException 404 unknown or the document is not readable, 409 still open.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
 	 */
 	public function copyToDossier(string $requestId, string $callerScope, string $userId): array;
 }

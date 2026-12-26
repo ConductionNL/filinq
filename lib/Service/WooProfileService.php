@@ -74,7 +74,7 @@ class WooProfileService implements AnonymizationProfileServiceInterface {
 	 * @return array{anonymize: array<string>, keep: array<string>} Active profile (configured or default).
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-woo-entity-category-profiles
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-3.1
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function getProfile(): array {

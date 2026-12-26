@@ -23,10 +23,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) WMC 50 at threshold 50 on
  * 2026-10-30. The fail-open and fail-closed paths of each backend are one
@@ -146,10 +146,10 @@ class ProhibitionGateService {
 	 *
 	 * @throws ProhibitionGateException When the gate blocks the call.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
 	 */
 	public function run(int $fileId, array $requestEntities, array $overrides, string $userId): void {
 		$matches = $this->matchesFor(fileId: $fileId);
@@ -245,7 +245,7 @@ class ProhibitionGateService {
 	 *
 	 * @return array<string, array<mixed>> The same shape, with unauthorised releases rejected.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function withoutUnauthorisedReleases(array $split, string $userId): array {
 		if ($split['released'] === [] || $this->authority->mayOverride(userId: $userId) === true) {
@@ -273,7 +273,7 @@ class ProhibitionGateService {
 	 *
 	 * @return float Threshold value (inclusive boundary).
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-7
 	 */
 	public function getHighConfidenceThreshold(): float {
 		return $this->appConfig->getValueFloat(
@@ -293,7 +293,7 @@ class ProhibitionGateService {
 	 *
 	 * @return bool True when a backend outage must reject the call.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
 	 */
 	public function isFailClosed(): bool {
 		return $this->appConfig->getValueBool(
@@ -319,7 +319,7 @@ class ProhibitionGateService {
 	 *
 	 * @throws ProhibitionGateException When the gate is fail-closed and the service is absent.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
 	 */
 	private function resolvePolicyService(int $fileId): mixed {
 		try {
@@ -357,7 +357,7 @@ class ProhibitionGateService {
 	 *
 	 * @throws ProhibitionGateException When the gate is fail-closed and the lookup fails.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
 	 */
 	private function loadFileEntities(int $fileId): ?array {
 		try {
@@ -402,7 +402,7 @@ class ProhibitionGateService {
 	 *
 	 * @throws ProhibitionGateException When fail-closed and a per-entity match throws.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
 	 */
 	private function buildProhibitionMatches(array $rawEntities, mixed $policyService): array {
 		$run = new ProhibitionMatchRun();
@@ -515,7 +515,7 @@ class ProhibitionGateService {
 	 *
 	 * @throws ProhibitionGateException When fail-closed and the match throws.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
 	 */
 	private function matchOrEscalate(
 		mixed $policyService,
@@ -543,7 +543,7 @@ class ProhibitionGateService {
 	 *
 	 * @throws ProhibitionGateException When fail-closed.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
 	 */
 	private function skipFailedMatch(Throwable $e, array $entity): null {
 		if ($entity['failClosed'] === true) {
@@ -593,7 +593,7 @@ class ProhibitionGateService {
 	 *               rejected: array<int, array<string, mixed>>} Released overrides keyed by
 	 *                                                           'ruleId|entityId', plus the rejections.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function splitOverrides(array $matches, array $overrides): array {
 		$threshold = $this->getHighConfidenceThreshold();
@@ -636,7 +636,7 @@ class ProhibitionGateService {
 	 *
 	 * @return array<string, mixed>|null The match, or null when the pair does not occur.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function findMatch(array $matches, string $ruleId, int $entityId): ?array {
 		foreach ($matches as $match) {
@@ -659,7 +659,7 @@ class ProhibitionGateService {
 	 *
 	 * @return array<int, array<string, mixed>> Missing entries for the 422 body.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
 	 */
 	private function collectMissingMatches(array $matches, array $request): array {
 		$threshold = $this->getHighConfidenceThreshold();
@@ -741,7 +741,7 @@ class ProhibitionGateService {
 	 *
 	 * @return string Canonical name, or empty string on failure.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
 	 */
 	private function tryGetEntityCanonicalName(int $entityId): string {
 		if ($entityId <= 0) {

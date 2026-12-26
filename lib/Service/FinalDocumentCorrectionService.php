@@ -16,7 +16,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceInterface {
 
@@ -79,7 +79,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 	 *
 	 * @throws RuntimeException When the document is not final, or the copy cannot be written.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function correct(int $fileId, string $reason): array {
 		$superseded = $this->finalRecord(fileId: $fileId);
@@ -121,7 +121,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 	 *
 	 * @throws RuntimeException When the document has no record or is not final.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function finalRecord(int $fileId): array {
 		$record = $this->repository->findCurrent(fileId: $fileId);
@@ -144,7 +144,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 	 *
 	 * @return array<string, mixed> The correction's version record.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function recordCorrection(array $issued, array $superseded): array {
 		$correction = $this->repository->save(
@@ -172,7 +172,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 	 *
 	 * @return array<string, mixed> `{version, supersedes, supersededBy}`, each null when absent.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function chainFor(int $fileId): array {
 		$record = $this->repository->findCurrent(fileId: $fileId);
@@ -197,7 +197,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 	 *
 	 * @throws RuntimeException When the copy cannot be written.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function copyBeside(File $file): File {
 		try {
@@ -248,7 +248,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 	 *
 	 * @throws RuntimeException When the back reference cannot be written.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function linkBack(array $superseded, string $correctionUuid): void {
 		$uuid = (string)($superseded['uuid'] ?? '');

@@ -144,7 +144,7 @@ final class AnonymizeRefusals {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null The refusal, or null when nothing is violated.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
 	 */
 	public function absoluteProhibition(array $violations): ?array {
 		if (empty($violations) === true) {
@@ -183,7 +183,7 @@ final class AnonymizeRefusals {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The response payload.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-11
 	 */
 	public function prohibitionGate(ProhibitionGateException $gateError, int $fileId): array {
 		$backendReason = $gateError->getBackendUnavailable();
@@ -213,7 +213,7 @@ final class AnonymizeRefusals {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The response payload.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-11
 	 */
 	private function gateUnavailable(string $backendReason): array {
 		return [

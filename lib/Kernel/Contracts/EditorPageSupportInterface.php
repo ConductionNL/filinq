@@ -40,7 +40,7 @@ interface EditorPageSupportInterface {
 	 *
 	 * @return list<string> The lock owners of the declared editors, lowercase.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	public function hostApps(): array;
 
@@ -53,7 +53,7 @@ interface EditorPageSupportInterface {
 	 *
 	 * @throws \RuntimeException When the file cannot be read or is not an editable format.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	public function readDocument(int $fileId): array;
 }

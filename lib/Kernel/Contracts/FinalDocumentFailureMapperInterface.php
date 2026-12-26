@@ -49,7 +49,7 @@ interface FinalDocumentFailureMapperInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The status code and the body.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function shape(Throwable $exception, string $fallback): array;
 }//end interface

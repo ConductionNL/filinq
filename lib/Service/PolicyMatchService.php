@@ -36,7 +36,7 @@
  * @link https://www.filinq.app
  *
  * @spec openspec/specs/entity-publication-policies/spec.md
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use Psr\Log\LoggerInterface;
  * checks of one review (findings, decisions and the checked gate).
  *
  * @spec openspec/specs/entity-publication-policies/spec.md
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-1
  */
 class PolicyMatchService {
 
@@ -633,7 +633,7 @@ class PolicyMatchService {
 	 *
 	 * @return array<string, array<string, string>>
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
 	 */
 	private static function organisationFilter(?string $organisation): array {
 		if ($organisation === null) {
@@ -656,7 +656,7 @@ class PolicyMatchService {
 	 * @return array<string, mixed>|null `{ruleId, ruleName}` when a prohibition
 	 *                                   rule matches, null otherwise.
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-1
 	 */
 	public function matchProhibitionHint(string $entityType, string $entityValue): ?array {
 		$result = $this->match(entityText: $entityValue, entityType: $entityType);

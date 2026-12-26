@@ -19,7 +19,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+ * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+ * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
  */
 class DocumentSigningRequestedListener implements IEventListener {
 	/**
@@ -76,7 +76,7 @@ class DocumentSigningRequestedListener implements IEventListener {
 	 *
 	 * @param Event $event The dispatched event
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 *
 	 * @return void
 	 */
@@ -178,7 +178,7 @@ class DocumentSigningRequestedListener implements IEventListener {
 	 *
 	 * @param DocumentSigningRequestedEvent $event The request event
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 *
 	 * @return array<string, mixed>
 	 */

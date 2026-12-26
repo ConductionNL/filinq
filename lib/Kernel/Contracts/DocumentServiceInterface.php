@@ -69,7 +69,7 @@ interface DocumentServiceInterface {
 	 *
 	 * @spec openspec/changes/document-creatie-sjablonen/tasks.md#task-1
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
 	public function generateDocument(string $templateId, array $dataRefs, array $options = [], array $recordFields = []): array;
@@ -97,7 +97,7 @@ interface DocumentServiceInterface {
 	 *
 	 * @throws Exception If generation fails
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) The plain-language rendition
 	 * step pushed this past the threshold. It belongs in the same method because
@@ -214,7 +214,7 @@ interface DocumentServiceInterface {
 	 *                   request options.output.mode 'files'
 	 *
 	 * @spec openspec/changes/document-creatie-sjablonen/tasks.md#task-1
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-005
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-005
 	 */
 	public function generateBulk(string $templateId, array $objectIds, array $options = []): array;
 
@@ -256,7 +256,7 @@ interface DocumentServiceInterface {
 	 *
 	 * @return string The effective target path (no trailing slash)
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-002
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-002
 	 */
 	public function buildOutputTargetPath(string $templateId, ?string $explicitTargetPath, ?array $template = null): string;
 }//end interface

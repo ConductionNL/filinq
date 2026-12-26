@@ -38,7 +38,7 @@ use Exception;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/financial-document-field-extraction/tasks.md#2-3
+ * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/tasks.md#2-3
  */
 class DateExtractor {
 

@@ -109,7 +109,7 @@ interface BatchStateServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Batches in `extracting`, `anonymizing` or `cancelling`.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
 	 */
 	public function listActiveBackground(): array;
 }//end interface

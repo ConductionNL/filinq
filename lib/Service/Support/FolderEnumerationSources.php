@@ -52,7 +52,7 @@ final class FolderEnumerationSources {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md
 	 */
 	public function __construct(
 		public readonly OutputLayoutResolver $layout,

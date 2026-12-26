@@ -52,7 +52,7 @@ interface CorrespondenceServiceInterface {
 	 * @throws Exception If generation fails
 	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md#requirement-correspondence-generation-api
-	 * @spec openspec/changes/filinq-mcp-adoption/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-10-07-filinq-mcp-adoption/tasks.md#task-2-1
 	 * @spec openspec/specs/template-charts/spec.md#REQ-DDTCH-007
 	 */
 	public function generate(string $templateId, array $dataRefs, array $options = []): array;

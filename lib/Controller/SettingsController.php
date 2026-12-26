@@ -47,7 +47,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-3
  */
 class SettingsController extends Controller {
 	use AnswersNotAuthenticated;

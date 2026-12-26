@@ -16,7 +16,7 @@
  *
  * @spec openspec/specs/financial-document-field-extraction/spec.md
  * @spec openspec/specs/ai-gl-account-suggestion/spec.md
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -107,7 +107,7 @@ final class LocalTextAi {
 	 *
 	 * @return string Raw model output.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function run(array $manager, AiPrompt $prompt): string {
 		if ($manager['type'] === 'task') {
@@ -138,7 +138,7 @@ final class LocalTextAi {
 	 *
 	 * @return string|null The provider name, or null when no provider serves `TextToText`.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function textProviderName(): ?string {
 		$manager = $this->available(type: 'task', interface: 'OCP\\TaskProcessing\\IManager');

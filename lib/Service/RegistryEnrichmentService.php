@@ -21,7 +21,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -52,7 +52,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The complexity is the sum of the KvK and BRP
  * lookups' guard clauses, each answering early.
  *
- * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md
  */
 class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 
@@ -168,8 +168,8 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 	 *
 	 * @return array{registrySuggestion: list<array<string, mixed>>, registryLookupNote: string} What to set on it.
 	 *
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-kvk-number-on-an-arrival-becomes-a-registry-suggestion-req-ibr-001
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-lookup-that-cannot-run-says-why-req-ibr-003
+	 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-kvk-number-on-an-arrival-becomes-a-registry-suggestion-req-ibr-001
+	 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-lookup-that-cannot-run-says-why-req-ibr-003
 	 */
 	public function enrich(array $document): array {
 		$identifiers = $this->identifiersOf(fileId: (int)($document['file'] ?? 0));
@@ -208,7 +208,7 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 	 * @SuppressWarnings(PHPMD.NPathComplexity) The method is a sequence of guard clauses, each
 	 * refusing or answering early.
 	 *
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-kvk-number-on-an-arrival-becomes-a-registry-suggestion-req-ibr-001
+	 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-kvk-number-on-an-arrival-becomes-a-registry-suggestion-req-ibr-001
 	 */
 	public function identifiersOf(int $fileId): array {
 		$found = ['kvk' => [], 'bsn' => []];
@@ -282,7 +282,7 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 	 *
 	 * @return bool True when on.
 	 *
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-the-brp-is-asked-only-under-a-declared-purpose-req-ibr-002
+	 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-the-brp-is-asked-only-under-a-declared-purpose-req-ibr-002
 	 */
 	public function brpLookupEnabled(): bool {
 		return $this->config->getValueString('filinq', self::BRP_SETTING, '0') === '1';
@@ -296,7 +296,7 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 	 *
 	 * @return string The masked form, such as `******782`.
 	 *
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-the-brp-is-asked-only-under-a-declared-purpose-req-ibr-002
+	 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-the-brp-is-asked-only-under-a-declared-purpose-req-ibr-002
 	 */
 	public static function maskBsn(string $bsn): string {
 		return str_repeat('*', max(0, (strlen($bsn) - 3))) . substr($bsn, -3);

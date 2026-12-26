@@ -56,7 +56,7 @@ interface PublicationListComposerInterface {
 	 *
 	 * @return array<string, mixed> The composed list, or a refusal carrying `refused`.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function compose(string $view, string $title = ''): array;
 }//end interface

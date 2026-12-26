@@ -43,7 +43,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
  */
 class WaarmerkStore {
 	use ReadsStoredObjectRows;
@@ -83,7 +83,7 @@ class WaarmerkStore {
 	 *
 	 * @throws WaarmerkRefusedException When the row names an existing seal or the register fails.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	public function create(array $row): array {
 		if (isset($row['uuid']) === true || isset($row['id']) === true || isset($row['@self']) === true) {
@@ -104,7 +104,7 @@ class WaarmerkStore {
 	 *
 	 * @throws WaarmerkRefusedException When other fields are given or the seal is already revoked.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-can-be-revoked-and-revocation-dominates-verification-req-ddwmk-005
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-can-be-revoked-and-revocation-dominates-verification-req-ddwmk-005
 	 */
 	public function revoke(array $seal, array $revocation): array {
 		if (array_diff(array_keys($revocation), self::REVOCATION_FIELDS) !== []) {
@@ -129,7 +129,7 @@ class WaarmerkStore {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	public function find(string $uuid): ?array {
 		if ($uuid === '') {
@@ -147,7 +147,7 @@ class WaarmerkStore {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
 	 */
 	public function findByCode(string $code): ?array {
 		if ($code === '') {
@@ -177,7 +177,7 @@ class WaarmerkStore {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
 	 */
 	private function acrossOrganisations(callable $search): array {
 		if ($this->seam === null) {
@@ -206,7 +206,7 @@ class WaarmerkStore {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
 	 */
 	private static function firstWith(array $rows, array $match): ?array {
 		foreach ($rows as $row) {
@@ -232,7 +232,7 @@ class WaarmerkStore {
 	 *
 	 * @throws WaarmerkRefusedException 503 when the register cannot be read.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	public function search(array $filters): array {
 		return $this->searchWith(search: $this->objectResolver->slugSearch(_rbac: false), filters: $filters);
@@ -249,7 +249,7 @@ class WaarmerkStore {
 	 *
 	 * @throws WaarmerkRefusedException 503 when the register cannot be read.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/tasks.md
 	 */
 	private function searchWith(SlugSearch $search, array $filters): array {
 		try {

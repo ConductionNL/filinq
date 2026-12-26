@@ -50,7 +50,7 @@ interface DocumentFinalityRuleServiceInterface {
 	 *
 	 * @throws RuntimeException When the declaration is incomplete or cannot be stored.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function declareRule(
 		string $declaringApp,
@@ -70,7 +70,7 @@ interface DocumentFinalityRuleServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The declaration, or null when there is none.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function find(string $declaringApp, string $typeReference, string $documentRole = ''): ?array;
 
@@ -90,7 +90,7 @@ interface DocumentFinalityRuleServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The versions this call made final, empty when none.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function applyStateChange(
 		string $declaringApp,

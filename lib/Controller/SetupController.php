@@ -113,7 +113,7 @@ class SetupController extends Controller {
 	 *
 	 * @return JSONResponse The status document.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-wizard-dataset-card-load/specs/first-time-setup/spec.md
 	 */
 	#[AuthorizedAdminSetting(FilinqAdmin::class)]
 	public function status(): JSONResponse {
@@ -220,7 +220,7 @@ class SetupController extends Controller {
 	 *
 	 * @return JSONResponse `{ success, config }`.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-wizard-dataset-card-load/specs/first-time-setup/spec.md
 	 */
 	#[AuthorizedAdminSetting(FilinqAdmin::class)]
 	public function saveConfig(): JSONResponse {
@@ -302,7 +302,7 @@ class SetupController extends Controller {
 	 *
 	 * @return JSONResponse `{ success, message }`.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-wizard-dataset-card-load/specs/first-time-setup/spec.md
 	 */
 	private function loadDataset(string $actionId): JSONResponse {
 		$picked = $this->pickedDataset(actionId: $actionId);
@@ -325,7 +325,7 @@ class SetupController extends Controller {
 	 *
 	 * @return string|JSONResponse The dataset id, or a 400 refusal.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-wizard-dataset-card-load/specs/first-time-setup/spec.md
 	 */
 	private function pickedDataset(string $actionId): string|JSONResponse {
 		$picked = $this->appConfig->getValueString(AppIdentity::APP_ID, self::DATASET_KEY, '');
@@ -368,7 +368,7 @@ class SetupController extends Controller {
 	 *
 	 * @return JSONResponse `{ success, message }`.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-wizard-dataset-card-load/specs/first-time-setup/spec.md
 	 */
 	private function declineDataset(): JSONResponse {
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DATASET_KEY, DemoDataServiceInterface::NONE_DATASET);
@@ -384,7 +384,7 @@ class SetupController extends Controller {
 	 *
 	 * @return JSONResponse `{ success, message }`.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-wizard-dataset-card-load/specs/first-time-setup/spec.md
 	 */
 	private function importDataset(string $dataset): JSONResponse {
 		try {
@@ -424,7 +424,7 @@ class SetupController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the dataset is known.
 	 *
-	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-wizard-dataset-card-load/specs/first-time-setup/spec.md
 	 */
 	private function refuseDataset(mixed $value): ?JSONResponse {
 		if (is_scalar($value) === false) {

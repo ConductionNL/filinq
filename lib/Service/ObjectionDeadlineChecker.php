@@ -95,7 +95,7 @@ class ObjectionDeadlineChecker {
 	 * @return int Number of days for the objection period
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-3.1
 	 */
 	public function getObjectionPeriodDays(): int {
 		// The active organisation's own period first (REQ-DDMTH-008).

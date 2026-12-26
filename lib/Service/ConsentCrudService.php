@@ -147,7 +147,7 @@ class ConsentCrudService implements ConsentCrudServiceInterface {
 	 * @throws Exception If retrieval fails
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md
 	 */
 	public function getConsent(string $consentId, string $register, string $schema): ?array {
 		// Do NOT pass `_rbac: false` / `_multitenancy: false` here — bypassing
@@ -371,8 +371,8 @@ class ConsentCrudService implements ConsentCrudServiceInterface {
 	 * @throws Exception If update fails
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
-	 * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-7
-	 * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-8
 	 */
 	public function updateConsentStatus(
 		string $consentId,
