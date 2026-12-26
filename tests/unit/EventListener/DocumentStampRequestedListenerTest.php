@@ -98,6 +98,9 @@ class DocumentStampRequestedListenerTest extends TestCase {
 		return $mpdf->Output('', 'S');
 	}//end paper()
 
+	/**
+	 * @spec openspec/specs/pdf-page-stamping/spec.md#REQ-PST-002
+	 */
 	public function testTheStampedPdfLandsInTheResultSlot(): void {
 		$event = new DocumentStampRequestedEvent(
 			sourceApp: 'decidiq',
@@ -118,6 +121,9 @@ class DocumentStampRequestedListenerTest extends TestCase {
 		$this->assertSame(['decidiq', 'footer', 'paper-7'], [$event->getSourceApp(), $event->getPlacement(), $event->getCorrelationId()]);
 	}//end testTheStampedPdfLandsInTheResultSlot()
 
+	/**
+	 * @spec openspec/specs/pdf-page-stamping/spec.md#REQ-PST-002
+	 */
 	public function testARefusalLandsAsItsCodeAndTheEventStaysUnhandled(): void {
 		$event = new DocumentStampRequestedEvent(sourceApp: 'decidiq', pdfContent: 'not a pdf', text: 'x');
 
@@ -130,6 +136,9 @@ class DocumentStampRequestedListenerTest extends TestCase {
 		$this->assertSame('both', $event->getPlacement());
 	}//end testARefusalLandsAsItsCodeAndTheEventStaysUnhandled()
 
+	/**
+	 * @spec openspec/specs/pdf-page-stamping/spec.md#REQ-PST-002
+	 */
 	public function testAnUnexpectedFailureIsFailedAndNeverThrown(): void {
 		$event = new DocumentStampRequestedEvent(sourceApp: 'decidiq', pdfContent: self::paper(), text: 'x');
 

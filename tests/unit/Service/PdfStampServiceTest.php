@@ -138,6 +138,9 @@ class PdfStampServiceTest extends TestCase {
 		return preg_match_all('/ cm\nq [^\n]*\(' . preg_quote($text, '/') . '\) Tj/', $pdf);
 	}//end acrossPage()
 
+	/**
+	 * @spec openspec/specs/pdf-page-stamping/spec.md#REQ-PST-001
+	 */
 	public function testEveryPageIsStampedAndKeepsItsSizeAndOrientation(): void {
 		$source = self::fixture();
 
@@ -189,6 +192,8 @@ class PdfStampServiceTest extends TestCase {
 
 	/**
 	 * @dataProvider refusals
+	 *
+	 * @spec openspec/specs/pdf-page-stamping/spec.md#REQ-PST-001
 	 */
 	public function testRefusals(string $pdf, string $text, string $code, int $limit): void {
 		try {
@@ -200,6 +205,9 @@ class PdfStampServiceTest extends TestCase {
 		}
 	}//end testRefusals()
 
+	/**
+	 * @spec openspec/specs/pdf-page-stamping/spec.md#REQ-PST-001
+	 */
 	public function testAnEncryptedPdfIsRefused(): void {
 		$mpdf = new Mpdf(['tempDir' => sys_get_temp_dir() . '/mpdf-stamp-test', 'mode' => 'c']);
 		$mpdf->SetProtection(['print'], 'user', 'owner');
