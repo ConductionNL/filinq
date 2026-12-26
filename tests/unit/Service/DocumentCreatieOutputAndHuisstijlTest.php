@@ -77,6 +77,8 @@ class DocumentCreatieOutputAndHuisstijlTest extends TestCase {
 	 * come back are a PDF, and no office conversion runs.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-pdf-output-default
 	 */
 	public function testThePdfFormatIsRenderedByMpdfAndReturnedAsAPdfBinary(): void {
 		$pipeline = $this->pipeline();
@@ -95,6 +97,8 @@ class DocumentCreatieOutputAndHuisstijlTest extends TestCase {
 	 * into the document while the template body names none of them.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-automatic-huisstijl-application
 	 */
 	public function testAHuisstijlAppliesLogoColoursFontsHeaderAndFooterWithoutTheTemplateNamingThem(): void {
 		$pipeline = $this->pipeline();
@@ -128,6 +132,8 @@ class DocumentCreatieOutputAndHuisstijlTest extends TestCase {
 	 * settings, and the result is still a readable one-page PDF.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-no-huisstijl-configured
 	 */
 	public function testWithoutAHuisstijlDefaultStylingStillGivesAValidReadablePdf(): void {
 		$pipeline = $this->pipeline();

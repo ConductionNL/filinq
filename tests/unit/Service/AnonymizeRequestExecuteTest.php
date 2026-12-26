@@ -195,6 +195,8 @@ class AnonymizeRequestExecuteTest extends TestCase {
 	 * An absolute prohibition left un-redacted refuses the run before it starts.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-direct-or-bypass-is-caught-at-anonymise
 	 */
 	public function testAnAbsoluteProhibitionRefusesBeforeTheRun(): void {
 		$response = $this->service(violations: [['entity' => 'Jan']])->executeAnonymize(call: new AnonymizeCall(fileId: 42, params: [], request: self::REQUEST, outputFormat: 'preserve'), userId: 'noor');

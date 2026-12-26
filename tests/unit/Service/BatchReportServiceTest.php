@@ -82,6 +82,8 @@ class BatchReportServiceTest extends TestCase {
 	 * Test generateReport throws when batch is not completed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-report-for-incomplete-batch
 	 */
 	public function testGenerateReportThrowsForIncompleteBatch(): void {
 		$this->mockStateService->method('getBatch')->willReturn(
@@ -99,6 +101,8 @@ class BatchReportServiceTest extends TestCase {
 	 * Test generateReport returns CSV string for completed batch.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-download-batch-report
 	 */
 	public function testGenerateReportReturnsCsvForCompletedBatch(): void {
 		$batch = [
@@ -130,6 +134,8 @@ class BatchReportServiceTest extends TestCase {
 	 * Test generateReport CSV has correct header columns.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-download-batch-report
 	 */
 	public function testGenerateReportCsvHasHeaders(): void {
 		$batch = [

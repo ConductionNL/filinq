@@ -66,6 +66,12 @@ class TemplateRequestHandlerTest extends TestCase {
 	 * Test parseListParams with namespace and search
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-paginated-listing
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-search-by-text
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-combined-filter-and-search
 	 */
 	public function testParseListParamsWithNamespaceAndSearch(): void {
 		$mockRequest = $this->createMock(IRequest::class);

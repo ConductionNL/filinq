@@ -119,6 +119,8 @@ class TemplateRendererTest extends TestCase {
 	 * Test conditional section renders correctly with matching data.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-conditional-sections-in-template
 	 */
 	public function testConditionalSectionRendersWithData(): void {
 		$html = '<div data-condition-field="zaaktype" '
@@ -139,6 +141,8 @@ class TemplateRendererTest extends TestCase {
 	 * A for-loop over a collection renders once per item, with each item's own data.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-iteration-over-collections
 	 */
 	public function testALoopRendersOncePerItemWithEachItemsData(): void {
 		$result = $this->renderer->renderTemplate(
@@ -161,6 +165,8 @@ class TemplateRendererTest extends TestCase {
 	 * Test conditional section is hidden when condition is not met.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-conditional-sections-in-template
 	 */
 	public function testConditionalSectionHiddenWhenNotMet(): void {
 		$html = '<div data-condition-field="zaaktype" '
