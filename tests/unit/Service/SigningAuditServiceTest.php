@@ -173,6 +173,8 @@ class SigningAuditServiceTest extends TestCase {
 	 * logEvent() calls recordObjectEvent() exactly once per call with the
 	 * namespaced action type docudesk.signing.{ACTION}.
 	 *
+	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-signed-action-creates-or-audit-entry
+	 *
 	 * @return void
 	 */
 	public function testLogEventCallsRecordObjectEventOnce(): void {
@@ -249,7 +251,10 @@ class SigningAuditServiceTest extends TestCase {
 
 	/**
 	 * All seven VALID_ACTIONS produce the correct namespaced action type when
-	 * passed to logEvent().
+	 * passed to logEvent(), DECLINED among them.
+	 *
+	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-declined-action-creates-or-audit-entry
+	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-all-valid-actions-produce-or-audit-entries
 	 *
 	 * @return void
 	 */
