@@ -182,21 +182,7 @@ class TemplateRenderer {
 	public function renderTemplate(string $templateContent, array $data, ?array $huisstijl = null): string {
 		$this->lastRenderWarnings = [];
 
-		$loader = new ArrayLoader(templates: ['document' => $templateContent]);
-		$twig = new Environment(loader: $loader, options: ['strict_variables' => false]);
-
-		$policy = new SecurityPolicy(
-			allowedTags: self::ALLOWED_TAGS,
-			allowedFilters: self::ALLOWED_FILTERS,
-			allowedMethods: [],
-			allowedProperties: [],
-			allowedFunctions: self::ALLOWED_FUNCTIONS
-		);
-		$sandbox = new SandboxExtension(policy: $policy, sandboxed: true);
-		$twig->addExtension(extension: $sandbox);
-		$twig->addFunction(function: $this->buildChartFunction(huisstijl: $huisstijl));
-		$twig->addFunction(function: $this->buildDataTableFunction());
-		$twig->addFunction(function: $this->buildImageFunction());
+		$twig = $this->sandboxedTwig(templateContent: $templateContent, huisstijl: $huisstijl);
 
 		try {
 			return $twig->render(name: 'document', context: $data);
@@ -213,6 +199,45 @@ class TemplateRenderer {
 		}
 
 	}//end renderTemplate()
+
+	/**
+	 * A Twig environment for one template, sandboxed to the allowed tags, filters and functions.
+	 *
+	 * @param string     $templateContent The template source.
+	 * @param array|null $huisstijl       The house style the chart function reads, null for none.
+	 *
+	 * @return Environment The sandboxed environment.
+	 */
+	private function sandboxedTwig(string $templateContent, ?array $huisstijl): Environment {
+		$loader = new ArrayLoader(templates: ['document' => $templateContent]);
+		$twig = new Environment(loader: $loader, options: ['strict_variables' => false]);
+
+		$twig->addExtension(extension: self::sandbox());
+		$twig->addFunction(function: $this->buildChartFunction(huisstijl: $huisstijl));
+		$twig->addFunction(function: $this->buildDataTableFunction());
+		$twig->addFunction(function: $this->buildImageFunction());
+
+		return $twig;
+
+	}//end sandboxedTwig()
+
+	/**
+	 * The sandbox every template renders in: only the allowed tags, filters and functions, no methods or properties.
+	 *
+	 * @return SandboxExtension The sandbox, on for every template.
+	 */
+	private static function sandbox(): SandboxExtension {
+		$policy = new SecurityPolicy(
+			allowedTags: self::ALLOWED_TAGS,
+			allowedFilters: self::ALLOWED_FILTERS,
+			allowedMethods: [],
+			allowedProperties: [],
+			allowedFunctions: self::ALLOWED_FUNCTIONS
+		);
+
+		return new SandboxExtension(policy: $policy, sandboxed: true);
+
+	}//end sandbox()
 
 	/**
 	 * Generation warnings recorded by `chart()`/`data_table()` during the
@@ -487,18 +512,7 @@ class TemplateRenderer {
 		$value = $matches[7] ?? '';
 		$content = $matches[9];
 
-		// Build remaining attributes (strip data-condition-* attributes).
-		$allAttrs = $matches[2] . $matches[4] . $matches[6] . $matches[8];
-		$cleanAttrs = preg_replace(
-			'/\s*data-condition-(field|op|value)="[^"]*"/',
-			'',
-			$allAttrs
-		);
-		$cleanAttrs = trim($cleanAttrs);
-		$attrStr = '';
-		if (empty($cleanAttrs) === false) {
-			$attrStr = ' ' . $cleanAttrs;
-		}
+		$attrStr = $this->remainingAttributes(matches: $matches);
 
 		$twigCondition = $this->buildTwigCondition(
 			field: $field,
@@ -514,6 +528,29 @@ class TemplateRenderer {
 
 		return $output;
 	}//end replaceConditionalSection()
+
+	/**
+	 * The attributes left on a conditional section once its data-condition-* attributes are stripped.
+	 *
+	 * @param array $matches The regex match groups of the section.
+	 *
+	 * @return string The attributes with a leading space, empty when none are left.
+	 */
+	private function remainingAttributes(array $matches): string {
+		$allAttrs = $matches[2] . $matches[4] . $matches[6] . $matches[8];
+		$cleanAttrs = preg_replace(
+			'/\s*data-condition-(field|op|value)="[^"]*"/',
+			'',
+			$allAttrs
+		);
+		$cleanAttrs = trim($cleanAttrs);
+		if (empty($cleanAttrs) === false) {
+			return ' ' . $cleanAttrs;
+		}
+
+		return '';
+
+	}//end remainingAttributes()
 
 	/**
 	 * Build a Twig condition expression from field, operator, and value

@@ -166,7 +166,7 @@ class GuardedWriter {
 
 			$written = $this->write(uid: $uid, target: $this->targetFor(file: $file, mode: $mode), bytes: $edited['bytes'], lock: $lock);
 
-			return $this->outcome(written: $written, edited: $edited, mode: $mode, warnings: $this->lockWarnings(held: $held));
+			return $this->outcome(done: compact('written', 'edited'), session: ['mode' => $mode, 'warnings' => $this->lockWarnings(held: $held)]);
 		} finally {
 			if ($held === true) {
 				$this->release(lock: $lock);
@@ -196,24 +196,25 @@ class GuardedWriter {
 	/**
 	 * The outcome handed back to the caller.
 	 *
-	 * @param array<string, mixed> $written  What write() returned.
-	 * @param array<string, mixed> $edited   What the transform returned.
-	 * @param string               $mode     The resolved output mode.
-	 * @param array<int, string>   $warnings The session warnings.
+	 * @param array{written: array<string, mixed>, edited: array<string, mixed>} $done    What write() and the transform returned.
+	 * @param array{mode: string, warnings: array<int, string>}                   $session The resolved output mode and the session warnings.
 	 *
 	 * @return array<string, mixed> The outcome.
 	 */
-	private function outcome(array $written, array $edited, string $mode, array $warnings): array {
+	private function outcome(array $done, array $session): array {
+		$written = $done['written'];
+		$edited  = $done['edited'];
+
 		return [
 			'fileId' => $written['fileId'],
 			'name' => $written['name'],
 			'path' => $written['path'],
-			'outputMode' => $mode,
+			'outputMode' => $session['mode'],
 			'appliedAnchors' => ($edited['applied'] ?? []),
 			'metadataWritten' => ($edited['written'] ?? []),
 			'version' => $written['version'],
 			'agentAuthoredTag' => AgentArtefactMarker::TAG_NAME,
-			'warnings' => $warnings,
+			'warnings' => $session['warnings'],
 		];
 	}//end outcome()
 
@@ -254,7 +255,7 @@ class GuardedWriter {
 	 * @throws RuntimeException When marking or writing fails.
 	 */
 	private function write(string $uid, File $target, string $bytes, LockContext $lock): array {
-		$this->putMarked(target: $target, bytes: $bytes, lock: $lock);
+		$this->putMarked(target: $target, put: ['bytes' => $bytes, 'lock' => $lock]);
 
 		return [
 			'fileId' => $target->getId(),
@@ -273,19 +274,19 @@ class GuardedWriter {
 	/**
 	 * Mark the target, then put the bytes under the held lock; roll the mark back when that fails.
 	 *
-	 * @param File        $target The file to write.
-	 * @param string      $bytes  The edited package bytes.
-	 * @param LockContext $lock   The held lock, so our own write is not refused by it.
+	 * @param File                                 $target The file to write.
+	 * @param array{bytes: string, lock: LockContext} $put    The edited package bytes and the held lock, so our own write is not refused by it.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the write fails.
 	 */
-	private function putMarked(File $target, string $bytes, LockContext $lock): void {
+	private function putMarked(File $target, array $put): void {
 		$added = $this->marker->mark(fileId: $target->getId());
+		$bytes = $put['bytes'];
 
 		try {
-			$this->lockManager->runInScope($lock, static function () use ($target, $bytes): void {
+			$this->lockManager->runInScope($put['lock'], static function () use ($target, $bytes): void {
 				$target->putContent($bytes);
 			});
 		} catch (Throwable $e) {

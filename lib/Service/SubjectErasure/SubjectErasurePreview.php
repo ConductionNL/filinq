@@ -79,34 +79,60 @@ class SubjectErasurePreview {
 		$tally = ['occurrences' => 0, 'erasable' => 0, 'refused' => 0];
 
 		foreach ($documents as $document) {
-			$id = (string)($document['id'] ?? '');
-			$count = (int)($document['occurrences'] ?? 0);
-			$tally['occurrences'] += $count;
+			$assessed = $this->assess(document: $document);
+			$tally['occurrences'] += $assessed['occurrences'];
 
-			$reason = trim((string)($document['unreadable'] ?? ''));
-			if ($reason !== '') {
-				// Counted and named. A file nobody can read is a place the
-				// person may still be, and dropping it makes the erasure look
-				// complete.
-				$unprocessable[] = ['document' => $id, 'reason' => $reason];
+			if ($assessed['unprocessable'] !== null) {
+				$unprocessable[] = $assessed['unprocessable'];
 				continue;
 			}
 
-			$obligations = $this->rules->refusals(document: $document);
-			$verdict = 'refused';
-			if ($obligations === []) {
-				$verdict = 'erasable';
-			}
-
-			$tally[$verdict]++;
+			$tally[$assessed['verdict']]++;
 
 			if (count($listed) < $cap) {
-				$listed[] = $this->listing(document: $document, obligations: $obligations);
+				$listed[] = $this->listing(document: $document, obligations: $assessed['obligations']);
 			}
 		}//end foreach
 
-		return $this->summary(listed: $listed, unprocessable: $unprocessable, tally: $tally, scope: ['total' => count($documents), 'cap' => $cap]);
+		return $this->summary(
+			documents: ['listed' => $listed, 'unprocessable' => $unprocessable],
+			counts: $tally + ['total' => count($documents), 'cap' => $cap]
+		);
 	}//end build()
+
+	/**
+	 * What the preview learns about one document: its occurrences and its verdict.
+	 *
+	 * @param array<string, mixed> $document The candidate document.
+	 *
+	 * @return array{occurrences: int, unprocessable: array{document: string, reason: string}|null,
+	 *               verdict: string, obligations: array<int, mixed>} The assessment.
+	 */
+	private function assess(array $document): array {
+		$assessed = [
+			'occurrences' => (int)($document['occurrences'] ?? 0),
+			'unprocessable' => null,
+			'verdict' => 'refused',
+			'obligations' => [],
+		];
+
+		$reason = trim((string)($document['unreadable'] ?? ''));
+		if ($reason !== '') {
+			// Counted and named. A file nobody can read is a place the
+			// person may still be, and dropping it makes the erasure look
+			// complete.
+			$assessed['unprocessable'] = ['document' => (string)($document['id'] ?? ''), 'reason' => $reason];
+			return $assessed;
+		}
+
+		$assessed['obligations'] = $this->rules->refusals(document: $document);
+		if ($assessed['obligations'] === []) {
+			$assessed['verdict'] = 'erasable';
+		}
+
+		return $assessed;
+
+	}//end assess()
 
 	/**
 	 * One document as the preview lists it.
@@ -128,29 +154,34 @@ class SubjectErasurePreview {
 	/**
 	 * The preview as handed back: what was listed, and the totals beside it.
 	 *
-	 * @param list<array<string, mixed>>                            $listed        The listed documents.
-	 * @param list<array{document: string, reason: string}>         $unprocessable The documents nobody can read.
-	 * @param array{occurrences: int, erasable: int, refused: int}  $tally         The counts over every document.
-	 * @param array{total: int, cap: int}                           $scope         How many documents, and the listing cap.
+	 * @param array{listed: list<array<string, mixed>>, unprocessable: list<array{document: string, reason: string}>} $documents The listed
+	 *                                                                                                                           documents, and the
+	 *                                                                                                                           ones nobody can
+	 *                                                                                                                           read.
+	 * @param array{occurrences: int, erasable: int, refused: int, total: int, cap: int}                              $counts    The counts over
+	 *                                                                                                                           every document, how
+	 *                                                                                                                           many documents
+	 *                                                                                                                           there are, and the
+	 *                                                                                                                           listing cap.
 	 *
 	 * @return array<string, mixed> The preview.
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-2.2
 	 */
-	private function summary(array $listed, array $unprocessable, array $tally, array $scope): array {
+	private function summary(array $documents, array $counts): array {
 		return [
-			'documents' => $listed,
+			'documents' => $documents['listed'],
 			// 🔴 BOTH NUMBERS, ALWAYS. A cap that reports only what it listed
 			// reads as the whole answer.
-			'listed' => count($listed),
-			'documentsTotal' => $scope['total'],
-			'truncated' => (count($listed) < ($scope['total'] - count($unprocessable))),
-			'cap' => $scope['cap'],
-			'occurrencesTotal' => $tally['occurrences'],
-			'erasableDocuments' => $tally['erasable'],
-			'refusedDocuments' => $tally['refused'],
-			'unprocessable' => $unprocessable,
-			'unprocessableCount' => count($unprocessable),
+			'listed' => count($documents['listed']),
+			'documentsTotal' => $counts['total'],
+			'truncated' => (count($documents['listed']) < ($counts['total'] - count($documents['unprocessable']))),
+			'cap' => $counts['cap'],
+			'occurrencesTotal' => $counts['occurrences'],
+			'erasableDocuments' => $counts['erasable'],
+			'refusedDocuments' => $counts['refused'],
+			'unprocessable' => $documents['unprocessable'],
+			'unprocessableCount' => count($documents['unprocessable']),
 		];
 	}//end summary()
 

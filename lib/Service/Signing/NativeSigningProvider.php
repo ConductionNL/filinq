@@ -111,6 +111,8 @@ class NativeSigningProvider implements SigningProviderInterface {
 	 *
 	 * @throws RuntimeException If the signature level is not supported
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface hands every provider its options; the native provider takes none.
+	 *
 	 * @spec openspec/changes/digital-signing-integration/tasks.md#2-2
 	 */
 	public function initiateSigning(
@@ -124,15 +126,19 @@ class NativeSigningProvider implements SigningProviderInterface {
 		// completing signature produces a verifiable artifact via
 		// produceSignedArtifact(). This session-oriented entry point creates the
 		// persisted session used by the async status/download flow.
-		if ($this->supportsLevel(level: $level) === false) {
-			throw new RuntimeException(
-				'Native provider only supports SES signature level, got: ' . $level
-			);
-		}
+		$this->assertSupportsLevel(level: $level);
 
 		$externalId = 'native-' . bin2hex(random_bytes(16));
 
-		$session = $this->newSession(externalId: $externalId, documentPath: $documentPath, documentName: $documentName, signers: $signers, level: $level);
+		$session = $this->newSession(
+			initiation: [
+				'externalId' => $externalId,
+				'documentPath' => $documentPath,
+				'documentName' => $documentName,
+				'signers' => $signers,
+				'level' => $level
+			]
+		);
 
 		$this->persistSession(session: $session);
 
@@ -145,23 +151,39 @@ class NativeSigningProvider implements SigningProviderInterface {
 	}//end initiateSigning()
 
 	/**
+	 * Refuse a signature level the native provider cannot produce.
+	 *
+	 * @param string $level Signature level
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException If the signature level is not supported
+	 */
+	private function assertSupportsLevel(string $level): void {
+		if ($this->supportsLevel(level: $level) === false) {
+			throw new RuntimeException(
+				'Native provider only supports SES signature level, got: ' . $level
+			);
+		}
+
+	}//end assertSupportsLevel()
+
+	/**
 	 * The record of a freshly created, still pending signing session.
 	 *
-	 * @param string $externalId The session identifier
-	 * @param string $documentPath Path to the document
-	 * @param string $documentName Display name of the document
-	 * @param array<string, mixed> $signers Signer data array
-	 * @param string $level Signature level
+	 * @param array<string, mixed> $initiation The session: externalId (its identifier), documentPath and documentName (the path and
+	 *                                         display name of the document), signers (the signer data array) and level (the
+	 *                                         signature level), all strings except signers.
 	 *
 	 * @return array<string, mixed> The session record
 	 */
-	private function newSession(string $externalId, string $documentPath, string $documentName, array $signers, string $level): array {
+	private function newSession(array $initiation): array {
 		return [
-			'externalId' => $externalId,
-			'documentPath' => $documentPath,
-			'documentName' => $documentName,
-			'signers' => $signers,
-			'level' => $level,
+			'externalId' => $initiation['externalId'],
+			'documentPath' => $initiation['documentPath'],
+			'documentName' => $initiation['documentName'],
+			'signers' => $initiation['signers'],
+			'level' => $initiation['level'],
 			'status' => 'pending',
 			'signatures' => [],
 			'createdAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),

@@ -165,7 +165,7 @@ class ClassificationDecisionService implements ClassificationDecisionServiceInte
 
 		$this->writeCanonical(record: $record, type: $type, correspondent: $correspondent);
 
-		$filing = $this->fileIn(node: $node, userId: $userId, dossier: $dossier);
+		$filing = $this->fileIn(node: $node, choice: [$userId, $dossier]);
 
 		return $this->results->save(
 			record: [
@@ -185,15 +185,15 @@ class ClassificationDecisionService implements ClassificationDecisionServiceInte
 	/**
 	 * File the document in the chosen dossier, when one was chosen.
 	 *
-	 * @param Node   $node    The document's node.
-	 * @param string $userId  The reviewer.
-	 * @param mixed  $dossier A dossier uuid, or null or empty for none.
+	 * @param Node                $node   The document's node.
+	 * @param array{string, mixed} $choice The reviewer, and a dossier uuid or null or empty for none.
 	 *
 	 * @return string|null `moved` or `recorded`, or null when no dossier was chosen.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-4
 	 */
-	private function fileIn(Node $node, string $userId, mixed $dossier): ?string {
+	private function fileIn(Node $node, array $choice): ?string {
+		[$userId, $dossier] = $choice;
 		if (is_string($dossier) === true && $dossier !== '') {
 			return $this->file(node: $node, userId: $userId, dossier: $dossier);
 		}

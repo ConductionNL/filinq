@@ -340,24 +340,9 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 			return [null, self::NOTE_KVK_NOT_CONFIGURED];
 		}
 
-		try {
-			$answer = $provider->lookupByKvkNumber($kvkNumber);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[RegistryEnrichmentService] the KvK lookup failed',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-
-			return [null, self::NOTE_KVK_UNAVAILABLE];
-		}
-
-		if (is_array($answer) === false) {
-			return [null, self::NOTE_KVK_UNAVAILABLE];
-		}
-
-		$unavailable = $this->unavailableNote(answer: $answer, notConfigured: self::NOTE_KVK_NOT_CONFIGURED, down: self::NOTE_KVK_UNAVAILABLE);
-		if ($unavailable !== '') {
-			return [null, $unavailable];
+		[$answer, $note] = $this->queryKvk(provider: $provider, kvkNumber: $kvkNumber);
+		if ($answer === null) {
+			return [null, $note];
 		}
 
 		$row = $this->firstRow(answer: $answer);
@@ -371,6 +356,30 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 		return [$this->suggestion(source: 'kvk', identifier: $kvkNumber, fields: $fields), ''];
 
 	}//end lookupCompany()
+
+	/**
+	 * Ask the KvK provider for a company and say why there is no answer.
+	 *
+	 * @param object $provider  The KvK provider.
+	 * @param string $kvkNumber The KvK number.
+	 *
+	 * @return array{0: array<string, mixed>|null, 1: string} The answer, or null and the note that says why.
+	 */
+	private function queryKvk(object $provider, string $kvkNumber): array {
+		try {
+			$answer = $provider->lookupByKvkNumber($kvkNumber);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[RegistryEnrichmentService] the KvK lookup failed',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+
+			return [null, self::NOTE_KVK_UNAVAILABLE];
+		}
+
+		return $this->answered(answer: $answer, notes: [self::NOTE_KVK_NOT_CONFIGURED, self::NOTE_KVK_UNAVAILABLE]);
+
+	}//end queryKvk()
 
 	/**
 	 * Look one BSN up in the BRP, under every guard the BRP needs.
@@ -396,20 +405,9 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 			return [null, ''];
 		}
 
-		if ($purpose === '') {
-			return [null, self::NOTE_BRP_NO_PURPOSE];
-		}
-
-		$format = $this->provider(className: self::BSN_FORMAT);
-		$provider = $this->provider(className: self::BRP_PROVIDER);
-		if ($format === null || method_exists($format, 'validate') === false
-			|| $provider === null || method_exists($provider, 'lookupByBsn') === false
-		) {
-			return [null, self::NOTE_BRP_NOT_CONFIGURED];
-		}
-
-		if ($format->validate($bsn) !== true) {
-			return [null, self::NOTE_BSN_INVALID];
+		[$provider, $note] = $this->brpProvider(bsn: $bsn, purpose: $purpose);
+		if ($provider === null) {
+			return [null, $note];
 		}
 
 		[$answer, $note] = $this->queryBrp(provider: $provider, bsn: $bsn);
@@ -428,6 +426,51 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 		return [$suggestion, ''];
 
 	}//end lookupPerson()
+
+	/**
+	 * The BRP provider when a lookup may run, or null and the note that says why not.
+	 *
+	 * @param string $bsn     The BSN.
+	 * @param string $purpose The purpose the lookup is for.
+	 *
+	 * @return array{0: object|null, 1: string} The provider, or null and the note.
+	 */
+	private function brpProvider(string $bsn, string $purpose): array {
+		if ($purpose === '') {
+			return [null, self::NOTE_BRP_NO_PURPOSE];
+		}
+
+		$format = $this->providerWith(className: self::BSN_FORMAT, method: 'validate');
+		$provider = $this->providerWith(className: self::BRP_PROVIDER, method: 'lookupByBsn');
+		if ($format === null || $provider === null) {
+			return [null, self::NOTE_BRP_NOT_CONFIGURED];
+		}
+
+		if ($format->validate($bsn) !== true) {
+			return [null, self::NOTE_BSN_INVALID];
+		}
+
+		return [$provider, ''];
+
+	}//end brpProvider()
+
+	/**
+	 * An OpenRegister registry class that has the given method, or null.
+	 *
+	 * @param string $className The class to resolve.
+	 * @param string $method    The method it must have.
+	 *
+	 * @return object|null The instance, or null when it is missing or lacks the method.
+	 */
+	private function providerWith(string $className, string $method): ?object {
+		$instance = $this->provider(className: $className);
+		if ($instance === null || method_exists($instance, $method) === false) {
+			return null;
+		}
+
+		return $instance;
+
+	}//end providerWith()
 
 	/**
 	 * Ask the BRP for one BSN and read whether it answered.
@@ -450,18 +493,31 @@ class RegistryEnrichmentService implements RegistryEnrichmentServiceInterface {
 			return [null, self::NOTE_BRP_UNAVAILABLE];
 		}
 
+		return $this->answered(answer: $answer, notes: [self::NOTE_BRP_NOT_CONFIGURED, self::NOTE_BRP_UNAVAILABLE]);
+
+	}//end queryBrp()
+
+	/**
+	 * A provider's answer when it answered, or null and the note that says why it did not.
+	 *
+	 * @param mixed                     $answer What the provider returned.
+	 * @param array{0: string, 1: string} $notes  The note for a provider that is not configured, then for one that is down.
+	 *
+	 * @return array{0: array<mixed>|null, 1: string} The answer or null, and a note or ''.
+	 */
+	private function answered(mixed $answer, array $notes): array {
 		if (is_array($answer) === false) {
-			return [null, self::NOTE_BRP_UNAVAILABLE];
+			return [null, $notes[1]];
 		}
 
-		$unavailable = $this->unavailableNote(answer: $answer, notConfigured: self::NOTE_BRP_NOT_CONFIGURED, down: self::NOTE_BRP_UNAVAILABLE);
+		$unavailable = $this->unavailableNote(answer: $answer, notConfigured: $notes[0], down: $notes[1]);
 		if ($unavailable !== '') {
 			return [null, $unavailable];
 		}
 
 		return [$answer, ''];
 
-	}//end queryBrp()
+	}//end answered()
 
 	/**
 	 * The purpose the document's stamped rule declares for a BRP lookup.

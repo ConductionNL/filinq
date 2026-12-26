@@ -256,11 +256,7 @@ class AnonymizationLinkReader {
 	 */
 	private function linkRows(array $filters, string $failure): ?array {
 		try {
-			$results = $this->objectResolver->slugSearch()->search(
-				register: IntakeRepository::REGISTER,
-				schema: self::SCHEMA,
-				filters: $filters
-			);
+			$results = $this->objectResolver->slugSearch()->search(register: IntakeRepository::REGISTER, schema: self::SCHEMA, filters: $filters);
 		} catch (Throwable $e) {
 			$this->logger->warning(message: $failure, context: $filters + ['error' => $e->getMessage()]);
 

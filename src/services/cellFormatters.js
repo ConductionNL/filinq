@@ -65,6 +65,46 @@ function titledKeys(titles) {
 }
 
 /**
+ * Whether a value is a plain object (not null, not an array).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainObject(value) {
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * The name of one group: its key values, joined.
+ *
+ * @param {object} group The group.
+ * @param {{keys: Array<string>, titled: object}} naming The keys that name it, and the keys whose value is an id to write as a title.
+ * @return {string} The name, empty when no key has a value.
+ */
+function groupName(group, { keys, titled }) {
+	return keys
+		.map((key) =>
+			titled[key] ? titleOf(titled[key], group[key]) : textOf(group[key]),
+		)
+		.filter((text) => text !== '')
+		.join(' / ')
+}
+
+/**
+ * One group as "name: count", or only the count when it has no name.
+ *
+ * @param {object} group The group.
+ * @param {{declared: ?Array<string>, countKey: string, titled: object}} context How to read it.
+ * @return {string} The text.
+ */
+function groupLabel(group, { declared, countKey, titled }) {
+	const keys = declared ?? Object.keys(group).filter((key) => key !== countKey)
+	const name = groupName(group, { keys, titled })
+	const count = textOf(group[countKey]) || '0'
+	return name === '' ? count : name + ': ' + count
+}
+
+/**
  * Counts grouped by a few keys as one line: each group's key values joined by
  * " / ", then its count, the groups separated by "; ".
  * `[{ schema: 12, classification: '1.1', count: 3 }]` with keys
@@ -81,34 +121,39 @@ function titledKeys(titles) {
  * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-verklaring-van-vernietiging-is-listed-and-permanent-req-ddare-005
  */
 export function formatGroupCounts(value, _row, _property, options = {}) {
-	const countKey =
-		typeof options?.countKey === 'string' && options.countKey !== ''
-			? options.countKey
-			: 'count'
-	const titled = titledKeys(options?.titles)
-	const declared = Array.isArray(options?.keys)
-		? options.keys.filter((key) => typeof key === 'string')
-		: null
+	const context = {
+		countKey: countKeyOf(options),
+		titled: titledKeys(options?.titles),
+		declared: declaredKeysOf(options),
+	}
 	return (Array.isArray(value) ? value : [])
-		.filter(
-			(group) =>
-				group !== null && typeof group === 'object' && !Array.isArray(group),
-		)
-		.map((group) => {
-			const keys =
-				declared ?? Object.keys(group).filter((key) => key !== countKey)
-			const name = keys
-				.map((key) =>
-					titled[key]
-						? titleOf(titled[key], group[key])
-						: textOf(group[key]),
-				)
-				.filter((text) => text !== '')
-				.join(' / ')
-			const count = textOf(group[countKey]) || '0'
-			return name === '' ? count : name + ': ' + count
-		})
+		.filter(isPlainObject)
+		.map((group) => groupLabel(group, context))
 		.join('; ')
+}
+
+/**
+ * The key holding a group's count: the column's `countKey`, else `count`.
+ *
+ * @param {object} options The column's `formatterOptions`.
+ * @return {string} The key.
+ */
+function countKeyOf(options) {
+	const key = options?.countKey
+	return typeof key === 'string' && key !== '' ? key : 'count'
+}
+
+/**
+ * The keys the column declares as naming a group, or null to use every key.
+ *
+ * @param {object} options The column's `formatterOptions`.
+ * @return {Array<string>|null} The keys.
+ */
+function declaredKeysOf(options) {
+	if (!Array.isArray(options?.keys)) {
+		return null
+	}
+	return options.keys.filter((key) => typeof key === 'string')
 }
 
 /**
@@ -128,18 +173,24 @@ export function formatRowField(_value, row, _property, options = {}) {
 	if (path === '') {
 		return ''
 	}
-	let current = row
-	for (const segment of path.split('.')) {
-		if (
-			current === null
-			|| typeof current !== 'object'
-			|| Array.isArray(current)
-		) {
-			return ''
-		}
-		current = current[segment]
+	const found = path.split('.').reduce(stepInto, { value: row })
+	return found === null ? '' : textOf(found.value)
+}
+
+/**
+ * One step down a dotted path: the next value, or null once the path left
+ * the objects (a scalar, an array or nothing on the way).
+ *
+ * @param {{value: unknown}|null} found Where the path is so far, or null.
+ * @param {string} segment The next key.
+ * @return {{value: unknown}|null} Where the path is now, or null.
+ */
+function stepInto(found, segment) {
+	const current = found?.value
+	if (current === null || typeof current !== 'object' || Array.isArray(current)) {
+		return null
 	}
-	return textOf(current)
+	return { value: current[segment] }
 }
 
 /** The app's cell formatters, by the id a manifest column names. */

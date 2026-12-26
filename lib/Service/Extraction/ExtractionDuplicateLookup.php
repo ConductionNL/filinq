@@ -84,7 +84,7 @@ class ExtractionDuplicateLookup {
 		}
 
 		try {
-			return $this->anyMatches(fields: $fields, invoiceNumber: $invoiceNumber, identifiers: $identifiers);
+			return $this->anyMatches(fields: $fields, identifiers: $identifiers);
 		} catch (Throwable $e) {
 			$this->logger->warning('Filinq: the duplicate check of a financial extraction could not run; the extraction goes to review.', ['exception' => $e]);
 			return true;
@@ -95,15 +95,15 @@ class ExtractionDuplicateLookup {
 	/**
 	 * Whether any stored candidate is the same invoice as the new extraction.
 	 *
-	 * @param array<string, mixed>  $fields        The fields of the new extraction.
-	 * @param string                $invoiceNumber The normalised invoice number.
-	 * @param array<string, string> $identifiers   The normalised identifiers by field.
+	 * @param array<string, mixed>  $fields      The fields of the new extraction.
+	 * @param array<string, string> $identifiers The normalised identifiers by field.
 	 *
 	 * @return bool True when one candidate matches.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/specs/financial-document-field-extraction/spec.md#requirement-each-extraction-carries-an-unattended-verdict-with-its-reasons-req-erp-003
 	 */
-	private function anyMatches(array $fields, string $invoiceNumber, array $identifiers): bool {
+	private function anyMatches(array $fields, array $identifiers): bool {
+		$invoiceNumber = self::normalised(value: ($fields['invoiceNumber'] ?? null));
 		foreach ($this->candidates(invoiceNumber: (string)$fields['invoiceNumber']) as $row) {
 			if (self::matches(row: $row, invoiceNumber: $invoiceNumber, identifiers: $identifiers) === true) {
 				return true;

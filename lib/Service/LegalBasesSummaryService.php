@@ -277,7 +277,7 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 		// No second label-resolution pass needed here.
 		$aggregated = $this->aggregateForDossier(perFile: $perFile, labelMap: []);
 
-		$data        = $this->dossierPdfData(dossier: $loaded['context'], perFile: $perFile, aggregated: $aggregated);
+		$data        = $this->dossierPdfData(dossier: $loaded['context'], report: ['perFile' => $perFile, 'aggregated' => $aggregated]);
 		$pdfBytes    = $this->pdfWriter->renderDossierPdf(data: $data, dossierUuid: $dossierUuid);
 		$summaryFile = $this->pdfWriter->saveDossierSummary(folder: $folder, pdfBytes: $pdfBytes);
 
@@ -296,16 +296,17 @@ class LegalBasesSummaryService implements LegalBasesSummaryServiceInterface {
 	 * Distinct grondslagen assigned across every file in the dossier, with
 	 * their Woo Art. 5 toelichting, are rendered as a legend under the table.
 	 *
-	 * @param array<string, mixed>             $dossier    The dossier's context.
-	 * @param array<int, array<string, mixed>> $perFile    The per-file rows, each with its entities.
-	 * @param array<string, mixed>             $aggregated The rows and totals across files.
+	 * @param array<string, mixed>                                                                        $dossier The dossier's context.
+	 * @param array{perFile: array<int, array<string, mixed>>, aggregated: array<string, mixed>} $report  The per-file rows (each with its entities)
+	 *                                                                                                    and the rows and totals across files.
 	 *
 	 * @return array<string, mixed> The PDF data.
 	 *
 	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
 	 */
-	private function dossierPdfData(array $dossier, array $perFile, array $aggregated): array {
-		$allEntities = array_merge([], ...array_column($perFile, 'entities'));
+	private function dossierPdfData(array $dossier, array $report): array {
+		$aggregated  = $report['aggregated'];
+		$allEntities = array_merge([], ...array_column($report['perFile'], 'entities'));
 		$head        = [];
 		foreach (['name', 'description', 'checkedOn'] as $key) {
 			$head[$key] = (string)($dossier[$key] ?? '');

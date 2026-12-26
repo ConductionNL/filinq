@@ -115,12 +115,7 @@ class ContractRepository implements ContractRepositoryInterface {
 
 		$stored = $this->write(contract: $contract, target: $target);
 
-		$normalised = $this->storedFields(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
+		return $this->savedFields(row: $stored, uuid: $uuid);
 
 	}//end save()
 
@@ -136,13 +131,7 @@ class ContractRepository implements ContractRepositoryInterface {
 	 */
 	private function write(array $contract, ?string $target): mixed {
 		try {
-			return $this->objectResolver->resolve()->saveObject(
-				object: $contract,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
-					uuid: $target
-				)
-			);
+			return $this->objectResolver->resolve()->saveObject(object: $contract, options: self::saveOptions(target: $target));
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'The contract could not be saved: ' . $e->getMessage(),
@@ -152,4 +141,19 @@ class ContractRepository implements ContractRepositoryInterface {
 		}
 
 	}//end write()
+
+	/**
+	 * The save options for a contract in the intake register.
+	 *
+	 * @param string|null $target The uuid to update, or null to create.
+	 *
+	 * @return ObjectSaveOptions
+	 */
+	private static function saveOptions(?string $target): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+			uuid: $target
+		);
+
+	}//end saveOptions()
 }//end class

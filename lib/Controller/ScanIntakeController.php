@@ -59,6 +59,8 @@ use Throwable;
 class ScanIntakeController extends Controller {
 	use AnswersNotAuthenticated;
 
+	private const NO_PROFILE = 'No scan profile watches this folder, so there is nothing that says how to cut this batch.';
+
 	/**
 	 * The sheets filinq prints and reads.
 	 *
@@ -208,10 +210,7 @@ class ScanIntakeController extends Controller {
 	public function split(int $fileId, string $profileId = ''): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(
-				data: ['error' => 'You must be logged in.'],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
+			return $this->error(message: 'You must be logged in.', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		try {
@@ -220,29 +219,47 @@ class ScanIntakeController extends Controller {
 				return $file;
 			}
 
-			$profile = $this->resolveProfile(
-				profileId: $profileId,
-				path: $this->userRelativePath(userId: $user->getUID(), path: $file->getPath())
-			);
-			if ($profile === null) {
-				return new JSONResponse(
-					data: ['error' => 'No scan profile watches this folder, so there is nothing that says how to cut this batch.'],
-					statusCode: Http::STATUS_BAD_REQUEST
-				);
-			}
-
-			return new JSONResponse(
-				data: $this->batches->take(file: $file, profile: $profile),
-				statusCode: Http::STATUS_OK
-			);
+			return $this->takeBatch(file: $file, caller: ['userId' => $user->getUID(), 'profileId' => $profileId]);
 		} catch (Throwable $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->error(message: $e->getMessage(), status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
 	}//end split()
+
+	/**
+	 * Cut a scanned batch by the profile that watches its folder.
+	 *
+	 * @param File                                    $file   The batch file.
+	 * @param array{userId: string, profileId: string} $caller The calling user, and the profile they named
+	 *     ('' to take the one that watches the folder).
+	 *
+	 * @return JSONResponse The segments, or 400 when no profile says how to cut the batch.
+	 *
+	 * @spec openspec/specs/scan-intake/spec.md
+	 */
+	private function takeBatch(File $file, array $caller): JSONResponse {
+		$path    = $this->userRelativePath(userId: $caller['userId'], path: $file->getPath());
+		$profile = $this->resolveProfile(profileId: $caller['profileId'], path: $path);
+		if ($profile === null) {
+			return $this->error(message: self::NO_PROFILE, status: Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse(data: $this->batches->take(file: $file, profile: $profile), statusCode: Http::STATUS_OK);
+
+	}//end takeBatch()
+
+	/**
+	 * An error response with a message and a status.
+	 *
+	 * @param string $message The error message.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return JSONResponse The error response.
+	 */
+	private function error(string $message, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $message], statusCode: $status);
+
+	}//end error()
 
 	/**
 	 * The batch file, as the caller's own user folder resolves it, or the refusal.

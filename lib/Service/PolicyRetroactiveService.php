@@ -141,10 +141,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		if ($resolved > 0) {
 			$this->logger->info(
 				'PolicyRetroactiveService: prohibition retroactively force-resolved records',
-				[
-					'prohibitionUuid' => $prohibitionUuid,
-					'resolved' => $resolved,
-				]
+				['prohibitionUuid' => $prohibitionUuid, 'resolved' => $resolved]
 			);
 		}
 
@@ -161,8 +158,30 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 	 * @spec openspec/specs/entity-publication-policies/spec.md
 	 */
 	private function sweepScope(array $prohibition): ?array {
-		if ($this->isProhibitionEligible(prohibition: $prohibition) === false) {
+		$prohibitionUuid = $this->sweepUuid(prohibition: $prohibition);
+		$matchRules = ($prohibition['matchRules'] ?? []);
+		if ($prohibitionUuid === '' || is_array($matchRules) === false || count($matchRules) === 0) {
 			return null;
+		}
+
+		$organisation = $this->sweepOrganisation(prohibitionUuid: $prohibitionUuid);
+		if ($organisation === '') {
+			return null;
+		}
+
+		return [$prohibitionUuid, $matchRules, $organisation];
+	}//end sweepScope()
+
+	/**
+	 * The uuid of a prohibition that may sweep, or an empty string when it is not eligible or has none.
+	 *
+	 * @param array<string, mixed> $prohibition The saved prohibition.
+	 *
+	 * @return string The uuid, or '' when the prohibition sweeps nothing.
+	 */
+	private function sweepUuid(array $prohibition): string {
+		if ($this->isProhibitionEligible(prohibition: $prohibition) === false) {
+			return '';
 		}
 
 		$prohibitionUuid = $this->readRecordUuid(record: $prohibition);
@@ -170,29 +189,34 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 			$this->logger->warning(
 				'PolicyRetroactiveService: prohibition has no UUID; skipping retroactive sweep'
 			);
-			return null;
 		}
 
-		$matchRules = ($prohibition['matchRules'] ?? []);
-		if (is_array($matchRules) === false || count($matchRules) === 0) {
-			return null;
-		}
+		return $prohibitionUuid;
+	}//end sweepUuid()
 
-		// The pass resolves consents of the prohibition's own organisation
-		// only, as the organisation-scoped load did before it ran through the
-		// seam. The organisation is read in the saving user's own context; a
-		// prohibition that resolves to none sweeps nothing (fail-closed).
+	/**
+	 * The organisation a prohibition sweeps, or an empty string (logged) when it resolves to none.
+	 *
+	 * The pass resolves consents of the prohibition's own organisation
+	 * only, as the organisation-scoped load did before it ran through the
+	 * seam. The organisation is read in the saving user's own context; a
+	 * prohibition that resolves to none sweeps nothing (fail-closed).
+	 *
+	 * @param string $prohibitionUuid The prohibition's uuid.
+	 *
+	 * @return string The organisation, or ''.
+	 */
+	private function sweepOrganisation(string $prohibitionUuid): string {
 		$organisation = $this->prohibitionOrganisation(prohibitionUuid: $prohibitionUuid);
 		if ($organisation === '') {
 			$this->logger->warning(
 				'PolicyRetroactiveService: prohibition has no organisation; skipping retroactive sweep',
 				['prohibitionUuid' => $prohibitionUuid]
 			);
-			return null;
 		}
 
-		return [$prohibitionUuid, $matchRules, $organisation];
-	}//end sweepScope()
+		return $organisation;
+	}//end sweepOrganisation()
 
 	/**
 	 * Force-resolve every in-flight record the given rules now match.
@@ -375,20 +399,14 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 			// prohibition admin who saved the rule has no direct read or
 			// update of document consents.
 			$result = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => 'filinq',
-						'schema' => 'publicationConsent',
-						'scope' => 'document',
-					],
-				],
+				config: ['filters' => ['register' => 'filinq', 'schema' => 'publicationConsent', 'scope' => 'document']],
 			);
 
 			$records = $this->resultExtractor->extractRows(result: $result);
 			return array_values(
 				array_filter(
 					$records,
-					fn (array $r): bool => $this->isRetroactiveCandidate(record: $r, entityType: $entityType, organisation: $organisation)
+					self::candidateFilter(entityType: $entityType, organisation: $organisation)
 				)
 			);
 		} catch (Exception $e) {
@@ -402,22 +420,32 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 	}//end loadInFlightDocumentRecords()
 
 	/**
-	 * Whether one consent record is an in-flight document record this policy may still claim.
+	 * The filter that keeps the in-flight document records this policy may still claim.
 	 *
-	 * @param array<string, mixed> $record       The publicationConsent record.
-	 * @param string               $entityType   The policy's entity type; OTHER matches every type.
-	 * @param string               $organisation The organisation the policy belongs to.
+	 * The load runs as the system, which lifts organisation filtering; another
+	 * organisation's consents stay as they are.
 	 *
-	 * @return bool True when the record is in scope.
+	 * @param string $entityType   The policy's entity type; OTHER matches every type.
+	 * @param string $organisation The organisation the policy belongs to.
+	 *
+	 * @return callable(array<string, mixed>): bool True for a record in scope.
 	 */
-	private function isRetroactiveCandidate(array $record, string $entityType, string $organisation): bool {
-		if (($record['scope'] ?? 'document') !== 'document') {
-			return false;
-		}
+	private static function candidateFilter(string $entityType, string $organisation): callable {
+		return static fn (array $record): bool => self::isUnclaimedInFlight(record: $record)
+			&& (string)($record['@self']['organisation'] ?? '') === $organisation
+			&& in_array($entityType, [(string)($record['entityType'] ?? ''), 'OTHER'], true);
 
-		// The load runs as the system, which lifts organisation
-		// filtering; another organisation's consents stay as they are.
-		if ((string)($record['@self']['organisation'] ?? '') !== $organisation) {
+	}//end candidateFilter()
+
+	/**
+	 * Whether a consent record is a document record still in flight that no policy claimed yet.
+	 *
+	 * @param array<string, mixed> $record The publicationConsent record.
+	 *
+	 * @return bool
+	 */
+	private static function isUnclaimedInFlight(array $record): bool {
+		if (($record['scope'] ?? 'document') !== 'document') {
 			return false;
 		}
 
@@ -426,18 +454,10 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 			return false;
 		}
 
-		// `!== null` dropped: isset() already excludes null. The
-		// `!== ''` stays — isset() is true for an empty string.
-		if (isset($record['policyMatch']) === true
-			&& $record['policyMatch'] !== ''
-		) {
-			return false;
-		}
+		// An unset or null policyMatch is unclaimed, and so is an empty string, which isset() accepts.
+		return isset($record['policyMatch']) === false || $record['policyMatch'] === '';
 
-		$recordType = (string)($record['entityType'] ?? '');
-		return $recordType === $entityType || $entityType === 'OTHER';
-
-	}//end isRetroactiveCandidate()
+	}//end isUnclaimedInFlight()
 
 	/**
 	 * Persist the force-resolved state on a single record.
@@ -471,11 +491,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		} catch (Exception $e) {
 			$this->logger->error(
 				'PolicyRetroactiveService: failed to force-resolve record',
-				[
-					'recordUuid' => $uuid,
-					'prohibitionUuid' => $prohibitionUuid,
-					'error' => $e->getMessage(),
-				]
+				['recordUuid' => $uuid, 'prohibitionUuid' => $prohibitionUuid, 'error' => $e->getMessage()]
 			);
 			return false;
 		}//end try

@@ -195,23 +195,30 @@ class OfficeSuiteAvailabilityService implements OfficeSuiteAvailabilityServiceIn
 		foreach ($paths as $path) {
 			$verdict = $this->capability->probeDiscovery(discoveryUrl: $base . $path);
 			if ($verdict['available'] === true) {
-				return [
-					'available' => true,
-					'configured' => true,
-					'reason' => $verdict['reason'],
-					'suite' => $verdict['suite'],
-				];
+				return self::configuredVerdict(verdict: $verdict);
 			}
 
 			$reason = $verdict['reason'];
 		}
 
-		return [
-			'available' => false,
-			'configured' => true,
-			'reason' => $reason,
-			'suite' => null,
-		];
+		return self::configuredVerdict(verdict: ['available' => false, 'reason' => $reason, 'suite' => null]);
 
 	}//end probePaths()
+
+	/**
+	 * The verdict for a configured suite.
+	 *
+	 * @param array{available: bool, reason: string, suite: string|null} $verdict Whether a discovery path answered, why, and the suite.
+	 *
+	 * @return array{available: bool, configured: bool, reason: string, suite: string|null} The verdict.
+	 */
+	private static function configuredVerdict(array $verdict): array {
+		return [
+			'available' => $verdict['available'],
+			'configured' => true,
+			'reason' => $verdict['reason'],
+			'suite' => $verdict['suite'],
+		];
+
+	}//end configuredVerdict()
 }//end class

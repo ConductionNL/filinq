@@ -86,7 +86,7 @@ class TemplateSlugResolver {
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
 	 */
 	public function resolve(string $namespace, string $slug, ?string $tenantId = null): array {
-		$template = $this->tenantTemplate(namespace: $namespace, slug: $slug, tenantId: $tenantId);
+		$template = $this->tenantTemplate(filters: ['namespace' => $namespace, 'slug' => $slug, 'tenantId' => $tenantId]);
 		$template ??= $this->defaultTemplate(namespace: $namespace, slug: $slug);
 		if ($template !== null) {
 			return $template;
@@ -105,27 +105,20 @@ class TemplateSlugResolver {
 	/**
 	 * The tenant's own template for a slug, if a tenant is given and has one.
 	 *
-	 * @param string      $namespace The owning app's namespace.
-	 * @param string      $slug      The template identifier.
-	 * @param string|null $tenantId  The tenant to prefer.
+	 * @param array{namespace: string, slug: string, tenantId: string|null} $filters The owning app's namespace, the
+	 *                                                                             template identifier and the tenant
+	 *                                                                             to prefer.
 	 *
 	 * @return array|null The template, or null.
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
 	 */
-	private function tenantTemplate(string $namespace, string $slug, ?string $tenantId): ?array {
-		if ($tenantId === null || $tenantId === '') {
+	private function tenantTemplate(array $filters): ?array {
+		if ($filters['tenantId'] === null || $filters['tenantId'] === '') {
 			return null;
 		}
 
-		$tenantMatch = $this->query(
-			filters: [
-				'namespace' => $namespace,
-				'slug' => $slug,
-				'tenantId' => $tenantId,
-			],
-			limit: 1
-		);
+		$tenantMatch = $this->query(filters: $filters, limit: 1);
 
 		if (empty($tenantMatch) === true) {
 			return null;
@@ -146,13 +139,7 @@ class TemplateSlugResolver {
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
 	 */
 	private function defaultTemplate(string $namespace, string $slug): ?array {
-		$namespaceMatch = $this->query(
-			filters: [
-				'namespace' => $namespace,
-				'slug' => $slug,
-			],
-			limit: 20
-		);
+		$namespaceMatch = $this->query(filters: ['namespace' => $namespace, 'slug' => $slug], limit: 20);
 
 		foreach ($namespaceMatch as $candidate) {
 			$candidate = $this->normaliseResult(result: $candidate);

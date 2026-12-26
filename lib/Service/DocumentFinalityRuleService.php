@@ -109,27 +109,12 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 		string $reasonTemplate = '',
 		?string $declaredBy = null,
 	): array {
-		if (trim($declaringApp) === '' || trim($typeReference) === '') {
-			throw new RuntimeException(
-				message: 'A finality declaration names the app that made it and the record type it is about.'
-			);
-		}
-
-		$states = $this->nonEmptyStates(finalStates: $finalStates);
-		if ($states === []) {
-			throw new RuntimeException(
-				message: 'A finality declaration names at least one state that makes a document final.'
-			);
-		}
+		$states = $this->declaredStates(declaration: compact('declaringApp', 'typeReference', 'finalStates'));
 
 		$existing = $this->find(declaringApp: $declaringApp, typeReference: $typeReference, documentRole: $documentRole);
 
-		$record = [
-			'declaringApp' => $declaringApp,
-			'typeReference' => $typeReference,
+		$record = compact('declaringApp', 'typeReference', 'documentRole', 'reasonTemplate') + [
 			'finalStates' => $states,
-			'documentRole' => $documentRole,
-			'reasonTemplate' => $reasonTemplate,
 			'declaredBy' => (string)$declaredBy,
 			'declaredAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
@@ -137,6 +122,34 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 		return $this->store(record: $record, existing: $existing);
 
 	}//end declareRule()
+
+	/**
+	 * The states of a declaration, after checking it names an app, a type and a final state.
+	 *
+	 * @param array{declaringApp: string, typeReference: string, finalStates: array<int, mixed>} $declaration The
+	 *        app that declares the rule, the record type it is about and the declared states.
+	 *
+	 * @return array<int, string> The trimmed, non-empty states.
+	 *
+	 * @throws RuntimeException When the declaration is incomplete.
+	 */
+	private function declaredStates(array $declaration): array {
+		if (trim($declaration['declaringApp']) === '' || trim($declaration['typeReference']) === '') {
+			throw new RuntimeException(
+				message: 'A finality declaration names the app that made it and the record type it is about.'
+			);
+		}
+
+		$states = $this->nonEmptyStates(finalStates: $declaration['finalStates']);
+		if ($states === []) {
+			throw new RuntimeException(
+				message: 'A finality declaration names at least one state that makes a document final.'
+			);
+		}
+
+		return $states;
+
+	}//end declaredStates()
 
 	/**
 	 * The trimmed, non-empty states of a declaration.
@@ -248,7 +261,7 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 				filters: ['declaringApp' => $declaringApp, 'typeReference' => $typeReference]
 			);
 		} catch (Throwable $e) {
-			$this->warnUnreadable(declaringApp: $declaringApp, typeReference: $typeReference, e: $e);
+			$this->warnUnreadable(declaration: compact('declaringApp', 'typeReference'), e: $e);
 			return null;
 		}
 
@@ -257,22 +270,16 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 	/**
 	 * Log that the finality declarations could not be read.
 	 *
-	 * @param string    $declaringApp  App id of the consuming app.
-	 * @param string    $typeReference That app's reference for the record type.
-	 * @param Throwable $e             What went wrong.
+	 * @param array{declaringApp: string, typeReference: string} $declaration The consuming app's id and its
+	 *                                                                        reference for the record type.
+	 * @param Throwable                                          $e           What went wrong.
 	 *
 	 * @return void
 	 */
-	private function warnUnreadable(string $declaringApp, string $typeReference, Throwable $e): void {
+	private function warnUnreadable(array $declaration, Throwable $e): void {
 		$this->logger->warning(
 			message: '[DocumentFinalityRuleService] could not read the finality declarations',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'declaringApp' => $declaringApp,
-				'typeReference' => $typeReference,
-				'error' => $e->getMessage(),
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__] + $declaration + ['error' => $e->getMessage()]
 		);
 
 	}//end warnUnreadable()

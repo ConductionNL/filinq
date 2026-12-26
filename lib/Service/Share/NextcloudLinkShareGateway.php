@@ -81,7 +81,10 @@ class NextcloudLinkShareGateway implements LinkShareGateway {
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.1
 	 */
 	public function createLink(int $fileId, string $uid, DateTimeImmutable $expires, ?string $password, string $note): array {
-		$share = $this->linkShare(node: $this->fileOf(uid: $uid, fileId: $fileId), uid: $uid, expires: $expires, note: $note);
+		$share = $this->linkShare(
+			node: $this->fileOf(uid: $uid, fileId: $fileId),
+			grant: new ShareGrant(uid: $uid, expires: $expires, password: $password, note: $note)
+		);
 		if ($password !== null && $password !== '') {
 			$share->setPassword($password);
 		}
@@ -120,22 +123,20 @@ class NextcloudLinkShareGateway implements LinkShareGateway {
 	/**
 	 * A new read-only link share on a file, not yet created.
 	 *
-	 * @param File              $node    The shared file.
-	 * @param string            $uid     The sharing user.
-	 * @param DateTimeImmutable $expires When the link lapses.
-	 * @param string            $note    The note shown to the recipient.
+	 * @param File       $node  The shared file.
+	 * @param ShareGrant $grant The sharing user, the day the link lapses and the note shown to the recipient.
 	 *
 	 * @return IShare The share.
 	 */
-	private function linkShare(File $node, string $uid, DateTimeImmutable $expires, string $note): IShare {
+	private function linkShare(File $node, ShareGrant $grant): IShare {
 		$share = $this->shareManager->newShare();
 		$share->setNode($node)
 			->setShareType(IShare::TYPE_LINK)
 			->setPermissions(Constants::PERMISSION_READ)
-			->setSharedBy($uid)
-			->setShareOwner($node->getOwner()?->getUID() ?? $uid)
-			->setExpirationDate(new DateTime($expires->format(DATE_ATOM)))
-			->setNote($note);
+			->setSharedBy($grant->uid)
+			->setShareOwner($node->getOwner()?->getUID() ?? $grant->uid)
+			->setExpirationDate(new DateTime($grant->expires->format(DATE_ATOM)))
+			->setNote($grant->note);
 
 		return $share;
 	}//end linkShare()

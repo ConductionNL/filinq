@@ -154,14 +154,7 @@ class BatchUploadService implements BatchUploadServiceInterface {
 	 * @return array<string, mixed> The batch file entry.
 	 */
 	private function batchFileOf(array $uploaded): array {
-		$entry = [
-			'fileId' => null,
-			'fileName' => $uploaded['name'],
-			'status' => 'error',
-			'entityCount' => 0,
-			'replacementCount' => 0,
-			'error' => null,
-		];
+		$entry = $this->failedEntry(fileName: $uploaded['name']);
 		if ($uploaded['error'] !== UPLOAD_ERR_OK) {
 			$entry['error'] = 'Upload error: ' . $uploaded['error'];
 			return $entry;
@@ -173,12 +166,41 @@ class BatchUploadService implements BatchUploadServiceInterface {
 			return $entry;
 		}
 
-		$result = $this->uploadService->uploadFile($uploaded['name'], $content);
-
-		return array_merge(
-			$entry,
-			['fileId' => $result['fileId'], 'fileName' => $result['fileName'], 'status' => 'uploaded']
-		);
+		return array_merge($entry, $this->storedFields(fileName: $uploaded['name'], content: $content));
 
 	}//end batchFileOf()
+
+	/**
+	 * The batch file entry of an upload that has not been stored (yet): status `error`.
+	 *
+	 * @param string $fileName The uploaded file's name.
+	 *
+	 * @return array<string, mixed> The batch file entry.
+	 */
+	private function failedEntry(string $fileName): array {
+		return [
+			'fileId' => null,
+			'fileName' => $fileName,
+			'status' => 'error',
+			'entityCount' => 0,
+			'replacementCount' => 0,
+			'error' => null,
+		];
+
+	}//end failedEntry()
+
+	/**
+	 * Store one upload and return the entry fields that say so.
+	 *
+	 * @param string $fileName The uploaded file's name.
+	 * @param string $content  The uploaded file's content.
+	 *
+	 * @return array<string, mixed> fileId, fileName and status `uploaded`.
+	 */
+	private function storedFields(string $fileName, string $content): array {
+		$result = $this->uploadService->uploadFile($fileName, $content);
+
+		return ['fileId' => $result['fileId'], 'fileName' => $result['fileName'], 'status' => 'uploaded'];
+
+	}//end storedFields()
 }//end class

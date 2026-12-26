@@ -122,18 +122,7 @@ class IntakeRoutingService implements IntakeRoutingServiceInterface {
 	 */
 	private function store(array $declaration, ?array $existing): void {
 		try {
-			$target = null;
-			if ($existing !== null && ($existing['uuid'] ?? '') !== '') {
-				$target = (string)$existing['uuid'];
-			}
-
-			$this->objectResolver->resolve()->saveObject(
-				object: $declaration,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
-					uuid: $target
-				)
-			);
+			$this->objectResolver->resolve()->saveObject(object: $declaration, options: $this->saveOptions(existing: $existing));
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'Could not store the routing declaration: ' . $e->getMessage(),
@@ -143,6 +132,37 @@ class IntakeRoutingService implements IntakeRoutingServiceInterface {
 		}
 
 	}//end store()
+
+	/**
+	 * The uuid a stored routing declaration is written under.
+	 *
+	 * @param array<string, mixed>|null $declaration The stored declaration, or null when there is none.
+	 *
+	 * @return string|null The uuid, or null for a new declaration.
+	 */
+	private function storedUuid(?array $declaration): ?string {
+		if ($declaration !== null && ($declaration['uuid'] ?? '') !== '') {
+			return (string)$declaration['uuid'];
+		}
+
+		return null;
+
+	}//end storedUuid()
+
+	/**
+	 * The save options for a routing declaration: the register and schema, and the stored uuid when there is one.
+	 *
+	 * @param array<string, mixed>|null $existing The stored declaration, or null when there is none.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(?array $existing): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+			uuid: $this->storedUuid(declaration: $existing)
+		);
+
+	}//end saveOptions()
 
 	/**
 	 * The routing that applies to one record type.

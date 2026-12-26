@@ -403,19 +403,32 @@ class EmlPdfAssemblyService {
 				options: $run->options
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[EmlPdfAssemblyService] Attachment render failed; placeholder used',
-				[
-					'index' => $meta['index'],
-					'mimeType' => $meta['mimeType'],
-					'exception' => get_class($e),
-					'message' => $e->getMessage(),
-				]
-			);
+			$this->logRenderFailure(meta: $meta, failure: $e);
 			$this->writePlaceholder(run: $run, divider: ['size' => strlen((string)$meta['redacted']), 'variant' => 'render_failed'] + $meta);
 		}//end try
 
 	}//end renderPages()
+
+	/**
+	 * Log that an attachment could not be rendered and a placeholder is used instead.
+	 *
+	 * @param array<string, mixed> $meta    The attachment.
+	 * @param Throwable            $failure What went wrong.
+	 *
+	 * @return void
+	 */
+	private function logRenderFailure(array $meta, Throwable $failure): void {
+		$this->logger->warning(
+			'[EmlPdfAssemblyService] Attachment render failed; placeholder used',
+			[
+				'index' => $meta['index'],
+				'mimeType' => $meta['mimeType'],
+				'exception' => get_class($failure),
+				'message' => $failure->getMessage(),
+			]
+		);
+
+	}//end logRenderFailure()
 
 	/**
 	 * Which divider an attachment with redacted bytes gets: too_large, non_renderable, or default (rendered).

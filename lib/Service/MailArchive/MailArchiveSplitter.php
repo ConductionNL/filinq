@@ -246,22 +246,20 @@ class MailArchiveSplitter {
 
 		fclose($handle);
 
-		return $this->mboxTail(read: $read, messages: $messages, raw: $current, state: [$position, $ordinal]);
+		return $this->mboxTail(read: $read, run: [$messages, $current, $position, $ordinal]);
 
 	}//end nextFromMbox()
 
 	/**
 	 * The final unit of an MBOX run: the last message, when one is pending, and the closing cursor.
 	 *
-	 * @param MailArchiveRead $read     The read.
-	 * @param array           $messages The messages so far.
-	 * @param string|null     $raw      The last, unflushed message.
-	 * @param int[]           $state    The end position and the ordinal so far.
+	 * @param MailArchiveRead $read The read.
+	 * @param array           $run  The messages so far, the last unflushed message or null, the end position and the ordinal so far.
 	 *
 	 * @return array{messages: list<array<string, string>>, cursor: array<string, int>, done: bool} The unit.
 	 */
-	private function mboxTail(MailArchiveRead $read, array $messages, ?string $raw, array $state): array {
-		[$position, $ordinal] = $state;
+	private function mboxTail(MailArchiveRead $read, array $run): array {
+		[$messages, $raw, $position, $ordinal] = $run;
 		if ($raw !== null) {
 			$messages[] = $this->mboxMessage(read: $read, ordinal: ++$ordinal, raw: $raw);
 		}

@@ -138,12 +138,9 @@ class ConsolidateRegistersDecisions {
 			$tables[$schemaId] = $name;
 		}
 
-		$ambiguous = [];
-		foreach ($seen as $schemaId => $count) {
-			if ($count > 1) {
-				$ambiguous[] = $schemaId;
-				unset($tables[$schemaId]);
-			}
+		$ambiguous = $this->ambiguousSchemaIds(seen: $seen);
+		foreach ($ambiguous as $schemaId) {
+			unset($tables[$schemaId]);
 		}
 
 		ksort($tables);
@@ -154,6 +151,21 @@ class ConsolidateRegistersDecisions {
 			'ambiguous' => $ambiguous,
 		];
 	}//end shardTablesFor()
+
+	/**
+	 * Schema ids that more than one table name claimed.
+	 *
+	 * @param array<int, int> $seen Schema id => number of table names that matched it.
+	 *
+	 * @return array<int, int> The schema ids seen more than once.
+	 *
+	 * @spec exclude No canonical spec covers the consolidation of Filinq's five
+	 *  OpenRegister registers into one.
+	 */
+	private function ambiguousSchemaIds(array $seen): array {
+		return array_keys(array_filter($seen, static fn (int $count): bool => $count > 1));
+
+	}//end ambiguousSchemaIds()
 
 	/**
 	 * Final gate before a table name is interpolated into SQL.

@@ -298,7 +298,7 @@ class UploadPolicyService implements UploadPolicyServiceInterface {
 			return null;
 		}
 
-		if (isset($row['object']) === true && is_array($row['object']) === true) {
+		if (is_array($row['object'] ?? null) === true) {
 			return $row['object'];
 		}
 

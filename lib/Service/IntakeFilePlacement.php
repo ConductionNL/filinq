@@ -97,17 +97,12 @@ class IntakeFilePlacement {
 		}
 
 		try {
-			return $this->moveInto(userFolder: $this->rootFolder->getUserFolder($user->getUID()), fileId: $fileId, folder: $folder);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[IntakeFilePlacement] could not move the assigned file, the assignment itself stands',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'fileId' => $fileId,
-					'error' => $e->getMessage(),
-				]
+			return $this->moveInto(
+				userFolder: $this->rootFolder->getUserFolder($user->getUID()),
+				placement: ['fileId' => $fileId, 'folder' => $folder]
 			);
+		} catch (Throwable $e) {
+			$this->logMoveFailure(fileId: $fileId, error: $e);
 
 			return null;
 		}//end try
@@ -115,11 +110,31 @@ class IntakeFilePlacement {
 	}//end place()
 
 	/**
+	 * Log that a file could not be moved; the assignment itself stands.
+	 *
+	 * @param int       $fileId The file that stayed where it was.
+	 * @param Throwable $error  Why the move failed.
+	 *
+	 * @return void
+	 */
+	private function logMoveFailure(int $fileId, Throwable $error): void {
+		$this->logger->warning(
+			message: '[IntakeFilePlacement] could not move the assigned file, the assignment itself stands',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'fileId' => $fileId,
+				'error' => $error->getMessage(),
+			]
+		);
+
+	}//end logMoveFailure()
+
+	/**
 	 * Move one file into the record's folder, when the clerk can see both.
 	 *
-	 * @param Folder $userFolder The clerk's files root.
-	 * @param int    $fileId     The file to move.
-	 * @param string $folder     The record's folder, relative to the files root.
+	 * @param Folder                              $userFolder The clerk's files root.
+	 * @param array{fileId: int, folder: string} $placement  The file to move and the record's folder, relative to the files root.
 	 *
 	 * @return string|null The file's new path, or null when it stays where it is.
 	 *
@@ -127,28 +142,40 @@ class IntakeFilePlacement {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
 	 */
-	private function moveInto(Folder $userFolder, int $fileId, string $folder): ?string {
-		$nodes = $userFolder->getById($fileId);
+	private function moveInto(Folder $userFolder, array $placement): ?string {
+		$nodes = $userFolder->getById($placement['fileId']);
 		if ($nodes === []) {
 			return null;
 		}
 
-		if ($userFolder->nodeExists($folder) === false) {
-			$this->logger->info(
-				message: '[IntakeFilePlacement] the record has a folder the clerk cannot see, leaving the file where it is',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'folder' => $folder, 'fileId' => $fileId]
-			);
+		if ($userFolder->nodeExists($placement['folder']) === false) {
+			$this->logHiddenFolder(placement: $placement);
 
 			return null;
 		}
 
 		$node = $nodes[0];
-		$destination = $userFolder->getPath() . '/' . $folder . '/' . $node->getName();
+		$destination = $userFolder->getPath() . '/' . $placement['folder'] . '/' . $node->getName();
 		$node->move($destination);
 
 		return $destination;
 
 	}//end moveInto()
+
+	/**
+	 * Log a record folder the clerk cannot see, so the file stays where it is.
+	 *
+	 * @param array{fileId: int, folder: string} $placement The file and the record's folder.
+	 *
+	 * @return void
+	 */
+	private function logHiddenFolder(array $placement): void {
+		$this->logger->info(
+			message: '[IntakeFilePlacement] the record has a folder the clerk cannot see, leaving the file where it is',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'folder' => $placement['folder'], 'fileId' => $placement['fileId']]
+		);
+
+	}//end logHiddenFolder()
 
 	/**
 	 * The folder one record owns, relative to the user's files root, for a

@@ -204,18 +204,12 @@ class CaseArchiveWriter {
 		}
 
 		$manifest = $this->addFiles(zip: $zip, manifest: $manifest);
-		$zip->addFromString('manifest.json', self::manifestJson(userId: $userId, content: $content, manifest: $manifest));
+		$zip->addFromString('manifest.json', self::manifestJson(content: $content + ['userId' => $userId], manifest: $manifest));
 		if ($zip->close() !== true) {
 			throw new RuntimeException('Could not write the archive', 500);
 		}
 
-		try {
-			$folder = $this->folderAt(userFolder: $userFolder, path: $folderPath);
-			$file   = $folder->newFile($folder->getNonExistingName($archiveName));
-			$file->putContent(fopen($zipPath, 'rb'));
-		} catch (Throwable $e) {
-			throw new RuntimeException('Could not store the archive', 500, $e);
-		}
+		$file = $this->storeZip(target: ['userFolder' => $userFolder, 'folderPath' => $folderPath, 'archiveName' => $archiveName], zipPath: $zipPath);
 
 		return [
 			'file' => $file,
@@ -226,19 +220,42 @@ class CaseArchiveWriter {
 	}//end writeArchive()
 
 	/**
+	 * Put the finished zip into the user's folder under a free name.
+	 *
+	 * @param array{userFolder: Folder, folderPath: string, archiveName: string} $target  The user's files root, the folder to write into and the
+	 *                                                                                    wanted file name.
+	 * @param string                                                             $zipPath The temporary zip on disk.
+	 *
+	 * @return File The stored file.
+	 *
+	 * @throws RuntimeException When the archive cannot be stored.
+	 */
+	private function storeZip(array $target, string $zipPath): File {
+		try {
+			$folder = $this->folderAt(userFolder: $target['userFolder'], path: $target['folderPath']);
+			$file   = $folder->newFile($folder->getNonExistingName($target['archiveName']));
+			$file->putContent(fopen($zipPath, 'rb'));
+		} catch (Throwable $e) {
+			throw new RuntimeException('Could not store the archive', 500, $e);
+		}
+
+		return $file;
+
+	}//end storeZip()
+
+	/**
 	 * The archive's manifest.json: what it is of, who asked, and what it holds.
 	 *
-	 * @param string                                                     $userId   The requester.
-	 * @param array{subject: array<string, mixed>, ceiling: int}         $content  Subject and ceiling.
-	 * @param array<string, mixed>                                       $manifest The manifest as written.
+	 * @param array{subject: array<string, mixed>, ceiling: int, userId: string} $content  Subject, ceiling and the requester.
+	 * @param array<string, mixed>                                               $manifest The manifest as written.
 	 *
 	 * @return string The JSON.
 	 */
-	private static function manifestJson(string $userId, array $content, array $manifest): string {
+	private static function manifestJson(array $content, array $manifest): string {
 		return (string) json_encode(
 			[
 				'subject' => $content['subject'],
-				'requestedBy' => $userId,
+				'requestedBy' => $content['userId'],
 				'requestedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 				'ceilingBytes' => $content['ceiling'],
 				'included' => $manifest['included'],

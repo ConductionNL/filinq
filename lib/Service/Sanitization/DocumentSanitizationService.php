@@ -89,7 +89,10 @@ class DocumentSanitizationService implements DocumentSanitizationServiceInterfac
 
 		$report = $this->reportOf(result: $result, engineName: $engineName);
 		$record = $this->records->save(
-			record: $this->recordOf(fileId: $fileId, derivativeId: $derivative->getId(), meta: [$trigger, $engineName, $userId], report: $report)
+			record: $this->recordOf(
+				subject: ['fileId' => $fileId, 'derivativeId' => $derivative->getId(), 'report' => $report],
+				meta: [$trigger, $engineName, $userId]
+			)
 		);
 
 		return $this->outcome(
@@ -106,22 +109,20 @@ class DocumentSanitizationService implements DocumentSanitizationServiceInterfac
 	/**
 	 * The sanitization record as stored.
 	 *
-	 * @param int      $fileId       The source file.
-	 * @param int      $derivativeId The sanitized file.
-	 * @param string[] $meta         The trigger, the engine name and the user id.
-	 * @param array    $report       The stored report.
+	 * @param array<string, mixed> $subject The source file (fileId), the sanitized file (derivativeId) and the stored report (report).
+	 * @param string[]             $meta    The trigger, the engine name and the user id.
 	 *
 	 * @return array<string, mixed> The record.
 	 */
-	private function recordOf(int $fileId, int $derivativeId, array $meta, array $report): array {
+	private function recordOf(array $subject, array $meta): array {
 		[$trigger, $engineName, $userId] = $meta;
 
 		return [
-			'fileId'          => $fileId,
-			'sanitizedFileId' => $derivativeId,
+			'fileId'          => $subject['fileId'],
+			'sanitizedFileId' => $subject['derivativeId'],
 			'trigger'         => $trigger,
 			'engine'          => $engineName,
-			'report'          => $report,
+			'report'          => $subject['report'],
 			'sanitizedAt'     => gmdate(format: 'Y-m-d\TH:i:s\Z'),
 			'sanitizedBy'     => $userId,
 		];

@@ -127,14 +127,16 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 			throw new Exception(message: 'options.formats cannot be used for a template with a plain-language counterpart yet; use options.format', code: 400);
 		}
 
-		$render = $this->renderOnce(template: $template, templateId: $templateId, dataRefs: $dataRefs, options: $options);
-
-		$job      = new MultiFormatJob(template: $template + ['id' => $templateId], dataRefs: $dataRefs, formats: $formats, options: $options);
-		$produced = $this->produce(
-			job: $job,
-			rendering: $this->renderingFor(render: $render, template: $template, templateId: $templateId, options: $options)
+		$job       = new MultiFormatJob(
+			template: $template + ['id' => $templateId],
+			dataRefs: $dataRefs,
+			formats: $formats,
+			options: $options,
+			requestedTemplateId: $templateId
 		);
-		$warnings = array_values(array_unique(array_merge($render['warnings'], $produced['warnings'])));
+		$rendering = $this->renderingFor(job: $job, template: $template);
+		$produced  = $this->produce(job: $job, rendering: $rendering);
+		$warnings = array_values(array_unique(array_merge($rendering['warnings'], $produced['warnings'])));
 
 		return [
 			'outputs' => array_map(fn (array $output): array => $this->manifestEntry(output: $output), $produced['outputs']),
@@ -147,55 +149,84 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 	/**
 	 * What every format is produced from: the render, the PDF options, the target folder and the file basename.
 	 *
-	 * @param array  $render     The render (html, docx).
-	 * @param array  $template   The template.
-	 * @param string $templateId The template's id.
-	 * @param array  $options    The request options.
+	 * Renders the template once; the render's warnings travel along.
 	 *
-	 * @return array The rendering handed to produce().
+	 * @param MultiFormatJob $job      The job: template id, data references and request options.
+	 * @param array          $template The template as stored.
+	 *
+	 * @return array The rendering handed to produce(), plus the render's warnings.
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.4
 	 */
-	private function renderingFor(array $render, array $template, string $templateId, array $options): array {
-		$pdfOptions = $this->renderPipeline->buildPdfOptions(
-			template: $template,
-			huisstijl: $this->renderPipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null)),
-			options: $options
-		);
+	private function renderingFor(MultiFormatJob $job, array $template): array {
+		$render = $this->renderOnce(job: $job, template: $template);
 
 		return [
 			'html' => $render['html'],
 			'docx' => ($render['docx'] ?? null),
-			'options' => $options,
-			'pdfOptions' => $pdfOptions,
-			'targetPath' => $this->documents->buildOutputTargetPath(
-				templateId: $templateId,
-				explicitTargetPath: ($options['output']['targetPath'] ?? null),
-				template: $template
-			),
-			'basename' => $this->basename(options: $options),
+			'warnings' => $render['warnings'],
+			'options' => $job->options,
+			'pdfOptions' => $this->pdfOptionsFor(template: $template, options: $job->options),
+			'targetPath' => $this->targetPathFor(job: $job, template: $template),
+			'basename' => $this->basename(options: $job->options),
 		];
 
 	}//end renderingFor()
 
 	/**
+	 * The PDF options of the template, with its house style.
+	 *
+	 * @param array $template The template.
+	 * @param array $options  The request options (`huisstijlId`).
+	 *
+	 * @return array The PDF options.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.4
+	 */
+	private function pdfOptionsFor(array $template, array $options): array {
+		return $this->renderPipeline->buildPdfOptions(
+			template: $template,
+			huisstijl: $this->renderPipeline->loadHuisstijl(huisstijlId: ($options['huisstijlId'] ?? null)),
+			options: $options
+		);
+
+	}//end pdfOptionsFor()
+
+	/**
+	 * The folder the outputs are filed in.
+	 *
+	 * @param MultiFormatJob $job      The job (template id, `output.targetPath`).
+	 * @param array          $template The template.
+	 *
+	 * @return string The target path.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.4
+	 */
+	private function targetPathFor(MultiFormatJob $job, array $template): string {
+		return $this->documents->buildOutputTargetPath(
+			templateId: $job->templateId(),
+			explicitTargetPath: ($job->options['output']['targetPath'] ?? null),
+			template: $template
+		);
+
+	}//end targetPathFor()
+
+	/**
 	 * Render the template once; every format starts from this render.
 	 *
-	 * @param array  $template   The template.
-	 * @param string $templateId The template's id.
-	 * @param array  $dataRefs   Data references.
-	 * @param array  $options    The request options.
+	 * @param MultiFormatJob $job      The job: template id, data references and request options.
+	 * @param array          $template The template as stored.
 	 *
 	 * @return array The render: html, warnings and, for an office template, the filled docx.
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.4
 	 */
-	private function renderOnce(array $template, string $templateId, array $dataRefs, array $options): array {
+	private function renderOnce(MultiFormatJob $job, array $template): array {
 		$office = ($this->officeRenderer !== null && $this->officeRenderer->isOffice(template: $template) === true);
 		// Every format of an office template starts from the one filled DOCX.
 		return match ($office) {
-			true => $this->documents->fillOfficeTemplate(template: $template, dataRefs: $dataRefs, options: $options),
-			false => $this->documents->generatePreview(templateId: $templateId, dataRefs: $dataRefs, options: $options),
+			true => $this->documents->fillOfficeTemplate(template: $template, dataRefs: $job->dataRefs, options: $job->options),
+			false => $this->documents->generatePreview(templateId: $job->templateId(), dataRefs: $job->dataRefs, options: $job->options),
 		};
 
 	}//end renderOnce()
@@ -429,13 +460,7 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 	private function record(MultiFormatJob $job, array $produced): array {
 		$template = $job->template;
 		$made = array_values(array_filter($produced['outputs'], static fn (array $output): bool => $output['status'] === 'generated'));
-		$lines = array_map(
-			static fn (array $output): array => array_filter(
-				['format' => $output['format'], 'fileId' => $output['fileId'], 'status' => $output['status'], 'error' => ($output['error'] ?? null)],
-				static fn ($value): bool => $value !== null
-			),
-			$produced['outputs']
-		);
+		$lines = $this->outputLines(outputs: $produced['outputs']);
 
 		return $this->auditLog->log(
 			generation: new DocumentGenerationRecord(
@@ -456,6 +481,24 @@ class MultiFormatOutputProducer implements MultiFormatOutputProducerInterface {
 		);
 
 	}//end record()
+	/**
+	 * The audit lines of the outputs: format, file, status and any error, without empty values.
+	 *
+	 * @param array<int, array<string, mixed>> $outputs The outputs.
+	 *
+	 * @return array<int, array<string, mixed>> The lines.
+	 */
+	private function outputLines(array $outputs): array {
+		return array_map(
+			static fn (array $output): array => array_filter(
+				['format' => $output['format'], 'fileId' => $output['fileId'], 'status' => $output['status'], 'error' => ($output['error'] ?? null)],
+				static fn ($value): bool => $value !== null
+			),
+			$outputs
+		);
+
+	}//end outputLines()
+
 	/**
 	 * What the audit entry records about an office template: its type.
 	 *

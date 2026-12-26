@@ -25,6 +25,7 @@ use RuntimeException;
  * Splitting a repeated-row run in its middle keeps both halves as runs.
  *
  * @covers \OCA\Filinq\Service\Editing\OdsSpreadsheetCodec
+ * @uses \OCA\Filinq\Service\Editing\OdsCellRunSplitter
  */
 class OdsSpreadsheetCodecRowRunTest extends TestCase {
 

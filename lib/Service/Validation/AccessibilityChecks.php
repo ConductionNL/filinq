@@ -97,22 +97,16 @@ class AccessibilityChecks {
 		$tagged = $this->isTagged(bytes: $bytes);
 
 		return [
-			DocumentValidationService::CHECK_PDF_NOT_TAGGED => [
-				$tagged === false,
-				'The PDF has no tags, so a screen reader cannot follow its structure.',
-			],
+			DocumentValidationService::CHECK_PDF_NOT_TAGGED => [$tagged === false, 'The PDF has no tags, so a screen reader cannot follow its structure.'],
 			DocumentValidationService::CHECK_PDF_LANGUAGE_MISSING => [
 				$this->hasLanguage(bytes: $bytes) === false,
-				'The PDF does not say which language it is in.',
+				'The PDF does not say which language it is in.'
 			],
-			DocumentValidationService::CHECK_PDF_TITLE_MISSING => [
-				$this->hasTitle(bytes: $bytes) === false,
-				'The PDF has no title.',
-			],
+			DocumentValidationService::CHECK_PDF_TITLE_MISSING => [$this->hasTitle(bytes: $bytes) === false, 'The PDF has no title.'],
 			// Only meaningful on a tagged PDF: an untagged one already fails above.
 			DocumentValidationService::CHECK_PDFUA_IDENTIFIER_MISSING => [
 				$tagged === true && $this->hasPdfUaIdentifier(bytes: $bytes) === false,
-				'The PDF does not say it follows PDF/UA.',
+				'The PDF does not say it follows PDF/UA.'
 			],
 		];
 

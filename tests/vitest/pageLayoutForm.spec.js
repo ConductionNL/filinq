@@ -43,6 +43,31 @@ describe('pageLayoutForm', () => {
 		expect(formFromLayout(STORED).margins.top).toBe(35)
 	})
 
+	it('starts a new layout from the defaults and keeps every stored text field', () => {
+		expect(formFromLayout(null)).toEqual({
+			name: '',
+			paperSize: 'A4',
+			orientation: 'portrait',
+			margins: { top: 25, right: 20, bottom: 25, left: 20 },
+			header: '',
+			footer: '',
+			firstPageDiffers: false,
+			firstPageHeader: '',
+			firstPageFooter: '',
+		})
+		expect(formFromLayout(STORED)).toEqual({
+			name: 'Gemeente, besluit',
+			paperSize: 'A4',
+			orientation: 'portrait',
+			margins: { top: 35, right: 20, bottom: 25, left: 25 },
+			header: 'Gemeente',
+			footer: 'Pagina {{page}}',
+			firstPageDiffers: true,
+			firstPageHeader: '',
+			firstPageFooter: 'Postbus 1',
+		})
+	})
+
 	it('sends the layout fields and never the version bookkeeping', () => {
 		const payload = layoutPayload({
 			...formFromLayout(STORED),

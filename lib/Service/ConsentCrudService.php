@@ -276,34 +276,7 @@ class ConsentCrudService implements ConsentCrudServiceInterface {
 		$entityType = (string)($data['entityType'] ?? '');
 		$entityText = (string)($data['entityText'] ?? '');
 
-		// Everything that is not a positional field is a candidate $extra.
-		$extra = $data;
-		foreach (self::POSITIONAL_CREATE_FIELDS as $field) {
-			unset($extra[$field]);
-		}
-
-		// Strip framework routing keys silently.
-		foreach (self::FRAMEWORK_REQUEST_KEYS as $key) {
-			unset($extra[$key]);
-		}
-
-		// Strip server-controlled fields and record which keys were stripped
-		// so the injection attempt is visible in the audit stream. ADR-005:
-		// log the KEYS only, never the attacker-supplied values.
-		$strippedKeys = [];
-		foreach (self::SERVER_CONTROLLED_CREATE_FIELDS as $field) {
-			if (array_key_exists($field, $extra) === true) {
-				$strippedKeys[] = $field;
-				unset($extra[$field]);
-			}
-		}
-
-		if ($strippedKeys !== []) {
-			$this->logger->warning(
-				'ConsentCrudService: server-controlled fields stripped from consent creation request',
-				['strippedKeys' => $strippedKeys]
-			);
-		}
+		$extra = $this->creationExtra(data: $data);
 
 		return $this->consentService->createConsentRequest(
 			documentId: $documentId,
@@ -315,6 +288,47 @@ class ConsentCrudService implements ConsentCrudServiceInterface {
 		);
 
 	}//end createFromRequest()
+
+	/**
+	 * The extra fields of a consent creation request, without positional, routing or server-controlled keys.
+	 *
+	 * @param array<string, mixed> $data The request data.
+	 *
+	 * @return array<string, mixed> The extra fields.
+	 *
+	 * @spec openspec/specs/consent-management/spec.md
+	 */
+	private function creationExtra(array $data): array {
+		// Everything that is neither a positional field nor a framework routing key is a candidate $extra.
+		$extra = array_diff_key($data, array_flip(self::POSITIONAL_CREATE_FIELDS), array_flip(self::FRAMEWORK_REQUEST_KEYS));
+
+		return $this->stripServerControlled(extra: $extra);
+
+	}//end creationExtra()
+
+	/**
+	 * Strip server-controlled fields and log which keys were stripped so the
+	 * injection attempt is visible in the audit stream (ADR-005: keys only,
+	 * never the attacker-supplied values).
+	 *
+	 * @param array<string, mixed> $extra The candidate extra fields.
+	 *
+	 * @return array<string, mixed> The extra fields without server-controlled keys.
+	 */
+	private function stripServerControlled(array $extra): array {
+		$strippedKeys = array_values(array_intersect(self::SERVER_CONTROLLED_CREATE_FIELDS, array_keys($extra)));
+		if ($strippedKeys === []) {
+			return $extra;
+		}
+
+		$this->logger->warning(
+			'ConsentCrudService: server-controlled fields stripped from consent creation request',
+			['strippedKeys' => $strippedKeys]
+		);
+
+		return array_diff_key($extra, array_flip($strippedKeys));
+
+	}//end stripServerControlled()
 
 	/**
 	 * Get consent records for a specific document, optionally scoped to one owner

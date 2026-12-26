@@ -393,17 +393,31 @@ class PrintJobService implements PrintJobServiceInterface {
 				$manifest[] = ['filename' => $itemFilename, 'status' => 'success'];
 			} catch (Exception $e) {
 				$errors++;
-				$manifest[] = ['filename' => $itemFilename, 'status' => 'error', 'error' => $e->getMessage()];
-				$this->logger->warning(
-					message: 'Print job letter failed: ' . $e->getMessage(),
-					context: ['jobId' => $jobId, 'index' => $index]
-				);
+				$manifest[] = $this->failedEntry(letter: ['jobId' => $jobId, 'index' => $index, 'filename' => $itemFilename], error: $e);
 			}
 		}//end foreach
 
 		return ['files' => $files, 'errors' => $errors, 'manifest' => $manifest];
 
 	}//end renderItems()
+
+	/**
+	 * The manifest entry of a letter that failed to render; logs the failure.
+	 *
+	 * @param array{jobId: string, index: mixed, filename: string} $letter The job uuid, the letter's index and its file name
+	 * @param Exception                                             $error  The render failure
+	 *
+	 * @return array<string, string> The manifest entry.
+	 */
+	private function failedEntry(array $letter, Exception $error): array {
+		$this->logger->warning(
+			message: 'Print job letter failed: ' . $error->getMessage(),
+			context: ['jobId' => $letter['jobId'], 'index' => $letter['index']]
+		);
+
+		return ['filename' => $letter['filename'], 'status' => 'error', 'error' => $error->getMessage()];
+
+	}//end failedEntry()
 
 	/**
 	 * The template data of one letter: its resolved dataRefs with its data on top.

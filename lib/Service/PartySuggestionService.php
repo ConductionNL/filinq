@@ -228,27 +228,53 @@ class PartySuggestionService implements PartySuggestionServiceInterface {
 			'decidedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 		];
 
+		$this->storeCorrection(correction: $correction);
+
+		return $correction;
+
+	}//end recordDecision()
+
+	/**
+	 * Write one correction to the corpus; a failed write is logged and raised.
+	 *
+	 * @param array<string, mixed> $correction The correction record.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the write fails.
+	 */
+	private function storeCorrection(array $correction): void {
 		try {
-			$this->objectResolver->resolve()->saveObject(
-				object: $correction,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: IntakeRepository::REGISTER,
-						schema: self::CORRECTION_SCHEMA
-					))
-			);
+			$this->saveCorrection(correction: $correction);
 		} catch (Throwable $e) {
 			// Fails LOUD on the write. This is the corpus the next suggestion
 			// is ranked against; losing a correction silently makes the next
 			// suggestion wrong for a reason nobody can see.
 			$this->logger->error(
 				message: '[PartySuggestionService] could not store a party correction',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'sender' => $sender, 'error' => $e->getMessage()]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'sender' => $correction['sender'], 'error' => $e->getMessage()]
 			);
 
 			throw $e;
 		}
 
-		return $correction;
+	}//end storeCorrection()
 
-	}//end recordDecision()
+	/**
+	 * Save one party correction in OpenRegister.
+	 *
+	 * @param array<string, mixed> $correction The correction.
+	 *
+	 * @return void
+	 */
+	private function saveCorrection(array $correction): void {
+		$this->objectResolver->resolve()->saveObject(
+			object: $correction,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(
+					register: IntakeRepository::REGISTER,
+					schema: self::CORRECTION_SCHEMA
+				))
+		);
+
+	}//end saveCorrection()
 }//end class

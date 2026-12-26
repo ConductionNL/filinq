@@ -235,43 +235,43 @@ class DocumentRenderPipeline {
 		array $data,
 		?array $huisstijl,
 	): array {
-		$fullContent = '';
-		$warnings = [];
+		$decision = $this->withObjectionTerm(data: $data, templateContent: $templateContent);
+		$data     = $decision['data'];
 
-		if ($this->objectionTerm !== null) {
-			$decision = $this->objectionTerm->addToContext(data: $data, templateContent: $templateContent);
-			$data = $decision['data'];
-			$warnings = $decision['warnings'];
-		}
-
-		[$header, $headerWarnings] = $this->huisstijlPart(huisstijl: $huisstijl, part: 'headerHtml', data: $data);
-		$fullContent .= $header;
-		$warnings = array_merge($warnings, $headerWarnings);
-
-		$fullContent .= $this->templateRenderer->renderTemplate(
-			templateContent: $templateContent,
-			data: $data,
-			huisstijl: $huisstijl
-		);
-		$warnings = array_merge($warnings, $this->templateRenderer->getLastRenderWarnings());
-
-		[$footer, $footerWarnings] = $this->huisstijlPart(huisstijl: $huisstijl, part: 'footerHtml', data: $data);
-		$fullContent .= $footer;
-		$warnings = array_merge($warnings, $footerWarnings);
+		[$header, $headerWarnings] = $this->huisstijlPart(part: 'headerHtml', data: array_merge($data, ['huisstijl' => $huisstijl]));
+		$body = $this->templateRenderer->renderTemplate(templateContent: $templateContent, data: $data, huisstijl: $huisstijl);
+		$bodyWarnings = $this->templateRenderer->getLastRenderWarnings();
+		[$footer, $footerWarnings] = $this->huisstijlPart(part: 'footerHtml', data: array_merge($data, ['huisstijl' => $huisstijl]));
 
 		return [
-			'html' => $fullContent,
-			'warnings' => $warnings,
+			'html' => $header . $body . $footer,
+			'warnings' => array_merge($decision['warnings'], $headerWarnings, $bodyWarnings, $footerWarnings),
 		];
 
 	}//end renderWithHuisstijl()
 
 	/**
+	 * Add the objection term to the data when the template asks for it.
+	 *
+	 * @param array<string, mixed> $data            The template data.
+	 * @param string               $templateContent The template.
+	 *
+	 * @return array{data: array<string, mixed>, warnings: array<int, string>} The data and the warnings.
+	 */
+	private function withObjectionTerm(array $data, string $templateContent): array {
+		if ($this->objectionTerm === null) {
+			return ['data' => $data, 'warnings' => []];
+		}
+
+		return $this->objectionTerm->addToContext(data: $data, templateContent: $templateContent);
+
+	}//end withObjectionTerm()
+
+	/**
 	 * Render the house style's header or footer, with the house style in the data.
 	 *
-	 * @param array<string, mixed>|null $huisstijl The house style, or null for none.
-	 * @param string                    $part      `headerHtml` or `footerHtml`.
-	 * @param array<string, mixed>      $data      The template data.
+	 * @param string               $part `headerHtml` or `footerHtml`.
+	 * @param array<string, mixed> $data The template data, with the house style (or null for none) under `huisstijl`.
 	 *
 	 * @return array{0: string, 1: string[]} The HTML (empty when the house style has none) and its warnings.
 	 *
@@ -279,16 +279,13 @@ class DocumentRenderPipeline {
 	 *
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
-	private function huisstijlPart(?array $huisstijl, string $part, array $data): array {
+	private function huisstijlPart(string $part, array $data): array {
+		$huisstijl = $data['huisstijl'];
 		if ($huisstijl === null || empty($huisstijl[$part]) === true) {
 			return ['', []];
 		}
 
-		$html = $this->templateRenderer->renderTemplate(
-			templateContent: $huisstijl[$part],
-			data: array_merge($data, ['huisstijl' => $huisstijl]),
-			huisstijl: $huisstijl
-		);
+		$html = $this->templateRenderer->renderTemplate(templateContent: $huisstijl[$part], data: $data, huisstijl: $huisstijl);
 
 		return [$html, $this->templateRenderer->getLastRenderWarnings()];
 

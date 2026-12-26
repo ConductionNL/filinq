@@ -89,7 +89,7 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 
 		$actor = $this->finalDocuments->resolveActor(actorId: null, actorName: null);
 
-		$correction = $this->recordCorrection(copy: $copy, superseded: $superseded, reason: $reason);
+		$correction = $this->recordCorrection(issued: ['copy' => $copy, 'reason' => $reason], superseded: $superseded);
 
 		$this->logger->info(
 			message: '[FinalDocumentCorrectionService] a final document was superseded by a correction',
@@ -139,23 +139,22 @@ class FinalDocumentCorrectionService implements FinalDocumentCorrectionServiceIn
 	/**
 	 * Record the copy as a draft correction of the final document, and point the final one at it.
 	 *
-	 * @param File                 $copy       The copy beside the final document.
-	 * @param array<string, mixed> $superseded The final document's version record.
-	 * @param string               $reason     Why the correction was issued.
+	 * @param array{copy: File, reason: string} $issued     The copy beside the final document and why the correction was issued.
+	 * @param array<string, mixed>              $superseded The final document's version record.
 	 *
 	 * @return array<string, mixed> The correction's version record.
 	 *
 	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
 	 */
-	private function recordCorrection(File $copy, array $superseded, string $reason): array {
+	private function recordCorrection(array $issued, array $superseded): array {
 		$correction = $this->repository->save(
 			record: [
-				'fileId' => $copy->getId(),
+				'fileId' => $issued['copy']->getId(),
 				'versionLabel' => '',
-				'documentName' => $copy->getName(),
+				'documentName' => $issued['copy']->getName(),
 				'status' => FinalDocumentRepository::STATUS_DRAFT,
 				'supersedes' => (string)($superseded['uuid'] ?? ''),
-				'finalReason' => $reason,
+				'finalReason' => $issued['reason'],
 				'unfrozen' => false,
 			]
 		);

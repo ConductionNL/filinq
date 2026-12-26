@@ -63,6 +63,13 @@ class OfficeTemplateFiller {
 	public const MISSING_FRAGMENT = '[ontbrekende bouwsteen: %s]';
 
 	/**
+	 * The block and row helpers.
+	 *
+	 * @var OfficeBlockItems
+	 */
+	private readonly OfficeBlockItems $items;
+
+	/**
 	 * Constructor.
 	 *
 	 * Without the chart or image filler a `${chart:key}` or `${image:key}`
@@ -79,6 +86,7 @@ class OfficeTemplateFiller {
 		private readonly ?OfficeChartFiller $charts = null,
 		private readonly ?OfficeImageFiller $images = null,
 	) {
+		$this->items = new OfficeBlockItems();
 	}//end __construct()
 
 	/**
@@ -401,91 +409,35 @@ class OfficeTemplateFiller {
 			return;
 		}
 
-		$replacements = $this->blockReplacements(run: $run, name: $name, items: $value);
+		$replacements = $this->blockReplacements(run: $run, block: [$name, $value]);
 		$run->processor->cloneBlock($name, count($replacements), true, false, $replacements);
 	}//end fillBlock()
 
 	/**
 	 * The values of every tag of a block, once per list item.
 	 *
-	 * @param OfficeFillRun    $run   The fill.
-	 * @param string           $name  The block's name.
-	 * @param array<int, mixed> $items The list items.
+	 * @param OfficeFillRun                     $run   The fill.
+	 * @param array{string, array<int, mixed>} $block The block's name and its list items.
 	 *
 	 * @return array<int, array<string, mixed>> One replacement set per item.
 	 */
-	private function blockReplacements(OfficeFillRun $run, string $name, array $items): array {
-		$tags = $this->blockTags(tags: $run->documentTags, name: $name);
+	private function blockReplacements(OfficeFillRun $run, array $block): array {
+		[$name, $items] = $block;
+		$tags = $this->items->tags(tags: $run->documentTags, name: $name);
 		$replacements = [];
 		foreach ($items as $item) {
 			$values = [];
 			foreach ($tags as $tag) {
-				$values[$tag] = $this->itemValue(item: $item, paths: $this->itemPaths(tag: $tag, name: $name)) ?? $this->lookup(data: $run->data, path: $tag);
+				$paths = $this->items->pathsOf(tag: $tag, name: $name);
+				$values[$tag] = $this->itemValue(item: $item, paths: $paths) ?? $this->lookup(data: $run->data, path: $tag);
 			}
 
-			$replacements[] = $this->blockValues(values: $values);
+			$replacements[] = $this->items->escapedValues(values: $values);
 		}
 
 		return $replacements;
 
 	}//end blockReplacements()
-
-	/**
-	 * The tags a block item can fill: no block markers, no fragments.
-	 *
-	 * @param array<int, string> $tags The document's tags.
-	 * @param string             $name The block's name.
-	 *
-	 * @return array<int, string>
-	 */
-	private function blockTags(array $tags, string $name): array {
-		return array_values(
-			array_filter(
-				$tags,
-				static fn (string $tag): bool => $tag !== $name
-					&& str_starts_with($tag, '/') === false
-					&& str_starts_with($tag, self::FRAGMENT_PREFIX) === false
-			)
-		);
-	}//end blockTags()
-
-	/**
-	 * The values of one block item, escaped, without the tags that have none.
-	 *
-	 * Cloned blocks are written without PhpWord's own escaping.
-	 *
-	 * @param array<string, string|null> $values Tag => value.
-	 *
-	 * @return array<string, string>
-	 */
-	private function blockValues(array $values): array {
-		return array_map(
-			static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_XML1, 'UTF-8'),
-			array_filter($values, static fn (?string $value): bool => $value !== null)
-		);
-	}//end blockValues()
-
-	/**
-	 * The paths a tag is tried at inside a block item: as is, without the
-	 * block's name, and without its own first segment.
-	 *
-	 * @param string $tag  The tag.
-	 * @param string $name The block's name.
-	 *
-	 * @return array<int, string>
-	 */
-	private function itemPaths(string $tag, string $name): array {
-		$paths = [$tag];
-		if (str_starts_with($tag, $name.'.') === true) {
-			$paths[] = substr($tag, strlen($name) + 1);
-		}
-
-		if (str_contains($tag, '.') === true) {
-			$paths[] = substr($tag, (int) strpos($tag, '.') + 1);
-		}
-
-		return $paths;
-	}//end itemPaths()
 
 	/**
 	 * A value read from one block item at the first path that has one, or null.
@@ -553,7 +505,7 @@ class OfficeTemplateFiller {
 				continue;
 			}
 
-			if ($this->isListOfRecords(list: $this->raw(data: $run->data, path: substr($path, 0, $dot))) === true) {
+			if ($this->items->isListOfRecords(list: $this->raw(data: $run->data, path: substr($path, 0, $dot))) === true) {
 				$groups[substr($path, 0, $dot)][$tag] = substr($path, $dot + 1);
 			}
 		}
@@ -584,34 +536,6 @@ class OfficeTemplateFiller {
 
 		return true;
 	}//end cloneRows()
-
-	/**
-	 * Whether a value is a list that holds records (associative arrays).
-	 *
-	 * @param mixed $list The value.
-	 *
-	 * @return bool
-	 */
-	private function isListOfRecords(mixed $list): bool {
-		return is_array($list) === true && array_is_list($list) === true && $this->allRecords(list: $list) === true;
-	}//end isListOfRecords()
-
-	/**
-	 * Whether every item of a list is a record (an associative array).
-	 *
-	 * @param array<int, mixed> $list The list.
-	 *
-	 * @return bool
-	 */
-	private function allRecords(array $list): bool {
-		foreach ($list as $item) {
-			if (is_array($item) === false || ($item !== [] && array_is_list($item) === true)) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end allRecords()
 
 	/**
 	 * The document's field tags still to fill: no block closings, no fragments.

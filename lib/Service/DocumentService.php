@@ -186,31 +186,16 @@ class DocumentService implements DocumentServiceInterface {
 		array $options = [],
 		array $recordFields = [],
 	): array {
-		if (isset($options['formats']) === true) {
-			throw new Exception(message: 'options.formats is answered by MultiFormatOutputProducer::generate()', code: 400);
-		}
-
-		$format = $options['format'] ?? self::DEFAULT_FORMAT;
-		$this->validateFormat(format: $format);
-		$this->resolveOutputMode(options: $options);
-		$vendorSlug = $this->vendorSlugOf(options: $options);
+		[$format, $vendorSlug] = $this->preflight(options: $options);
 
 		$template = $this->publishedTemplateFor(templateId: $templateId, options: $options);
 
-		$recordFields = $this->withWizardFields(templateId: $templateId, dataRefs: $dataRefs, options: $options, recordFields: $recordFields);
+		$recordFields = $this->withWizardFields(run: compact('templateId', 'dataRefs', 'options', 'recordFields'));
 
 		if ($vendorSlug !== null) {
-			return $this->renderThroughVendor(
-				slug: $vendorSlug,
-				run: [
-					'templateId' => $templateId,
-					'template' => $template,
-					'dataRefs' => $dataRefs,
-					'options' => $options,
-					'recordFields' => $recordFields,
-					'format' => $format,
-				]
-			);
+			$run = self::runOf(parts: compact('templateId', 'template', 'dataRefs', 'options', 'recordFields', 'format'));
+
+			return $this->renderThroughVendor(slug: $vendorSlug, run: $run);
 		}
 
 		return $this->generateFromTemplate(
@@ -222,6 +207,28 @@ class DocumentService implements DocumentServiceInterface {
 		);
 
 	}//end generateDocument()
+
+	/**
+	 * Refuse options a single generation cannot take and read its format and vendor.
+	 *
+	 * @param array<string, mixed> $options The generation options.
+	 *
+	 * @return array{0: string, 1: string|null} The format and the vendor slug.
+	 *
+	 * @throws Exception When `formats` is set, or the format or output mode is invalid.
+	 */
+	private function preflight(array $options): array {
+		if (isset($options['formats']) === true) {
+			throw new Exception(message: 'options.formats is answered by MultiFormatOutputProducer::generate()', code: 400);
+		}
+
+		$format = $options['format'] ?? self::DEFAULT_FORMAT;
+		$this->validateFormat(format: $format);
+		$this->resolveOutputMode(options: $options);
+
+		return [$format, $this->vendorSlugOf(options: $options)];
+
+	}//end preflight()
 
 	/**
 	 * The template a generation renders: the version asked for, else the last published one.
@@ -248,21 +255,20 @@ class DocumentService implements DocumentServiceInterface {
 	 * A wizard run: the answers are checked against the stored wizard before
 	 * anything renders, and the entry records the interview (REQ-DDGDW-005/008).
 	 *
-	 * @param string $templateId   The template.
-	 * @param array  $dataRefs     The data references.
-	 * @param array  $options      Generation options; `wizardContext` marks a wizard run.
-	 * @param array  $recordFields The record fields so far.
+	 * @param array<string, mixed> $run The run so far: `templateId`, `dataRefs`, `options` (where `wizardContext`
+	 *                                  marks a wizard run) and `recordFields`.
 	 *
 	 * @return array The record fields, with the wizard's when this is a wizard run.
 	 */
-	private function withWizardFields(string $templateId, array $dataRefs, array $options, array $recordFields): array {
+	private function withWizardFields(array $run): array {
+		$options = $run['options'];
 		if (isset($options['wizardContext']) === false || $this->wizardGate === null) {
-			return $recordFields;
+			return $run['recordFields'];
 		}
 
-		$wizardFields = $this->wizardGate->check(templateId: $templateId, dataRefs: $dataRefs, context: $options['wizardContext']);
+		$wizardFields = $this->wizardGate->check(templateId: $run['templateId'], dataRefs: $run['dataRefs'], context: $options['wizardContext']);
 
-		return array_merge($recordFields, $wizardFields);
+		return array_merge($run['recordFields'], $wizardFields);
 
 	}//end withWizardFields()
 
@@ -375,14 +381,8 @@ class DocumentService implements DocumentServiceInterface {
 		array $options = [],
 		array $recordFields = [],
 	): array {
-		$run = [
-			'templateId' => $templateId,
-			'template' => $template,
-			'dataRefs' => $dataRefs,
-			'options' => $options,
-			'recordFields' => $recordFields,
-			'format' => ($options['format'] ?? self::DEFAULT_FORMAT),
-		];
+		$format = ($options['format'] ?? self::DEFAULT_FORMAT);
+		$run    = self::runOf(parts: compact('templateId', 'template', 'dataRefs', 'options', 'recordFields', 'format'));
 		$this->validateFormat(format: $run['format']);
 		$run['outputMode'] = $this->resolveOutputMode(options: $options);
 		$this->assertStoredMode(options: $options, mode: $run['outputMode']);
@@ -395,28 +395,68 @@ class DocumentService implements DocumentServiceInterface {
 		// give that: the formal letter would already be in the folder by the
 		// time the plain one turned out to be impossible. A template declaring
 		// no counterpart plans nothing, and this line costs it one null.
-		$plainPlan = $this->plainRendition?->plan(
-			template: $template,
-			data: $resolved['data'],
-			acceptance: (array)($options['plainRenditionAcceptance'] ?? [])
-		);
+		$plainPlan = $this->plainPlan(run: $run, data: $resolved['data']);
 
 		$rendered = $this->renderDocument(run: $run, resolved: $resolved);
 		$stored   = $this->storeOutputIfRequested(run: $run, output: $rendered);
 		$plain    = $this->producePlainRendition(run: $run, formal: $rendered + ['plan' => $plainPlan, 'stored' => $stored]);
 
-		$outcome = [
-			'rendered' => $rendered,
-			'stored' => $stored,
-			'plain' => $plain,
-			'warnings' => array_merge($stored['warnings'], $plain['warnings']),
-		];
+		$outcome = self::outcomeOf(parts: compact('rendered', 'stored', 'plain'));
 		$outcome['metadata'] = $this->logGenerated(run: $run, outcome: $outcome);
 		$outcome = $this->deliverToCaseSystem(run: $run, outcome: $outcome);
 
 		return $this->generationResult(run: $run, outcome: $outcome);
 
 	}//end generateFromTemplate()
+
+	/**
+	 * Plan the plain rendition, or null when the template declares none.
+	 *
+	 * @param array<string, mixed> $run  The run.
+	 * @param array<string, mixed> $data The resolved template data.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function plainPlan(array $run, array $data): ?array {
+		return $this->plainRendition?->plan(
+			template: $run['template'],
+			data: $data,
+			acceptance: (array)($run['options']['plainRenditionAcceptance'] ?? [])
+		);
+
+	}//end plainPlan()
+
+	/**
+	 * One generation run: the template, its input and the output format.
+	 *
+	 * @param array<string, mixed> $parts `templateId`, `template`, `dataRefs`, `options`, `recordFields` and `format`.
+	 *
+	 * @return array<string, mixed> The run.
+	 */
+	private static function runOf(array $parts): array {
+		return [
+			'templateId' => $parts['templateId'],
+			'template' => $parts['template'],
+			'dataRefs' => $parts['dataRefs'],
+			'options' => $parts['options'],
+			'recordFields' => $parts['recordFields'],
+			'format' => $parts['format'],
+		];
+
+	}//end runOf()
+
+	/**
+	 * The parts of a generation and their warnings, as one outcome.
+	 *
+	 * @param array<string, array<string, mixed>> $parts The rendering, the stored output and the plain rendition,
+	 *                                                   under `rendered`, `stored` and `plain`.
+	 *
+	 * @return array<string, mixed> The outcome.
+	 */
+	private static function outcomeOf(array $parts): array {
+		return $parts + ['warnings' => array_merge($parts['stored']['warnings'], $parts['plain']['warnings'])];
+
+	}//end outcomeOf()
 
 	/**
 	 * Produce, file and log a document from HTML that was already rendered, without rendering it again.
@@ -507,12 +547,7 @@ class DocumentService implements DocumentServiceInterface {
 		$run['outputMode'] = $this->resolveOutputMode(options: $options);
 		$run['template']   = $this->templateFor(templateId: $run['templateId'], options: $options);
 
-		$run['recordFields'] = $this->withWizardFields(
-			templateId: $run['templateId'],
-			dataRefs: $run['dataRefs'],
-			options: $options,
-			recordFields: $run['recordFields']
-		);
+		$run['recordFields'] = $this->withWizardFields(run: $run);
 
 		return $run;
 
@@ -577,19 +612,10 @@ class DocumentService implements DocumentServiceInterface {
 			return $this->renderOfficeDocument(run: $run, resolved: $resolved);
 		}
 
-		$huisstijl    = $this->production->pipeline->loadHuisstijl(huisstijlId: ($run['options']['huisstijlId'] ?? null));
-		$pdfOptions   = $this->production->pipeline->buildPdfOptions(template: $run['template'], huisstijl: $huisstijl, options: $run['options']);
+		[$huisstijl, $pdfOptions] = $this->pdfSetup(run: $run);
 		$twig         = $this->twigContent(template: $run['template']);
-		$renderResult = $this->production->pipeline->renderWithHuisstijl(
-			templateContent: $twig['content'],
-			data: $resolved['data'],
-			huisstijl: $huisstijl
-		);
-		$content      = $this->production->pipeline->produceOutput(
-			htmlContent: $renderResult['html'],
-			format: $run['format'],
-			pdfOptions: $pdfOptions
-		);
+		$renderResult = $this->production->pipeline->renderWithHuisstijl(templateContent: $twig['content'], data: $resolved['data'], huisstijl: $huisstijl);
+		$content      = $this->production->pipeline->produceOutput(htmlContent: $renderResult['html'], format: $run['format'], pdfOptions: $pdfOptions);
 
 		return [
 			'data' => $resolved['data'],
@@ -597,15 +623,41 @@ class DocumentService implements DocumentServiceInterface {
 			'pdfOptions' => $pdfOptions,
 			'html' => $renderResult['html'],
 			'content' => $content,
-			'warnings' => array_merge(
-				$resolved['warnings'],
-				$twig['warnings'],
-				$renderResult['warnings'],
-				$this->production->pipeline->getLastOutputWarnings()
-			),
+			'warnings' => $this->renderWarnings(parts: [$resolved['warnings'], $twig['warnings'], $renderResult['warnings']]),
 			'fragments' => $twig['fragments'],
 		];
 	}//end renderDocument()
+
+	/**
+	 * The huisstijl and the PDF options of a run.
+	 *
+	 * @param array<string, mixed> $run The run.
+	 *
+	 * @return array{0: array<string, mixed>|null, 1: array<string, mixed>} The huisstijl and the PDF options.
+	 */
+	private function pdfSetup(array $run): array {
+		$huisstijl = $this->production->pipeline->loadHuisstijl(huisstijlId: ($run['options']['huisstijlId'] ?? null));
+
+		return [
+			$huisstijl,
+			$this->production->pipeline->buildPdfOptions(template: $run['template'], huisstijl: $huisstijl, options: $run['options']),
+		];
+
+	}//end pdfSetup()
+
+	/**
+	 * Every warning of a render, with the pipeline's output warnings last.
+	 *
+	 * @param array<int, array<int, string>> $parts The warnings of the steps before the output.
+	 *
+	 * @return array<int, string>
+	 */
+	private function renderWarnings(array $parts): array {
+		$parts[] = $this->production->pipeline->getLastOutputWarnings();
+
+		return array_merge(...$parts);
+
+	}//end renderWarnings()
 
 	/**
 	 * Fill an office template and produce the output bytes.
@@ -1227,7 +1279,7 @@ class DocumentService implements DocumentServiceInterface {
 			return ['rendition' => null, 'record' => [], 'warnings' => []];
 		}
 
-		[$content, $renderWarnings, $stored] = $this->renderAndStorePlain(plan: $plan, run: $run, formal: $formal);
+		[$content, $renderWarnings, $stored] = $this->renderAndStorePlain(run: $run, formal: $formal);
 
 		$record = $this->plainRendition->recordFields(
 			plan: $plan,
@@ -1237,58 +1289,78 @@ class DocumentService implements DocumentServiceInterface {
 		);
 
 		return [
-			'rendition' => [
-				'content' => $content,
-				'format' => $run['format'],
-				'templateId' => $plan['templateId'],
-				'explains' => $record['plainRenditionExplains'],
-				'source' => $plan['source'],
-				'acceptedBy' => $plan['acceptedBy'],
-				'acceptedAt' => $plan['acceptedAt'],
-				'fileId' => $stored['fileId'],
-				'path' => $stored['path'],
-			],
+			'rendition' => $this->renditionEntry(plan: $plan, made: compact('content', 'stored', 'record') + ['format' => $run['format']]),
 			'record' => $record,
 			'warnings' => array_merge($renderWarnings, $stored['warnings']),
 		];
 	}//end producePlainRendition()
 
 	/**
+	 * The plain rendition as the generation result reports it.
+	 *
+	 * @param array<string, mixed> $plan The rendition plan.
+	 * @param array<string, mixed> $made The rendered bytes (`content`), the output `format`, the stored plain file
+	 *                                   (`stored`: `fileId`, `path`) and the rendition's record fields (`record`).
+	 *
+	 * @return array<string, mixed> The rendition entry.
+	 */
+	private function renditionEntry(array $plan, array $made): array {
+		return [
+			'content' => $made['content'],
+			'format' => $made['format'],
+			'templateId' => $plan['templateId'],
+			'explains' => $made['record']['plainRenditionExplains'],
+			'source' => $plan['source'],
+			'acceptedBy' => $plan['acceptedBy'],
+			'acceptedAt' => $plan['acceptedAt'],
+			'fileId' => $made['stored']['fileId'],
+			'path' => $made['stored']['path'],
+		];
+
+	}//end renditionEntry()
+
+	/**
 	 * Render the plain-language template with the formal document's data and huisstijl, and store it beside it.
 	 *
-	 * @param array<string, mixed> $plan   The accepted plain rendition plan.
 	 * @param array<string, mixed> $run    The generation run.
-	 * @param array<string, mixed> $formal The formal document's data, huisstijl and pdf options.
+	 * @param array<string, mixed> $formal The formal document's data, huisstijl and pdf options, and the accepted plain
+	 *                                     rendition plan under `plan`.
 	 *
 	 * @return array{0: string, 1: list<string>, 2: array<string, mixed>} The content, the render warnings and the stored file.
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-documents-in-and-out-of-the-building/specs/letter-correspondence-generation/spec.md
 	 */
-	private function renderAndStorePlain(array $plan, array $run, array $formal): array {
-		$rendered = $this->production->pipeline->renderWithHuisstijl(
-			templateContent: $plan['content'],
-			data: $formal['data'],
-			huisstijl: $formal['huisstijl']
-		);
+	private function renderAndStorePlain(array $run, array $formal): array {
+		$plan     = $formal['plan'];
+		$pipeline = $this->production->pipeline;
+		$rendered = $pipeline->renderWithHuisstijl(templateContent: $plan['content'], data: $formal['data'], huisstijl: $formal['huisstijl']);
+		$content  = $pipeline->produceOutput(htmlContent: $rendered['html'], format: $run['format'], pdfOptions: $formal['pdfOptions']);
 
-		$content = $this->production->pipeline->produceOutput(
-			htmlContent: $rendered['html'],
-			format: $run['format'],
-			pdfOptions: $formal['pdfOptions']
-		);
-
-		$plainRun = [
-			'templateId' => $plan['templateId'],
-			'template' => ['namespace' => ($run['options']['namespace'] ?? '')],
-			'options' => ['filename' => ((string)($run['options']['filename'] ?? 'document')) . '-in-gewone-taal'] + $run['options'],
-		] + $run;
-		$stored   = $this->storeOutputIfRequested(
-			run: $plainRun,
-			output: ['content' => $content, 'warnings' => $this->production->pipeline->getLastOutputWarnings()]
+		$stored = $this->storeOutputIfRequested(
+			run: self::plainRun(run: $run, plan: $plan),
+			output: ['content' => $content, 'warnings' => $pipeline->getLastOutputWarnings()]
 		);
 
 		return [$content, $rendered['warnings'], $stored];
 	}//end renderAndStorePlain()
+
+	/**
+	 * The generation run of the plain rendition: the plan's template, the formal run's namespace and a filename
+	 * that says it is the plain-language version.
+	 *
+	 * @param array<string, mixed> $run  The formal generation run.
+	 * @param array<string, mixed> $plan The accepted plain rendition plan.
+	 *
+	 * @return array<string, mixed> The plain run.
+	 */
+	private static function plainRun(array $run, array $plan): array {
+		return [
+			'templateId' => $plan['templateId'],
+			'template' => ['namespace' => ($run['options']['namespace'] ?? '')],
+			'options' => ['filename' => ((string)($run['options']['filename'] ?? 'document')) . '-in-gewone-taal'] + $run['options'],
+		] + $run;
+
+	}//end plainRun()
 
 	/**
 	 * File the rendered bytes when the caller asked for them to be stored.

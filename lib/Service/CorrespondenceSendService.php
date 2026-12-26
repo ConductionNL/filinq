@@ -163,52 +163,71 @@ class CorrespondenceSendService implements CorrespondenceSendServiceInterface {
 		$letter  = $this->correspondence->compose(templateId: $templateId, dataRefs: $dataRefs, options: (['format' => 'email'] + $options));
 		$subject = self::subjectOf(template: $letter['template']);
 		$message = $this->message(address: $address, subject: $subject, body: $letter['content']);
-		if (($options['attachPdf'] ?? false) === true) {
-			$pdf = $this->correspondence->compose(templateId: $templateId, dataRefs: $dataRefs, options: (['format' => 'pdf'] + $options));
-			$message->attach($this->mailer->createAttachment($pdf['content'], self::pdfName(subject: $subject), 'application/pdf'));
-		}
-
-		$sending = self::sendingOutcome(failure: $this->deliver(message: $message), address: $address, options: $options);
-		$sentAt  = ($sending['extra']['sentAt'] ?? null);
-
-		$entry = $this->correspondence->logSent(
-			templateId: $templateId,
-			templateName: (string)($letter['template']['name'] ?? ''),
-			dataRefs: $dataRefs,
-			options: $options,
-			sending: $sending
+		$this->attachPdfWhenAsked(
+			message: $message,
+			letter: ['templateId' => $templateId, 'dataRefs' => $dataRefs, 'subject' => $subject, 'options' => $options]
 		);
 
-		return [
-			'status' => $sending['status'],
-			'to' => $address,
-			'subject' => $subject,
-			'sentAt' => $sentAt,
-			'warnings' => $letter['warnings'],
-			'registerEntry' => $entry,
-		];
+		$sending = self::sendingOutcome(
+			failure: $this->deliver(message: $message),
+			sent: ['address' => $address, 'userId' => (string)($options['userId'] ?? '')]
+		);
+
+		return $this->report(
+			sent: ['to' => $address, 'subject' => $subject, 'sending' => $sending],
+			letter: ['templateId' => $templateId, 'dataRefs' => $dataRefs, 'options' => $options, 'composed' => $letter]
+		);
 
 	}//end send()
 
 	/**
+	 * Log the delivery attempt in the register and build the send's answer.
+	 *
+	 * @param array{to: string, subject: string, sending: array} $sent   The recipient, subject and delivery outcome.
+	 * @param array{templateId: string, dataRefs: array, options: array, composed: array} $letter The letter that was composed.
+	 *
+	 * @return array{status: string, to: string, subject: string, sentAt: string|null, warnings: array, registerEntry: array}
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-letter-email-sending/specs/letter-correspondence-generation/spec.md#requirement-a-composed-letter-can-be-sent-by-email-req-lcs-01
+	 */
+	private function report(array $sent, array $letter): array {
+		$entry = $this->correspondence->logSent(
+			templateId: $letter['templateId'],
+			templateName: (string)($letter['composed']['template']['name'] ?? ''),
+			dataRefs: $letter['dataRefs'],
+			options: $letter['options'],
+			sending: $sent['sending']
+		);
+
+		return [
+			'status' => $sent['sending']['status'],
+			'to' => $sent['to'],
+			'subject' => $sent['subject'],
+			'sentAt' => ($sent['sending']['extra']['sentAt'] ?? null),
+			'warnings' => $letter['composed']['warnings'],
+			'registerEntry' => $entry,
+		];
+
+	}//end report()
+
+	/**
 	 * The sending fields the register entry records for one delivery attempt.
 	 *
-	 * @param string|null $failure Why delivery failed, or null when it was sent.
-	 * @param string      $address The recipient's address.
-	 * @param array       $options The send options (userId is the sender).
+	 * @param string|null                         $failure Why delivery failed, or null when it was sent.
+	 * @param array{address: string, userId: string} $sent    The recipient's address and the sender's user id.
 	 *
 	 * @return array{status: string, errorMessage?: string, extra?: array{sentAt: string, sentTo: string, sentBy: string}} The outcome.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-letter-email-sending/specs/letter-correspondence-generation/spec.md#requirement-a-composed-letter-can-be-sent-by-email-req-lcs-01
 	 */
-	private static function sendingOutcome(?string $failure, string $address, array $options): array {
+	private static function sendingOutcome(?string $failure, array $sent): array {
 		if ($failure !== null) {
 			return ['status' => 'failed', 'errorMessage' => $failure];
 		}
 
 		return [
 			'status' => 'sent',
-			'extra' => ['sentAt' => date('c'), 'sentTo' => $address, 'sentBy' => (string)($options['userId'] ?? '')],
+			'extra' => ['sentAt' => date('c'), 'sentTo' => $sent['address'], 'sentBy' => $sent['userId']],
 		];
 
 	}//end sendingOutcome()
@@ -316,6 +335,30 @@ class CorrespondenceSendService implements CorrespondenceSendServiceInterface {
 		}
 
 	}//end assertMailServer()
+
+	/**
+	 * Attach the letter as a PDF when the options ask for it.
+	 *
+	 * @param IMessage                                                                          $message The message.
+	 * @param array{templateId: string, dataRefs: array, subject: string, options: array} $letter  The letter template, the data references it is
+	 *                                                                                             composed from, the subject line (which names the
+	 *                                                                                             attachment) and the send options.
+	 *
+	 * @return void
+	 */
+	private function attachPdfWhenAsked(IMessage $message, array $letter): void {
+		if (($letter['options']['attachPdf'] ?? false) !== true) {
+			return;
+		}
+
+		$pdf = $this->correspondence->compose(
+			templateId: $letter['templateId'],
+			dataRefs: $letter['dataRefs'],
+			options: (['format' => 'pdf'] + $letter['options'])
+		);
+		$message->attach($this->mailer->createAttachment($pdf['content'], self::pdfName(subject: $letter['subject']), 'application/pdf'));
+
+	}//end attachPdfWhenAsked()
 
 	/**
 	 * The message: to the address, under the subject, with the composed body as HTML and as text.

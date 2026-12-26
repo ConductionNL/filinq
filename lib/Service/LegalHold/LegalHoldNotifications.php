@@ -76,7 +76,7 @@ class LegalHoldNotifications implements LegalHoldNotificationsInterface {
 			}
 
 			try {
-				$notification = $this->build(userId: $userId, case: $case, subject: $subject);
+				$notification = $this->build(case: $case, subject: $subject)->setUser($userId);
 				$this->notifications->notify($notification);
 				$notified[] = $userId;
 			} catch (Throwable $e) {
@@ -94,16 +94,14 @@ class LegalHoldNotifications implements LegalHoldNotificationsInterface {
 	/**
 	 * Build one hold notification.
 	 *
-	 * @param string               $userId  The recipient.
 	 * @param array<string, mixed> $case    The case, with `uuid`.
 	 * @param string               $subject SUBJECT_PLACED or SUBJECT_RELEASED.
 	 *
-	 * @return INotification The notification, not yet sent.
+	 * @return INotification The notification without its recipient, not yet sent.
 	 */
-	private function build(string $userId, array $case, string $subject): INotification {
+	private function build(array $case, string $subject): INotification {
 		return $this->notifications->createNotification()
 			->setApp(AppIdentity::APP_ID)
-			->setUser($userId)
 			->setDateTime($this->time->getDateTime())
 			->setObject('legalHoldCase', (string) $case['uuid'])
 			->setSubject(

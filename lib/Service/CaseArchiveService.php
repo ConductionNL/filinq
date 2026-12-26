@@ -148,35 +148,57 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 			$size = (int)($row['size'] ?? 0);
 			if (($bytes + $size) > $ceiling) {
 				$excluded[] = $this->excluded(
-					fileId: ($row['fileId'] ?? 0),
-					name: ($row['name'] ?? ''),
-					record: ($row['record']['uuid'] ?? ''),
+					file: ['fileId' => ($row['fileId'] ?? 0), 'name' => ($row['name'] ?? ''), 'record' => ($row['record']['uuid'] ?? '')],
 					reason: self::REASON_CEILING
 				);
 				continue;
 			}
 
 			$bytes += $size;
-			$included[] = [
-				'fileId' => ($row['fileId'] ?? 0),
-				'name' => ($row['name'] ?? ''),
-				'record' => ($row['record']['uuid'] ?? ''),
-				'size' => $size,
-			];
+			$included[] = $this->includedEntry(row: $row, size: $size);
 		}//end foreach
 
-		foreach ($this->unreadable(domain: $domain) as $row) {
-			$excluded[] = $this->excluded(
-				fileId: ($row['fileId'] ?? 0),
-				name: ($row['name'] ?? ''),
-				record: ($row['uuid'] ?? ''),
-				reason: self::REASON_PERMISSION
-			);
-		}
+		$excluded = array_merge($excluded, $this->permissionExclusions(domain: $domain));
 
 		return ['included' => $included, 'excluded' => $excluded, 'bytes' => $bytes];
 
 	}//end manifestFor()
+
+	/**
+	 * One manifest entry for a readable file that fits under the ceiling.
+	 *
+	 * @param array<string, mixed> $row  The readable file row.
+	 * @param int                  $size The file size in bytes.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function includedEntry(array $row, int $size): array {
+		return [
+			'fileId' => ($row['fileId'] ?? 0),
+			'name' => ($row['name'] ?? ''),
+			'record' => ($row['record']['uuid'] ?? ''),
+			'size' => $size,
+		];
+
+	}//end includedEntry()
+
+	/**
+	 * The manifest exclusions for files the caller may not read.
+	 *
+	 * @param array $domain The domain the archive covers.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function permissionExclusions(array $domain): array {
+		return array_map(
+			fn(array $row): array => $this->excluded(
+				file: ['fileId' => ($row['fileId'] ?? 0), 'name' => ($row['name'] ?? ''), 'record' => ($row['uuid'] ?? '')],
+				reason: self::REASON_PERMISSION
+			),
+			array_values($this->unreadable(domain: $domain))
+		);
+
+	}//end permissionExclusions()
 
 	/**
 	 * The ceiling in force: the administered one, which a caller may lower but never raise.
@@ -252,7 +274,7 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 			throw $e;
 		}
 
-		$manifest = $this->withArchive(manifest: $manifest, ceiling: $ceiling, archive: $archive, path: (string) $written['path']);
+		$manifest = $this->withArchive(manifest: $manifest, placement: ['ceiling' => $ceiling, 'archive' => $archive, 'path' => (string) $written['path']]);
 
 		return $manifest;
 
@@ -349,7 +371,7 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 
 		foreach ($rows['readable'] as $row) {
 			if (($bytes + $row['size']) > $ceiling) {
-				$excluded[] = $this->excluded(fileId: $row['fileId'], name: $row['name'], record: '', reason: self::REASON_CEILING);
+				$excluded[] = $this->excluded(file: ['fileId' => $row['fileId'], 'name' => $row['name'], 'record' => ''], reason: self::REASON_CEILING);
 				continue;
 			}
 
@@ -379,7 +401,7 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 	private function unreadableEntries(array $fileIds): array {
 		return array_values(
 			array_map(
-				fn (int|string $fileId): array => $this->excluded(fileId: $fileId, name: '', record: '', reason: self::REASON_PERMISSION),
+				fn (int|string $fileId): array => $this->excluded(file: ['fileId' => $fileId, 'name' => '', 'record' => ''], reason: self::REASON_PERMISSION),
 				$fileIds
 			)
 		);
@@ -389,18 +411,16 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 	/**
 	 * One manifest entry of a file left out of the bundle, with why.
 	 *
-	 * @param mixed  $fileId The file id.
-	 * @param mixed  $name   The file name.
-	 * @param mixed  $record The uuid of the record the file belongs to, or ''.
-	 * @param string $reason self::REASON_CEILING or self::REASON_PERMISSION.
+	 * @param array{fileId: mixed, name: mixed, record: mixed} $file   The file id, its name and the uuid of the record it belongs to (or '').
+	 * @param string                                           $reason self::REASON_CEILING or self::REASON_PERMISSION.
 	 *
 	 * @return array<string, mixed> The excluded entry.
 	 */
-	private function excluded(mixed $fileId, mixed $name, mixed $record, string $reason): array {
+	private function excluded(array $file, string $reason): array {
 		return [
-			'fileId' => $fileId,
-			'name' => $name,
-			'record' => $record,
+			'fileId' => $file['fileId'],
+			'name' => $file['name'],
+			'record' => $file['record'],
 			'reason' => $reason,
 			'explanation' => self::EXPLANATIONS[$reason],
 		];
@@ -447,30 +467,24 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 			folderPath: $folderPath,
 			archiveName: $name
 		);
-		$archive  = $written['file'];
-		$manifest = $written['manifest'];
+		$request = ['requestedBy' => $userId, 'ceilingBytes' => $ceiling];
+		$job     = $this->recordJob(request: $request + ['subject' => $subject], written: $written);
 
-		$job = $this->recordJob(
-			subject: $subject,
-			request: ['requestedBy' => $userId, 'ceilingBytes' => $ceiling],
-			manifest: $manifest,
-			archive: $archive
+		$manifest = $this->withArchive(
+			manifest: $written['manifest'],
+			placement: ['ceiling' => $ceiling, 'archive' => $written['file'], 'path' => (string) $written['path']]
 		);
 
-		$manifest = $this->withArchive(manifest: $manifest, ceiling: $ceiling, archive: $archive, path: (string) $written['path']);
-		$manifest['job']          = $job;
-
-		return $manifest;
+		return array_merge($manifest, ['job' => $job]);
 
 	}//end buildFromFiles()
 
 	/**
 	 * Store the job of a written archive; when the job cannot be stored the archive is discarded too.
 	 *
-	 * @param array<string, mixed>                          $subject  What the archive bundles.
-	 * @param array{requestedBy: string, ceilingBytes: int} $request  Who asked, and the size ceiling.
-	 * @param array<string, mixed>                          $manifest The manifest as written.
-	 * @param File                                          $archive  The written archive.
+	 * @param array{requestedBy: string, ceilingBytes: int, subject: array<string, mixed>} $request Who asked, the size ceiling and what the archive
+	 *                                                                                              bundles.
+	 * @param array{manifest: array<string, mixed>, file: File}                           $written The written archive and its manifest.
 	 *
 	 * @return array<string, mixed> The stored job, with its uuid.
 	 *
@@ -478,24 +492,13 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
 	 */
-	private function recordJob(array $subject, array $request, array $manifest, File $archive): array {
-		$job = [
-			'subject' => $subject,
-			'requestedBy' => $request['requestedBy'],
-			'requestedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'ceilingBytes' => $request['ceilingBytes'],
-			'includedCount' => count($manifest['included']),
-			'excludedCount' => count(($manifest['excluded'] ?? [])),
-			'totalBytes' => (int) ($manifest['bytes'] ?? 0),
-			'manifest' => array_merge($manifest['included'], ($manifest['excluded'] ?? [])),
-			'fileId' => (int) $archive->getId(),
-			'status' => 'completed',
-		];
+	private function recordJob(array $request, array $written): array {
+		$job = $this->jobOf(request: $request, written: $written);
 
 		try {
 			$job['uuid'] = $this->storeJob(job: $job);
 		} catch (RuntimeException $e) {
-			$this->writer->discard(file: $archive);
+			$this->writer->discard(file: $written['file']);
 			throw $e;
 		}
 
@@ -504,23 +507,47 @@ class CaseArchiveService implements CaseArchiveServiceInterface {
 	}//end recordJob()
 
 	/**
+	 * The job record of one written archive.
+	 *
+	 * @param array<string, mixed>                              $request The requester, ceiling and subject.
+	 * @param array{manifest: array<string, mixed>, file: File} $written The written archive and its manifest.
+	 *
+	 * @return array<string, mixed> The job, before it is stored.
+	 */
+	private function jobOf(array $request, array $written): array {
+		$manifest = $written['manifest'];
+		$excluded = ($manifest['excluded'] ?? []);
+
+		return [
+			'subject' => $request['subject'], 'requestedBy' => $request['requestedBy'],
+			'requestedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'ceilingBytes' => $request['ceilingBytes'],
+			'includedCount' => count($manifest['included']),
+			'excludedCount' => count($excluded),
+			'totalBytes' => (int) ($manifest['bytes'] ?? 0),
+			'manifest' => array_merge($manifest['included'], $excluded),
+			'fileId' => (int) $written['file']->getId(),
+			'status' => 'completed',
+		];
+
+	}//end jobOf()
+
+	/**
 	 * The manifest as handed back: the ceiling in force and where the archive was written.
 	 *
-	 * @param array<string, mixed> $manifest The manifest as written.
-	 * @param int                  $ceiling  The ceiling in force.
-	 * @param File                 $archive  The written archive.
-	 * @param string               $path     The archive's path in the user's files.
+	 * @param array<string, mixed>                          $manifest  The manifest as written.
+	 * @param array{ceiling: int, archive: File, path: string} $placement The ceiling in force, the written archive and its path in the user's files.
 	 *
 	 * @return array<string, mixed> The manifest with ceilingBytes and archive.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-2.4
 	 */
-	private function withArchive(array $manifest, int $ceiling, File $archive, string $path): array {
-		$manifest['ceilingBytes'] = $ceiling;
+	private function withArchive(array $manifest, array $placement): array {
+		$manifest['ceilingBytes'] = $placement['ceiling'];
 		$manifest['archive']      = [
-			'fileId' => (int) $archive->getId(),
-			'name'   => $archive->getName(),
-			'path'   => $path,
+			'fileId' => (int) $placement['archive']->getId(),
+			'name'   => $placement['archive']->getName(),
+			'path'   => $placement['path'],
 		];
 
 		return $manifest;

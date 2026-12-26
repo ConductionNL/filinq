@@ -277,26 +277,52 @@ class BatchStateRepository {
 		try {
 			$objectService->saveObject(
 				object: $this->toStoredShape(batch: $batch),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-					uuid: $batchId
-				),
+				options: $this->saveOptions(batchId: $batchId),
 				_rbac: false,
 				_multitenancy: false
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'BatchStateRepository: failed to persist batch state',
-				['batchId' => $batchId, 'error' => $e->getMessage()]
-			);
-			throw new RuntimeException(
-				'Failed to persist anonymization batch state: ' . $e->getMessage(),
-				0,
-				$e
-			);
+			throw $this->persistFailure(batchId: $batchId, error: $e);
 		}//end try
 
 	}//end persist()
+
+	/**
+	 * Log a failed batch write and turn it into the RuntimeException persist() throws.
+	 *
+	 * @param string    $batchId Batch identifier.
+	 * @param Throwable $error   The failure the write raised.
+	 *
+	 * @return RuntimeException The exception to throw.
+	 */
+	private function persistFailure(string $batchId, Throwable $error): RuntimeException {
+		$this->logger->error(
+			'BatchStateRepository: failed to persist batch state',
+			['batchId' => $batchId, 'error' => $error->getMessage()]
+		);
+
+		return new RuntimeException(
+			'Failed to persist anonymization batch state: ' . $error->getMessage(),
+			0,
+			$error
+		);
+
+	}//end persistFailure()
+
+	/**
+	 * The save options that write a batch record under its own id.
+	 *
+	 * @param string $batchId Batch identifier (used as the object UUID).
+	 *
+	 * @return ObjectSaveOptions The options for saveObject().
+	 */
+	private function saveOptions(string $batchId): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+			uuid: $batchId
+		);
+
+	}//end saveOptions()
 
 	/**
 	 * Remove a batch record.

@@ -100,17 +100,13 @@ class WizardConditions {
 	 */
 	private function isAsked(array $question, array $answers, array $earlier, array $visible): bool {
 		$condition = ($question['condition'] ?? null);
-		if ($condition === null || $condition === []) {
+		if (is_array($condition) === false || $condition === []) {
 			return true;
 		}
 
-		if (is_array($condition) === false) {
-			return true;
-		}
-
-		$onKey = (string) ($condition['questionKey'] ?? '');
+		$onKey    = (string) ($condition['questionKey'] ?? '');
 		$operator = (string) ($condition['operator'] ?? '');
-		if ($onKey === '' || isset($earlier[$onKey]) === false || in_array($operator, self::OPERATORS, true) === false) {
+		if ($this->evaluable(reads: ['onKey' => $onKey, 'operator' => $operator], earlier: $earlier) === false) {
 			// Fail safe: a condition that cannot be evaluated never hides a question.
 			return true;
 		}
@@ -119,16 +115,40 @@ class WizardConditions {
 			return false;
 		}
 
-		$answer = ($answers[$onKey] ?? null);
-		$value = ($condition['value'] ?? null);
+		return $this->holds(operator: $operator, against: ['answer' => ($answers[$onKey] ?? null), 'value' => ($condition['value'] ?? null)]);
 
+	}//end isAsked()
+
+	/**
+	 * Whether a condition names an earlier question and a known operator.
+	 *
+	 * @param array<string, string> $reads   The question the condition reads (onKey) and the operator.
+	 * @param array<string, true>   $earlier The keys of the questions before it.
+	 *
+	 * @return bool True when it can be evaluated.
+	 */
+	private function evaluable(array $reads, array $earlier): bool {
+		return $reads['onKey'] !== '' && isset($earlier[$reads['onKey']]) === true && in_array($reads['operator'], self::OPERATORS, true) === true;
+
+	}//end evaluable()
+
+	/**
+	 * Whether the answer meets the operator against the condition value.
+	 *
+	 * @param string               $operator The operator.
+	 * @param array<string, mixed> $against  The answer (answer) and the condition value (value).
+	 *
+	 * @return bool True when the question is asked.
+	 */
+	private function holds(string $operator, array $against): bool {
+		['answer' => $answer, 'value' => $value] = $against;
 		return match ($operator) {
 			'answered' => $this->isAnswered(answer: $answer),
 			'equals' => $this->isAnswered(answer: $answer) === true && $this->same(answer: $answer, value: $value) === true,
 			default => $this->same(answer: $answer, value: $value) === false,
 		};
 
-	}//end isAsked()
+	}//end holds()
 
 	/**
 	 * Compare an answer with a condition value as text.

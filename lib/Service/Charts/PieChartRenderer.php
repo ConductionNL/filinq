@@ -135,6 +135,23 @@ class PieChartRenderer {
 	}//end drawHole()
 
 	/**
+	 * The width reserved for the legend column.
+	 *
+	 * @param int $width Canvas width.
+	 * @param bool $showLegend Whether a legend column is drawn.
+	 *
+	 * @return int Pixels, 0 without a legend.
+	 */
+	private function legendWidth(int $width, bool $showLegend): int {
+		if ($showLegend === false) {
+			return 0;
+		}
+
+		return min(220, (int)((float)$width * 0.4));
+
+	}//end legendWidth()
+
+	/**
 	 * Collect the drawable (positive) slices and their total.
 	 *
 	 * @param array $labels Category labels.
@@ -181,12 +198,7 @@ class PieChartRenderer {
 			$marginTop = 34;
 		}
 
-		$legendWidth = 0;
-		if ($showLegend === true) {
-			$legendWidth = min(220, (int)((float)$width * 0.4));
-		}
-
-		$plotWidth = (float)($width - $legendWidth);
+		$plotWidth = (float)($width - $this->legendWidth(width: $width, showLegend: $showLegend));
 		$plotHeight = (float)($chart->height - $marginTop - 14);
 		$radius = max(10.0, ((min($plotWidth, $plotHeight) / 2.0) - 8.0));
 

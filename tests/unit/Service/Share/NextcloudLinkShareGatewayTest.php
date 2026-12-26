@@ -33,6 +33,7 @@ use RuntimeException;
  * Tests for NextcloudLinkShareGateway.
  *
  * @covers \OCA\Filinq\Service\Share\NextcloudLinkShareGateway
+ * @uses \OCA\Filinq\Service\Share\ShareGrant
  */
 class NextcloudLinkShareGatewayTest extends TestCase {
 

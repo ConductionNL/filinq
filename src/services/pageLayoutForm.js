@@ -9,6 +9,17 @@
 
 const DEFAULT_MARGINS = { top: 25, right: 20, bottom: 25, left: 20 }
 
+/** The text fields of the form, with the value a new layout starts with. */
+const TEXT_DEFAULTS = {
+	name: '',
+	paperSize: 'A4',
+	orientation: 'portrait',
+	header: '',
+	footer: '',
+	firstPageHeader: '',
+	firstPageFooter: '',
+}
+
 /**
  * The form state for a stored layout, or for a new one.
  *
@@ -20,16 +31,15 @@ const DEFAULT_MARGINS = { top: 25, right: 20, bottom: 25, left: 20 }
  */
 export function formFromLayout(layout) {
 	const source = layout || {}
+	const form = {}
+	for (const [field, fallback] of Object.entries(TEXT_DEFAULTS)) {
+		form[field] = source[field] || fallback
+	}
+
 	return {
-		name: source.name || '',
-		paperSize: source.paperSize || 'A4',
-		orientation: source.orientation || 'portrait',
+		...form,
 		margins: { ...DEFAULT_MARGINS, ...(source.margins || {}) },
-		header: source.header || '',
-		footer: source.footer || '',
 		firstPageDiffers: source.firstPageDiffers === true,
-		firstPageHeader: source.firstPageHeader || '',
-		firstPageFooter: source.firstPageFooter || '',
 	}
 }
 

@@ -495,6 +495,49 @@ TEXT;
 	}//end testAddCorrectionStoredAdditively()
 
 	/**
+	 * A correction keeps the value it replaced and appends to the earlier corrections.
+	 *
+	 * @return void
+	 */
+	public function testAddCorrectionKeepsTheReplacedValueAndEarlierCorrections(): void {
+		$existing = new class(['id' => 'extraction-4', 'fields' => ['supplierName' => 'Lunch'], 'corrections' => [['field' => 'totalIncl']]]) implements \JsonSerializable {
+			public function __construct(
+				private array $data,
+			) {
+			}
+			public function jsonSerialize(): array {
+				return $this->data;
+			}
+		};
+
+		$this->objectService->method('find')->willReturn($existing);
+		$saved = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function ($object) use (&$saved) {
+				$saved = $object;
+
+				return new class($object) implements \JsonSerializable {
+					public function __construct(
+						private array $data,
+					) {
+					}
+					public function jsonSerialize(): array {
+						return $this->data;
+					}
+				};
+			}
+		);
+
+		$this->service->addCorrection(id: 'extraction-4', correctedFields: ['supplierName' => 'Lunchroom'], correctedBy: 'annemarie');
+
+		$this->assertCount(2, $saved['corrections']);
+		$this->assertSame('totalIncl', $saved['corrections'][0]['field']);
+		$this->assertSame('Lunch', $saved['corrections'][1]['original']);
+		$this->assertSame('Lunchroom', $saved['corrections'][1]['corrected']);
+
+	}//end testAddCorrectionKeepsTheReplacedValueAndEarlierCorrections()
+
+	/**
 	 * No AI provider available (container resolution fails for both
 	 * managers): the heuristic-only result is returned unchanged and no
 	 * error is raised (REQ-FIN-06 graceful degradation).

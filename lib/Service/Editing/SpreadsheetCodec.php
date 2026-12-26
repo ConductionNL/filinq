@@ -137,7 +137,7 @@ class SpreadsheetCodec {
 		$xml = $this->io->readPart(packageBytes: $packageBytes, part: $codec->valuePart());
 		$existing = $this->indexByCell(cells: $this->readCells(packageBytes: $packageBytes, extension: $extension));
 
-		$written = $this->writeEdits(codec: $codec, xml: $xml, edits: $edits, existing: $existing);
+		$written = $this->writeEdits(codec: $codec, sheet: ['xml' => $xml, 'edits' => $edits, 'existing' => $existing]);
 		$applied = $written['applied'];
 
 		$stale = $this->staleDependents(existing: $existing, written: $applied);
@@ -153,19 +153,18 @@ class SpreadsheetCodec {
 	/**
 	 * Write every edit into the value part, in order.
 	 *
-	 * @param SpreadsheetFamilyCodec $codec    The format's codec.
-	 * @param string                 $xml      The value part XML.
-	 * @param array                  $edits    The edits.
-	 * @param array                  $existing Cells indexed by address.
+	 * @param SpreadsheetFamilyCodec                              $codec The format's codec.
+	 * @param array{xml: string, edits: array, existing: array} $sheet The value part XML, the edits and the cells indexed by address.
 	 *
 	 * @return array{xml: string, applied: array<int, string>} The new XML and the written addresses.
 	 *
 	 * @throws RuntimeException When an edit is refused.
 	 */
-	private function writeEdits(SpreadsheetFamilyCodec $codec, string $xml, array $edits, array $existing): array {
+	private function writeEdits(SpreadsheetFamilyCodec $codec, array $sheet): array {
+		$xml     = $sheet['xml'];
 		$applied = [];
-		foreach ($edits as $position => $edit) {
-			$cell = $this->editedCell(edit: $edit, position: (int)$position, existing: $existing);
+		foreach ($sheet['edits'] as $position => $edit) {
+			$cell = $this->editedCell(edit: $edit, at: ['position' => (int)$position, 'existing' => $sheet['existing']]);
 			$xml = $codec->writeCell(xml: $xml, cell: $cell, value: (string)($edit['value'] ?? ''));
 			$applied[] = $cell;
 		}
@@ -176,21 +175,20 @@ class SpreadsheetCodec {
 	/**
 	 * The normalised address an edit writes, once its formula intent is checked.
 	 *
-	 * @param array $edit     The edit.
-	 * @param int   $position The edit's position, for the message.
-	 * @param array $existing Cells indexed by address.
+	 * @param array                                   $edit The edit.
+	 * @param array{position: int, existing: array} $at   The edit's position (for the message) and the cells indexed by address.
 	 *
 	 * @return string The cell address.
 	 *
 	 * @throws RuntimeException When the address is missing or the cell holds a formula without intent.
 	 */
-	private function editedCell(array $edit, int $position, array $existing): string {
+	private function editedCell(array $edit, array $at): string {
 		$cell = $this->normaliseAddress(address: (string)($edit['cell'] ?? ''));
 		if ($cell === '') {
-			throw new RuntimeException(sprintf('Edit %d: a cell address is required.', ($position + 1)));
+			throw new RuntimeException(sprintf('Edit %d: a cell address is required.', ($at['position'] + 1)));
 		}
 
-		$this->assertFormulaIntent(cell: $cell, edit: $edit, existing: $existing, position: $position);
+		$this->assertFormulaIntent(cell: $cell, edit: $edit, existing: $at['existing'], position: $at['position']);
 
 		return $cell;
 	}//end editedCell()
@@ -284,27 +282,26 @@ class SpreadsheetCodec {
 			return;
 		}
 
-		throw $this->formulaRefusal(position: $position, cell: $cell, formula: (string)$formula);
+		throw $this->formulaRefusal(position: $position, held: ['cell' => $cell, 'formula' => (string)$formula]);
 	}//end assertFormulaIntent()
 
 	/**
 	 * The refusal for writing a literal over a formula without saying so.
 	 *
-	 * @param int    $position The edit's position.
-	 * @param string $cell     The cell address.
-	 * @param string $formula  The formula the cell holds.
+	 * @param int                                 $position The edit's position.
+	 * @param array{cell: string, formula: string} $held     The cell address and the formula the cell holds.
 	 *
 	 * @return RuntimeException The refusal.
 	 */
-	private function formulaRefusal(int $position, string $cell, string $formula): RuntimeException {
+	private function formulaRefusal(int $position, array $held): RuntimeException {
 		return new RuntimeException(
 			sprintf(
 				'Edit %d: %s holds the formula `%s`. Writing a literal would destroy it. '
 				. 'Set `replaceFormula: true` ON THIS EDIT if that is what you mean — the flag is '
 				. 'per cell, so it cannot be granted once and carried across a bulk write.',
 				($position + 1),
-				$cell,
-				$formula
+				$held['cell'],
+				$held['formula']
 			)
 		);
 	}//end formulaRefusal()

@@ -131,17 +131,9 @@ class RelationSkipDecisionService {
 			return ['status' => 404, 'body' => ['error' => 'Entity relation not found']];
 		}
 
-		if ($skip === true) {
-			$decision = ['relationId' => $relationId, 'fileId' => (int)$relation->getFileId(), 'force' => $force, 'userId' => $user->getUID()];
-			$match    = $this->findProhibitionMatch(mapper: $mapper, decision: $decision);
-			$block    = null;
-			if ($match !== null) {
-				$block = $this->evaluateProhibitionSkip(match: $match, decision: $decision);
-			}
-
-			if ($block !== null) {
-				return ['status' => 422, 'body' => $block];
-			}
+		$block = $this->skipBlock(mapper: $mapper, request: compact('skip', 'relationId', 'force', 'relation') + ['userId' => $user->getUID()]);
+		if ($block !== null) {
+			return ['status' => 422, 'body' => $block];
 		}
 
 		// The include or skip is the engine's decision too (REQ-RWB-02): its
@@ -152,6 +144,46 @@ class RelationSkipDecisionService {
 
 		return ['status' => 200, 'body' => ['status' => 'ok', 'skipAnonymization' => $skip]];
 	}//end apply()
+
+	/**
+	 * The refusal that stops a relation being skipped, or null when nothing blocks it.
+	 *
+	 * @param object               $mapper  The entity relation mapper.
+	 * @param array<string, mixed> $request `skip`, `relationId` and `force` of the request, the `relation` and the acting `userId`.
+	 *
+	 * @return array<string, mixed>|null The refusal body, or null.
+	 */
+	private function skipBlock(object $mapper, array $request): ?array {
+		if ($request['skip'] !== true) {
+			return null;
+		}
+
+		$decision = $this->decisionOf(request: $request);
+		$match    = $this->findProhibitionMatch(mapper: $mapper, decision: $decision);
+		if ($match === null) {
+			return null;
+		}
+
+		return $this->evaluateProhibitionSkip(match: $match, decision: $decision);
+
+	}//end skipBlock()
+
+	/**
+	 * The skip decision the prohibition check reads.
+	 *
+	 * @param array<string, mixed> $request `relationId`, `force`, the `relation` and the acting `userId`.
+	 *
+	 * @return array{relationId: mixed, fileId: int, force: mixed, userId: mixed} The decision.
+	 */
+	private function decisionOf(array $request): array {
+		return [
+			'relationId' => $request['relationId'],
+			'fileId' => (int) $request['relation']->getFileId(),
+			'force' => $request['force'],
+			'userId' => $request['userId'],
+		];
+
+	}//end decisionOf()
 
 	/**
 	 * The fields of one include or skip, with the engine's `decision`.

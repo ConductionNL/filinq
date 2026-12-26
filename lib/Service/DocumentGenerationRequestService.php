@@ -204,16 +204,10 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 	private function jobFor(array $request, string $requestingApp): array {
 		$targetField = $this->rules->text(value: ($request['targetField'] ?? null));
 		$object = $this->rules->objectRef(value: ($request['object'] ?? null));
-		$data = (array)($request['data'] ?? []);
-
-		if ($targetField !== '' && $object === null) {
-			throw new RuntimeException(
-				'"targetField" is set but the request names no object (register, schema and id) to write it to.'
-			);
-		}
+		$this->assertFieldHasObject(targetField: $targetField, object: $object);
 
 		$resolved = $this->resolveTemplate(request: $request);
-		$data = $this->withContract(template: $resolved['template'], data: $data, request: $request);
+		$data = $this->withContract(template: $resolved['template'], data: (array)($request['data'] ?? []), request: $request);
 
 		// The item's own fields at the top level, so `{{ title }}` works; the
 		// whole item under `item` as well, so a template can reach a field
@@ -230,6 +224,25 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 		];
 
 	}//end jobFor()
+
+	/**
+	 * Refuse a target field when the request names no object to write it to.
+	 *
+	 * @param string     $targetField The field to write the result to, or ''.
+	 * @param array|null $object      The object reference, or null.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the field has no object to go to.
+	 */
+	private function assertFieldHasObject(string $targetField, ?array $object): void {
+		if ($targetField !== '' && $object === null) {
+			throw new RuntimeException(
+				'"targetField" is set but the request names no object (register, schema and id) to write it to.'
+			);
+		}
+
+	}//end assertFieldHasObject()
 
 	/**
 	 * The render data, checked against the template's declared data contract.
@@ -421,23 +434,36 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 
 		$slug = $this->rules->text(value: ($request['templateSlug'] ?? null));
 		if ($slug !== '') {
-			$tenant = $this->rules->text(value: ($request['templateTenantId'] ?? null));
-			$template = $this->lookup->slugs->resolve(
-				namespace: $this->rules->text(value: ($request['templateNamespace'] ?? null)),
-				slug: $slug,
-				tenantId: $this->rules->orNull(value: $tenant)
-			);
-			$id = (string)($template['id'] ?? ($template['uuid'] ?? $slug));
-
-			return [
-				'id' => $id,
-				'template' => $template,
-				'summary' => $this->summary(id: $id, template: $template, source: 'slug'),
-			];
+			return $this->templateBySlug(request: $request, slug: $slug);
 		}
 
 		return $this->inlineTemplate(request: $request);
 	}//end resolveTemplate()
+
+	/**
+	 * Resolve a template named by namespace, slug and tenant.
+	 *
+	 * @param array<string, mixed> $request The generation request.
+	 * @param string               $slug    The template slug.
+	 *
+	 * @return array{id: string, template: array<string, mixed>, summary: array<string, mixed>}
+	 */
+	private function templateBySlug(array $request, string $slug): array {
+		$tenant = $this->rules->text(value: ($request['templateTenantId'] ?? null));
+		$template = $this->lookup->slugs->resolve(
+			namespace: $this->rules->text(value: ($request['templateNamespace'] ?? null)),
+			slug: $slug,
+			tenantId: $this->rules->orNull(value: $tenant)
+		);
+		$id = (string)($template['id'] ?? ($template['uuid'] ?? $slug));
+
+		return [
+			'id' => $id,
+			'template' => $template,
+			'summary' => $this->summary(id: $id, template: $template, source: 'slug'),
+		];
+
+	}//end templateBySlug()
 
 	/**
 	 * The template written out in the request itself.
@@ -447,18 +473,7 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 	 * @return array{id: string, template: array<string, mixed>, summary: array<string, mixed>}
 	 */
 	private function inlineTemplate(array $request): array {
-		$name = $this->rules->orDefault(
-			value: $this->rules->text(value: ($request['templateName'] ?? null)),
-			default: self::INLINE_TEMPLATE_NAME
-		);
-		$template = [
-			'name' => $name,
-			'content' => (string)$request['template'],
-			'namespace' => $this->rules->orDefault(
-				value: $this->rules->text(value: ($request['templateNamespace'] ?? null)),
-				default: self::INLINE_NAMESPACE
-			),
-		];
+		$template = $this->inlineTemplateBody(request: $request);
 
 		return [
 			'id' => 'inline',
@@ -466,6 +481,27 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 			'summary' => $this->summary(id: 'inline', template: $template, source: 'inline'),
 		];
 	}//end inlineTemplate()
+
+	/**
+	 * The inline template's name, content and namespace, with the defaults filled in.
+	 *
+	 * @param array<string, mixed> $request The validated request (template, templateName, templateNamespace).
+	 *
+	 * @return array{name: string, content: string, namespace: string} The template.
+	 */
+	private function inlineTemplateBody(array $request): array {
+		return [
+			'name' => $this->rules->orDefault(
+				value: $this->rules->text(value: ($request['templateName'] ?? null)),
+				default: self::INLINE_TEMPLATE_NAME
+			),
+			'content' => (string)$request['template'],
+			'namespace' => $this->rules->orDefault(
+				value: $this->rules->text(value: ($request['templateNamespace'] ?? null)),
+				default: self::INLINE_NAMESPACE
+			),
+		];
+	}//end inlineTemplateBody()
 
 	/**
 	 * What the result and the event say about the template used.

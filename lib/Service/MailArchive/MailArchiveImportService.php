@@ -196,25 +196,13 @@ class MailArchiveImportService implements MailArchiveImportServiceInterface {
 			throw new InvalidArgumentException('not_mapping', 409);
 		}
 
-		$dossiers = [];
-		foreach ($folderMap as $row) {
-			if (is_array($row) === false || is_string($row['archiveFolder'] ?? null) === false) {
-				throw new InvalidArgumentException('invalid_mapping', 400);
-			}
-
-			$dossiers[$row['archiveFolder']] = trim((string) ($row['dossier'] ?? ''));
-		}
-
+		$dossiers = $this->dossiersByFolder(folderMap: $folderMap);
 		$known = array_column((array) ($record['folderMap'] ?? []), 'archiveFolder');
 		if (array_diff(array_keys($dossiers), $known) !== []) {
 			throw new InvalidArgumentException('unknown_folder', 400);
 		}
 
-		foreach (array_unique(array_filter($dossiers)) as $dossier) {
-			if ($this->gate->mayFileOnto(register: self::DOSSIER_REGISTER, schema: self::DOSSIER_SCHEMA, id: $dossier) === false) {
-				throw new InvalidArgumentException('dossier_refused', 403);
-			}
-		}
+		$this->assertMayFile(dossiers: $dossiers);
 
 		foreach ($record['folderMap'] as $index => $row) {
 			$record['folderMap'][$index]['dossier'] = ($dossiers[$row['archiveFolder']] ?? '');
@@ -228,6 +216,47 @@ class MailArchiveImportService implements MailArchiveImportServiceInterface {
 		return $this->repository->save(record: $record, uuid: $uuid);
 
 	}//end map()
+
+	/**
+	 * Index the mapping rows by archive folder.
+	 *
+	 * @param array<int, mixed> $folderMap Rows of `{archiveFolder, dossier}`.
+	 *
+	 * @return array<string, string> The dossier per archive folder, trimmed.
+	 *
+	 * @throws InvalidArgumentException 400 for a row without an archive folder.
+	 */
+	private function dossiersByFolder(array $folderMap): array {
+		$dossiers = [];
+		foreach ($folderMap as $row) {
+			if (is_array($row) === false || is_string($row['archiveFolder'] ?? null) === false) {
+				throw new InvalidArgumentException('invalid_mapping', 400);
+			}
+
+			$dossiers[$row['archiveFolder']] = trim((string) ($row['dossier'] ?? ''));
+		}
+
+		return $dossiers;
+
+	}//end dossiersByFolder()
+
+	/**
+	 * Refuse a mapping onto a dossier the user may not file onto.
+	 *
+	 * @param array<string, string> $dossiers The dossier per archive folder.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException 403 for a dossier the user may not write.
+	 */
+	private function assertMayFile(array $dossiers): void {
+		foreach (array_unique(array_filter($dossiers)) as $dossier) {
+			if ($this->gate->mayFileOnto(register: self::DOSSIER_REGISTER, schema: self::DOSSIER_SCHEMA, id: $dossier) === false) {
+				throw new InvalidArgumentException('dossier_refused', 403);
+			}
+		}
+
+	}//end assertMayFile()
 
 	/**
 	 * One import of the user.
@@ -325,10 +354,7 @@ class MailArchiveImportService implements MailArchiveImportServiceInterface {
 		}
 
 		try {
-			$source = $this->workspace->source(archive: $archive, format: (string) ($record['format'] ?? ''), importKey: $uuid);
-			$read = (new MailArchiveRead(rootName: $this->rootName(record: $record), limit: $this->settings->messagesPerRun()))
-				->from(cursor: (array) ($record['cursor'] ?? []));
-			$unit = $this->splitter->next(source: $source, read: $read);
+			$unit = $this->readUnit(record: $record, archive: $archive);
 		} catch (MailArchiveRefused $e) {
 			$this->workspace->discard(importKey: $uuid);
 
@@ -339,14 +365,47 @@ class MailArchiveImportService implements MailArchiveImportServiceInterface {
 		$record['cursor'] = $unit['cursor'];
 		$this->workspace->releaseCopies();
 		if ($unit['done'] === true) {
-			$record['status'] = self::STATUS_DONE;
-			$record['finishedAt'] = $this->now();
-			$this->workspace->discard(importKey: $uuid);
+			$record = $this->finished(record: $record);
 		}
 
 		return $this->repository->save(record: $this->keepingACancel(record: $record, uuid: $uuid), uuid: $uuid);
 
 	}//end runUnit()
+
+	/**
+	 * Read the next unit of messages from the import's cursor.
+	 *
+	 * @param array<string, mixed> $record  The import.
+	 * @param File                 $archive The archive.
+	 *
+	 * @return array<string, mixed> The splitter's unit: messages, cursor and done.
+	 *
+	 * @throws MailArchiveRefused When the archive cannot be read.
+	 */
+	private function readUnit(array $record, File $archive): array {
+		$source = $this->workspace->source(archive: $archive, format: (string) ($record['format'] ?? ''), importKey: (string) $record['uuid']);
+		$read = (new MailArchiveRead(rootName: $this->rootName(record: $record), limit: $this->settings->messagesPerRun()))
+			->from(cursor: (array) ($record['cursor'] ?? []));
+
+		return $this->splitter->next(source: $source, read: $read);
+
+	}//end readUnit()
+
+	/**
+	 * Mark an import done and drop its workspace.
+	 *
+	 * @param array<string, mixed> $record The import.
+	 *
+	 * @return array<string, mixed> The import, in `done`.
+	 */
+	private function finished(array $record): array {
+		$record['status'] = self::STATUS_DONE;
+		$record['finishedAt'] = $this->now();
+		$this->workspace->discard(importKey: (string) $record['uuid']);
+
+		return $record;
+
+	}//end finished()
 
 	/**
 	 * File a unit's messages and add them to the counts and failures.

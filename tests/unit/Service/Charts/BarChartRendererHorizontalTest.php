@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/specs/document-generation/spec.md
+ * @spec openspec/specs/template-charts/spec.md
  *
  * @covers \OCA\Filinq\Service\Charts\BarChartRenderer
  * @uses \OCA\Filinq\Service\Charts\CartesianChartRenderer

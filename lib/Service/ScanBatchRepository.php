@@ -80,21 +80,7 @@ class ScanBatchRepository implements ScanBatchRepositoryInterface {
 			$target = $uuid;
 		}
 
-		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $batch,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: ScanBatchService::SCHEMA),
-					uuid: $target
-				)
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'Could not store the scan batch: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
-		}
+		$stored = $this->store(batch: $batch, target: $target);
 
 		$normalised = $this->storedFieldsKeepingSelf(row: $stored);
 		if (($normalised['uuid'] ?? '') === '' && $uuid !== '') {
@@ -104,6 +90,33 @@ class ScanBatchRepository implements ScanBatchRepositoryInterface {
 		return $normalised;
 
 	}//end save()
+
+	/**
+	 * Write the batch to OpenRegister, mapping any failure to a RuntimeException.
+	 *
+	 * @param array<string, mixed> $batch  The batch fields.
+	 * @param string|null          $target The uuid to update, or null to create.
+	 *
+	 * @return mixed The stored object as OpenRegister returns it.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function store(array $batch, ?string $target): mixed {
+		try {
+			$stored = $this->objectResolver->resolve()->saveObject(
+				object: $batch,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: ScanBatchService::SCHEMA),
+					uuid: $target
+				)
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException(message: 'Could not store the scan batch: ' . $e->getMessage(), code: 0, previous: $e);
+		}
+
+		return $stored;
+
+	}//end store()
 
 	/**
 	 * Find one batch by its uuid.
