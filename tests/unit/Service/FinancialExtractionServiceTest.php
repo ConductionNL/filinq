@@ -974,7 +974,7 @@ TEXT;
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 */
 	public function testAFileWithNoTextPathIsStoredWithItsType(): void {
 		$file = $this->createMock(File::class);
