@@ -201,15 +201,28 @@ class TextFragmentService implements TextFragmentServiceInterface {
 			return null;
 		}
 
+		// The search may match loosely; only an exact slug and namespace count.
 		foreach ($page['results'] as $row) {
-			// The search may match loosely; only an exact slug and namespace count.
-			if (($row['slug'] ?? null) === $slug && ($row['namespace'] ?? null) === $namespace) {
+			if (self::isFragment(row: $row, namespace: $namespace, slug: $slug) === true) {
 				return $row;
 			}
 		}
 
 		return null;
 	}//end findBySlug()
+
+	/**
+	 * Whether a search row is exactly the fragment with this namespace and slug.
+	 *
+	 * @param array<string, mixed> $row       The row.
+	 * @param string               $namespace The namespace.
+	 * @param string               $slug      The slug.
+	 *
+	 * @return bool True for an exact match.
+	 */
+	private static function isFragment(array $row, string $namespace, string $slug): bool {
+		return ($row['slug'] ?? null) === $slug && ($row['namespace'] ?? null) === $namespace;
+	}//end isFragment()
 
 	/**
 	 * The fragment with its required fields checked.
@@ -221,11 +234,7 @@ class TextFragmentService implements TextFragmentServiceInterface {
 	 * @throws Exception With code 400 when a field is missing or malformed.
 	 */
 	private function validated(array $data): array {
-		foreach (['name', 'slug', 'content', 'namespace'] as $field) {
-			if (is_string($data[$field] ?? null) === false || trim($data[$field]) === '') {
-				throw new Exception(message: ucfirst($field).' is required', code: 400);
-			}
-		}
+		self::requireFields(data: $data);
 
 		$data['slug'] = trim($data['slug']);
 		if (preg_match(self::SLUG_PATTERN, $data['slug']) !== 1) {
@@ -238,6 +247,23 @@ class TextFragmentService implements TextFragmentServiceInterface {
 
 		return $data;
 	}//end validated()
+
+	/**
+	 * Refuse a fragment that misses one of its required text fields.
+	 *
+	 * @param array<string, mixed> $data The fragment.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception With code 400 when a field is missing or blank.
+	 */
+	private static function requireFields(array $data): void {
+		foreach (['name', 'slug', 'content', 'namespace'] as $field) {
+			if (is_string($data[$field] ?? null) === false || trim($data[$field]) === '') {
+				throw new Exception(message: ucfirst($field).' is required', code: 400);
+			}
+		}
+	}//end requireFields()
 
 	/**
 	 * Refuse a slug another fragment in the namespace has.
