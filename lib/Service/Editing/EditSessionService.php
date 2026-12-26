@@ -626,7 +626,11 @@ class EditSessionService {
 			return $ceiling;
 		}
 
-		self::requireKnownMode(requested: $requested);
+		if (in_array($requested, [self::MODE_IN_PLACE, self::MODE_SIBLING], true) === false) {
+			throw new RuntimeException(
+				sprintf('Unknown output mode "%s". Use "%s" or "%s".', $requested, self::MODE_IN_PLACE, self::MODE_SIBLING)
+			);
+		}
 
 		// Narrowing only: a request for in-place against a sibling ceiling is
 		// silently held at sibling rather than honoured.
@@ -636,23 +640,6 @@ class EditSessionService {
 
 		return $requested;
 	}//end resolveMode()
-
-	/**
-	 * Refuse an output mode that is neither in-place nor sibling.
-	 *
-	 * @param string $requested The requested mode.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the mode is unknown.
-	 */
-	private static function requireKnownMode(string $requested): void {
-		if (in_array($requested, [self::MODE_IN_PLACE, self::MODE_SIBLING], true) === false) {
-			throw new RuntimeException(
-				sprintf('Unknown output mode "%s". Use "%s" or "%s".', $requested, self::MODE_IN_PLACE, self::MODE_SIBLING)
-			);
-		}
-	}//end requireKnownMode()
 
 	/**
 	 * The configured output mode ceiling: in place, or sibling for anything else.
