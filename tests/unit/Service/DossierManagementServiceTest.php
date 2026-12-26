@@ -347,6 +347,8 @@ final class DossierManagementServiceTest extends TestCase {
 	 * migrated, so every consumer has to agree on what absence means.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-register/spec.md#the-lifecycle-is-declared-on-the-schema
 	 */
 	public function testAbsentStatusReadsAsOpen(): void {
 		$this->seedDossier([
@@ -365,6 +367,8 @@ final class DossierManagementServiceTest extends TestCase {
 	 * Only the declared transitions are offered from a given status.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-register/spec.md#the-lifecycle-is-declared-on-the-schema
 	 */
 	public function testOnlyDeclaredTransitionsAreOffered(): void {
 		$this->seedDossier([
