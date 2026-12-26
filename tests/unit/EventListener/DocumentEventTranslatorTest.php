@@ -151,6 +151,8 @@ class DocumentEventTranslatorTest extends TestCase {
 	 * A completed signing request raises one signed event with its envelope.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-webhooks/spec.md#REQ-CDW-001
 	 */
 	public function testCompleteTransitionRaisesOneSignedEvent(): void {
 		$this->translator()->handle($this->transition('complete'));
@@ -177,6 +179,8 @@ class DocumentEventTranslatorTest extends TestCase {
 	 * Any other transition of a signing request raises nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-webhooks/spec.md#REQ-CDW-001
 	 */
 	public function testOtherTransitionRaisesNothing(): void {
 		$this->translator()->handle($this->transition('decline'));
@@ -189,6 +193,8 @@ class DocumentEventTranslatorTest extends TestCase {
 	 * A `complete` transition of a record that is not a signing request raises nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-webhooks/spec.md#REQ-CDW-001
 	 */
 	public function testCompleteTransitionOfAnotherRecordRaisesNothing(): void {
 		$this->translator()->handle(
@@ -207,6 +213,8 @@ class DocumentEventTranslatorTest extends TestCase {
 	 * A created anonymisation link raises one anonymised event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-webhooks/spec.md#REQ-CDW-001
 	 */
 	public function testCreatedAnonymisationLinkRaisesOneAnonymisedEvent(): void {
 		$this->translator()->handle(
@@ -246,6 +254,8 @@ class DocumentEventTranslatorTest extends TestCase {
 	 * A generated document with status `generated` raises one generated event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-webhooks/spec.md#REQ-CDW-001
 	 */
 	public function testSuccessfulGenerationRaisesOneGeneratedEvent(): void {
 		$this->translator(withUser: false)->handle(
@@ -318,6 +328,8 @@ class DocumentEventTranslatorTest extends TestCase {
 	 * A failed generation stays quiet.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-webhooks/spec.md#REQ-CDW-001
 	 */
 	public function testFailedGenerationRaisesNothing(): void {
 		$this->translator()->handle(
@@ -341,6 +353,8 @@ class DocumentEventTranslatorTest extends TestCase {
 	 * A created registration raises one registered event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-webhooks/spec.md#REQ-CDW-001
 	 */
 	public function testCreatedRegistrationRaisesOneRegisteredEvent(): void {
 		$this->translator()->handle(
