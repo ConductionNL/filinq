@@ -112,6 +112,8 @@ class PreferencesControllerTest extends TestCase {
 	 * `pref_`-prefixed key under the filinq app id.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md#REQ-PREF-001
 	 */
 	public function testGetPreferenceReturnsStoredValue(): void {
 		$this->config->expects($this->once())
@@ -132,6 +134,8 @@ class PreferencesControllerTest extends TestCase {
 	 * string — the UI distinguishes "never stored" from "stored empty".
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md#REQ-PREF-001
 	 */
 	public function testGetPreferenceReturnsNullWhenUnset(): void {
 		$this->config->method('getUserValue')->willReturn('');
@@ -149,6 +153,8 @@ class PreferencesControllerTest extends TestCase {
 	 * `[a-z0-9-]` (including path separators) is dropped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md#REQ-PREF-001
 	 */
 	public function testGetPreferenceSanitisesKeyBeforeReading(): void {
 		$this->config->expects($this->once())
@@ -168,6 +174,8 @@ class PreferencesControllerTest extends TestCase {
 	 * storage.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md#REQ-PREF-001
 	 */
 	public function testGetPreferenceRejectsUnusableKey(): void {
 		$this->config->expects($this->never())->method('getUserValue');
@@ -183,6 +191,8 @@ class PreferencesControllerTest extends TestCase {
 	 * An anonymous caller gets 401 and no storage read is attempted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md#REQ-PREF-001
 	 */
 	public function testGetPreferenceRejectsAnonymousCaller(): void {
 		$this->config->expects($this->never())->method('getUserValue');
@@ -198,6 +208,8 @@ class PreferencesControllerTest extends TestCase {
 	 * PUT with a value writes it per-user and echoes it back with 200.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md#REQ-PREF-002
 	 */
 	public function testSetPreferenceStoresValue(): void {
 		$this->config->expects($this->once())
@@ -218,6 +230,8 @@ class PreferencesControllerTest extends TestCase {
 	 * `{value: null}` — the documented clear semantics.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md#REQ-PREF-002
 	 */
 	public function testSetPreferenceWithEmptyValueDeletesIt(): void {
 		$this->config->expects($this->once())
@@ -237,6 +251,8 @@ class PreferencesControllerTest extends TestCase {
 	 * written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md#REQ-PREF-002
 	 */
 	public function testSetPreferenceRejectsUnusableKey(): void {
 		$this->config->expects($this->never())->method('setUserValue');
@@ -253,6 +269,8 @@ class PreferencesControllerTest extends TestCase {
 	 * An anonymous caller cannot write another session's preferences.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md#REQ-PREF-002
 	 */
 	public function testSetPreferenceRejectsAnonymousCaller(): void {
 		$this->config->expects($this->never())->method('setUserValue');
