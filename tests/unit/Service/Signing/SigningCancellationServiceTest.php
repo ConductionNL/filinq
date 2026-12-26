@@ -205,7 +205,7 @@ class SigningCancellationServiceTest extends TestCase {
 		$provider->expects($this->never())->method('cancelSigning');
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessageMatches('/Only the person who created.*alice.*Administrators cannot/s');
+		$this->expectExceptionMessageMatches('/^Only the person who created this signing request can withdraw it\.$/');
 
 		$this->service($this->request(), $provider)->cancel(uid: 'root', requestId: 'req-1');
 	}//end testAnAdministratorIsRefused()
@@ -346,7 +346,7 @@ class SigningCancellationServiceTest extends TestCase {
 	/**
 	 * A user who can write to the document but did not create the request is
 	 * refused like anyone else: only the creator rule decides, and the refusal
-	 * names the creator.
+	 * names no one.
 	 *
 	 * @return void
 	 *
@@ -361,7 +361,7 @@ class SigningCancellationServiceTest extends TestCase {
 			$this->service($request, $provider)->cancel(uid: 'carol', requestId: 'req-1');
 			$this->fail('a user with write access withdrew another person\'s request');
 		} catch (SigningCancellationRefusedException $e) {
-			$this->assertStringContainsString('alice', $e->getMessage());
+			$this->assertStringNotContainsString('alice', $e->getMessage());
 		}
 
 		$this->assertSame([], $this->transitioned);
