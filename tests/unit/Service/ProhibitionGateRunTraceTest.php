@@ -89,6 +89,28 @@ class ProhibitionGateRunTraceTest extends TestCase {
 	 * @dataProvider scenarios
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-no-prohibitions-configured
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-prohibitions-exist-but-no-detected-entity-matches
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-all-high-confidence-prohibitions-are-included
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-a-high-confidence-prohibition-is-missing
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-application-logs-use-ids-not-literal-text
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-valid-override-releases-a-low-confidence-match
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-override-for-high-confidence-match-is-rejected-with-422
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-override-for-non-matching-combination-is-silently-ignored
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-successful-anonymise-creates-no-publicationconsent
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-an-editor-without-the-role
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-a-policy-admin
 	 */
 	public function testTrace(array $world, array $requestEntities, array $overrides): void {
 		$logger = new class extends AbstractLogger {
@@ -144,6 +166,8 @@ class ProhibitionGateRunTraceTest extends TestCase {
 	 * A configured threshold of 0.90 makes a 0.87 match low-confidence: no 422, and the default 0.85 still refuses it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-configurable-threshold-at-090
 	 */
 	public function testAHigherConfiguredThresholdMakesA087MatchLowConfidence(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);

@@ -66,6 +66,8 @@ class TemplateRequestHandlerTest extends TestCase {
 	 * Test parseListParams with namespace and search
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-email-templates-listed-by-namespace
 	 */
 	public function testParseListParamsWithNamespaceAndSearch(): void {
 		$mockRequest = $this->createMock(IRequest::class);

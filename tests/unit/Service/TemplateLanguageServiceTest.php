@@ -86,6 +86,8 @@ class TemplateLanguageServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/register-i18n/tasks.md#task-2
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-user-language-available
 	 */
 	public function testResolveUserLanguageWithSupportedLanguage(): void {
 		/*
@@ -111,6 +113,8 @@ class TemplateLanguageServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/register-i18n/tasks.md#task-2
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-user-language-not-available-fallback-to-nl
 	 */
 	public function testResolveUserLanguageWithUnsupportedLanguageFallsBack(): void {
 		/*
@@ -184,6 +188,8 @@ class TemplateLanguageServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/register-i18n/tasks.md#task-2
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-user-language-available
 	 */
 	public function testResolveFieldValueReturnsPreferredLanguage(): void {
 		$value = ['nl' => 'Beschikking', 'en' => 'Decision'];
@@ -201,6 +207,8 @@ class TemplateLanguageServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/register-i18n/tasks.md#task-2
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-user-language-not-available-fallback-to-nl
 	 */
 	public function testResolveFieldValueFallsBackToNl(): void {
 		$value = ['nl' => 'Beschikking', 'en' => 'Decision'];
@@ -218,6 +226,8 @@ class TemplateLanguageServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/register-i18n/tasks.md#task-2
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-full-fallback-chain
 	 */
 	public function testResolveFieldValueFallsBackToFirstAvailable(): void {
 		$value = ['es' => 'Decisión'];

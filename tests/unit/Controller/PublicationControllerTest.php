@@ -218,6 +218,8 @@ class PublicationControllerTest extends TestCase {
 	 * The log can be written by the pipeline only: no route changes or removes an entry.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/woo-publicatie-pipeline/spec.md#scenario-log-entries-cannot-be-mutated-via-the-api
 	 */
 	public function testNoRouteChangesTheLog(): void {
 		$routes = require __DIR__ . '/../../../appinfo/routes.php';

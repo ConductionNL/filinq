@@ -160,6 +160,8 @@ class BatchAnonymizeServiceOutputLayoutTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-anonymisation-batch-output-folder-layout/tasks.md#task-10
+	 *
+	 * @spec openspec/specs/folder-analysis-anonymization/spec.md#scenario-folder-analysis-flow-uses-the-same-layout-as-batch
 	 */
 	public function testPostProcessMovePlacesFileAtExpectedPath(): void {
 		$this->mockStateService->method('getBatch')->willReturn($this->makeBatch());

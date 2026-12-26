@@ -125,6 +125,10 @@ class AnonymizeRequestSubfolderTest extends TestCase {
 	 * With outputLayout subfolder the copy and its sanitized derivative are moved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-analysis-anonymization/spec.md#scenario-folder-analysis-flow-uses-the-same-layout-as-batch
+	 *
+	 * @spec openspec/specs/folder-analysis-anonymization/spec.md#scenario-legacy-_anonymized-suffixed-files-in-source-are-not-re-anonymised
 	 */
 	public function testTheFolderFlowMovesTheCopyAndItsDerivative(): void {
 		$body = $this->anonymise(

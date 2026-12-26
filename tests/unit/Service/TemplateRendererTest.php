@@ -402,6 +402,10 @@ class TemplateRendererTest extends TestCase {
 	 * With a translator wired, the markers and the empty-table row come out translated.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-a-dutch-author-reads-the-marker-in-dutch
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-empty-collection-shows-an-empty-state
 	 */
 	public function testMarkersAndEmptyRowAreTranslated(): void {
 		$l10n = $this->createMock(\OCP\IL10N::class);

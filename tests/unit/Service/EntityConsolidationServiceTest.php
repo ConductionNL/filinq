@@ -206,6 +206,8 @@ class EntityConsolidationServiceTest extends TestCase {
 	 * low-confidence entries are excluded, and failing hint lookups read as no hint.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-apply-confidence-threshold
 	 */
 	public function testConsolidateEntitiesMergesAndSurvivesFailingHints(): void {
 		$serialisable = new class implements \JsonSerializable {

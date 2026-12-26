@@ -95,6 +95,8 @@ class DocumentCreatieOutputAndHuisstijlTest extends TestCase {
 	 * into the document while the template body names none of them.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-huisstijl-applied-to-letter
 	 */
 	public function testAHuisstijlAppliesLogoColoursFontsHeaderAndFooterWithoutTheTemplateNamingThem(): void {
 		$pipeline = $this->pipeline();

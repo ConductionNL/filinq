@@ -121,6 +121,8 @@ class ConfidentialityLabelServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-absent-app-yields-no-signal-no-crash
+	 *
+	 * @spec openspec/specs/files-confidential-labels/spec.md#scenario-absent-app-yields-no-signal-no-crash
 	 */
 	public function testAbsentAppReturnsNull(): void {
 		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
@@ -150,6 +152,8 @@ class ConfidentialityLabelServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-labelled-file-returns-its-label-and-level
+	 *
+	 * @spec openspec/specs/files-confidential-labels/spec.md#scenario-labelled-file-returns-its-label-and-level
 	 */
 	public function testLabelledFileReturnsLabel(): void {
 		$this->mockAppManager->method('getInstalledApps')->willReturn(['files_confidential']);
@@ -232,6 +236,8 @@ class ConfidentialityLabelServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-tag-api-failure-degrades-to-no-label
+	 *
+	 * @spec openspec/specs/files-confidential-labels/spec.md#scenario-tag-api-failure-degrades-to-no-label
 	 */
 	public function testTagApiFailureReturnsNull(): void {
 		$this->mockAppManager->method('getInstalledApps')->willReturn(['files_confidential']);

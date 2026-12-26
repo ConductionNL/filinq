@@ -153,6 +153,8 @@ class WizardServiceTest extends TestCase {
 	 * A second active wizard on the same template is refused with 409 and not stored.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/guided-document-wizard/spec.md#scenario-second-active-wizard-on-the-same-template-is-refused
 	 */
 	public function testSecondActiveWizardIsRefused(): void {
 		$this->service()->save(wizard: WizardFixtures::seed(), userId: 'alice');
@@ -173,6 +175,8 @@ class WizardServiceTest extends TestCase {
 	 * A condition on a later question is refused with 422 naming the question.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/guided-document-wizard/spec.md#scenario-forward-referencing-condition-is-refused
 	 */
 	public function testForwardConditionRefused(): void {
 		$wizard = WizardFixtures::seed();
@@ -352,6 +356,8 @@ class WizardServiceTest extends TestCase {
 	 * A condition the evaluator cannot read shows the question and enforces its required flag.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/guided-document-wizard/spec.md#scenario-malformed-condition-falls-back-to-visible
 	 */
 	public function testMalformedConditionIsVisible(): void {
 		$wizard = WizardFixtures::seed();
@@ -391,6 +397,8 @@ class WizardServiceTest extends TestCase {
 	 * A register object answer becomes a dataRef; scalars land at their path; hidden answers are dropped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/guided-document-wizard/spec.md#scenario-register-object-answer-resolves-like-a-hand-written-dataref
 	 */
 	public function testTranslateAnswersProducesDataRefs(): void {
 		$translated = $this->answers()->translate(
@@ -410,6 +418,8 @@ class WizardServiceTest extends TestCase {
 	 * A clerk's answer beats the resolved object field at the same path (DCS-005), through the real resolver.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/guided-document-wizard/spec.md#scenario-clerk-answer-overrides-the-resolved-object-value
 	 */
 	public function testAdHocPrecedencePinned(): void {
 		$wizard = WizardFixtures::seed();

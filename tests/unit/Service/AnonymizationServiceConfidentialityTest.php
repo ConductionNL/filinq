@@ -175,6 +175,8 @@ class AnonymizationServiceConfidentialityTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-unlabelled-file-shows-no-chip-and-no-fields
+	 *
+	 * @spec openspec/specs/files-confidential-labels/spec.md#scenario-unlabelled-file-shows-no-chip-and-no-fields
 	 */
 	public function testResultOmitsConfidentialityFieldsWhenNoLabelResolves(): void {
 		$this->mockConfidentialityLabel->method('getLabelForFile')->willReturn(null);

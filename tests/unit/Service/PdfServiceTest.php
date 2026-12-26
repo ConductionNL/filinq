@@ -455,6 +455,8 @@ class PdfServiceTest extends TestCase {
 	 * Without margins in the options every page margin is 15 mm; a given margin replaces only its own side.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-no-huisstijl-configured
 	 */
 	public function testPageMarginsDefaultToFifteenMillimetres(): void {
 		$dir = sys_get_temp_dir() . '/filinq-mpdf-' . bin2hex(random_bytes(4));

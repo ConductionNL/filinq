@@ -399,6 +399,8 @@ class TemplateVersionProvenanceTest extends TestCase {
 	 * REQ-DDTVP-005: a format with no pages reports no page count.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-a-format-with-no-pages-reports-no-page-count
 	 */
 	public function testAnHtmlResultReportsNoPageCount(): void {
 		$result = $this->services()['documents']->generateDocument('tmpl-1', [], ['userId' => 'clerk', 'format' => 'html']);

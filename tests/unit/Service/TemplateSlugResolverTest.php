@@ -89,6 +89,8 @@ class TemplateSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#scenario-resolve-a-tenant-specific-template
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-render-with-a-tenant-specific-template
 	 */
 	public function testResolveReturnsTenantSpecificMatch(): void {
 		$mockObjectService = $this->createMock(ObjectService::class);
@@ -117,6 +119,8 @@ class TemplateSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#scenario-fall-back-to-the-namespace-wide-default
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-render-falls-back-to-the-namespace-wide-default
 	 */
 	public function testResolveFallsBackToNamespaceDefault(): void {
 		$mockObjectService = $this->createMock(ObjectService::class);
@@ -146,6 +150,8 @@ class TemplateSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#scenario-no-match-at-all
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-unknown-slug-returns-404
 	 */
 	public function testResolveThrows404WhenNothingMatches(): void {
 		$mockObjectService = $this->createMock(ObjectService::class);

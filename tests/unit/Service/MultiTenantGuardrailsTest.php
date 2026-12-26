@@ -137,6 +137,8 @@ class MultiTenantGuardrailsTest extends TestCase {
 	 * The cleared services pass neither `_rbac: false` nor `_multitenancy: false`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/multi-tenant-hardening/spec.md#scenario-the-cleared-services-pass-no-bypass-flag
 	 */
 	public function testTheClearedServicesPassNoBypassFlag(): void {
 		$checked = 0;

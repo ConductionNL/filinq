@@ -217,6 +217,10 @@ class AnonymizeRequestExecuteTest extends TestCase {
 	 * The prohibition gate's refusal and its fail-closed answer, logged with the file.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-a-high-confidence-prohibition-is-missing
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-override-for-high-confidence-match-is-rejected-with-422
 	 */
 	public function testTheProhibitionGateAnswers(): void {
 		$blocked = $this->service(throws: new ProhibitionGateException(missingMatches: [['m' => 1]], rejectedOverrides: [['o' => 2]]))

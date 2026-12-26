@@ -662,6 +662,8 @@ class TemplateServiceTest extends TestCase {
 	 * The listing hands the namespace, the search text, the limit and the offset to the query builder and answers the page with its total.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-email-templates-listed-by-namespace
 	 */
 	public function testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal(): void {
 		$asked = null;

@@ -108,6 +108,8 @@ class DocumentTypeClassifierTest extends TestCase {
 	 * Every type the classifier can answer is a value of the classificationResult enum.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-the-types-and-the-classifier-boundary
 	 */
 	public function testEveryTypeIsInTheSchemaEnum(): void {
 		$register = json_decode((string) file_get_contents(__DIR__ . '/../../../lib/Settings/filinq_register.json'), true);
@@ -124,6 +126,10 @@ class DocumentTypeClassifierTest extends TestCase {
 	 * The language classifier keeps its own vocabularies (REQ-META-11 boundary).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-the-types-and-the-classifier-boundary
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-the-triggers-and-the-classifier-boundary
 	 */
 	public function testLanguageClassifierIsUntouched(): void {
 		$constants = (new ReflectionClass(LanguageClassifier::class))->getConstants();
