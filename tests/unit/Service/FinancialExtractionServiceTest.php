@@ -970,6 +970,36 @@ TEXT;
 	}
 
 	/**
+	 * A file with no text path is stored with the reason and the type that names it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	public function testAFileWithNoTextPathIsStoredWithItsType(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getMimeType')->willReturn('application/zip');
+		$file->method('getName')->willReturn('archief.zip');
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getById')->with(7)->willReturn([$file]);
+		$this->rootFolder->method('getUserFolder')->with('annemarie')->willReturn($folder);
+		$saved = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function ($object) use (&$saved) {
+				$saved = $object;
+				return $object + ['id' => 'extraction-4'];
+			}
+		);
+		$service = $this->serviceWithVerdict();
+
+		$service->extractFinancial(data: ['fileId' => 7, 'docType' => 'supplier-invoice', 'sourceApp' => 'shillinq'], requestedBy: 'annemarie');
+
+		$this->assertSame('review', $saved['unattendedVerdict']);
+		$this->assertContains('unsupported-type', $saved['verdictReasons']);
+		$this->assertSame('application/zip', $saved['unsupportedType']);
+	}
+
+	/**
 	 * Without the verdict wired, the stored extraction is what it was.
 	 *
 	 * @return void

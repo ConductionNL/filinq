@@ -55,6 +55,8 @@ class UnattendedVerdict {
 
 	public const REASON_DUPLICATE = 'possible-duplicate';
 
+	public const REASON_UNSUPPORTED_TYPE = 'unsupported-type';
+
 	/**
 	 * Fields a pass needs besides one supplier identifier.
 	 */
@@ -110,7 +112,7 @@ class UnattendedVerdict {
 	/**
 	 * Judge one extraction with the threshold in force and the duplicate check.
 	 *
-	 * @param array<string, mixed> $result      The pipeline result: fields, fieldConfidence and reconciled.
+	 * @param array<string, mixed> $result      The pipeline result: fields, fieldConfidence, reconciled, and `unsupportedType` when set.
 	 * @param list<string>         $modelFilled Fields the model filled that the heuristics left empty.
 	 *
 	 * @return UnattendedOutcome The verdict.
@@ -118,7 +120,7 @@ class UnattendedVerdict {
 	 * @spec openspec/changes/archive/2026-11-25-extraction-receipt-photo-and-invoice-agent/specs/financial-document-field-extraction/spec.md#requirement-each-extraction-carries-an-unattended-verdict-with-its-reasons-req-erp-003
 	 */
 	public function judge(array $result, array $modelFilled): UnattendedOutcome {
-		return self::decide(
+		$outcome = self::decide(
 			fields: $result['fields'],
 			confidence: $result['fieldConfidence'],
 			reconciled: $result['reconciled'],
@@ -126,7 +128,30 @@ class UnattendedVerdict {
 			duplicate: $this->duplicates->hasEarlier(fields: $result['fields']),
 			threshold: $this->threshold(),
 		);
+
+		if (isset($result['unsupportedType']) === false) {
+			return $outcome;
+		}
+
+		return self::withUnsupportedType(outcome: $outcome);
 	}//end judge()
+
+	/**
+	 * The verdict of a file with no text path: review, with that reason first.
+	 *
+	 * @param UnattendedOutcome $outcome The verdict judged on the (empty) result.
+	 *
+	 * @return UnattendedOutcome The verdict with the reason `unsupported-type` added.
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	public static function withUnsupportedType(UnattendedOutcome $outcome): UnattendedOutcome {
+		return new UnattendedOutcome(
+			verdict: UnattendedOutcome::REVIEW,
+			reasons: [self::REASON_UNSUPPORTED_TYPE, ...$outcome->reasons],
+			threshold: $outcome->threshold,
+		);
+	}//end withUnsupportedType()
 
 	/**
 	 * The verdict for given facts. Pure.
