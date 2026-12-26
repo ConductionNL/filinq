@@ -246,7 +246,7 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 		$textResult = $this->resolveText(fileId: $request['resolvedFileId']);
 
 		$heuristic = $this->runExtraction(text: $textResult['text'], docType: $request['docType']);
-		$pipeline  = $this->applyAiEnhancement(text: $textResult['text'], result: $heuristic, requestedBy: $requestedBy);
+		$pipeline = $this->applyAiEnhancement(text: $textResult['text'], result: $heuristic, requestedBy: $requestedBy) + $this->typeOf(read: $textResult);
 
 		$payload = $this->extractionPayload(
 			request: ($request + ['requestedBy' => $requestedBy, 'capturedFileId' => ($data['capturedFileId'] ?? null)]),
@@ -293,9 +293,27 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 			'fieldConfidence' => $this->storableConfidence(confidence: $pipeline['fieldConfidence']),
 			'overallConfidence' => $pipeline['overallConfidence'],
 			'corrections' => [],
-		] + $this->capturedFileField(captured: $request['capturedFileId']);
+		] + $this->capturedFileField(captured: $request['capturedFileId'])
+			+ array_intersect_key($pipeline, ['unsupportedType' => true]);
 
 	}//end extractionPayload()
+
+	/**
+	 * The type of a file with no text path (`unsupportedType`), so the extraction says why it is empty.
+	 *
+	 * @param array<string, mixed> $read The text source's answer.
+	 *
+	 * @return array<string, string> `unsupportedType`, or nothing.
+	 *
+	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 */
+	private function typeOf(array $read): array {
+		if (isset($read['unsupportedType']) === true) {
+			return ['unsupportedType' => (string)$read['unsupportedType']];
+		}
+
+		return [];
+	}//end typeOf()
 
 	/**
 	 * The photo a captured receipt was read from (REQ-ERP-001), when the request names one.
@@ -1062,7 +1080,7 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 	 *
 	 * @param int|null $fileId The Nextcloud file id, or null when unresolvable.
 	 *
-	 * @return array{text: string, ocrConfidence: float}
+	 * @return array{text: string, ocrConfidence: float, unsupportedType?: string}
 	 */
 	private function resolveText(?int $fileId): array {
 		return (new DocumentTextSource(

@@ -1,6 +1,8 @@
 {
     "translations": {
         "Found in an image on page {page}": "Found in an image on page {page}",
+        "Het bestandstype zonder tekstroute waarom de extractie leeg bleef, bijvoorbeeld application/zip; leeg bij een bestand dat gelezen kon worden": "The file type with no text path that left the extraction empty, for example application/zip; empty for a file that could be read",
+        "Unsupported file type": "Unsupported file type",
         "_{done} of {total} document reached._::_{done} of {total} documents reached._": [
             "{done} of {total} document reached.",
             "{done} of {total} documents reached."
@@ -4581,7 +4583,7 @@
         "Waar het verzoek staat.": "Where the request is.",
         "Waar wanneer het document beeldinhoud heeft die niet is onderzocht of niet kon worden weggebrand. Zo'n kopie toont mogelijk nog persoonsgegevens in de pixels en geldt niet als schoon resultaat.": "True when the document has image content that was not examined or could not be burned out. Such a copy may still show personal data in the pixels and does not count as a clean result.",
         "Waar wanneer het document in zijn geheel is geweigerd: er is geen geanonimiseerde kopie en het document is niet voor publicatie.": "True when the document was withheld in full: there is no anonymized copy and the document is not for publication.",
-        "Waarom de extractie naar een mens moet: missing-field, low-confidence, not-reconciled, model-only of possible-duplicate. Leeg bij pass.": "Why the extraction must go to a human: missing-field, low-confidence, not-reconciled, model-only or possible-duplicate. Empty for pass.",
+        "Waarom de extractie naar een mens moet: missing-field, low-confidence, not-reconciled, model-only, possible-duplicate of unsupported-type. Leeg bij pass.": "Why the extraction must go to a human: missing-field, low-confidence, not-reconciled, model-only, possible-duplicate or unsupported-type. Empty for pass.",
         "Waarom het blijft staan.": "Why it remains in place.",
         "Waarom het inlezen mislukte. Degene die dit leest is een registrator, niet de ontwikkelaar die de job schreef.": "Why the reading failed. The person reading this is a registry clerk, not the developer who wrote the job.",
         "Waarom het verzoek niet is verstuurd": "Why the request was not sent",
