@@ -71,16 +71,7 @@ final class SigningTurn {
 			return;
 		}
 
-		$waitingFor = [];
-		foreach ($positions as $otherId => $position) {
-			if ($position >= $positions[$signerId] || (string)$otherId === $signerId || isset($signers[$otherId]) === false) {
-				continue;
-			}
-
-			if ((string)($signers[$otherId]['status'] ?? '') !== 'SIGNED') {
-				$waitingFor[] = self::nameOf(signerId: (string)$otherId, signer: ($signers[$otherId] ?? []));
-			}
-		}
+		$waitingFor = self::waitingFor(signerId: $signerId, positions: $positions, signers: $signers);
 
 		if ($waitingFor !== []) {
 			// 409, as the accept act's order check: the request is fine, the
@@ -92,6 +83,30 @@ final class SigningTurn {
 			);
 		}
 	}//end assertTurn()
+
+	/**
+	 * The names of the signers placed before this one who have not signed.
+	 *
+	 * @param string                              $signerId  The signer who wants to sign.
+	 * @param array<string, int>                  $positions The position per signer id.
+	 * @param array<string, array<string, mixed>> $signers   The signer records, by id.
+	 *
+	 * @return list<string> The names, in order of position in the request.
+	 */
+	private static function waitingFor(string $signerId, array $positions, array $signers): array {
+		$waitingFor = [];
+		foreach ($positions as $otherId => $position) {
+			if ($position >= $positions[$signerId] || (string)$otherId === $signerId || isset($signers[$otherId]) === false) {
+				continue;
+			}
+
+			if ((string)($signers[$otherId]['status'] ?? '') !== 'SIGNED') {
+				$waitingFor[] = self::nameOf(signerId: (string)$otherId, signer: ($signers[$otherId] ?? []));
+			}
+		}
+
+		return $waitingFor;
+	}//end waitingFor()
 
 	/**
 	 * The signers whose turn it is now, so each is told once.
