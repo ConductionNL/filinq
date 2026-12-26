@@ -203,7 +203,7 @@ class TextFragmentService implements TextFragmentServiceInterface {
 
 		// The search may match loosely; only an exact slug and namespace count.
 		foreach ($page['results'] as $row) {
-			if (self::isFragment(row: $row, namespace: $namespace, slug: $slug) === true) {
+			if (self::isFragment(row: $row, wanted: ['namespace' => $namespace, 'slug' => $slug]) === true) {
 				return $row;
 			}
 		}
@@ -214,14 +214,13 @@ class TextFragmentService implements TextFragmentServiceInterface {
 	/**
 	 * Whether a search row is exactly the fragment with this namespace and slug.
 	 *
-	 * @param array<string, mixed> $row       The row.
-	 * @param string               $namespace The namespace.
-	 * @param string               $slug      The slug.
+	 * @param array<string, mixed>                   $row    The row.
+	 * @param array{namespace: string, slug: string} $wanted The namespace and slug.
 	 *
 	 * @return bool True for an exact match.
 	 */
-	private static function isFragment(array $row, string $namespace, string $slug): bool {
-		return ($row['slug'] ?? null) === $slug && ($row['namespace'] ?? null) === $namespace;
+	private static function isFragment(array $row, array $wanted): bool {
+		return ($row['slug'] ?? null) === $wanted['slug'] && ($row['namespace'] ?? null) === $wanted['namespace'];
 	}//end isFragment()
 
 	/**
