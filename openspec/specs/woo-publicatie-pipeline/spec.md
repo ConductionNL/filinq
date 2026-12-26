@@ -296,6 +296,8 @@ Rows: `woo-index` (filinq matrix)
 
 #### Scenario: Changing the category moves the publication
 
+@e2e exclude covered by tests/unit/Service/Publication/PublicationPipelineServiceTest.php::testChangingTheCategoryMovesThePublication (phpunit)
+
 - GIVEN a handed-off record filed under one category
 - WHEN the operator saves a different category on it
 - THEN the OpenCatalogi publication carries the new code

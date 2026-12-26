@@ -2,7 +2,7 @@
     "openapi": "3.0.0",
     "info": {
         "title": "filinq demo data",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "description": "Demo data covering every schema this app supplies, offered as the first step of the app's setup walkthrough. Generated from the schemas themselves, so every object satisfies the schema that will validate it."
     },
     "x-openregister": {
@@ -2179,12 +2179,15 @@
                 "slug": "publicationConsent",
                 "title": "Publication Consent",
                 "description": "Schema voor het beheren van publicatie toestemmingen volgens GDPR en Nederlandse Wet Open Overheid. Bevat informatie over entiteiten (personen/organisaties) die geïnformeerd moeten worden voordat een document wordt gepubliceerd, en hun reactie daarop.",
-                "version": "1.1.0",
+                "version": "1.1.1",
                 "summary": "",
                 "icon": "AccountCheck",
                 "required": [
                     "entityType",
-                    "entityText"
+                    "entityText",
+                    "notificationStatus",
+                    "consentStatus",
+                    "publicationDecision"
                 ],
                 "properties": {
                     "scope": {
@@ -2213,7 +2216,6 @@
                     "entityType": {
                         "description": "Type entiteit (PERSON, ORGANIZATION of OTHER). OTHER maakt een standing-consent type-agnostisch: de regel matcht ongeacht welk type de detectie toekent (bijv. generieke termen die als PERSON of LOCATION herkend kunnen worden). Legacy/fallback: populated denormalised when no contactRef is set; once contactRef is linked, the contacts-leaf vCard is the source of truth for this field.",
                         "type": "string",
-                        "required": true,
                         "visible": true,
                         "order": 2,
                         "facetable": true,
@@ -2227,7 +2229,6 @@
                     "entityText": {
                         "description": "Tekst van de gedetecteerde entiteit (Legacy/fallback: populated denormalised when no contactRef is set; once contactRef is linked, the contacts-leaf vCard is the source of truth for this field.)",
                         "type": "string",
-                        "required": true,
                         "visible": true,
                         "order": 3,
                         "facetable": false,
@@ -2275,7 +2276,6 @@
                     "notificationStatus": {
                         "description": "Status van de notificatie",
                         "type": "string",
-                        "required": true,
                         "visible": true,
                         "order": 7,
                         "facetable": true,
@@ -2301,7 +2301,6 @@
                     "consentStatus": {
                         "description": "Status van de toestemming/bezwaar",
                         "type": "string",
-                        "required": true,
                         "visible": true,
                         "order": 9,
                         "facetable": true,
@@ -2347,7 +2346,6 @@
                     "publicationDecision": {
                         "description": "Beslissing over publicatie",
                         "type": "string",
-                        "required": true,
                         "visible": true,
                         "order": 13,
                         "facetable": true,

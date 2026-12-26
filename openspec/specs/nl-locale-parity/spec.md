@@ -51,6 +51,8 @@ exclusively via `l10n/nl.json`.
 
 #### Scenario: An English literal key with a Dutch translation is compliant
 
+<!-- @e2e exclude covered by tests/vitest/nlLocaleParityCheck.spec.js::accepts an English literal key whose Dutch rendering sits in the Dutch catalogue (vitest) — a command-line check without a page; the test runs the real check script over a temporary app that uses t('demoapp', 'Legal bases') with the Dutch rendering in nl and asserts exit zero with no violation -->
+
 - GIVEN `t('filinq', 'Legal bases')` in a `.vue` file
 - AND `l10n/nl.json` maps `"Legal bases"` to `"Grondslagen"`
 - WHEN the i18n-key sweep is run

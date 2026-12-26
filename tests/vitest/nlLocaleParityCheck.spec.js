@@ -23,9 +23,10 @@ const dirs = []
  * A temporary app whose one component uses the given keys.
  *
  * @param {object} catalogues The en and nl catalogues.
+ * @param {string} key The key the component translates.
  * @return {string} The app directory.
  */
-function app(catalogues) {
+function app(catalogues, key = 'Example string') {
 	const dir = mkdtempSync(join(tmpdir(), 'l10n-parity-'))
 	dirs.push(dir)
 	mkdirSync(join(dir, 'src'))
@@ -33,7 +34,7 @@ function app(catalogues) {
 	writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'demoapp' }))
 	writeFileSync(
 		join(dir, 'src', 'Demo.vue'),
-		"<script>\nexport default { methods: { label() { return t('demoapp', 'Example string') } } }\n</script>\n",
+		`<script>\nexport default { methods: { label() { return t('demoapp', '${key}') } } }\n</script>\n`,
 	)
 	writeFileSync(
 		join(dir, 'l10n', 'source', 'en.json'),
@@ -84,5 +85,20 @@ describe('the Dutch catalogue parity check', () => {
 
 		expect(run.status).toBe(0)
 		expect(run.out).toContain('has a value for every key')
+	})
+
+	it('accepts an English literal key whose Dutch rendering sits in the Dutch catalogue', () => {
+		const run = check(
+			app(
+				{
+					en: { 'Legal bases': 'Legal bases' },
+					nl: { 'Legal bases': 'Grondslagen' },
+				},
+				'Legal bases',
+			),
+		)
+
+		expect(run.status).toBe(0)
+		expect(run.out).not.toMatch(/MISSING or EMPTY/)
 	})
 })
