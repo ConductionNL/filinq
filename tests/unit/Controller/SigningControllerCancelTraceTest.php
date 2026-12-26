@@ -114,7 +114,7 @@ class SigningControllerCancelTraceTest extends TestCase {
 	}//end testTheInitiatorCancels()
 
 	/**
-	 * Another user is refused even when the body names the initiator, and the refusal names the creator.
+	 * Another user is refused even when the body names the initiator, and the refusal names no one.
 	 *
 	 * @return void
 	 */
@@ -127,7 +127,7 @@ class SigningControllerCancelTraceTest extends TestCase {
 
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame(
-			['error' => 'Only the person who created this signing request can withdraw it: initiator. Administrators cannot withdraw it on their behalf.'],
+			['error' => 'Only the person who created this signing request can withdraw it.'],
 			$response->getData()
 		);
 
