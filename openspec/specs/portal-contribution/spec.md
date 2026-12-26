@@ -179,6 +179,8 @@ are deferred to a follow-up (tracking issue Conduction/filinq#160).
 The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_signing_secret`, read decrypted through `IAppConfig`. It SHALL NOT fall back to the Nextcloud instance `secret` or any other key. When portaliq's secret is empty or shorter than 16 characters, every assertion SHALL be refused.
 
 #### Scenario: Portaliq's secret is missing
+
+<!-- @e2e exclude covered by tests/unit/Portal/PortalAssertionVerifierTest.php::testNoFallbackToTheInstanceSecret (phpunit) — with an empty or too short portaliq secret an assertion signed with the instance secret verifies to null, the same answer as no assertion; the verifier has no screen -->
 - GIVEN portaliq has no dedicated signing secret
 - WHEN a request arrives with an assertion signed with the Nextcloud instance secret
 - THEN the app refuses it as if it carried no assertion
@@ -190,6 +192,8 @@ Filinq's portal contribution MUST serve to a verified data subject the documents
 Rows: `sh-portal` (filinq matrix)
 
 #### Scenario: A citizen downloads their decision
+
+<!-- @e2e exclude covered by tests/unit/Portal/PortalReleasedDocumentsTest.php::testTheDocumentsCallListsOnlyTheReleasedDocument and testADownloadWaitsForTheAcceptedAgreement and testTheRequesterDocumentsCollectionIsScopedToTheirContact (phpunit) — the documents call lists only what the release names, an unreleased id answers nothing, the download opens once the agreement is accepted, and the collection is scoped to the requester's contact; the portal shell rendering is portaliq's -->
 
 - GIVEN a request whose besluit was released to the requester and whose internal advice was not
 - WHEN the requester opens the request in the portal

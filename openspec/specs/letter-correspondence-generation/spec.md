@@ -133,6 +133,9 @@ The system SHALL support multiple output formats for correspondence: PDF (defaul
 The system SHALL support a huisstijl configuration object stored in OpenRegister (schema: `huisstijl`, register: `filinq`) containing `logo` (base64 or file reference), `primaryColor` (CSS color), `headerHtml` (Twig template for page header), `footerHtml` (Twig template for page footer), and `defaultMargins` (object with top/right/bottom/left in mm). When generating correspondence, if the template references a huisstijl ID or a default huisstijl is configured, these settings SHALL be applied automatically to the output.
 
 #### Scenario: Huisstijl applied to letter
+
+@e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testANamedHuisstijlWrapsTheLetterAndSetsMargins and tests/unit/Service/DocumentCreatieOutputAndHuisstijlTest.php::testAHuisstijlAppliesLogoColoursFontsHeaderAndFooterWithoutTheTemplateNamingThem (phpunit)
+
 - **WHEN** a correspondence is generated and a huisstijl configuration exists
 - **THEN** the organization logo is included in the header
 - **AND** the configured header/footer HTML is rendered on every page
@@ -172,6 +175,8 @@ The system SHALL log every generated correspondence as an object in the `filinq`
 The system SHALL support generating email body content from templates using the same merge logic as letter generation. When `options.format = "email"`, the system SHALL return rendered HTML suitable for email body inclusion (no PDF wrapper, no page-specific styling). Email templates SHALL use the namespace `email` in the template management system.
 
 #### Scenario: Email body generation
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testGenerateEmailStripsPageStylingAndKeepsInlineStyles (phpunit) — no rendered surface; the test asserts format email drops the @page rules and the fixed mm dimensions and leaves the template's inline styles in place -->
 - **WHEN** `generate()` is called with `options.format = "email"` and a template with namespace `email`
 - **THEN** clean HTML is returned without page-specific CSS (no @page rules, no fixed dimensions)
 - **AND** the HTML uses inline styles suitable for email clients
@@ -212,7 +217,6 @@ Filinq SHALL refuse the send with 422 and a message naming the cause when the re
 
 #### Scenario: The mail server fails
 
-@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
 
 - **GIVEN** a mail server that refuses the message
 - **WHEN** the officer sends a letter by email
@@ -273,6 +277,8 @@ template with no counterpart MUST generate the formal rendition only.
 - THEN both renditions exist, from the same data and the same generation record, and the plain one names the formal document
 
 #### Scenario: The term is in the plain rendition
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServicePlainRenditionTest.php::testThePlainRenditionCarriesTheTermItsEndAndWhereToObject (phpunit) — the plain rendition is produced by the generation service; the test generates through the real Twig renderer with the term, its end date and the objection address declared as required statements and asserts the stored plain document carries all three, and goes red when the plain rendition is rendered without the generation's data -->
 
 - GIVEN a template declaring the bezwaartermijn as a required statement
 - WHEN the letter is generated

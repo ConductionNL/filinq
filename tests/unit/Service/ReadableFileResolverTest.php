@@ -66,7 +66,6 @@ class ReadableFileResolverTest extends TestCase {
 		$file->method('getName')->willReturn($name);
 
 		return $file;
-
 	}//end file()
 
 	/**
@@ -82,10 +81,10 @@ class ReadableFileResolverTest extends TestCase {
 	 */
 	private function resolver(
 		array $home,
-		array $objectFiles=[],
-		array $mayRead=[],
-		bool $withOpenRegister=true,
-		bool $signedIn=true,
+		array $objectFiles = [],
+		array $mayRead = [],
+		bool $withOpenRegister = true,
+		bool $signedIn = true,
 	): ReadableFileResolver {
 		$userFolder = $this->createMock(originalClassName: Folder::class);
 		$userFolder->method('getById')->willReturnCallback(
@@ -111,7 +110,9 @@ class ReadableFileResolverTest extends TestCase {
 			/**
 			 * @param array<int, bool> $mayRead The verdicts.
 			 */
-			public function __construct(private array $mayRead) {
+			public function __construct(
+				private array $mayRead,
+			) {
 			}
 
 			/**
@@ -128,7 +129,10 @@ class ReadableFileResolverTest extends TestCase {
 			 * @param array<int, string> $files The object files.
 			 * @param ReadableFileResolverTest $test The test, to record what was opened.
 			 */
-			public function __construct(private array $files, private ReadableFileResolverTest $test) {
+			public function __construct(
+				private array $files,
+				private ReadableFileResolverTest $test,
+			) {
 			}
 
 			/**
@@ -180,7 +184,6 @@ class ReadableFileResolverTest extends TestCase {
 		}
 
 		return $this->file(name: $name);
-
 	}//end open()
 
 	/**
@@ -253,6 +256,27 @@ class ReadableFileResolverTest extends TestCase {
 		$this->assertNull(actual: $node);
 
 	}//end testWithoutOpenRegisterOnlyTheReadersOwnFilesCount()
+
+	/**
+	 * Without OpenRegister the reader's own file still resolves, and an object's file beside it does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md
+	 */
+	public function testWithoutOpenRegisterTheReadersOwnFileIsStillListed(): void {
+		$resolver = $this->resolver(
+			home: [4711 => 'eigen-notitie.pdf'],
+			objectFiles: [21064 => 'advies.pdf'],
+			mayRead: [21064 => true],
+			withOpenRegister: false
+		);
+
+		$this->assertSame(expected: 'eigen-notitie.pdf', actual: $resolver->node(fileId: 4711)?->getName());
+		$this->assertNull(actual: $resolver->node(fileId: 21064));
+		$this->assertSame(expected: [], actual: $this->opened);
+
+	}//end testWithoutOpenRegisterTheReadersOwnFileIsStillListed()
 
 	/**
 	 * Nobody signed in reads nothing, and an id that is not a file id resolves to nothing.

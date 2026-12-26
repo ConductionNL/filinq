@@ -161,6 +161,8 @@ When an override validates, the corresponding prohibition match is treated as "r
 
 #### Scenario: Valid override releases a low-confidence match
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'a low match released') and tests/unit/Service/ProhibitionOverrideCommitterTest.php::testCommitAuditsAndPatchesEachOverride (phpunit) — the gate releases the 0.62 match, the committer writes the audit entry (rule, relation, file, reason, user, ISO-8601 time) and patches skipAnonymization=true on the relation; the redaction itself and OR's audit-trail entry are OpenRegister's own behaviour -->
+
 - **GIVEN** a detected entity at confidence 0.62 matching prohibition rule `R-X` (corresponding to EntityRelation row `R7`)
 - **AND** the anonymise payload omits this entity
 - **AND** the payload includes `acknowledgedOverrides: [{ruleId: "R-X", entityId: 7, reason: "false positive — public figure"}]`
@@ -200,6 +202,8 @@ This change is read-only with respect to the `filinq` register. The gate consult
 
 #### Scenario: Successful anonymise creates no publicationConsent
 
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionGateRunTraceTest.php::testTrace (data set 'nothing prohibited') (phpunit) — the gate holds no consent writer and a passing run performs no object write, so no publicationConsent or publicationProhibition record is created or modified -->
+
 - **GIVEN** a successful anonymise request that passes the gate
 - **WHEN** the request completes
 - **THEN** zero `publicationConsent` records are created or modified
@@ -224,6 +228,8 @@ For every `acknowledgedOverrides` entry that validates per the previous Requirem
 The two persistence side-effects (DD audit + OR PATCH) MUST happen for every validated override. They MUST happen on the same request that carried the override; there is no deferred or asynchronous commit. There is NO request-level transaction — atomicity is per-override (audit then PATCH for ONE relation), not all-overrides-or-nothing.
 
 #### Scenario: Override acknowledgement writes both audit and skip flag
+
+<!-- @e2e exclude covered by tests/unit/Service/ProhibitionOverrideCommitterTest.php::testCommitAuditsAndPatchesEachOverride (phpunit) — the audit entry carries rule, relation, file, reason, acting user and an ISO-8601 time and the relation is patched with skipAnonymization=true; OR's own audit-trail entry and the redacted output are OpenRegister's behaviour -->
 
 - **GIVEN** an anonymise request with `acknowledgedOverrides: [{ruleId: "R-X", entityId: 7, reason: "low-confidence false positive"}]` releasing a low-confidence match
 - **WHEN** Filinq's controller processes the request

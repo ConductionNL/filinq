@@ -24,6 +24,8 @@ expired certificate MUST be refused.
 
 #### Scenario: Key custody goes through one resolver
 
+<!-- @e2e exclude covered by tests/unit/Service/Waarmerk/WaarmerkKeyResolverTest.php::testBrokerCustody, ::testLocalCustody, ::testUnresolvableKeyFailsClosedWithoutLoggingIt (phpunit) and tests/vitest/waarmerkLocalCustodyLabel.spec.js (vitest) — the resolver tests assert the key is resolved per seal through the broker by its credentialRef, or from local custody without asking the broker, and is never logged; the vitest asserts the admin settings label the interim mode 'Local custody (interim)' and warn that the key is stored in this Nextcloud whenever the broker is not chosen, and goes red when that label is changed -->
+
 - GIVEN a configured organisation certificate
 - WHEN a seal needs the private key
 - THEN a custody resolver resolves it at seal time only and holds it only in memory
@@ -119,6 +121,8 @@ certificate, returning exactly one of `valid`, `hash-mismatch`, `revoked`,
 `unknown`, fail-closed.
 
 #### Scenario: The page shows little and the endpoints resist probing
+
+<!-- @e2e exclude covered by tests/unit/Service/WaarmerkServiceTest.php::testThePageAnswerCarriesStatusFactsOnly + tests/unit/Service/WaarmerkServiceTest.php::testBrokenCmsIsUnknownAndExpiryIsAnAdvisory + tests/unit/Service/WaarmerkServiceTest.php::testNoExistenceOracle + tests/unit/Controller/WaarmerkControllerTest.php::testVerifyThrottlesEveryNonValidAnswer (phpunit) + src/views/waarmerk/sha256.spec.js (vitest) — the page answer holds status facts only, a broken CMS or mismatch never reads valid, unknown and malformed codes answer alike, every non-valid answer is throttled, and the digest is computed client-side with WebCrypto -->
 
 - GIVEN the public verification surface
 - WHEN a visitor uses it
