@@ -708,6 +708,13 @@ class TextPlainResponse {
 	private int $status;
 
 	/**
+	 * Response headers, as the real Response keeps them.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $headers = [];
+
+	/**
 	 * Construct a plain text response.
 	 *
 	 * @param string $text Response text
@@ -747,8 +754,18 @@ class TextPlainResponse {
 	 * @return self
 	 */
 	public function addHeader(string $name, string $value): self {
+		$this->headers[$name] = $value;
 		return $this;
 	}//end addHeader()
+
+	/**
+	 * Get the response headers.
+	 *
+	 * @return array<string, string>
+	 */
+	public function getHeaders(): array {
+		return $this->headers;
+	}//end getHeaders()
 }//end class
 
 /**

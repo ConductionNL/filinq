@@ -120,6 +120,14 @@ class ObservabilityManifestParityTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/adopt-apphost/tasks.md
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-document-count-metric
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-template-count-metric
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-pdf-generation-counter
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-anonymization-counter
 	 */
 	public function testMetricsMatchBespokeOutput(): void {
 		$metrics = $this->manifest['observability']['metrics'];
@@ -154,4 +162,25 @@ class ObservabilityManifestParityTest extends TestCase {
 		$this->assertCount(4, $byName, 'exactly the four parity metrics are declared');
 
 	}//end testMetricsMatchBespokeOutput()
+	/**
+	 * Every declared metric carries the help text and the type the engine renders as its
+	 * `# HELP` and `# TYPE` lines, and the type is one Prometheus knows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-metrics-include-help-and-type-annotations
+	 */
+	public function testEveryMetricDeclaresHelpAndAPrometheusType(): void {
+		$metrics = $this->manifest['observability']['metrics'];
+		$this->assertNotEmpty($metrics);
+
+		foreach ($metrics as $metric) {
+			$name = (string)($metric['name'] ?? '');
+			$this->assertMatchesRegularExpression('/^[a-z_][a-z0-9_]*$/', $name, 'metric name must be a Prometheus name');
+			$this->assertIsString($metric['help'] ?? null, $name . ' needs a help text');
+			$this->assertNotSame('', trim($metric['help']), $name . ' needs a non-empty help text');
+			$this->assertContains($metric['type'] ?? null, ['gauge', 'counter', 'histogram'], $name . ' type');
+		}
+
+	}//end testEveryMetricDeclaresHelpAndAPrometheusType()
 }//end class
