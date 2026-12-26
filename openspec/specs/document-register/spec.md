@@ -379,7 +379,6 @@ the file's bytes and not from its name.
 
 #### Scenario: An executable is refused
 
-@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - GIVEN a policy allowing PDF, ODT and DOCX
 - WHEN a user uploads an executable renamed to `bijlage.pdf`
@@ -414,6 +413,8 @@ its creator.
 - THEN all three read one record with one version history
 
 #### Scenario: An unlinked document is not deleted
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentUnlinkScenarioTest.php::testAnUnlinkedDocumentStaysAndIsInItsCreatorsList (phpunit) — unlinking is a service rule over the register; the test removes the only domain over a stateful register stub, asserts the record is still stored with its creator and is the one record in that creator's documents list, and goes red when the creator filter of the list is broken -->
 
 - GIVEN a document record linked to one domain
 - WHEN that link is removed
@@ -494,6 +495,8 @@ left out of the list.
 
 #### Scenario: A dossier's document on the case's list
 
+<!-- @e2e exclude covered by tests/unit/Service/FlatFileListServiceTest.php::testAFileInTheFolderOfAReadableObjectIsListed (phpunit) — the flat list is a service read; the reader has no file in their own Files, the object's read rule admits them, and the test asserts the file is listed with the uuid of its document record -->
+
 - GIVEN a case whose document record points at a file in a dossier's folder
 - AND a reader who may read that dossier but has no share on the file
 - WHEN the reader opens the case's flat file list
@@ -509,6 +512,8 @@ left out of the list.
 - AND the file is not opened
 
 #### Scenario: Without OpenRegister
+
+<!-- @e2e exclude covered by tests/unit/Service/ReadableFileResolverTest.php::testWithoutOpenRegisterTheReadersOwnFileIsStillListed and ::testWithoutOpenRegisterOnlyTheReadersOwnFilesCount (phpunit) — with OpenRegister unavailable the resolver the flat list reads through answers the reader's own file and leaves an object's file out unopened; the first goes red when the own-Files lookup is skipped -->
 
 - GIVEN OpenRegister is not installed
 - WHEN the reader opens the flat file list
@@ -599,6 +604,8 @@ its own. The number MUST be refused on update once it is set.
 
 #### Scenario: Two units do not share a counter
 
+<!-- @e2e exclude covered by tests/unit/Settings/DocumentRegistrationSchemaTest.php::testEachUnitHasItsOwnSeriesPerYear (phpunit) — the numbering is an OpenRegister sequence declaration with no UI surface; the test asserts the sequence is partitioned by unit, so each unit counts from its own first number -->
+
 - GIVEN two units each registering a document on the same day
 - WHEN both registrations are written
 - THEN each carries the first number of its own sequence, and neither number appears in the other unit's series
@@ -611,6 +618,8 @@ its own. The number MUST be refused on update once it is set.
 - @e2e exclude write guard on the objects API; covered by PHPUnit
 
 #### Scenario: A new year starts a new series
+
+<!-- @e2e exclude covered by tests/unit/Settings/DocumentRegistrationSchemaTest.php::testEachUnitHasItsOwnSeriesPerYear (phpunit) — the numbering is an OpenRegister sequence declaration with no UI surface; the test asserts the registration number is drawn from a sequence that resets each year, so the first document of a year restarts the position -->
 
 - GIVEN a unit whose last registration was in the previous year
 - WHEN the first document of the new year is registered
@@ -814,6 +823,8 @@ internal JSON-Schema `$ref` at register-import.
 
 #### Scenario: Classify a document by type
 
+<!-- @e2e exclude covered by tests/unit/Settings/DocumentRegisterSchemaTest.php::testTheCanonicalTypesAreSeeded + tests/unit/Settings/DocumentRegisterSchemaTest.php::testTheSampleDocumentsAreClassifiedAndRelated (phpunit) — the type reference is register content with no UI surface; the tests assert each sample document names a seeded type and that type carries its retention period and selectielijst category -->
+
 - **GIVEN** a seeded `managedDocumentType` `besluit` with `retentionPeriod: P7Y`
 - **WHEN** a `managedDocument` is created with `documentType: "besluit"`
 - **THEN** the reference resolves on read to the `besluit` type object
@@ -829,6 +840,8 @@ government `managedDocumentType` starter set (at minimum `brief`, `besluit`, `ra
 seeded types with distinct `status` and `confidentiality` values.
 
 #### Scenario: Seed data present after import
+
+<!-- @e2e exclude covered by tests/unit/Settings/DocumentRegisterSchemaTest.php::testTheCanonicalTypesAreSeeded + tests/unit/Settings/DocumentRegisterSchemaTest.php::testTheSampleDocumentsAreClassifiedAndRelated (phpunit) — boot-time register import with no UI surface; the tests assert the register file seeds the canonical document types and the sample documents that name them -->
 
 - **GIVEN** a clean Filinq install or an upgrade
 - **WHEN** `SettingsInitializer::initialize()` imports the register

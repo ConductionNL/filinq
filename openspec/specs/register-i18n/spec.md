@@ -12,6 +12,7 @@ Enables multi-language content for Filinq-specific register fields using OpenReg
 Filinq-specific fields MUST support multi-language content via OpenRegister's `translatable` flag.
 
 #### Scenario: Template title in Dutch and English
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testTemplateTitleIsServedInTheViewersLanguage (phpunit) — language resolution is a service rule with no rendered surface; the test asserts a stored nl and en title is served per viewer language with no fallback flag -->
 - GIVEN a template with title "Beschikking omgevingsvergunning"
 - AND a Dutch and English translation are stored
 - WHEN a Dutch user views the template
@@ -19,18 +20,21 @@ Filinq-specific fields MUST support multi-language content via OpenRegister's `t
 - AND an English user sees "Environmental permit decision"
 
 #### Scenario: Template description translation
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testTemplateDescriptionShowsTheEnglishTranslation (phpunit) — language resolution is a service rule with no rendered surface; the test asserts an English viewer gets the English description and a Dutch viewer the Dutch one -->
 - GIVEN a template with a Dutch description
 - AND an English translation exists
 - WHEN the user's language is English
 - THEN the English description is shown
 
 #### Scenario: Field label translation
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testFieldLabelShowsTheEnglishTranslation (phpunit) — language resolution is a service rule with no rendered surface; the test asserts the field label resolves to Applicant name for an English viewer and both languages are listed -->
 - GIVEN a template with placeholder field label "Naam aanvrager"
 - AND English translation "Applicant name" exists
 - WHEN the user fills in the template in English
 - THEN the field label shows "Applicant name"
 
 #### Scenario: Help text translation
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testHelpTextShowsTheTranslatedText (phpunit) — language resolution is a service rule with no rendered surface; the test asserts the help text resolves to the English text, and to the Dutch text with the fallback flag set when no translation exists -->
 - GIVEN a template field with helpText "Vul de volledige naam in"
 - AND English translation "Enter the full name" exists
 - WHEN the user views the field help text
@@ -136,12 +140,14 @@ API responses MUST respect language preferences via headers and query parameters
 - AND English content is returned
 
 #### Scenario: Listing endpoint language filtering
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testListingResolvesEveryTemplateWithFallbackFlags (phpunit) — language resolution is a service rule with no rendered surface; the test asserts five templates all come back, three in English and two in Dutch with the fallback flag -->
 - GIVEN 5 templates with Dutch content and 3 with English translations
 - WHEN GET /api/templates?lang=en is called
 - THEN all 5 templates are returned
 - AND 3 show English content, 2 fall back to Dutch with fallback indicator
 
 #### Scenario: No Accept-Language header
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testRequestWithoutLanguagePreferenceDefaultsToDutch (phpunit) — language resolution is a service rule with no rendered surface; the test asserts a request with no header and no query parameter resolves to nl -->
 - GIVEN an API request with no language preference
 - WHEN the request is processed
 - THEN the default language (nl) is used
@@ -183,12 +189,14 @@ Filinq MUST have a small, well-defined translation surface limited to template m
 All apps MUST support Dutch and English as minimum languages.
 
 #### Scenario: Dutch as primary language
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testRequestWithoutLanguagePreferenceDefaultsToDutch and tests/unit/L10n/LocaleCatalogueScenariosTest.php::testEveryUiStringIsAvailableInDutch (phpunit) — the default language and the shipped catalogue are rules and files, not a screen; the first asserts a request without a preference is served in Dutch, the second that every UI string has a non-empty Dutch value and l10n/nl.js registers it with Nextcloud l10n, and goes red when a Dutch value is blanked -->
 - GIVEN Filinq is deployed in a Dutch municipality
 - WHEN all templates are created
 - THEN Dutch is the primary language for all content
 - AND all UI strings are available in Dutch via Nextcloud l10n
 
 #### Scenario: English as secondary language
+<!-- @e2e exclude covered by tests/unit/Service/TemplateTranslationScenariosTest.php::testTemplateTitleIsServedInTheViewersLanguage, ::testTemplateDescriptionShowsTheEnglishTranslation and tests/unit/L10n/LocaleCatalogueScenariosTest.php::testEveryUiStringIsAvailableInEnglish (phpunit) — the first two assert an English viewer gets the English template title and description, the third that every UI string has an English value and l10n/en.js registers the catalogue with Nextcloud l10n -->
 - GIVEN an English-speaking user accesses Filinq
 - WHEN template metadata is displayed
 - THEN English translations are available for template titles and descriptions

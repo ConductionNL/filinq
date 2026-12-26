@@ -529,7 +529,6 @@ The Anonymisation section of filinq's admin page SHALL offer the setting "Vier o
 - **GIVEN** the setting is `woo`
 - **WHEN** an administrator posts `redaction_four_eyes` = `sometimes`
 - **THEN** the answer is 400 and the setting stays `woo`
-- @e2e exclude API validation; covered by PHPUnit on SettingsService
 
 ### Requirement: Per-organisation settings are stored as organisationSettings objects (REQ-DDMTH-007)
 

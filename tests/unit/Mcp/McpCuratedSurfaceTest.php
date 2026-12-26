@@ -92,6 +92,36 @@ class McpCuratedSurfaceTest extends TestCase {
 	}//end testNoCuratedToolGeneratesInBatch()
 
 	/**
+	 * Signing stays unexposed apart from startSigningRequest: no decline, bulk sign or cancel tool, and nothing under Service/Signing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-the-curated-surface-is-audited-for-refused-capabilities
+	 */
+	public function testSigningIsUnexposedApartFromStartSigningRequest(): void {
+		$annotated = [];
+		$classes   = (new FilinqScannableServices())->getScannableServiceClasses();
+		foreach (glob(dirname(__DIR__, 3).'/lib/Service/Signing/*.php') as $file) {
+			$classes[] = 'OCA\\Filinq\\Service\\Signing\\'.basename($file, '.php');
+		}
+
+		foreach ($classes as $class) {
+			foreach ((new ReflectionClass($class))->getMethods() as $method) {
+				if ($method->getAttributes(McpTool::class) !== []) {
+					$annotated[] = $class.'::'.$method->getName();
+				}
+			}
+		}
+
+		$signing = array_values(array_filter($annotated, static fn (string $m): bool => str_contains($m, 'Signing') === true));
+		$this->assertSame(['OCA\\Filinq\\Service\\SigningService::startSigningRequest'], $signing);
+		foreach (['decline', 'bulkSign', 'cancelRequest'] as $refused) {
+			$this->assertNotContains('OCA\\Filinq\\Service\\SigningService::'.$refused, $annotated);
+		}
+
+	}//end testSigningIsUnexposedApartFromStartSigningRequest()
+
+	/**
 	 * The scanner registers generateCorrespondence as a create-scoped write that is neither destructive nor idempotent.
 	 *
 	 * @return void
@@ -109,4 +139,53 @@ class McpCuratedSurfaceTest extends TestCase {
 		);
 
 	}//end testTheGenerationToolIsDiscoveredWithItsHints()
+
+	/**
+	 * The editing and conversion tools sit beside generateCorrespondence on the curated surface.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#the-extended-curated-surface-is-enumerated
+	 */
+	public function testTheExtendedCuratedSurfaceIsEnumerated(): void {
+		$tools = self::tools();
+
+		foreach (['generateCorrespondence', 'editDocument', 'convertDocumentToPdf'] as $name) {
+			$this->assertArrayHasKey($name, $tools);
+		}
+
+		foreach (array_keys($tools) as $name) {
+			$this->assertDoesNotMatchRegularExpression('/\.(create|update|delete)$/', $name);
+		}
+
+	}//end testTheExtendedCuratedSurfaceIsEnumerated()
+
+	/**
+	 * Editing is a destructive update and conversion a non-destructive create; neither is read-only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#a-curated-tool-is-classified-for-grants
+	 */
+	public function testBothDocumentToolsDeclareHonestWriteHints(): void {
+		$tools = self::tools();
+
+		$edit = $tools['editDocument'];
+		$this->assertSame(
+			['update', false, true, false],
+			[$edit->scope, $edit->readOnlyHint, $edit->destructiveHint, $edit->idempotentHint]
+		);
+
+		$convert = $tools['convertDocumentToPdf'];
+		$this->assertSame(
+			['create', false, false, false],
+			[$convert->scope, $convert->readOnlyHint, $convert->destructiveHint, $convert->idempotentHint]
+		);
+
+		foreach ([$edit, $convert] as $tool) {
+			$this->assertNotSame('read', $tool->scope);
+			$this->assertNotSame('', trim((string)$tool->description));
+		}
+
+	}//end testBothDocumentToolsDeclareHonestWriteHints()
 }//end class
