@@ -231,13 +231,25 @@ class VendorRenderOutcome {
 			return;
 		}
 
-		$checksum = null;
-		if (($settled['status'] ?? null) === self::STATUS_GENERATED && $document !== '') {
-			$checksum = hash('sha256', $document);
-		}
-
+		$checksum = self::checksumOf(settled: $settled, document: $document);
 		$this->events->dispatchTyped(new VendorRenderSettledEvent(entry: $settled, checksumSha256: $checksum));
 	}//end announce()
+
+	/**
+	 * The SHA-256 of a generated document, or null when the render did not generate one.
+	 *
+	 * @param array<string, mixed> $settled  The settled entry.
+	 * @param string               $document The document's bytes.
+	 *
+	 * @return string|null The checksum.
+	 */
+	private static function checksumOf(array $settled, string $document): ?string {
+		if (($settled['status'] ?? null) !== self::STATUS_GENERATED || $document === '') {
+			return null;
+		}
+
+		return hash('sha256', $document);
+	}//end checksumOf()
 
 	/**
 	 * Keep the outcome of a job without an entry, for at most EARLY_LIMIT jobs.
@@ -391,10 +403,7 @@ class VendorRenderOutcome {
 
 		foreach ($found as $candidate) {
 			$row = self::rowOf(entry: $candidate);
-			if ($row !== null
-				&& (string) ($row['vendorJobId'] ?? '') === $jobId
-				&& ($row['status'] ?? null) === VendorRenderService::STATUS_PENDING
-			) {
+			if ($row !== null && self::isPendingFor(row: $row, jobId: $jobId) === true) {
 				return $row;
 			}
 		}
@@ -402,6 +411,20 @@ class VendorRenderOutcome {
 		return null;
 
 	}//end pendingEntry()
+
+	/**
+	 * Whether a row is the pending render of the vendor job.
+	 *
+	 * @param array<string, mixed> $row   The row.
+	 * @param string               $jobId The vendor's job id.
+	 *
+	 * @return bool True for the job's pending row.
+	 */
+	private static function isPendingFor(array $row, string $jobId): bool {
+		return (string) ($row['vendorJobId'] ?? '') === $jobId
+			&& ($row['status'] ?? null) === VendorRenderService::STATUS_PENDING;
+
+	}//end isPendingFor()
 
 	/**
 	 * The findAll config that selects the pending entry of a job.
@@ -456,11 +479,7 @@ class VendorRenderOutcome {
 	 * @return array<string, mixed>|null The row, or null when it has no id.
 	 */
 	private static function rowOf(mixed $entry): ?array {
-		$row = $entry;
-		if (is_object($entry) === true && method_exists($entry, 'jsonSerialize') === true) {
-			$row = $entry->jsonSerialize();
-		}
-
+		$row = self::serialised(entry: $entry);
 		if (is_array($row) === false) {
 			return null;
 		}
@@ -474,4 +493,20 @@ class VendorRenderOutcome {
 		return $row;
 
 	}//end rowOf()
+
+	/**
+	 * The entry as serialised data: its jsonSerialize() result for an object that has one, else the entry.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return mixed The serialised entry.
+	 */
+	private static function serialised(mixed $entry): mixed {
+		if (is_object($entry) === true && method_exists($entry, 'jsonSerialize') === true) {
+			return $entry->jsonSerialize();
+		}
+
+		return $entry;
+
+	}//end serialised()
 }//end class
