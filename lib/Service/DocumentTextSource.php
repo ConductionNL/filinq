@@ -100,7 +100,7 @@ class DocumentTextSource {
 	 *
 	 * @return array{text: string, ocrConfidence: float, unsupportedType?: string}
 	 *
-	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function resolveText(?int $fileId): array {
@@ -174,7 +174,7 @@ class DocumentTextSource {
 	 *
 	 * @return array{text: string, ocrConfidence: float}
 	 *
-	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 */
 	private function plainText(File $file): array {
 		$empty = ['text' => '', 'ocrConfidence' => 0.0];
