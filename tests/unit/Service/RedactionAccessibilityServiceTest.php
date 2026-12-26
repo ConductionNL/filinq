@@ -86,11 +86,25 @@ class RedactionAccessibilityServiceTest extends TestCase {
 		$this->assertSame('not-applicable', $untagged['state']);
 	}
 
+	/**
+	 * Absent block is unknown.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/accessible-redaction-output/spec.md#scenario-absent-block-is-reported-as-unknown-never-false-preserved
+	 */
 	public function testAbsentBlockIsUnknown(): void {
 		$this->assertSame(['state' => 'unknown'], $this->service()->assess(null));
 		$this->assertSame(['state' => 'unknown'], $this->service()->assess(['requested' => true]), 'No preserved flag is no claim.');
 	}
 
+	/**
+	 * veraPDF confirms a preserved claim.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/accessible-redaction-output/spec.md#scenario-verapdf-confirms-a-preserved-redaction
+	 */
 	public function testVeraPdfConfirmsAPreservedClaim(): void {
 		$outcome = $this->service([], $this->veraPdf(true))->assess(['requested' => true, 'preserved' => true, 'tagCountBefore' => 5, 'tagCountAfter' => 5], '%PDF <pdfuaid:part>1</pdfuaid:part>');
 
@@ -98,6 +112,13 @@ class RedactionAccessibilityServiceTest extends TestCase {
 		$this->assertTrue($outcome['veraPdfVerified']);
 	}
 
+	/**
+	 * A veraPDF contradiction downgrades a self-reported outcome.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/accessible-redaction-output/spec.md#scenario-verapdf-contradiction-downgrades-a-self-reported-outcome
+	 */
 	public function testVeraPdfContradictionDowngrades(): void {
 		$outcome = $this->service([], $this->veraPdf(false))->assess(['requested' => true, 'preserved' => true, 'tagCountBefore' => 5, 'tagCountAfter' => 5], '%PDF <pdfuaid:part>1</pdfuaid:part>');
 
@@ -106,6 +127,13 @@ class RedactionAccessibilityServiceTest extends TestCase {
 		$this->assertSame([RedactionAccessibilityService::REASON_VERAPDF], $outcome['lossReasons']);
 	}
 
+	/**
+	 * Without veraPDF or a PDF/UA claim the engine outcome stands.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/accessible-redaction-output/spec.md#scenario-absent-verapdf-validation-leaves-the-engine-outcome-standing
+	 */
 	public function testWithoutVeraPdfOrAPdfUaClaimTheEngineOutcomeStands(): void {
 		$report = ['requested' => true, 'preserved' => true, 'tagCountBefore' => 5, 'tagCountAfter' => 5];
 

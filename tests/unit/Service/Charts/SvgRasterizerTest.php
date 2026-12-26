@@ -68,6 +68,13 @@ class SvgRasterizerTest extends TestCase {
 		});
 	}
 
+	/**
+	 * A chart becomes an embedded PNG at its position.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-odf-output-of-a-twig-chart-template-carries-a-rasterised-chart
+	 */
 	public function testAChartBecomesAnEmbeddedPngAtItsPosition(): void {
 		$this->sofficeWritesPng();
 		$this->locking->expects($this->once())->method('acquireLock')->with('soffice:headless:convert');
@@ -92,6 +99,13 @@ class SvgRasterizerTest extends TestCase {
 		$this->assertSame([], $result['warnings']);
 	}
 
+	/**
+	 * A failed conversion leaves a marker and a warning naming the format.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-missing-rasteriser-produces-a-warning-not-a-silent-gap
+	 */
 	public function testAFailedConversionLeavesAMarkerAndAWarningNamingTheFormat(): void {
 		$this->runner->method('run')->willReturn(1);
 

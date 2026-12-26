@@ -84,6 +84,13 @@ class HtmlToOfficeConverterTest extends TestCase {
 		$this->assertContains('odt:writer8', $runner->runs[0]);
 	}
 
+	/**
+	 * Without LibreOffice the conversion is a 503 with the matrix reason, and soffice never runs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-the-converter-command
+	 */
 	public function testWithoutLibreOfficeItIsA503WithTheMatrixReasonAndSofficeNeverRuns(): void {
 		$runner = new DiskLikeSofficeRunner();
 		$converter = new HtmlToOfficeConverter($this->backend(runner: $runner, enabled: false));
