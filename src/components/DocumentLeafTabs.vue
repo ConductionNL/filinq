@@ -31,7 +31,7 @@ import { visibleLeafTabs } from '../services/documentLeafTabs.js'
  * only asks what is enabled. So a leaf absent from this instance is absent from
  * the list, with no availability check of Filinq's own to keep in step.
  *
- * @spec openspec/changes/document-detail-leaf-widgets/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-10-07-document-detail-leaf-widgets/specs/document-register/spec.md
  */
 export default {
 	name: 'DocumentLeafTabs',
@@ -59,7 +59,7 @@ export default {
 	 *
 	 * @return {object} The bindings the template reads.
 	 *
-	 * @spec openspec/changes/document-detail-leaf-widgets/specs/document-register/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-document-detail-leaf-widgets/specs/document-register/spec.md
 	 */
 	setup(props) {
 		const { integrations, resolveTab } = useIntegrationRegistry()
@@ -79,7 +79,7 @@ export default {
 		 *
 		 * @return {?object} The leaf's own tab component, or null for the generic host.
 		 *
-		 * @spec openspec/changes/document-detail-leaf-widgets/specs/document-register/spec.md
+		 * @spec openspec/changes/archive/2026-10-07-document-detail-leaf-widgets/specs/document-register/spec.md
 		 */
 		tabComponent(id) {
 			return this.resolveTab(id) || null

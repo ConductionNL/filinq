@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -139,7 +139,7 @@ class AnonymizationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
 	 */
 	public function testAnonymizeDocumentSignatureAcceptsNewParams(): void {
 		$this->assertTrue(
@@ -408,7 +408,7 @@ class AnonymizationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
 	 */
 	public function testTryAppendBasisSummaryMethodExists(): void {
 		$this->assertTrue(
@@ -424,7 +424,7 @@ class AnonymizationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
 	 */
 	public function testWarningFieldDefinedOnSummaryFailure(): void {
 		$summary = $this->createMock(LegalBasesSummaryService::class);
@@ -448,7 +448,7 @@ class AnonymizationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
 	 */
 	public function testPreserveModeSetsSummaryFields(): void {
 		$summaryFile = $this->createMock(File::class);

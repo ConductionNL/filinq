@@ -273,7 +273,7 @@ class IntakeDocumentSchemaTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md
 	 */
 	public function testTheWaitingExamplesAreSeeded(): void {
 		$seeds = [];

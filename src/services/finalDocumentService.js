@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -17,7 +17,7 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @param {number} fileId The Nextcloud file id.
  * @return {Promise<object>} The final state.
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 export async function readFinalState(fileId) {
 	const url = generateUrl('/apps/filinq/api/documents/{fileId}/final', { fileId })
@@ -31,7 +31,7 @@ export async function readFinalState(fileId) {
  * @param {number} fileId The Nextcloud file id.
  * @param {string} reason The reason or the act that makes it final.
  * @return {Promise<object>} The stored final version.
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 export async function finaliseDocument(fileId, reason) {
 	const url = generateUrl('/apps/filinq/api/documents/{fileId}/final', { fileId })
@@ -45,7 +45,7 @@ export async function finaliseDocument(fileId, reason) {
  * @param {number} fileId The Nextcloud file id of the final document.
  * @param {string} reason What the correction changes.
  * @return {Promise<object>} The correction, with the version it supersedes.
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 export async function correctDocument(fileId, reason) {
 	const url = generateUrl('/apps/filinq/api/documents/{fileId}/final/correction', {
@@ -61,7 +61,7 @@ export async function correctDocument(fileId, reason) {
  * @param {number} fileId The Nextcloud file id.
  * @param {string} reason Why the version is being unfrozen.
  * @return {Promise<object>} The unfrozen version.
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 export async function unfreezeDocument(fileId, reason) {
 	const url = generateUrl('/apps/filinq/api/documents/{fileId}/final', { fileId })
@@ -79,7 +79,7 @@ export async function unfreezeDocument(fileId, reason) {
  * @param {string} [rule.documentRole] Which document of the record, or empty for every one.
  * @param {string} [rule.reasonTemplate] The reason written on the version.
  * @return {Promise<object>} The stored declaration.
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 export async function declareFinalityRule(rule) {
 	const url = generateUrl('/apps/filinq/api/document-finality-rules')

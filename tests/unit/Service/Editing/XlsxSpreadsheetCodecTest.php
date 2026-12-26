@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * Tests for the OOXML spreadsheet codec.
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
  */
 class XlsxSpreadsheetCodecTest extends TestCase {
 	/**
@@ -91,7 +91,7 @@ class XlsxSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function testASharedStringCellReportsTheTextNotTheIndex(): void {
 		$codec = new XlsxSpreadsheetCodec($this->io($this->sharedStrings()));
@@ -111,7 +111,7 @@ class XlsxSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function testSharedStringEntitiesAreDecoded(): void {
 		$codec = new XlsxSpreadsheetCodec($this->io($this->sharedStrings()));
@@ -132,7 +132,7 @@ class XlsxSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function testANumericCellIsReadAsItself(): void {
 		$codec = new XlsxSpreadsheetCodec($this->io($this->sharedStrings()));
@@ -153,7 +153,7 @@ class XlsxSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function testAnAbsentSharedStringTableIsNotAnError(): void {
 		$codec = new XlsxSpreadsheetCodec($this->io(null));
@@ -171,7 +171,7 @@ class XlsxSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.3
 	 */
 	public function testAFormulaCellReportsItsFormula(): void {
 		$codec = new XlsxSpreadsheetCodec($this->io($this->sharedStrings()));
@@ -190,7 +190,7 @@ class XlsxSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function testEmptyCellsAreNotReported(): void {
 		$codec = new XlsxSpreadsheetCodec($this->io($this->sharedStrings()));
@@ -209,7 +209,7 @@ class XlsxSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function testWritingACellLeavesItsNeighbourAlone(): void {
 		$codec = new XlsxSpreadsheetCodec($this->io($this->sharedStrings()));
@@ -227,7 +227,7 @@ class XlsxSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function testWritingAnAbsentCellIsRefused(): void {
 		$codec = new XlsxSpreadsheetCodec($this->io($this->sharedStrings()));
@@ -242,7 +242,7 @@ class XlsxSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testItSupportsOnlyItsOwnFormat(): void {
 		$codec = new XlsxSpreadsheetCodec($this->io($this->sharedStrings()));

@@ -169,7 +169,7 @@ export default {
 		 * The registry suggestions on the document nobody has decided yet.
 		 *
 		 * @return {Array<object>} The open registry suggestions.
-		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.2
 		 */
 		registrySuggestions() {
 			return openRegistrySuggestions(this.document)
@@ -179,7 +179,7 @@ export default {
 		 * The party suggestions on the document nobody has decided yet.
 		 *
 		 * @return {Array<object>} The open party suggestions.
-		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.3
 		 */
 		partySuggestions() {
 			return openPartySuggestions(this.document)
@@ -189,7 +189,7 @@ export default {
 		 * Why a registry lookup could not run, or an empty string.
 		 *
 		 * @return {string} The lookup note.
-		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.2
 		 */
 		registryNote() {
 			const note = this.document?.registryLookupNote
@@ -200,7 +200,7 @@ export default {
 		 * The registry fields a clerk may correct.
 		 *
 		 * @return {Array<string>} The field keys.
-		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.2
 		 */
 		registryKeys() {
 			return REGISTRY_FIELDS
@@ -210,7 +210,7 @@ export default {
 		 * The party fields a clerk may correct.
 		 *
 		 * @return {Array<string>} The field keys.
-		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.3
 		 */
 		partyKeys() {
 			return PARTY_FIELDS
@@ -220,7 +220,7 @@ export default {
 		 * The label of each suggestion field.
 		 *
 		 * @return {object} The labels, by field key.
-		 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 		 */
 		fieldLabels() {
 			return {
@@ -273,7 +273,7 @@ export default {
 		 *
 		 * @param {object} suggestion The suggestion.
 		 * @return {string} The title.
-		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.2
 		 */
 		registryTitle(suggestion) {
 			const source =
@@ -288,7 +288,7 @@ export default {
 		 *
 		 * @param {object} suggestion The suggestion.
 		 * @return {string} The title.
-		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.3
 		 */
 		partyTitle(suggestion) {
 			return (
@@ -305,7 +305,7 @@ export default {
 		 * @param {'accepted'|'dismissed'} decision The decision.
 		 * @param {object} [fields] The fields as the clerk accepted them.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.2
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.2
 		 */
 		async decideRegistry(suggestion, decision, fields = {}) {
 			await this.decide(`registry-${suggestion.index}`, decision, () =>
@@ -325,7 +325,7 @@ export default {
 		 * @param {'confirm'|'dismiss'} choice What the clerk chose.
 		 * @param {object} [fields] The fields as the clerk left them.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.3
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.3
 		 */
 		async decideParty(suggestion, choice, fields = null) {
 			await this.decide(

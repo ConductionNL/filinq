@@ -8,7 +8,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
  */
 
 import axios from '@nextcloud/axios'
@@ -26,7 +26,7 @@ export const PARTY_FIELDS = ['name', 'address', 'email', 'telephone']
  *
  * @param {unknown} value The value.
  * @return {object} The object.
- * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
  */
 function objectOf(value) {
 	return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
@@ -38,7 +38,7 @@ function objectOf(value) {
  * @param {object} source The object.
  * @param {Array<string>} keys The keys to keep.
  * @return {object} The fields.
- * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
  */
 export function pickFields(source, keys) {
 	const fields = {}
@@ -59,7 +59,7 @@ export function pickFields(source, keys) {
  *
  * @param {object|null} document The intake document.
  * @return {Array<{index: number, source: string, identifier: string, fields: object}>} The open suggestions.
- * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
  */
 export function openRegistrySuggestions(document) {
 	const suggestions = Array.isArray(document?.registrySuggestion)
@@ -87,7 +87,7 @@ export function openRegistrySuggestions(document) {
  *
  * @param {object|null} document The intake document.
  * @return {Array<{index: number, party: object, confidence: number|null}>} The open suggestions.
- * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.3
  */
 export function openPartySuggestions(document) {
 	const suggestions = Array.isArray(document?.partySuggestion)
@@ -119,7 +119,7 @@ export function openPartySuggestions(document) {
  * @param {'accepted'|'dismissed'} decision The decision.
  * @param {object} [fields] The fields as the clerk accepted them, corrected or not.
  * @return {Promise<object>} The saved intake document.
- * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.2
  */
 export async function decideRegistrySuggestion(uuid, index, decision, fields = {}) {
 	const url = generateUrl(
@@ -142,7 +142,7 @@ export async function decideRegistrySuggestion(uuid, index, decision, fields = {
  * @param {'confirm'|'dismiss'} choice What the clerk chose.
  * @param {object} [corrected] The fields as the clerk left them.
  * @return {Promise<object>} The stored correction.
- * @spec openspec/changes/intake-base-registry-enrichment/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/tasks.md#task-3.3
  */
 export async function decidePartyChoice(
 	document,

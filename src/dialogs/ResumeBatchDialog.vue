@@ -4,7 +4,7 @@ SPDX-License-Identifier: EUPL-1.2
 
 Confirms resuming an errored or cancelled batch. Only the files that did not succeed go back in the queue.
 
-@spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md
+@spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md
 -->
 
 <template>

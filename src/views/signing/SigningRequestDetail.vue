@@ -341,7 +341,7 @@ export default {
 		 * Navigate to the restored SignatureVerification page for this
 		 * request's document file id.
 		 *
-		 * @spec openspec/changes/orphaned-surface-restoration/specs/orphaned-surface-restoration/spec.md#requirement-signing-authoring-and-verify-are-reachable-with-trust-actions-gated-req-ddosr-004
+		 * @spec openspec/changes/archive/2026-07-23-orphaned-surface-restoration/specs/orphaned-surface-restoration/spec.md#requirement-signing-authoring-and-verify-are-reachable-with-trust-actions-gated-req-ddosr-004
 		 */
 		openVerify() {
 			this.$router.push({

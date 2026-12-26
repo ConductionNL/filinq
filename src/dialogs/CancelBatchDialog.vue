@@ -4,7 +4,7 @@ SPDX-License-Identifier: EUPL-1.2
 
 Confirms cancelling a running batch. A cancel stops the batch between files; the outputs already made stay.
 
-@spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md
+@spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md
 -->
 
 <template>

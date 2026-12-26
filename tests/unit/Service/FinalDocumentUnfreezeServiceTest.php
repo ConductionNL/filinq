@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -161,7 +161,7 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testUnfreezingNeedsTheNamedRight(): void {
 		$service = $this->service(holdsRight: false, rows: [$this->finalRecord()]);
@@ -178,7 +178,7 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAnUnauthenticatedCallerCannotUnfreeze(): void {
 		$service = $this->service(holdsRight: true, rows: [$this->finalRecord()], authenticated: false);
@@ -194,7 +194,7 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testUnfreezingNeedsAReason(): void {
 		$service = $this->service(holdsRight: true, rows: [$this->finalRecord()]);
@@ -211,7 +211,7 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAnUnfreezeIsRecordedWithPersonMomentAndReason(): void {
 		$service = $this->service(holdsRight: true, rows: [$this->finalRecord()]);
@@ -240,7 +240,7 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testADocumentThatIsNotFinalHasNothingToUnfreeze(): void {
 		$service = $this->service(holdsRight: true, rows: []);
@@ -257,7 +257,7 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAStoredDraftHasNothingToUnfreeze(): void {
 		$draft = [...$this->finalRecord(), 'status' => 'draft'];
@@ -275,7 +275,7 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testTheMarkCannotBeCleared(): void {
 		$service = $this->service(holdsRight: true, rows: []);
@@ -295,7 +295,7 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAWriteThatKeepsTheMarkIsAllowed(): void {
 		$service = $this->service(holdsRight: true, rows: []);

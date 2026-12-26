@@ -12,7 +12,7 @@
  *
  * @link https://filinq.app
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#2-presentation
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#2-presentation
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

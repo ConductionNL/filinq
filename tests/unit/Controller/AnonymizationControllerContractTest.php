@@ -28,7 +28,7 @@
  * @link     https://www.filinq.app
  *
  * @spec openspec/specs/anonymization/spec.md
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
  */
 
 declare(strict_types=1);

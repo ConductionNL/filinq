@@ -425,7 +425,7 @@ class BatchAnonymizationControllerContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-at-scale/tasks.md#5-quality
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5-quality
 	 */
 	public function testBatchEntitiesOfAnUnknownBatchAnswersATranslatedNotFound(): void {
 		$this->l10n = $this->createMock(originalClassName: IL10N::class);

@@ -36,7 +36,7 @@ use Throwable;
  * @uses   \OCA\Filinq\Service\CustomDictionaryPayloadNormaliser
  * @uses   \OCA\Filinq\Service\DictionaryTermImport
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 class CustomDictionaryImportTraceTest extends TestCase {
 

@@ -70,7 +70,7 @@ export default {
 		 * every type is on (detect-all, no whitelist sent) versus a subset.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/enable-kenteken-entity-type/specs/anonymization/spec.md#requirement-kenteken-must-be-a-curated-toggleable-entity-type
+		 * @spec openspec/changes/archive/2026-10-07-enable-kenteken-entity-type/specs/anonymization/spec.md#requirement-kenteken-must-be-a-curated-toggleable-entity-type
 		 */
 		hint() {
 			if (this.options.length === 0) {

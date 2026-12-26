@@ -102,7 +102,7 @@ export const recordFormDialog = {
 		/**
 		 * Open the form dialog to create a record.
 		 *
-		 * @spec openspec/changes/orphaned-surface-restoration/specs/orphaned-surface-restoration/spec.md#requirement-policy-surfaces-are-reachable-menu-ownership-deferred-req-ddosr-005
+		 * @spec openspec/changes/archive/2026-07-23-orphaned-surface-restoration/specs/orphaned-surface-restoration/spec.md#requirement-policy-surfaces-are-reachable-menu-ownership-deferred-req-ddosr-005
 		 */
 		openCreateDialog() {
 			this.editing = null
@@ -115,7 +115,7 @@ export const recordFormDialog = {
 		 * Open the form dialog to edit a row.
 		 *
 		 * @param {object} row The record to edit.
-		 * @spec openspec/changes/orphaned-surface-restoration/specs/orphaned-surface-restoration/spec.md#requirement-policy-surfaces-are-reachable-menu-ownership-deferred-req-ddosr-005
+		 * @spec openspec/changes/archive/2026-07-23-orphaned-surface-restoration/specs/orphaned-surface-restoration/spec.md#requirement-policy-surfaces-are-reachable-menu-ownership-deferred-req-ddosr-005
 		 */
 		openEditDialog(row) {
 			this.editing = recordId(row)

@@ -72,7 +72,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		finished() {
 			return TERMINAL_SIGNING_STATUSES.includes(this.status)
@@ -83,7 +83,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		downloadUrl() {
 			return evidenceUrl(this.requestId)
@@ -98,7 +98,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		async copy() {
 			this.copying = true

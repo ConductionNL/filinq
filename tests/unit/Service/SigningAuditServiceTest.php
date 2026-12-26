@@ -20,8 +20,8 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/migrate-signing-audit-to-or-audit/tasks.md#D-2.1
- * @spec openspec/changes/migrate-signing-audit-to-or-audit/tasks.md#D-3.1
+ * @spec openspec/changes/archive/2026-06-14-migrate-signing-audit-to-or-audit/tasks.md#D-2.1
+ * @spec openspec/changes/archive/2026-06-14-migrate-signing-audit-to-or-audit/tasks.md#D-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

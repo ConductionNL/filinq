@@ -14,7 +14,7 @@
  * Nextcloud's own rule for leaving out the app's translations (Util::addScript
  * otherwise adds filinq's whole catalogue to every Dashboard).
  *
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+ * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
  */
 
 // No side effects: setPublicPath.js below still runs before anything loads a chunk.
@@ -52,7 +52,7 @@ export const loadTranslations = onDemandCatalogue('filinq', ownScript)
  * Load the widgets module once, with filinq's catalogue.
  *
  * @return {Promise<object>} The module.
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+ * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
  */
 function loadWidgets() {
 	if (widgets === null) {

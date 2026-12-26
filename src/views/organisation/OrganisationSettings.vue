@@ -7,7 +7,7 @@ anonymisation profile and its default huisstijl, each inheriting the
 instance setting when left empty. Every member reads them; only an admin of
 the organisation (or an instance admin) can save, which the server enforces.
 
-@spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+@spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
 -->
 
 <template>
@@ -162,7 +162,7 @@ export default {
 		 * The section name: the organisation it covers.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+		 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
 		 */
 		organisationLabel() {
 			if (!this.organisation) {
@@ -175,7 +175,7 @@ export default {
 		 * Categories not already kept visible.
 		 *
 		 * @return {string[]}
-		 * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+		 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
 		 */
 		anonymizeOptions() {
 			return ENTITY_CATEGORIES.filter(
@@ -187,7 +187,7 @@ export default {
 		 * Categories not already anonymised.
 		 *
 		 * @return {string[]}
-		 * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+		 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
 		 */
 		keepVisibleOptions() {
 			return ENTITY_CATEGORIES.filter(
@@ -199,7 +199,7 @@ export default {
 	/**
 	 * Load the settings and, for an editor, the huisstijl options.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
 	 */
 	async mounted() {
 		await this.load()
@@ -211,7 +211,7 @@ export default {
 		/**
 		 * Read the active organisation's settings.
 		 *
-		 * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+		 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
 		 */
 		async load() {
 			this.loading = true
@@ -231,7 +231,7 @@ export default {
 		 * Take a view from the server into the page.
 		 *
 		 * @param {object} view The view.
-		 * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+		 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
 		 */
 		apply(view) {
 			this.organisation = view?.organisation || null
@@ -243,7 +243,7 @@ export default {
 		/**
 		 * Save the overrides.
 		 *
-		 * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+		 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
 		 */
 		async save() {
 			this.saving = true

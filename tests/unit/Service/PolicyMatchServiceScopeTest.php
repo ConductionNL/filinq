@@ -43,7 +43,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Filinq\Service\Support\LanguageMapText
  * @uses \OCA\Filinq\Service\Redaction\EngineTermRules
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-shared-nothing-isolation-across-all-filinq-object-families-req-ddmth-003
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-shared-nothing-isolation-across-all-filinq-object-families-req-ddmth-003
  */
 class PolicyMatchServiceScopeTest extends TestCase {
 

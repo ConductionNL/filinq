@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -107,7 +107,7 @@ class AnonymiserWarningControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-4
 	 */
 	public function testDismissSetsDismissedFlag(): void {
 		$this->mockUserSession
@@ -136,7 +136,7 @@ class AnonymiserWarningControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-4
 	 */
 	public function testResetClearsDismissedFlag(): void {
 		$this->mockUserSession
@@ -163,7 +163,7 @@ class AnonymiserWarningControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-4
 	 */
 	public function testDismissReturns401WhenNotAuthenticated(): void {
 		$this->mockUserSession
@@ -183,7 +183,7 @@ class AnonymiserWarningControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-4
 	 */
 	public function testResetReturns401WhenNotAuthenticated(): void {
 		$this->mockUserSession
@@ -205,7 +205,7 @@ class AnonymiserWarningControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-4
 	 */
 	public function testDismissalIsPerAdmin(): void {
 		$admin2 = $this->createMock(IUser::class);

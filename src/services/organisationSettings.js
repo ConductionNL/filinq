@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
  */
 
 import axios from '@nextcloud/axios'
@@ -35,7 +35,7 @@ export const ENTITY_CATEGORIES = Object.freeze([
  * The active organisation, whether the caller may edit, and the stored overrides.
  *
  * @return {Promise<{ok: boolean, data?: object, status?: number, error?: string}>}
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
  */
 export function loadOrganisationSettings() {
 	return answer(axios.get(generateUrl(BASE)))
@@ -46,7 +46,7 @@ export function loadOrganisationSettings() {
  *
  * @param {object} form The form: name, consentPeriodDays, anonymize, keepVisible, defaultHuisstijl, notes.
  * @return {Promise<{ok: boolean, data?: object, status?: number, error?: string}>}
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
  */
 export function saveOrganisationSettings(form) {
 	return answer(axios.put(generateUrl(BASE), toPayload(form)))
@@ -59,7 +59,7 @@ export function saveOrganisationSettings(form) {
  *
  * @param {object} form The form.
  * @return {object} The body.
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
  */
 export function toPayload(form) {
 	const anonymize = copyList(form.anonymize)
@@ -112,7 +112,7 @@ function profileOrNull(anonymize, keepVisible) {
  *
  * @param {object|null} settings The stored overrides from the view.
  * @return {object} The form.
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
  */
 export function toForm(settings) {
 	const stored = settings || {}
@@ -153,7 +153,7 @@ function textOrEmpty(value) {
  * The huisstijl objects the caller can see, as select options.
  *
  * @return {Promise<Array<{id: string, label: string}>>} The options; empty when none can be read.
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#4-frontend
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
  */
 export async function loadHuisstijlOptions() {
 	const result = await answer(

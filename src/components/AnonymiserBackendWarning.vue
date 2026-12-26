@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 
-@spec openspec/changes/anonymiser-backend-warning/tasks.md#task-5
+@spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-5
 @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-4
 -->
 
@@ -266,7 +266,7 @@ export default {
 		 * @param {string} appId The Nextcloud app store ID.
 		 * @return {string} The full deep-link URL.
 		 *
-		 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-9
+		 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-9
 		 */
 		appStoreUrl(appId) {
 			return '/settings/apps/discover/' + encodeURIComponent(appId)
@@ -276,7 +276,7 @@ export default {
 		 * Dismiss the banner for the current admin by calling the dismiss endpoint.
 		 * The dismissal is persisted per-admin via IConfig user values.
 		 *
-		 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-8
+		 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-8
 		 */
 		async dismissWarning() {
 			this.dismissing = true

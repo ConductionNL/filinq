@@ -21,7 +21,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/adopt-apphost/tasks.md
+ * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -72,7 +72,7 @@ class ObservabilityManifestParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-apphost/tasks.md
+	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md
 	 */
 	public function testObservabilityBlockPresent(): void {
 		$this->assertArrayHasKey('observability', $this->manifest);
@@ -88,7 +88,7 @@ class ObservabilityManifestParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-apphost/tasks.md
+	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md
 	 */
 	public function testHealthChecksMatchBespokeBehaviour(): void {
 		$health = $this->manifest['observability']['health'];
@@ -119,7 +119,7 @@ class ObservabilityManifestParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-apphost/tasks.md
+	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md
 	 */
 	public function testMetricsMatchBespokeOutput(): void {
 		$metrics = $this->manifest['observability']['metrics'];
