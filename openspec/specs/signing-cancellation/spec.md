@@ -89,6 +89,8 @@ adding a second caller cannot accidentally introduce a second, laxer rule.
 - **WHEN** `alice` cancels it
 - **THEN** the cancellation MUST proceed
 
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testTheCreatorMayCancel (phpunit) — the test asserts the provider is asked once to cancel, the result is cancelled and the request itself moves to CANCELLED -->
+
 #### Scenario: An unauthorised actor is refused before the provider is contacted
 
 <!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testTheProviderIsNotContactedOnRefusal (phpunit) — the test asserts a non-creator is refused and cancelSigning is never called -->
@@ -161,6 +163,8 @@ A state change that leaves the signing link working is not a cancellation.
 - **GIVEN** a request already in `cancelled`
 - **WHEN** cancellation is attempted again
 - **THEN** the operation MUST succeed without contacting the provider a second time
+
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testAlreadyCancelledIsIdempotent (phpunit) — the test asserts the provider is never asked, no transition is made and the result says alreadyCancelled -->
 
 #### Scenario: A completed request cannot be cancelled
 
