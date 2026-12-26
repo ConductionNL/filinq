@@ -312,7 +312,7 @@ class DocumentTextSourceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 */
 	public function testAPlainTextFileIsRead(): void {
 		$this->ocr->expects($this->never())->method('needsOcr');
@@ -329,7 +329,7 @@ class DocumentTextSourceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 */
 	public function testAnotherTextTypeIsRead(): void {
 		$file = $this->file(mime: 'text/csv', name: 'regels.csv', content: "a;b\n1;2");
@@ -344,7 +344,7 @@ class DocumentTextSourceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 */
 	public function testATextFileOverTheCapIsLeftUnread(): void {
 		$file = $this->createMock(File::class);
@@ -363,7 +363,7 @@ class DocumentTextSourceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 */
 	public function testAnUnreadableTextFileYieldsNothing(): void {
 		$file = $this->createMock(File::class);
@@ -382,7 +382,7 @@ class DocumentTextSourceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 */
 	public function testATypeWithNoTextPathNamesItself(): void {
 		$this->ocr->expects($this->never())->method('needsOcr');
