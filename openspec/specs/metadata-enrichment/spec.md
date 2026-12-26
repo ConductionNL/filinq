@@ -71,18 +71,24 @@ Enrichment fields `language`, `keywords`, `documentType`, `topicCategory`, and n
 Detect document language from text content using word frequency analysis for Dutch and English.
 
 #### Scenario: Detect Dutch document
+
+<!-- @e2e exclude covered by tests/unit/Service/LanguageClassifierTest.php::testDetectDutchLanguage (phpunit) — the test asserts a text full of Dutch function words is detected as "nl" -->
 - GIVEN a document with text containing frequent Dutch words (de, het, een, en, van)
 - AND Dutch word count exceeds 5 and is higher than English
 - WHEN language detection runs
 - THEN the language is detected as "nl"
 
 #### Scenario: Detect English document
+
+<!-- @e2e exclude covered by tests/unit/Service/LanguageClassifierTest.php::testDetectEnglishLanguage (phpunit) — the test asserts a text full of English function words is detected as "en" -->
 - GIVEN a document with text containing frequent English words (the, be, to, of, and)
 - AND English word count exceeds 5
 - WHEN language detection runs
 - THEN the language is detected as "en"
 
 #### Scenario: Insufficient text for detection
+
+<!-- @e2e exclude covered by tests/unit/Service/LanguageClassifierTest.php::testDetectNullForInsufficientText (phpunit) — the test asserts a two-word text returns null -->
 - GIVEN a document with very short text (few words)
 - AND neither Dutch nor English word counts exceed 5
 - WHEN language detection runs
@@ -153,16 +159,22 @@ Extract top keywords from document text using word frequency analysis with stop 
 Classify documents into topic categories using keyword matching against predefined vocabularies.
 
 #### Scenario: Classify a financial document
+
+<!-- @e2e exclude covered by tests/unit/Service/LanguageClassifierTest.php::testClassifyFinancialTopic (phpunit) — the test asserts a text about invoice, payment and budget is classified as "financial" -->
 - GIVEN a document containing words "invoice", "payment", "budget" frequently
 - WHEN topic classification runs
 - THEN the document is classified as "financial"
 
 #### Scenario: Classify a legal document
+
+<!-- @e2e exclude covered by tests/unit/Service/LanguageClassifierTest.php::testClassifyLegalTopic (phpunit) — the test asserts a text about contract, agreement, court and law is classified as "legal" -->
 - GIVEN a document containing words "contract", "agreement", "law", "court"
 - WHEN topic classification runs
 - THEN the document is classified as "legal"
 
 #### Scenario: No matching topic
+
+<!-- @e2e exclude covered by tests/unit/Service/LanguageClassifierTest.php::testClassifyTopicReturnsNullForUnknown (phpunit) — the test asserts a text matching no topic vocabulary returns null -->
 - GIVEN a document about gardening with no words matching any topic vocabulary
 - WHEN topic classification runs
 - THEN null is returned (no topic matches)
@@ -189,6 +201,8 @@ Classify documents into topic categories using keyword matching against predefin
 Standardize document type strings to canonical categories by mapping file extensions and names.
 
 #### Scenario: Standardize "docx" to "word"
+
+<!-- @e2e exclude covered by tests/unit/Service/TextAnalysisServiceTest.php::testStandardizeDocumentTypeKnownTypes (phpunit) — the test asserts "docx" normalizes to "word" -->
 - GIVEN a document with documentType "docx"
 - WHEN type standardization runs
 - THEN the type is normalized to "word"
@@ -199,6 +213,8 @@ Standardize document type strings to canonical categories by mapping file extens
 - THEN all are normalized to "spreadsheet"
 
 #### Scenario: Unknown type passed through
+
+<!-- @e2e exclude covered by tests/unit/Service/TextAnalysisServiceTest.php::testStandardizeDocumentTypeUnknown (phpunit) — the test asserts an unmapped type comes back as given, trimmed -->
 - GIVEN a document with documentType "custom_format"
 - WHEN type standardization runs
 - THEN "custom_format" is returned unchanged
