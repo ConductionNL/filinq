@@ -117,6 +117,8 @@ Full CRUD operations for templates via REST API with pagination and filtering su
 - AND the full template object is returned
 
 #### Scenario: Get single template
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testGetTemplateAnswersEveryFieldOfTheStoredObject (phpunit) — the test asserts every field of the stored object is answered -->
 - GIVEN a template with UUID "abc-123" exists
 - WHEN GET /api/templates/abc-123 is called
 - THEN the template object is returned with all fields
@@ -311,6 +313,8 @@ Template objects from OpenRegister are consistently serialized for API responses
 - AND the result is an associative array
 
 #### Scenario: Non-object results
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testARawArrayFromTheObjectServiceIsAnsweredAsItIs (phpunit) — the test asserts a raw array from the object service is answered as it is for a read and a create -->
 - GIVEN ObjectService returns a raw array instead of an object
 - WHEN the template service processes the result
 - THEN the array is cast and returned as-is
