@@ -305,7 +305,7 @@ class FinancialExtractionService implements FinancialExtractionServiceInterface 
 	 *
 	 * @return array<string, string> `unsupportedType`, or nothing.
 	 *
-	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 */
 	private function typeOf(array $read): array {
 		if (isset($read['unsupportedType']) === true) {
