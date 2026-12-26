@@ -143,7 +143,7 @@ class UnattendedVerdict {
 	 *
 	 * @return UnattendedOutcome The verdict with the reason `unsupported-type` added.
 	 *
-	 * @spec openspec/changes/plain-text-extraction/specs/financial-document-field-extraction/spec.md
+	 * @spec openspec/specs/financial-document-field-extraction/spec.md
 	 */
 	public static function withUnsupportedType(UnattendedOutcome $outcome): UnattendedOutcome {
 		return new UnattendedOutcome(
