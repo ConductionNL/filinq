@@ -170,41 +170,16 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 	public function generate(array $request, string $requestingApp): array {
 		$this->validate(request: $request);
 
-		$targetField = $this->rules->text(value: ($request['targetField'] ?? null));
-		$object = $this->rules->objectRef(value: ($request['object'] ?? null));
-		$data = (array)($request['data'] ?? []);
-
-		if ($targetField !== '' && $object === null) {
-			throw new RuntimeException(
-				'"targetField" is set but the request names no object (register, schema and id) to write it to.'
-			);
-		}
-
-		$resolved = $this->resolveTemplate(request: $request);
-		$data = $this->withContract(template: $resolved['template'], data: $data, request: $request);
-
-		// The item's own fields at the top level, so `{{ title }}` works; the
-		// whole item under `item` as well, so a template can reach a field
-		// whose name a top-level helper shadows. A resolved object reference
-		// is ALSO passed as a dataRef: that puts the stored object under its
-		// schema key and, more to the point, names it in the audit record.
-		$job = [
-			'request' => $request,
-			'resolved' => $resolved,
-			'object' => $object,
-			'targetField' => $targetField,
-			'adHocData' => array_merge($data, ['item' => $data]),
-			'requestingApp' => $requestingApp,
-		];
+		$job = $this->jobFor(request: $request, requestingApp: $requestingApp);
 		$job['generated'] = $this->documents->generateFromTemplate(
-			templateId: $resolved['id'],
-			template: $resolved['template'],
-			dataRefs: array_filter([$object]),
+			templateId: $job['resolved']['id'],
+			template: $job['resolved']['template'],
+			dataRefs: array_filter([$job['object']]),
 			options: $this->generationOptions(job: $job)
 		);
 
 		$document = $this->documentResult(job: $job);
-		if ($targetField !== '' && $object !== null) {
+		if ($job['targetField'] !== '' && $job['object'] !== null) {
 			$document = $this->withTargetField(job: $job, document: $document);
 		}
 
@@ -214,6 +189,60 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 
 		return $document;
 	}//end generate()
+
+	/**
+	 * The generation job of a request: its target field, object, resolved template and render data.
+	 *
+	 * @param array<string, mixed> $request       The validated request.
+	 * @param string               $requestingApp The app asking.
+	 *
+	 * @return array<string, mixed> request, resolved, object, targetField, adHocData, requestingApp.
+	 *
+	 * @throws RuntimeException When the field has no object to go to.
+	 * @throws \Exception When the template cannot be found.
+	 */
+	private function jobFor(array $request, string $requestingApp): array {
+		$targetField = $this->rules->text(value: ($request['targetField'] ?? null));
+		$object = $this->rules->objectRef(value: ($request['object'] ?? null));
+		$this->assertFieldHasObject(targetField: $targetField, object: $object);
+
+		$resolved = $this->resolveTemplate(request: $request);
+		$data = $this->withContract(template: $resolved['template'], data: (array)($request['data'] ?? []), request: $request);
+
+		// The item's own fields at the top level, so `{{ title }}` works; the
+		// whole item under `item` as well, so a template can reach a field
+		// whose name a top-level helper shadows. A resolved object reference
+		// is ALSO passed as a dataRef: that puts the stored object under its
+		// schema key and, more to the point, names it in the audit record.
+		return [
+			'request' => $request,
+			'resolved' => $resolved,
+			'object' => $object,
+			'targetField' => $targetField,
+			'adHocData' => array_merge($data, ['item' => $data]),
+			'requestingApp' => $requestingApp,
+		];
+
+	}//end jobFor()
+
+	/**
+	 * Refuse a target field when the request names no object to write it to.
+	 *
+	 * @param string     $targetField The field to write the result to, or ''.
+	 * @param array|null $object      The object reference, or null.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the field has no object to go to.
+	 */
+	private function assertFieldHasObject(string $targetField, ?array $object): void {
+		if ($targetField !== '' && $object === null) {
+			throw new RuntimeException(
+				'"targetField" is set but the request names no object (register, schema and id) to write it to.'
+			);
+		}
+
+	}//end assertFieldHasObject()
 
 	/**
 	 * The render data, checked against the template's declared data contract.
@@ -292,14 +321,30 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 		];
 
 		if ($this->rules->storesFile(request: $request) === true) {
-			$options['output']['mode'] = 'files';
-			$options['userId'] = $this->userId(request: $request);
-			$options['output']['targetPath'] = $this->targetPath(job: $job);
+			return array_replace($options, $this->fileOutput(job: $job, request: $request));
 		}
 
 		return $options;
 
 	}//end generationOptions()
+
+	/**
+	 * The options of a generation that stores its result as a file.
+	 *
+	 * @param array<string, mixed> $job     The generation job.
+	 * @param array<string, mixed> $request The job's request.
+	 *
+	 * @return array<string, mixed> The files output with its target path, and the owner.
+	 */
+	private function fileOutput(array $job, array $request): array {
+		$userId = $this->userId(request: $request);
+
+		return [
+			'output' => ['mode' => 'files', 'targetPath' => $this->targetPath(job: $job)],
+			'userId' => $userId,
+		];
+
+	}//end fileOutput()
 
 	/**
 	 * The document a generation answers with and announces.
@@ -389,40 +434,74 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 
 		$slug = $this->rules->text(value: ($request['templateSlug'] ?? null));
 		if ($slug !== '') {
-			$tenant = $this->rules->text(value: ($request['templateTenantId'] ?? null));
-			$template = $this->lookup->slugs->resolve(
-				namespace: $this->rules->text(value: ($request['templateNamespace'] ?? null)),
-				slug: $slug,
-				tenantId: $this->rules->orNull(value: $tenant)
-			);
-			$id = (string)($template['id'] ?? ($template['uuid'] ?? $slug));
-
-			return [
-				'id' => $id,
-				'template' => $template,
-				'summary' => $this->summary(id: $id, template: $template, source: 'slug'),
-			];
+			return $this->templateBySlug(request: $request, slug: $slug);
 		}
 
-		$name = $this->rules->orDefault(
-			value: $this->rules->text(value: ($request['templateName'] ?? null)),
-			default: self::INLINE_TEMPLATE_NAME
+		return $this->inlineTemplate(request: $request);
+	}//end resolveTemplate()
+
+	/**
+	 * Resolve a template named by namespace, slug and tenant.
+	 *
+	 * @param array<string, mixed> $request The generation request.
+	 * @param string               $slug    The template slug.
+	 *
+	 * @return array{id: string, template: array<string, mixed>, summary: array<string, mixed>}
+	 */
+	private function templateBySlug(array $request, string $slug): array {
+		$tenant = $this->rules->text(value: ($request['templateTenantId'] ?? null));
+		$template = $this->lookup->slugs->resolve(
+			namespace: $this->rules->text(value: ($request['templateNamespace'] ?? null)),
+			slug: $slug,
+			tenantId: $this->rules->orNull(value: $tenant)
 		);
-		$template = [
-			'name' => $name,
-			'content' => (string)$request['template'],
-			'namespace' => $this->rules->orDefault(
-				value: $this->rules->text(value: ($request['templateNamespace'] ?? null)),
-				default: self::INLINE_NAMESPACE
-			),
+		$id = (string)($template['id'] ?? ($template['uuid'] ?? $slug));
+
+		return [
+			'id' => $id,
+			'template' => $template,
+			'summary' => $this->summary(id: $id, template: $template, source: 'slug'),
 		];
+
+	}//end templateBySlug()
+
+	/**
+	 * The template written out in the request itself.
+	 *
+	 * @param array<string, mixed> $request The validated request (template, templateName, templateNamespace).
+	 *
+	 * @return array{id: string, template: array<string, mixed>, summary: array<string, mixed>}
+	 */
+	private function inlineTemplate(array $request): array {
+		$template = $this->inlineTemplateBody(request: $request);
 
 		return [
 			'id' => 'inline',
 			'template' => $template,
 			'summary' => $this->summary(id: 'inline', template: $template, source: 'inline'),
 		];
-	}//end resolveTemplate()
+	}//end inlineTemplate()
+
+	/**
+	 * The inline template's name, content and namespace, with the defaults filled in.
+	 *
+	 * @param array<string, mixed> $request The validated request (template, templateName, templateNamespace).
+	 *
+	 * @return array{name: string, content: string, namespace: string} The template.
+	 */
+	private function inlineTemplateBody(array $request): array {
+		return [
+			'name' => $this->rules->orDefault(
+				value: $this->rules->text(value: ($request['templateName'] ?? null)),
+				default: self::INLINE_TEMPLATE_NAME
+			),
+			'content' => (string)$request['template'],
+			'namespace' => $this->rules->orDefault(
+				value: $this->rules->text(value: ($request['templateNamespace'] ?? null)),
+				default: self::INLINE_NAMESPACE
+			),
+		];
+	}//end inlineTemplateBody()
 
 	/**
 	 * What the result and the event say about the template used.

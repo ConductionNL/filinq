@@ -97,10 +97,7 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 		}
 
 		try {
-			$start = new DateTimeImmutable();
-			if ($from !== '') {
-				$start = new DateTimeImmutable($from);
-			}
+			$start = $this->momentOf(day: $from);
 		} catch (Exception $e) {
 			throw new RuntimeException(
 				message: 'The release moment is not a date: "' . $from . '".',
@@ -158,10 +155,7 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 
 		try {
 			$due = new DateTimeImmutable($date);
-			$moment = new DateTimeImmutable();
-			if ($day !== '') {
-				$moment = new DateTimeImmutable($day);
-			}
+			$moment = $this->momentOf(day: $day);
 		} catch (Exception $e) {
 			return false;
 		}
@@ -184,6 +178,24 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 	}//end isDue()
 
 	/**
+	 * The given day as a moment, or now when none is given.
+	 *
+	 * @param string $day An ISO 8601 day, or an empty string for now.
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @throws Exception When the day is not a date.
+	 */
+	private function momentOf(string $day): DateTimeImmutable {
+		if ($day === '') {
+			return new DateTimeImmutable();
+		}
+
+		return new DateTimeImmutable($day);
+
+	}//end momentOf()
+
+	/**
 	 * Every document due for review.
 	 *
 	 * @param string $day The day to ask about, or an empty string for today.
@@ -193,28 +205,7 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
 	public function listDue(string $day = ''): array {
-		try {
-			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
-			// `searchObjects` answers a slug with zero rows and no error, so
-			// the review-due screen reported `total: 0` forever and a
-			// document past its review date reached nobody.
-			$results = $this->objectResolver->slugSearch()->search(
-				register: IntakeRepository::REGISTER,
-				schema: self::SCHEMA,
-				filters: []
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[DocumentReviewService] could not read the generated documents',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-
-			return [];
-		}
-
-		if (is_array($results) === false) {
-			return [];
-		}
+		$results = $this->readGenerated();
 
 		$due = [];
 		foreach ($results as $result) {
@@ -229,6 +220,51 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 	}//end listDue()
 
 	/**
+	 * Read every generated document row; an unreadable store reads as no rows.
+	 *
+	 * @return array<int|string, mixed> The raw rows.
+	 */
+	private function readGenerated(): array {
+		try {
+			$results = $this->searchGenerated();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[DocumentReviewService] could not read the generated documents',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+
+			return [];
+		}
+
+		if (is_array($results) === false) {
+			return [];
+		}
+
+		return $results;
+
+	}//end readGenerated()
+
+	/**
+	 * Search every generated document row by its slugs.
+	 *
+	 * @return mixed The raw search result.
+	 *
+	 * @throws Throwable When the store cannot be read.
+	 */
+	private function searchGenerated(): mixed {
+		// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
+		// `searchObjects` answers a slug with zero rows and no error, so
+		// the review-due screen reported `total: 0` forever and a
+		// document past its review date reached nobody.
+		return $this->objectResolver->slugSearch()->search(
+			register: IntakeRepository::REGISTER,
+			schema: self::SCHEMA,
+			filters: []
+		);
+
+	}//end searchGenerated()
+
+	/**
 	 * Record that somebody reviewed a document, and set the next date.
 	 *
 	 * @param string $uuid The document.
@@ -240,24 +276,7 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 */
 	public function markReviewed(string $uuid): array {
-		try {
-			$found = $this->objectResolver->resolve()->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'Could not read that document: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
-		}
-
-		if ($found === null) {
-			throw new RuntimeException(message: 'There is no generated document with that id.');
-		}
-
-		$document = $this->storedFieldsKeepingSelf(row: $found);
+		$document = $this->storedFieldsKeepingSelf(row: $this->generatedDocument(uuid: $uuid));
 		$now = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 		$document['reviewedAt'] = $now;
 
@@ -273,6 +292,25 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 		// that cannot be edited afterwards.
 		unset($document['uuid']);
 
+		$this->storeReviewed(document: $document, uuid: $uuid);
+
+		$document['uuid'] = $uuid;
+
+		return $document;
+
+	}//end markReviewed()
+
+	/**
+	 * Write the reviewed document back, mapping any failure to a RuntimeException.
+	 *
+	 * @param array<string, mixed> $document The document without its uuid.
+	 * @param string               $uuid     The document's uuid.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function storeReviewed(array $document, string $uuid): void {
 		try {
 			$this->objectResolver->resolve()->saveObject(
 				object: $document,
@@ -282,17 +320,51 @@ class DocumentReviewService implements DocumentReviewServiceInterface {
 				)
 			);
 		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'Could not record the review: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			throw $this->failure(message: 'Could not record the review: ', previous: $e);
 		}
 
-		$document['uuid'] = $uuid;
+	}//end storeReviewed()
 
-		return $document;
+	/**
+	 * Read one generated document.
+	 *
+	 * @param string $uuid The document.
+	 *
+	 * @return mixed The stored row.
+	 *
+	 * @throws RuntimeException When it cannot be read, or there is no such document.
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 */
+	private function generatedDocument(string $uuid): mixed {
+		try {
+			$found = $this->objectResolver->resolve()->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
+			);
+		} catch (Throwable $e) {
+			throw $this->failure(message: 'Could not read that document: ', previous: $e);
+		}
 
-	}//end markReviewed()
+		if ($found === null) {
+			throw new RuntimeException(message: 'There is no generated document with that id.');
+		}
+
+		return $found;
+
+	}//end generatedDocument()
+
+	/**
+	 * A RuntimeException that says what failed, followed by the cause's message.
+	 *
+	 * @param string    $message  What failed, ending in ': '.
+	 * @param Throwable $previous The cause.
+	 *
+	 * @return RuntimeException The exception to throw.
+	 */
+	private function failure(string $message, Throwable $previous): RuntimeException {
+		return new RuntimeException(message: $message . $previous->getMessage(), code: 0, previous: $previous);
+
+	}//end failure()
 
 }//end class

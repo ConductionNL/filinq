@@ -93,7 +93,7 @@ class MailArchiveSplitter {
 			return self::FORMAT_PST;
 		}
 
-		if (str_starts_with($head, "PK\x03\x04") === true || str_starts_with($head, "PK\x05\x06") === true) {
+		if (in_array(substr($head, 0, 4), ["PK\x03\x04", "PK\x05\x06"], true) === true) {
 			return self::FORMAT_ZIP;
 		}
 
@@ -219,30 +219,19 @@ class MailArchiveSplitter {
 	 * @return array{messages: list<array<string, string>>, cursor: array<string, int>, done: bool} The unit.
 	 */
 	private function nextFromMbox(string $path, MailArchiveRead $read): array {
-		$handle = false;
-		if (is_file($path) === true && is_readable($path) === true) {
-			$handle = fopen($path, 'rb');
-		}
-
-		if ($handle === false) {
-			throw new MailArchiveRefused(self::UNREADABLE);
-		}
-
-		$position = (int) ($read->cursor()['offset'] ?? 0);
-		$ordinal = (int) ($read->cursor()['ordinal'] ?? 0);
+		$handle = $this->openMbox(path: $path);
+		[$position, $ordinal] = [(int) ($read->cursor()['offset'] ?? 0), (int) ($read->cursor()['ordinal'] ?? 0)];
 		fseek($handle, $position);
 
-		$messages = [];
-		$current = null;
+		[$messages, $current] = [[], null];
 		while (($line = fgets($handle)) !== false) {
-			$lineStart = $position;
 			$position += strlen($line);
 			if (str_starts_with($line, 'From ') === true) {
 				if ($current !== null) {
 					$messages[] = $this->mboxMessage(read: $read, ordinal: ++$ordinal, raw: $current);
 					if (count($messages) >= $read->limit) {
 						fclose($handle);
-						return ['messages' => $messages, 'cursor' => ['offset' => $lineStart, 'ordinal' => $ordinal], 'done' => false];
+						return ['messages' => $messages, 'cursor' => ['offset' => ($position - strlen($line)), 'ordinal' => $ordinal], 'done' => false];
 					}
 				}
 
@@ -256,13 +245,51 @@ class MailArchiveSplitter {
 		}//end while
 
 		fclose($handle);
-		if ($current !== null) {
-			$messages[] = $this->mboxMessage(read: $read, ordinal: ++$ordinal, raw: $current);
+
+		return $this->mboxTail(read: $read, run: [$messages, $current, $position, $ordinal]);
+
+	}//end nextFromMbox()
+
+	/**
+	 * The final unit of an MBOX run: the last message, when one is pending, and the closing cursor.
+	 *
+	 * @param MailArchiveRead $read The read.
+	 * @param array           $run  The messages so far, the last unflushed message or null, the end position and the ordinal so far.
+	 *
+	 * @return array{messages: list<array<string, string>>, cursor: array<string, int>, done: bool} The unit.
+	 */
+	private function mboxTail(MailArchiveRead $read, array $run): array {
+		[$messages, $raw, $position, $ordinal] = $run;
+		if ($raw !== null) {
+			$messages[] = $this->mboxMessage(read: $read, ordinal: ++$ordinal, raw: $raw);
 		}
 
 		return ['messages' => $messages, 'cursor' => ['offset' => $position, 'ordinal' => $ordinal], 'done' => true];
 
-	}//end nextFromMbox()
+	}//end mboxTail()
+
+	/**
+	 * Open an MBOX file for reading.
+	 *
+	 * @param string $path The MBOX file.
+	 *
+	 * @return resource The open handle.
+	 *
+	 * @throws MailArchiveRefused When the file is missing or unreadable.
+	 */
+	private function openMbox(string $path) {
+		$handle = false;
+		if (is_file($path) === true && is_readable($path) === true) {
+			$handle = fopen($path, 'rb');
+		}
+
+		if ($handle === false) {
+			throw new MailArchiveRefused(self::UNREADABLE);
+		}
+
+		return $handle;
+
+	}//end openMbox()
 
 	/**
 	 * One MBOX message, without the blank separator line before the next `From `.
@@ -274,11 +301,8 @@ class MailArchiveSplitter {
 	 * @return array<string, string> The message.
 	 */
 	private function mboxMessage(MailArchiveRead $read, int $ordinal, string $raw): array {
-		if (str_ends_with($raw, "\r\n\r\n") === true) {
-			$raw = substr($raw, 0, -2);
-		} else if (str_ends_with($raw, "\n\n") === true) {
-			$raw = substr($raw, 0, -1);
-		}
+		// Drop the one blank separator line: a CRLF after a CRLF, else a LF after a LF.
+		$raw = (string) preg_replace('/(?<=\r\n)\r\n\z|(?<=\n)\n\z/', '', $raw);
 
 		$message = ['folder' => $read->rootName, 'name' => sprintf('%s-%06d.eml', $read->rootName, $ordinal)];
 		if ($read->withContent() === true) {
@@ -341,15 +365,7 @@ class MailArchiveSplitter {
 		}
 
 		$base = rtrim($path, '/') . '/';
-		$files = [];
-		$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
-		foreach ($iterator as $file) {
-			if ($file->isFile() === true) {
-				$files[] = substr($file->getPathname(), strlen($base));
-			}
-		}
-
-		sort($files, SORT_STRING);
+		$files = $this->sortedFiles(path: $path, base: $base);
 
 		$index = (int) ($read->cursor()['index'] ?? 0);
 		$messages = [];
@@ -368,6 +384,29 @@ class MailArchiveSplitter {
 		return ['messages' => $messages, 'cursor' => ['index' => $index], 'done' => $index >= $total];
 
 	}//end nextFromDirectory()
+
+	/**
+	 * The files under a directory as sorted paths relative to its base.
+	 *
+	 * @param string $path The directory.
+	 * @param string $base The directory with a trailing slash.
+	 *
+	 * @return list<string> The relative paths.
+	 */
+	private function sortedFiles(string $path, string $base): array {
+		$files    = [];
+		$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
+		foreach ($iterator as $file) {
+			if ($file->isFile() === true) {
+				$files[] = substr($file->getPathname(), strlen($base));
+			}
+		}
+
+		sort($files, SORT_STRING);
+
+		return $files;
+
+	}//end sortedFiles()
 
 	/**
 	 * One archive entry: a message when it is `.eml`, else a visible failure.

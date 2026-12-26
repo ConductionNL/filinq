@@ -90,6 +90,35 @@ final class ScanFolderIntakeFeeder {
 	public const MOVE_TO_PROCESSED = 'move_to_processed';
 
 	/**
+	 * What each outcome means for the file and for the operator.
+	 *
+	 * An already-seen page is safe to move (the intake exists, this page is
+	 * accounted for) 🔴 BUT IT IS NOT A NEW RECEIPT: counting it inflates the
+	 * only number an operator has for "is the scanner working". A refused page
+	 * is 🔴 NOT MOVED: a refused page in a processed folder is a page nobody
+	 * will ever look at again, and the paper original has already been filed.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private const OUTCOMES = [
+		self::RECEIVED => [
+			'disposition' => self::MOVE_TO_PROCESSED,
+			'countsAsNewIntake' => true,
+			'needsAPerson' => false,
+		],
+		self::ALREADY_SEEN => [
+			'disposition' => self::MOVE_TO_PROCESSED,
+			'countsAsNewIntake' => false,
+			'needsAPerson' => false,
+		],
+		self::REFUSED => [
+			'disposition' => self::LEAVE_FOR_A_PERSON,
+			'countsAsNewIntake' => false,
+			'needsAPerson' => true,
+		],
+	];
+
+	/**
 	 * The outcome for one watched file.
 	 *
 	 * The caller cannot read this as a boolean, on purpose. `handled` alone
@@ -105,48 +134,40 @@ final class ScanFolderIntakeFeeder {
 	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
 	 */
 	public function outcomeFor(string $outcome, string $fileName, string $reason = ''): array {
-		if ($outcome === self::RECEIVED) {
-			return [
-				'outcome' => self::RECEIVED,
-				'file' => $fileName,
-				'disposition' => self::MOVE_TO_PROCESSED,
-				'countsAsNewIntake' => true,
-				'needsAPerson' => false,
-				'message' => '',
-			];
+		if (isset(self::OUTCOMES[$outcome]) === false) {
+			$outcome = self::REFUSED;
 		}
 
-		if ($outcome === self::ALREADY_SEEN) {
-			return [
-				'outcome' => self::ALREADY_SEEN,
-				'file' => $fileName,
-				// Safe to move: the intake exists, this page is accounted for.
-				'disposition' => self::MOVE_TO_PROCESSED,
-				// 🔴 BUT IT IS NOT A NEW RECEIPT. Counting it inflates the only
-				// number an operator has for "is the scanner working".
-				'countsAsNewIntake' => false,
-				'needsAPerson' => false,
-				'message' => sprintf('"%s" had already been delivered on this channel, so it was not taken in twice.', $fileName),
-			];
-		}
+		$message = match ($outcome) {
+			self::RECEIVED => '',
+			self::ALREADY_SEEN => sprintf('"%s" had already been delivered on this channel, so it was not taken in twice.', $fileName),
+			default => $this->refusalMessage(fileName: $fileName, reason: $reason),
+		};
 
-		return [
-			'outcome' => self::REFUSED,
-			'file' => $fileName,
-			// 🔴 NOT MOVED. A refused page in a processed folder is a page
-			// nobody will ever look at again, and the paper original has
-			// already been filed.
-			'disposition' => self::LEAVE_FOR_A_PERSON,
-			'countsAsNewIntake' => false,
-			'needsAPerson' => true,
-			'message' => sprintf(
-				'"%s" was NOT taken into the inbox: %s The file has been left where it is, because moving '
-				.'it would put a page nobody has into a folder everybody treats as done.',
-				$fileName,
-				$this->sentence(reason: $reason)
-			),
-		];
+		return array_merge(
+			['outcome' => $outcome, 'file' => $fileName],
+			self::OUTCOMES[$outcome],
+			['message' => $message]
+		);
 	}//end outcomeFor()
+
+	/**
+	 * What a refused page's outcome tells the person.
+	 *
+	 * @param string $fileName The file, so the refusal names it.
+	 * @param string $reason   Why, in words.
+	 *
+	 * @return string The refusal message.
+	 */
+	private function refusalMessage(string $fileName, string $reason): string {
+		return sprintf(
+			'"%s" was NOT taken into the inbox: %s The file has been left where it is, because moving '
+			.'it would put a page nobody has into a folder everybody treats as done.',
+			$fileName,
+			$this->sentence(reason: $reason)
+		);
+
+	}//end refusalMessage()
 
 	/**
 	 * Whether this outcome permits the watch to move the file on.

@@ -284,36 +284,80 @@ class ScanBatchService implements ScanBatchServiceInterface {
 		}
 
 		$rule = new SeparatorRule(mode: $mode, inkThreshold: (int)($profile['inkThreshold'] ?? 4096));
+
+		return $this->cutSegments(pages: $pages, rule: $rule);
+	}//end segmentsOf()
+
+	/**
+	 * Cut the pages into segments at every separator page.
+	 *
+	 * @param array<int, string> $pages The pages, in order.
+	 * @param SeparatorRule      $rule  What counts as a separator.
+	 *
+	 * @return array<int, array<string, mixed>> The segments, each with its pages and the case its separator named.
+	 */
+	private function cutSegments(array $pages, SeparatorRule $rule): array {
 		$segments = [];
-		$current = ['pages' => [], 'firstPage' => 1, 'caseNumber' => ''];
-		$pending = '';
+		$current = $this->openSegment(firstPage: 1, caseNumber: '');
 
 		foreach ($pages as $index => $page) {
 			$separator = $this->separatorOf(page: $page, rule: $rule);
-			if ($separator !== null) {
-				if ($current['pages'] !== []) {
-					$segments[] = $current;
-				}
-
-				$pending = $separator;
-				$current = ['pages' => [], 'firstPage' => ($index + 2), 'caseNumber' => $pending];
+			if ($separator === null) {
+				$current = $this->appended(segment: $current, entry: [$index => $page]);
 				continue;
 			}
 
-			if ($current['pages'] === []) {
-				$current['firstPage'] = ($index + 1);
-				$current['caseNumber'] = $pending;
-			}
+			$segments = $this->closed(segments: $segments, segment: $current);
+			$current = $this->openSegment(firstPage: ($index + 2), caseNumber: $separator);
+		}
 
-			$current['pages'][] = $page;
-		}//end foreach
+		return $this->closed(segments: $segments, segment: $current);
+	}//end cutSegments()
 
-		if ($current['pages'] !== []) {
-			$segments[] = $current;
+	/**
+	 * A segment with no pages yet.
+	 *
+	 * @param int    $firstPage  The page number its first page will have.
+	 * @param string $caseNumber The case its separator named, or empty.
+	 *
+	 * @return array<string, mixed> The empty segment.
+	 */
+	private function openSegment(int $firstPage, string $caseNumber): array {
+		return ['pages' => [], 'firstPage' => $firstPage, 'caseNumber' => $caseNumber];
+	}//end openSegment()
+
+	/**
+	 * The segment with one more page, which fixes its first page number when it was empty.
+	 *
+	 * @param array<string, mixed> $segment The segment.
+	 * @param array<int, string>   $entry   The page, keyed by its zero-based index.
+	 *
+	 * @return array<string, mixed> The segment with the page added.
+	 */
+	private function appended(array $segment, array $entry): array {
+		if ($segment['pages'] === []) {
+			$segment['firstPage'] = ((int)array_key_first($entry) + 1);
+		}
+
+		$segment['pages'][] = reset($entry);
+		return $segment;
+	}//end appended()
+
+	/**
+	 * The segments with this one added, unless it holds no pages.
+	 *
+	 * @param array<int, array<string, mixed>> $segments The segments so far.
+	 * @param array<string, mixed>             $segment  The segment to close.
+	 *
+	 * @return array<int, array<string, mixed>> The segments.
+	 */
+	private function closed(array $segments, array $segment): array {
+		if ($segment['pages'] !== []) {
+			$segments[] = $segment;
 		}
 
 		return $segments;
-	}//end segmentsOf()
+	}//end closed()
 
 	/**
 	 * The whole batch as one segment, for a profile that does not cut.
@@ -397,26 +441,50 @@ class ScanBatchService implements ScanBatchServiceInterface {
 			)
 		);
 
+		return $this->delivered(segment: $segment, stored: ['scannerId' => $scannerId, 'fileId' => $file->getId(), 'name' => $name]);
+
+	}//end deliver()
+
+	/**
+	 * Log a delivered segment and say what the batch records about it.
+	 *
+	 * @param array<string, mixed> $segment The segment.
+	 * @param array<string, mixed> $stored  The scanner id, the written file's id and its name.
+	 *
+	 * @return array<string, mixed> What the batch records about this segment.
+	 */
+	private function delivered(array $segment, array $stored): array {
+		$this->logDelivered(stored: $stored, pages: count($segment['pages']));
+
+		return [
+			'fileId' => $stored['fileId'],
+			'name' => $stored['name'],
+			'firstPage' => (int)($segment['firstPage'] ?? 0),
+			'pages' => count($segment['pages']),
+			'sourceRef' => (string)($segment['caseNumber'] ?? ''),
+		];
+	}//end delivered()
+
+	/**
+	 * Log that a segment of a scanned batch reached the intake inbox.
+	 *
+	 * @param array<string, mixed> $stored The scanner id, the written file's id and its name.
+	 * @param int                  $pages  How many pages the segment holds.
+	 *
+	 * @return void
+	 */
+	private function logDelivered(array $stored, int $pages): void {
 		$this->logger->info(
 			message: '[ScanBatchService] a segment of a scanned batch reached the intake inbox',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'scannerId' => $scannerId,
-				'fileId' => $file->getId(),
-				'pages' => count($segment['pages']),
+				'scannerId' => $stored['scannerId'],
+				'fileId' => $stored['fileId'],
+				'pages' => $pages,
 			]
 		);
-
-		return [
-			'fileId' => $file->getId(),
-			'name' => $name,
-			'firstPage' => (int)($segment['firstPage'] ?? 0),
-			'pages' => count($segment['pages']),
-			'sourceRef' => (string)($segment['caseNumber'] ?? ''),
-		];
-
-	}//end deliver()
+	}//end logDelivered()
 
 	/**
 	 * The segment's pages as one PDF.

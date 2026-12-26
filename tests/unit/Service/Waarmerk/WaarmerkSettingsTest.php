@@ -97,6 +97,22 @@ class WaarmerkSettingsTest extends TestCase {
 	}//end testSaveWithBrokerCustody()
 
 	/**
+	 * A save that names no credential reference keeps the stored one rather than clearing it.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutAReferenceKeepsTheStoredOne(): void {
+		$pair = WaarmerkKeyPair::make();
+		$settings = $this->settings();
+		$settings->save(input: ['certificate' => $pair['cert'], 'credentialRef' => 'doriath://org/demostad/waarmerk-seal', 'custody' => 'broker']);
+
+		$summary = $settings->save(input: ['custody' => 'broker']);
+
+		$this->assertSame('doriath://org/demostad/waarmerk-seal', $summary['credentialRef']);
+		$this->assertSame('doriath://org/demostad/waarmerk-seal', $this->values[WaarmerkSettings::KEY_CREDENTIAL_REF]);
+	}//end testASaveWithoutAReferenceKeepsTheStoredOne()
+
+	/**
 	 * A local key is stored encrypted and sensitive, never in plain text, and no read returns it.
 	 *
 	 * @return void

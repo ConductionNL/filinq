@@ -193,6 +193,27 @@ class TemplatePublishedVersionTest extends TestCase {
 	}//end testAnEditedDraftKeepsItsLastPublishedVersion()
 
 	/**
+	 * A save keeps the namespace it was created with and releases the edit lock.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 */
+	public function testASaveKeepsTheNamespaceAndReleasesTheLock(): void {
+		$service = $this->service(
+			['id' => 't1', 'name' => 'Brief', 'namespace' => 'filinq', 'content' => '<p>v4</p>', 'status' => 'draft', 'lockedAt' => '2026-12-20T00:00:00+00:00'],
+			4
+		);
+
+		$service->updateTemplate('t1', ['content' => '<p>v5</p>', 'namespace' => 'other']);
+
+		$this->assertSame('filinq', $this->saved[0]['namespace']);
+		$this->assertNull($this->saved[0]['lockedBy']);
+		$this->assertNull($this->saved[0]['lockedAt']);
+
+	}//end testASaveKeepsTheNamespaceAndReleasesTheLock()
+
+	/**
 	 * Publishing releases the version the head is on, without a new version.
 	 *
 	 * @return void

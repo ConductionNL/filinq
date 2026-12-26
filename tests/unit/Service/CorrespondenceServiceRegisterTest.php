@@ -64,6 +64,7 @@ use Psr\Log\LoggerInterface;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceHuisstijlLoader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceJobStatusStore::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceRegisterLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceLetterHtml::class)]
 class CorrespondenceServiceRegisterTest extends TestCase {
 
 	/**
@@ -114,7 +115,13 @@ class CorrespondenceServiceRegisterTest extends TestCase {
 		$this->appConfig   = $this->createMock(IAppConfig::class);
 
 		$dataResolver = $this->createMock(DataResolverService::class);
-		$dataResolver->method('resolve')->willReturn(['data' => [], 'errors' => [], 'warnings' => []]);
+		$dataResolver->method('resolve')->willReturnCallback(
+			static fn (array $dataRefs): array => [
+				'data'     => [],
+				'errors'   => [],
+				'warnings' => (($dataRefs[0]['id'] ?? '') === 'r1' ? ['unresolved field naam'] : []),
+			]
+		);
 		$renderer = $this->createMock(TemplateRenderer::class);
 		$renderer->method('renderTemplate')->willReturn('<p>x</p>');
 		$pdfService = $this->createMock(PdfService::class);
@@ -278,7 +285,7 @@ class CorrespondenceServiceRegisterTest extends TestCase {
 		$this->assertSame(
 			[
 				'results'   => [
-					['recipientId' => 'r1', 'status' => 'success', 'content' => '<p>x</p>', 'warnings' => []],
+					['recipientId' => 'r1', 'status' => 'success', 'content' => '<p>x</p>', 'warnings' => ['unresolved field naam']],
 					['recipientId' => 'r2', 'status' => 'error', 'error' => 'template gone'],
 				],
 				'total'     => 2,

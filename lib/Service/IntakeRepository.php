@@ -366,44 +366,87 @@ class IntakeRepository implements IntakeRepositoryInterface {
 		unset($document['uuid']);
 		$document = array_diff_key($document, array_flip(self::READ_ONLY_FIELDS));
 
-		try {
-			$arguments = [
-				'object' => $document,
-				'register' => self::REGISTER,
-				'schema' => self::SCHEMA,
-			];
-			if ($uuid !== null) {
-				$arguments['uuid'] = $uuid;
-			}
+		$stored = $this->write(document: $document, uuid: $uuid);
 
-			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
-				)
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[IntakeRepository] could not store an intake document',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $e->getMessage()]
-			);
-
-			throw new RuntimeException(
-				message: 'Could not store the intake document: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
-		}//end try
-
-		$normalised = $this->normalise(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
+		return $this->keepAskedUuid(document: $this->normalise(row: $stored), uuid: $uuid);
 
 	}//end save()
+
+	/**
+	 * How an intake document is written: into its schema, under the uuid asked for.
+	 *
+	 * @param string|null $uuid The uuid to write under, or null for a new document.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(?string $uuid): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
+			uuid: $uuid
+		);
+
+	}//end saveOptions()
+
+	/**
+	 * The stored document, carrying the uuid asked for when the store answered without one.
+	 *
+	 * @param array<string, mixed> $document The stored document.
+	 * @param string|null          $uuid     The uuid asked for.
+	 *
+	 * @return array<string, mixed> The document.
+	 */
+	private function keepAskedUuid(array $document, ?string $uuid): array {
+		if (($document['uuid'] ?? '') === '' && $uuid !== null) {
+			$document['uuid'] = $uuid;
+		}
+
+		return $document;
+
+	}//end keepAskedUuid()
+
+	/**
+	 * Writes the intake document through OpenRegister, logging and rethrowing any failure.
+	 *
+	 * @param array<string, mixed> $document The document fields, without uuid or read-only fields.
+	 * @param string|null          $uuid     The uuid to write under, or null for a new document.
+	 *
+	 * @return mixed What OpenRegister stored.
+	 *
+	 * @throws RuntimeException When the write fails.
+	 */
+	private function write(array $document, ?string $uuid): mixed {
+		try {
+			return $this->objectResolver->resolve()->saveObject(
+				object: $document,
+				options: $this->saveOptions(uuid: $uuid)
+			);
+		} catch (Throwable $e) {
+			throw $this->writeFailure(uuid: $uuid, error: $e);
+		}//end try
+
+	}//end write()
+
+	/**
+	 * Log a failed intake write and wrap it for the caller.
+	 *
+	 * @param string|null $uuid  The uuid the write was under, or null for a new document.
+	 * @param Throwable   $error The failure.
+	 *
+	 * @return RuntimeException The exception to throw.
+	 */
+	private function writeFailure(?string $uuid, Throwable $error): RuntimeException {
+		$this->logger->error(
+			message: '[IntakeRepository] could not store an intake document',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $error->getMessage()]
+		);
+
+		return new RuntimeException(
+			message: 'Could not store the intake document: ' . $error->getMessage(),
+			code: 0,
+			previous: $error
+		);
+
+	}//end writeFailure()
 
 	/**
 	 * Search intake documents on equality filters.
@@ -447,18 +490,46 @@ class IntakeRepository implements IntakeRepositoryInterface {
 
 			return [];
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[IntakeRepository] could not read the intake inbox',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-
-			throw new RuntimeException(
-				message: 'Could not read the intake inbox: ' . $e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			throw $this->inboxUnreadable(error: $e);
 		}
 
+		return $this->normaliseAll(results: $results);
+
+	}//end search()
+
+	/**
+	 * Log a failed inbox read and wrap it for the caller.
+	 *
+	 * @param Throwable $error What the read threw.
+	 *
+	 * @return RuntimeException The exception to throw.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
+	 */
+	private function inboxUnreadable(Throwable $error): RuntimeException {
+		$this->logger->warning(
+			message: '[IntakeRepository] could not read the intake inbox',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+
+		return new RuntimeException(
+			message: 'Could not read the intake inbox: ' . $error->getMessage(),
+			code: 0,
+			previous: $error
+		);
+
+	}//end inboxUnreadable()
+
+	/**
+	 * Normalise every row a search answered; anything but a list answers no documents.
+	 *
+	 * @param mixed $results What the search answered.
+	 *
+	 * @return array<int, array<string, mixed>> The documents.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
+	 */
+	private function normaliseAll(mixed $results): array {
 		if (is_array($results) === false) {
 			return [];
 		}
@@ -470,7 +541,7 @@ class IntakeRepository implements IntakeRepositoryInterface {
 
 		return $documents;
 
-	}//end search()
+	}//end normaliseAll()
 
 	/**
 	 * Read one OpenRegister row into the flat shape this app uses.

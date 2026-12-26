@@ -95,20 +95,31 @@ class FilinqFlowNodeListener implements IEventListener {
 		}
 
 		foreach (self::NODES as $declared) {
-			$nodeClass = $this->classToRegister(nodeClass: $declared);
-			try {
-				$node = $this->container->get($nodeClass);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'filinq: flow node ' . $nodeClass . ' could not be registered: ' . $e->getMessage(),
-					['app' => 'filinq']
-				);
-				continue;
+			$node = $this->buildNode(nodeClass: $this->classToRegister(nodeClass: $declared));
+			if ($node !== null) {
+				$event->registerNode($node);
 			}
-
-			$event->registerNode($node);
 		}
 	}//end handle()
+
+	/**
+	 * Build one node, or log why it cannot be built and answer null.
+	 *
+	 * @param string $nodeClass The class to build.
+	 *
+	 * @return object|null The node, null when the container cannot build it.
+	 */
+	private function buildNode(string $nodeClass): ?object {
+		try {
+			return $this->container->get($nodeClass);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'filinq: flow node ' . $nodeClass . ' could not be registered: ' . $e->getMessage(),
+				['app' => 'filinq']
+			);
+			return null;
+		}
+	}//end buildNode()
 
 	/**
 	 * The class to register for a declared node: the directly invokable

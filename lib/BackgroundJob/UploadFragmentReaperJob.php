@@ -147,25 +147,18 @@ class UploadFragmentReaperJob extends TimedJob {
 	 */
 	protected function run(mixed $argument): void {
 		$maxAge = $this->maxAgeSeconds();
-		$now = time();
-		$removed = 0;
-		$bytes = 0;
-		$refused = 0;
+		$sweep  = [
+			'maxAge' => $maxAge,
+			'now'    => time(),
+			'total'  => ['removed' => 0, 'bytes' => 0, 'refused' => 0],
+		];
 
 		$this->userManager->callForSeenUsers(
 			// The closure answers `true` rather than nothing: callForSeenUsers()
 			// reads a falsy answer as "stop walking", so a void closure would end
 			// the sweep after the first user on a strict reading of the contract.
-			function (IUser $user) use ($maxAge, $now, &$removed, &$bytes, &$refused): bool {
-				$folder = $this->documentsFolder(userId: $user->getUID());
-				if ($folder === null) {
-					return true;
-				}
-
-				$outcome = $this->reaper->reap(folder: $folder, maxAgeSeconds: $maxAge, now: $now);
-				$removed += (int)$outcome['removed'];
-				$bytes += (int)$outcome['bytes'];
-				$refused += count($outcome['refused']);
+			function (IUser $user) use (&$sweep): bool {
+				$sweep['total'] = $this->reapUser(user: $user, sweep: $sweep);
 
 				return true;
 			}
@@ -173,10 +166,35 @@ class UploadFragmentReaperJob extends TimedJob {
 
 		$this->logger->info(
 			'filinq.upload-fragments.swept',
-			['removed' => $removed, 'bytes' => $bytes, 'refused' => $refused, 'maxAgeSeconds' => $maxAge]
+			$sweep['total'] + ['maxAgeSeconds' => $maxAge]
 		);
-
 	}//end run()
+
+	/**
+	 * Reap one user's documents folder and add the outcome to the running total.
+	 *
+	 * @param IUser $user  The user.
+	 * @param array $sweep `maxAge` (seconds past which a fragment goes), `now` (the sweep's clock)
+	 *                     and `total` (running `removed`, `bytes` and `refused` counts).
+	 *
+	 * @return array The updated totals.
+	 *
+	 * @spec exclude Helper of run(); the sweep's behaviour is in the reaper.
+	 */
+	private function reapUser(IUser $user, array $sweep): array {
+		$total  = $sweep['total'];
+		$folder = $this->documentsFolder(userId: $user->getUID());
+		if ($folder === null) {
+			return $total;
+		}
+
+		$outcome = $this->reaper->reap(folder: $folder, maxAgeSeconds: (int) $sweep['maxAge'], now: (int) $sweep['now']);
+		$total['removed'] += (int) $outcome['removed'];
+		$total['bytes'] += (int) $outcome['bytes'];
+		$total['refused'] += count($outcome['refused']);
+
+		return $total;
+	}//end reapUser()
 
 	/**
 	 * One user's documents folder, or null when they have none.
@@ -189,22 +207,7 @@ class UploadFragmentReaperJob extends TimedJob {
 	 */
 	private function documentsFolder(string $userId): ?Folder {
 		try {
-			$userFolder = $this->rootFolder->getUserFolder($userId);
-
-			// A user who never uploaded has no folder, which is not a failure
-			// and is deliberately not created here: making a folder during a
-			// reap would leave an empty directory in every account on the
-			// instance the first night this job runs.
-			if ($userFolder->nodeExists(self::DOCUMENTS_FOLDER) === false) {
-				return null;
-			}
-
-			$node = $userFolder->get(self::DOCUMENTS_FOLDER);
-			if ($node instanceof Folder === false) {
-				return null;
-			}
-
-			return $node;
+			return $this->existingDocumentsFolder(userId: $userId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'filinq.upload-fragments.folder-unreachable',
@@ -213,6 +216,33 @@ class UploadFragmentReaperJob extends TimedJob {
 
 			return null;
 		}
-
 	}//end documentsFolder()
+
+	/**
+	 * The user's documents folder when it exists.
+	 *
+	 * A user who never uploaded has no folder, which is not a failure and is
+	 * deliberately not created: making one during a reap would leave an empty
+	 * directory in every account the first night this job runs.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return Folder|null The folder, or null when absent.
+	 *
+	 * @spec exclude Lookup helper; the sweep's behaviour is in the reaper.
+	 */
+	private function existingDocumentsFolder(string $userId): ?Folder {
+		$userFolder = $this->rootFolder->getUserFolder($userId);
+		if ($userFolder->nodeExists(self::DOCUMENTS_FOLDER) === false) {
+			return null;
+		}
+
+		$node = $userFolder->get(self::DOCUMENTS_FOLDER);
+
+		if ($node instanceof Folder === false) {
+			return null;
+		}
+
+		return $node;
+	}//end existingDocumentsFolder()
 }//end class

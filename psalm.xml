@@ -294,6 +294,22 @@
                 <referencedClass name="OCA\OpenRegister\Service\Object\ObjectSaveOptions"/>
                 <referencedClass name="OCA\OpenRegister\Service\Object\SaveActor"/>
                 <referencedClass name="OCA\OpenRegister\Service\Object\SavePolicy"/>
+                <!-- This app's own listeners and notifiers that the registrars name by
+                     string, to keep their coupling down. They exist; CI runs psalm on the
+                     changed files only, and a file that is not in that set is never
+                     scanned, so a registrar that changed without its listener reported
+                     each name as undefined. The exact names only: a misspelt one is
+                     still reported, and a full run never raises these. -->
+                <referencedClass name="OCA\Filinq\EventListener\ContractNoticeDeadlineListener"/>
+                <referencedClass name="OCA\Filinq\EventListener\EntityRelationDecisionListener"/>
+                <referencedClass name="OCA\Filinq\EventListener\IntakeArrivalFollowUpListener"/>
+                <referencedClass name="OCA\Filinq\EventListener\IntakeDocumentReceivedListener"/>
+                <referencedClass name="OCA\Filinq\EventListener\ManagedHuisstijlWriteGuard"/>
+                <referencedClass name="OCA\Filinq\EventListener\PolicyRuleEngineSyncListener"/>
+                <referencedClass name="OCA\Filinq\EventListener\PseudonymMapLinkDeletedListener"/>
+                <referencedClass name="OCA\Filinq\EventListener\PublicationSourceDestroyedListener"/>
+                <referencedClass name="OCA\Filinq\Notification\IntegrityScanNotifier"/>
+                <referencedClass name="OCA\Filinq\Notification\LegalHoldNotifier"/>
             </errorLevel>
         </UndefinedClass>
         <!--

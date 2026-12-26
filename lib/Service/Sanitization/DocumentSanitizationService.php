@@ -87,37 +87,89 @@ class DocumentSanitizationService implements DocumentSanitizationServiceInterfac
 		$result = $this->runEngine(engine: $engine, fileId: $fileId);
 		$derivative = $this->writeAndDiscard(source: $file, tempPath: $result->path);
 
+		$report = $this->reportOf(result: $result, engineName: $engineName);
+		$record = $this->records->save(
+			record: $this->recordOf(
+				subject: ['fileId' => $fileId, 'derivativeId' => $derivative->getId(), 'report' => $report],
+				meta: [$trigger, $engineName, $userId]
+			)
+		);
+
+		return $this->outcome(
+			derivative: $derivative,
+			base: [
+				'fileId'   => $fileId,
+				'report'   => $report,
+				'recordId' => (string) ($record['uuid'] ?? ''),
+			]
+		);
+
+	}//end sanitize()
+
+	/**
+	 * The sanitization record as stored.
+	 *
+	 * @param array<string, mixed> $subject The source file (fileId), the sanitized file (derivativeId) and the stored report (report).
+	 * @param string[]             $meta    The trigger, the engine name and the user id.
+	 *
+	 * @return array<string, mixed> The record.
+	 */
+	private function recordOf(array $subject, array $meta): array {
+		[$trigger, $engineName, $userId] = $meta;
+
+		return [
+			'fileId'          => $subject['fileId'],
+			'sanitizedFileId' => $subject['derivativeId'],
+			'trigger'         => $trigger,
+			'engine'          => $engineName,
+			'report'          => $subject['report'],
+			'sanitizedAt'     => gmdate(format: 'Y-m-d\TH:i:s\Z'),
+			'sanitizedBy'     => $userId,
+		];
+
+	}//end recordOf()
+
+	/**
+	 * The engine's report as stored: a PDF engine's report is reshaped to the PDF fields.
+	 *
+	 * @param mixed  $result     The engine run (path + report).
+	 * @param string $engineName The engine's name.
+	 *
+	 * @return array<string, mixed> The report.
+	 */
+	private function reportOf(mixed $result, string $engineName): array {
 		$report = $result->report->jsonSerialize();
 		if ($engineName === 'PdfDocumentSanitizer') {
 			$report = self::pdfReport(report: $report);
 		}
 
-		$record = $this->records->save(
-			record: [
-				'fileId'          => $fileId,
-				'sanitizedFileId' => $derivative->getId(),
-				'trigger'         => $trigger,
-				'engine'          => $engineName,
-				'report'          => $report,
-				'sanitizedAt'     => gmdate(format: 'Y-m-d\TH:i:s\Z'),
-				'sanitizedBy'     => $userId,
-			]
-		);
+		return $report;
 
+	}//end reportOf()
+
+	/**
+	 * The answer of a sanitize run that wrote a derivative.
+	 *
+	 * @param File                 $derivative The clean copy.
+	 * @param array<string, mixed> $base       fileId, report and recordId.
+	 *
+	 * @return array<string, mixed> The sanitize answer.
+	 */
+	private function outcome(File $derivative, array $base): array {
 		return [
 			'sanitized'         => true,
 			'sanitizationSkipped' => false,
-			'fileId'            => $fileId,
+			'fileId'            => $base['fileId'],
 			'sanitizedFileId'   => $derivative->getId(),
 			'sanitizedFileName' => $derivative->getName(),
-			'report'            => $report,
-			'recordId'          => (string) ($record['uuid'] ?? ''),
+			'report'            => $base['report'],
+			'recordId'          => $base['recordId'],
 			// The clean copy never carries the source's seal: the caller warns
 			// that it must be sealed again (REQ-DDSAN-005). A warning, not a refusal.
-			'sourceSealed'      => $this->seals?->hasActiveSeal(fileId: $fileId) === true,
+			'sourceSealed'      => $this->seals?->hasActiveSeal(fileId: $base['fileId']) === true,
 		];
 
-	}//end sanitize()
+	}//end outcome()
 
 	/**
 	 * The engine for a mime type and its name.

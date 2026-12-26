@@ -108,23 +108,30 @@ class ContractRepository implements ContractRepositoryInterface {
 	 */
 	public function save(array $contract, ?string $uuid=null): array {
 		unset($contract['uuid'], $contract['@self'], $contract['id']);
-		$arguments = [
-			'object'   => $contract,
-			'register' => IntakeRepository::REGISTER,
-			'schema'   => self::SCHEMA,
-		];
-		if ($uuid !== null && $uuid !== '') {
-			$arguments['uuid'] = $uuid;
+		$target = $uuid;
+		if ($uuid === '') {
+			$target = null;
 		}
 
+		$stored = $this->write(contract: $contract, target: $target);
+
+		return $this->savedFields(row: $stored, uuid: $uuid);
+
+	}//end save()
+
+	/**
+	 * Write the contract to OpenRegister.
+	 *
+	 * @param array<string, mixed> $contract The contract fields.
+	 * @param string|null          $target   The uuid to update, or null to create.
+	 *
+	 * @return mixed The stored row.
+	 *
+	 * @throws RuntimeException When OpenRegister refuses the write.
+	 */
+	private function write(array $contract, ?string $target): mixed {
 		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
-				)
-			);
+			return $this->objectResolver->resolve()->saveObject(object: $contract, options: self::saveOptions(target: $target));
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				message: 'The contract could not be saved: ' . $e->getMessage(),
@@ -133,12 +140,20 @@ class ContractRepository implements ContractRepositoryInterface {
 			);
 		}
 
-		$normalised = $this->storedFields(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
+	}//end write()
 
-		return $normalised;
+	/**
+	 * The save options for a contract in the intake register.
+	 *
+	 * @param string|null $target The uuid to update, or null to create.
+	 *
+	 * @return ObjectSaveOptions
+	 */
+	private static function saveOptions(?string $target): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+			uuid: $target
+		);
 
-	}//end save()
+	}//end saveOptions()
 }//end class

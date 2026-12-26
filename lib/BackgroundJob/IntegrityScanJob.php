@@ -119,23 +119,41 @@ class IntegrityScanJob extends TimedJob {
 			return 0;
 		}
 
-		$sent = 0;
+		$subject = ['object' => (string) ($run['startedAt'] ?? 'run'), 'counts' => $counts];
+		$sent    = 0;
 		foreach ($admins->getUsers() as $admin) {
-			try {
-				$notification = $this->notifications->createNotification();
-				$notification->setApp(AppIdentity::APP_ID)
-					->setUser($admin->getUID())
-					->setDateTime(new DateTime())
-					->setObject('integrityScan', (string) ($run['startedAt'] ?? 'run'))
-					->setSubject(IntegrityScanNotifier::SUBJECT, $counts);
-				$this->notifications->notify($notification);
-				$sent++;
-			} catch (Throwable $e) {
-				$this->logger->warning('[IntegrityScanJob] an administrator was not notified', ['error' => $e->getMessage()]);
-			}
+			$sent += (int) $this->notifyOne(userId: $admin->getUID(), subject: $subject);
 		}
 
 		return $sent;
 
 	}//end notifyAdministrators()
+
+	/**
+	 * Notify one administrator; a failure is logged and does not stop the others.
+	 *
+	 * @param string               $userId  The administrator.
+	 * @param array<string, mixed> $subject `object`: the run's start, `counts`: the finding counts per kind.
+	 *
+	 * @return bool Whether the notification went out.
+	 *
+	 * @spec exclude Helper of notifyAdministrators(); the behaviour is specified there.
+	 */
+	private function notifyOne(string $userId, array $subject): bool {
+		try {
+			$notification = $this->notifications->createNotification();
+			$notification->setApp(AppIdentity::APP_ID)
+				->setUser($userId)
+				->setDateTime(new DateTime())
+				->setObject('integrityScan', $subject['object'])
+				->setSubject(IntegrityScanNotifier::SUBJECT, $subject['counts']);
+			$this->notifications->notify($notification);
+
+			return true;
+		} catch (Throwable $e) {
+			$this->logger->warning('[IntegrityScanJob] an administrator was not notified', ['error' => $e->getMessage()]);
+
+			return false;
+		}
+	}//end notifyOne()
 }//end class

@@ -177,19 +177,31 @@ class BridgeController extends Controller {
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (Throwable $e) {
-			$missing = $this->missingRecordAnswer(exception: $e);
-			if ($missing !== null) {
-				return $missing;
-			}
-
-			if ($e->getCode() === Http::STATUS_NOT_FOUND) {
-				return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-			}
-
-			$this->logger->error(message: '[BridgeController] request failed', context: ['exception' => $e->getMessage()]);
-
-			return new JSONResponse(data: ['error' => 'The bridge request failed.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->failureAnswer(exception: $e);
 		}
 
 	}//end answer()
+
+	/**
+	 * The answer for an unexpected failure: a missing record, a 404 code, or a logged 500.
+	 *
+	 * @param Throwable $exception The failure.
+	 *
+	 * @return JSONResponse
+	 */
+	private function failureAnswer(Throwable $exception): JSONResponse {
+		$missing = $this->missingRecordAnswer(exception: $exception);
+		if ($missing !== null) {
+			return $missing;
+		}
+
+		if ($exception->getCode() === Http::STATUS_NOT_FOUND) {
+			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		$this->logger->error(message: '[BridgeController] request failed', context: ['exception' => $exception->getMessage()]);
+
+		return new JSONResponse(data: ['error' => 'The bridge request failed.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+
+	}//end failureAnswer()
 }//end class

@@ -64,6 +64,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
  * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
  * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\Redaction\ReadFailureLog
  */
 class RedactionOutputDownloadPathTest extends TestCase {
 

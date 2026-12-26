@@ -82,29 +82,24 @@ class BulkSigningBatchRepository {
 	 */
 	public function save(array $batch, ?string $uuid = null): array {
 		unset($batch['uuid']);
-		$arguments = ['object' => $batch, 'register' => IntakeRepository::REGISTER, 'schema' => self::SCHEMA];
+		$target = null;
 		if ($uuid !== null && $uuid !== '') {
-			$arguments['uuid'] = $uuid;
+			$target = $uuid;
 		}
 
 		try {
 			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
+				object: $batch,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA),
+					uuid: $target
 				)
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(message: 'Could not store the bulk send: ' . $e->getMessage(), code: 0, previous: $e);
 		}
 
-		$normalised = $this->storedFields(row: $stored);
-		if (($normalised['uuid'] ?? '') === '' && $uuid !== null) {
-			$normalised['uuid'] = $uuid;
-		}
-
-		return $normalised;
+		return $this->savedFields(row: $stored, uuid: $uuid);
 
 	}//end save()
 
@@ -172,14 +167,7 @@ class BulkSigningBatchRepository {
 			throw new RuntimeException(message: 'The bulk sends could not be read: ' . $e->getMessage(), code: 0, previous: $e);
 		}
 
-		$batches = [];
-		foreach ((array) $results as $result) {
-			$batch = $this->storedFields(row: $result);
-			// The filter is the search's; the owner check is ours.
-			if ($createdBy === null || ($batch['createdBy'] ?? '') === $createdBy) {
-				$batches[] = $batch;
-			}
-		}
+		$batches = $this->ownedBatches(results: (array) $results, createdBy: $createdBy);
 
 		usort(
 			$batches,
@@ -189,4 +177,26 @@ class BulkSigningBatchRepository {
 		return $batches;
 
 	}//end list()
+
+	/**
+	 * Map search rows to batches, keeping only the initiator's own.
+	 *
+	 * @param array<int|string, mixed> $results   The search rows
+	 * @param string|null              $createdBy The initiator, or null for all
+	 *
+	 * @return list<array>
+	 */
+	private function ownedBatches(array $results, ?string $createdBy): array {
+		$batches = [];
+		foreach ($results as $result) {
+			$batch = $this->storedFields(row: $result);
+			// The filter is the search's; the owner check is ours.
+			if ($createdBy === null || ($batch['createdBy'] ?? '') === $createdBy) {
+				$batches[] = $batch;
+			}
+		}
+
+		return $batches;
+
+	}//end ownedBatches()
 }//end class

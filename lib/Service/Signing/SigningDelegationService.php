@@ -173,24 +173,16 @@ class SigningDelegationService implements SigningDelegationServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/specs/document-signing/spec.md#requirement-a-signer-delegates-signing-authority-for-a-period-and-for-named-document-types-req-scr-003
 	 */
 	public function forUser(string $userId): array {
-		$given = [];
-		$received = [];
-		$all = $this->all();
 		if ($userId === '') {
-			$all = [];
+			return ['given' => [], 'received' => []];
 		}
 
-		foreach ($all as $delegation) {
-			if ($delegation['delegator'] === $userId) {
-				$given[] = $delegation;
-			}
+		$all = $this->all();
 
-			if ($delegation['delegate'] === $userId) {
-				$received[] = $delegation;
-			}
-		}
-
-		return ['given' => $given, 'received' => $received];
+		return [
+			'given'    => array_values(array_filter($all, static fn (array $delegation): bool => $delegation['delegator'] === $userId)),
+			'received' => array_values(array_filter($all, static fn (array $delegation): bool => $delegation['delegate'] === $userId)),
+		];
 
 	}//end forUser()
 

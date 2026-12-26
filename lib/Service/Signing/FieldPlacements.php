@@ -103,13 +103,7 @@ class FieldPlacements {
 			return [];
 		}
 
-		if (is_array($placements) === false || array_is_list($placements) === false) {
-			throw new InvalidArgumentException('fieldPlacements must be a list');
-		}
-
-		if (count($placements) > self::MAX) {
-			throw new InvalidArgumentException('fieldPlacements holds more than ' . self::MAX . ' fields');
-		}
+		$placements = $this->listOf(placements: $placements);
 
 		$result = [];
 		foreach ($placements as $position => $placement) {
@@ -119,6 +113,55 @@ class FieldPlacements {
 		return $result;
 
 	}//end normalise()
+
+	/**
+	 * The placements as a list that is within the limit.
+	 *
+	 * @param mixed $placements What the request sent.
+	 *
+	 * @return array<int, mixed> The list.
+	 *
+	 * @throws InvalidArgumentException When it is not a list, or holds too many fields.
+	 *
+	 * @spec openspec/changes/archive/2026-09-30-bulk-signing-field-builder/tasks.md#task-3.1
+	 */
+	private function listOf(mixed $placements): array {
+		if (is_array($placements) === false || array_is_list($placements) === false) {
+			throw new InvalidArgumentException('fieldPlacements must be a list');
+		}
+
+		if (count($placements) > self::MAX) {
+			throw new InvalidArgumentException('fieldPlacements holds more than ' . self::MAX . ' fields');
+		}
+
+		return $placements;
+
+	}//end listOf()
+
+	/**
+	 * The type of one placement, once its keys and type are known to be allowed.
+	 *
+	 * @param mixed  $placement One entry.
+	 * @param string $where     The entry's path, for the message.
+	 *
+	 * @return string The placement type.
+	 *
+	 * @throws InvalidArgumentException When the entry holds an unknown key or type.
+	 */
+	private function shapeType(mixed $placement, string $where): string {
+		$keys = ['signerIndex', 'page', 'x', 'y', 'width', 'height', 'type', ...self::TEXT_SETTINGS];
+		if (is_array($placement) === false || array_diff(array_keys($placement), $keys) !== []) {
+			throw new InvalidArgumentException($where . ' must hold only ' . implode(', ', $keys));
+		}
+
+		$type = ($placement['type'] ?? null);
+		if (in_array($type, self::TYPES, true) === false) {
+			throw new InvalidArgumentException($where . '.type must be one of ' . implode(', ', self::TYPES));
+		}
+
+		return $type;
+
+	}//end shapeType()
 
 	/**
 	 * Validate one placement.
@@ -133,15 +176,7 @@ class FieldPlacements {
 	 */
 	private function normaliseOne(mixed $placement, int $signerCount, int $position): array {
 		$where = 'fieldPlacements[' . $position . ']';
-		$keys  = ['signerIndex', 'page', 'x', 'y', 'width', 'height', 'type', ...self::TEXT_SETTINGS];
-		if (is_array($placement) === false || array_diff(array_keys($placement), $keys) !== []) {
-			throw new InvalidArgumentException($where . ' must hold only ' . implode(', ', $keys));
-		}
-
-		$type = ($placement['type'] ?? null);
-		if (in_array($type, self::TYPES, true) === false) {
-			throw new InvalidArgumentException($where . '.type must be one of ' . implode(', ', self::TYPES));
-		}
+		$type  = $this->shapeType(placement: $placement, where: $where);
 
 		$signerIndex = $this->integer(value: ($placement['signerIndex'] ?? null), minimum: 0, where: $where . '.signerIndex');
 		if ($signerIndex >= $signerCount) {

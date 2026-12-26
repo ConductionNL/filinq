@@ -124,6 +124,24 @@ class ContractServiceTest extends TestCase {
 	}//end testRenewalCreatesALinkedSuccessor()
 
 	/**
+	 * A contract that never had some carried fields renews without inventing them.
+	 *
+	 * @return void
+	 */
+	public function testRenewalDoesNotInventFieldsTheContractLacks(): void {
+		$uuid = $this->store->seed(['title' => 'Kort contract', 'status' => 'active', 'startDate' => '2026-01-01', 'endDate' => '2026-12-31']);
+
+		$result = $this->service->renew(uuid: $uuid);
+
+		$successor = $this->store->rows[$result['successor']['uuid']];
+		$this->assertSame('Kort contract', $successor['title']);
+		foreach (['value', 'currency', 'parties', 'internalOwner', 'renewalType', 'noticePeriodDays', 'contractType'] as $absent) {
+			$this->assertArrayNotHasKey($absent, $successor, $absent . ' stays absent');
+		}
+
+	}//end testRenewalDoesNotInventFieldsTheContractLacks()
+
+	/**
 	 * Termination without a reason is refused and writes nothing; with a
 	 * reason it stores the reason and the status.
 	 *

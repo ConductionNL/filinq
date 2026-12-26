@@ -84,6 +84,20 @@ class TemplateAccessibilityLintTest extends TestCase {
 	}//end testThePreviewReturnsTheLintBesideTheHtmlAndStillRenders()
 
 	/**
+	 * Non-ASCII text is quoted as written, and the lint leaves libxml's error mode as it found it.
+	 *
+	 * @return void
+	 */
+	public function testUtf8TextIsQuotedAsWrittenAndLibxmlIsRestored(): void {
+		$before = libxml_use_internal_errors(false);
+		$lint   = (new TemplateAccessibilityLint())->lint(html: '<table><tr><td>Één café</td></tr></table>', instanceLanguage: 'nl');
+		$after  = libxml_use_internal_errors($before);
+
+		$this->assertSame([['rule' => 'table-without-headers', 'position' => 1, 'text' => 'Één café']], $lint);
+		$this->assertFalse($after);
+	}//end testUtf8TextIsQuotedAsWrittenAndLibxmlIsRestored()
+
+	/**
 	 * A long quote is folded to one line and cut at sixty characters with an ellipsis.
 	 *
 	 * @return void

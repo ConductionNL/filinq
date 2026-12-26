@@ -197,28 +197,36 @@ class SupportedTypeProbe {
 	 * @return array<string, true> Extension set, as a lookup.
 	 */
 	private function extensionsFor(string $discoveryXml, string $action): array {
-		$found = [];
 		$pattern = '/<action[^>]*\bname="' . preg_quote($action, '/') . '"[^>]*\bext="([a-z0-9]+)"/i';
-
-		if (preg_match_all($pattern, $discoveryXml, $matches) > 0) {
-			foreach ($matches[1] as $ext) {
-				$found[strtolower($ext)] = true;
-			}
-		}
+		$found   = self::extensionsMatching(pattern: $pattern, discoveryXml: $discoveryXml);
 
 		// The attribute order is not fixed, so look for the mirror form too
 		// rather than assume `name` precedes `ext`. A discovery document that
 		// happens to order them the other way would otherwise report every
 		// type unsupported, which reads exactly like a suite that edits nothing.
 		$mirror = '/<action[^>]*\bext="([a-z0-9]+)"[^>]*\bname="' . preg_quote($action, '/') . '"/i';
-		if (preg_match_all($mirror, $discoveryXml, $matches) > 0) {
+		return $found + self::extensionsMatching(pattern: $mirror, discoveryXml: $discoveryXml);
+	}//end extensionsFor()
+
+	/**
+	 * The lower-cased extensions a pattern's first group captures in the discovery XML, as keys.
+	 *
+	 * @param string $pattern      The pattern; its first group is the extension.
+	 * @param string $discoveryXml The WOPI discovery XML.
+	 *
+	 * @return array<string, true> The extensions found.
+	 */
+	private static function extensionsMatching(string $pattern, string $discoveryXml): array {
+		$found = [];
+		if (preg_match_all($pattern, $discoveryXml, $matches) > 0) {
 			foreach ($matches[1] as $ext) {
 				$found[strtolower($ext)] = true;
 			}
 		}
 
 		return $found;
-	}//end extensionsFor()
+
+	}//end extensionsMatching()
 
 	/**
 	 * The suite version, when the discovery document carries one.

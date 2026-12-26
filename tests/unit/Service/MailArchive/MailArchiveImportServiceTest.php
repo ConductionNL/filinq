@@ -466,6 +466,21 @@ class MailArchiveImportServiceTest extends TestCase {
 	}//end testStartListsTheFoldersAndWaitsForTheMapping()
 
 	/**
+	 * The stored file name is cut at 255 characters, the column's limit.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveNameLongerThanTheColumnIsStoredCutAt255(): void {
+		$this->useZip();
+		$this->archiveName = str_repeat('a', 300) . '.zip';
+
+		$import = $this->service()->start(userId: self::USER, fileId: self::ARCHIVE_ID);
+
+		$this->assertSame(str_repeat('a', 255), $import['fileName']);
+
+	}//end testAnArchiveNameLongerThanTheColumnIsStoredCutAt255()
+
+	/**
 	 * A file the user cannot read is a 404 and records nothing.
 	 *
 	 * @return void

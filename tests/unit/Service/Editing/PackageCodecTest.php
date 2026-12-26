@@ -815,12 +815,26 @@ class PackageCodecTest extends TestCase {
 
 		$texts = array_column($this->codec->readBlocks($result['bytes'], 'docx')['blocks'], 'text');
 
-		$this->assertCount(3, $result['applied']);
+		$this->assertSame([$blocks[0]['anchor'], $blocks[4]['anchor'], $blocks[5]['anchor']], $result['applied'], 'Applied anchors come back in document order.');
 		$this->assertSame('Subsidy decision 2027', $texts[0]);
 		$this->assertNotContains('', array_slice($texts, 0, 4), 'The empty paragraph was deleted.');
 		$this->assertSame(['Kind regards,', 'Team Subsidies', 'Kind regards,'], array_slice($texts, 4, 3));
 
 	}//end testMultipleEditsInOneCallAllLandCorrectly()
+
+	/**
+	 * A self-closing ODF block has no children to replace, so it is left as it is.
+	 *
+	 * @return void
+	 */
+	public function testASelfClosingOdfBlockIsLeftUntouched(): void {
+		$method = new \ReflectionMethod($this->codec, 'setOdfText');
+		$method->setAccessible(true);
+
+		$this->assertSame('<text:p text:style-name="P1"/>', $method->invoke($this->codec, '<text:p text:style-name="P1"/>', 'new'));
+		$this->assertSame('<text:p>new</text:p>', $method->invoke($this->codec, '<text:p>old</text:p>', 'new'));
+
+	}//end testASelfClosingOdfBlockIsLeftUntouched()
 
 	/**
 	 * An inserted paragraph inherits the anchor paragraph's markup, so a new

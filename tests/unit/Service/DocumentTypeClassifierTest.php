@@ -81,6 +81,30 @@ class DocumentTypeClassifierTest extends TestCase {
 	}//end testAnAmbiguousDocumentFallsBackToOverig()
 
 	/**
+	 * Confidence is the evidence times how clearly the best type leads: a rival cue lowers it,
+	 * and a text without any cue scores exactly zero instead of dividing by nothing.
+	 *
+	 * @return void
+	 */
+	public function testConfidenceFallsWithARivalAndIsZeroWithoutEvidence(): void {
+		$invoice = "Factuur\nFactuurnummer: 2026-0412\nFactuurdatum: 12 september 2026\n"
+			. "Te betalen binnen 30 dagen op IBAN NL91ABNA0417164300 onder vermelding van het factuurnummer.\n"
+			. "Bedrag excl. btw: 1.250,00\nBtw 21%: 262,50";
+		$classifier = new DocumentTypeClassifier();
+
+		$this->assertSame(1.0, $classifier->classify(text: $invoice)['confidence']);
+
+		$mixed = $classifier->classify(text: $invoice . "\nOverwegende dat besluiten burgemeester en wethouders");
+		$this->assertSame('factuur', $mixed['type']);
+		$this->assertSame(0.77, $mixed['confidence']);
+
+		$none = $classifier->classify(text: 'qqq');
+		$this->assertSame(['overig', 0.0], [$none['type'], $none['confidence']]);
+		$this->assertSame([0.0], array_values(array_unique($none['scores'])));
+
+	}//end testConfidenceFallsWithARivalAndIsZeroWithoutEvidence()
+
+	/**
 	 * Every type the classifier can answer is a value of the classificationResult enum.
 	 *
 	 * @return void

@@ -102,16 +102,10 @@ class PseudonymPairs {
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-3.1
 	 */
 	public function reverse(string $text, array $pairs): array {
-		$table = [];
+		$table = $this->placeholderTable(pairs: $pairs);
 		$restored = 0;
-		foreach ($pairs as $pair) {
-			$placeholder = (string) ($pair['placeholder'] ?? '');
-			if ($placeholder === '') {
-				continue;
-			}
-
-			$table[$placeholder] = (string) ($pair['originalValue'] ?? '');
-			$restored += substr_count($text, $placeholder);
+		foreach (array_keys($table) as $placeholder) {
+			$restored += substr_count($text, (string) $placeholder);
 		}
 
 		if ($table === []) {
@@ -121,4 +115,23 @@ class PseudonymPairs {
 		return ['text' => strtr($text, $table), 'restored' => $restored];
 
 	}//end reverse()
+
+	/**
+	 * Map each non-empty placeholder to its original value.
+	 *
+	 * @param array<int, array<string, string>> $pairs The pairs.
+	 *
+	 * @return array<string, string> Placeholder to original value.
+	 */
+	private function placeholderTable(array $pairs): array {
+		$table = [];
+		foreach ($pairs as $pair) {
+			$placeholder = (string) ($pair['placeholder'] ?? '');
+			if ($placeholder !== '') {
+				$table[$placeholder] = (string) ($pair['originalValue'] ?? '');
+			}
+		}
+
+		return $table;
+	}//end placeholderTable()
 }//end class

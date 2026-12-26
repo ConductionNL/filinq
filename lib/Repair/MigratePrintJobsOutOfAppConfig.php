@@ -145,13 +145,7 @@ class MigratePrintJobsOutOfAppConfig implements IRepairStep {
 		$pdfKeys = $this->pdfKeys(jobId: $jobId, keys: $keys);
 
 		try {
-			$files = [];
-			foreach (array_values($pdfKeys) as $index => $pdfKey) {
-				$content = base64_decode($this->appConfig->getValueString('filinq', $pdfKey, ''), true);
-				if ($content !== false && $content !== '') {
-					$files[] = $this->files->put(jobId: $jobId, index: $index, content: $content);
-				}
-			}
+			$files = $this->storePdfs(jobId: $jobId, pdfKeys: $pdfKeys);
 
 			$this->jobs->save(job: $this->toPrintJob(legacy: $legacy, files: $files), uuid: $jobId);
 		} catch (Throwable $e) {
@@ -170,6 +164,27 @@ class MigratePrintJobsOutOfAppConfig implements IRepairStep {
 		return true;
 
 	}//end moveJob()
+
+	/**
+	 * Decode each stored PDF key and put its content in the file store.
+	 *
+	 * @param string             $jobId   The legacy job id
+	 * @param array<int, string> $pdfKeys The job's PDF keys, in letter order
+	 *
+	 * @return array<int, mixed> What the file store returned per stored PDF.
+	 */
+	private function storePdfs(string $jobId, array $pdfKeys): array {
+		$files = [];
+		foreach (array_values($pdfKeys) as $index => $pdfKey) {
+			$content = base64_decode($this->appConfig->getValueString('filinq', $pdfKey, ''), true);
+			if ($content !== false && $content !== '') {
+				$files[] = $this->files->put(jobId: $jobId, index: $index, content: $content);
+			}
+		}
+
+		return $files;
+
+	}//end storePdfs()
 
 	/**
 	 * The PDF keys of one job, in letter order.

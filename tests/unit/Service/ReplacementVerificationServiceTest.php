@@ -118,4 +118,42 @@ class ReplacementVerificationServiceTest extends TestCase {
 		$this->assertTrue($result['replacementsVerified']);
 		$this->assertSame([['text' => 'Piet', 'entityType' => 'PERSON']], $result['unmatchedEntities']);
 	}//end testAnEntityWithoutTextIsSkipped()
+
+	/**
+	 * A verified run that applied fewer replacements than it attempted warns once; a matching run does not.
+	 *
+	 * @return void
+	 */
+	public function testLogStatsWarnsOnlyOnADiscrepancy(): void {
+		$verification = [
+			'replacementsAttempted' => 3,
+			'replacementsApplied' => 2,
+			'replacementsVerified' => true,
+			'unmatchedEntities' => [['text' => 'Piet', 'entityType' => 'PERSON']],
+		];
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info');
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('discrepancy'),
+			$this->callback(static fn (array $context): bool => $context['fileId'] === 7 && $context['replacementsApplied'] === 2)
+		);
+		(new ReplacementVerificationService(logger: $logger))->logStats(fileId: 7, verification: $verification, residualCount: 0);
+
+		$quiet = $this->createMock(LoggerInterface::class);
+		$quiet->expects($this->never())->method('warning');
+		(new ReplacementVerificationService(logger: $quiet))->logStats(
+			fileId: 7,
+			verification: ['replacementsApplied' => 3] + $verification,
+			residualCount: 0
+		);
+
+		$unverified = $this->createMock(LoggerInterface::class);
+		$unverified->expects($this->never())->method('warning');
+		(new ReplacementVerificationService(logger: $unverified))->logStats(
+			fileId: 7,
+			verification: ['replacementsVerified' => false] + $verification,
+			residualCount: 0
+		);
+	}//end testLogStatsWarnsOnlyOnADiscrepancy()
 }//end class

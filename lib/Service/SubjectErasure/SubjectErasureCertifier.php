@@ -73,6 +73,95 @@ class SubjectErasureCertifier {
 	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-4.2
 	 */
 	public function issue(array $request, array $results, string $userId): array {
+		[$erased, $refused, $destroyed] = $this->tally(results: $results);
+
+		$republish = $this->needsRepublishing(documents: array_column($erased, 'document'));
+		$verdict = $this->rules->certificate(request: $request, erased: $erased, refused: $refused, republish: $republish);
+
+		$certificate = $this->store->save(
+			schema: SubjectErasureStore::CERTIFICATE,
+			row: $this->certificateRow(
+				request: $request,
+				outcome: [
+					'erased' => $erased,
+					'refused' => $refused,
+					'destroyed' => $destroyed,
+					'republish' => $republish,
+					'complete' => $verdict['complete'],
+					'userId' => $userId
+				]
+			)
+		);
+
+		$this->recordCertified(
+			request: $request,
+			certificate: $certificate,
+			outcome: ['erased' => $erased, 'refused' => $refused, 'complete' => $verdict['complete'], 'userId' => $userId]
+		);
+
+		return $certificate;
+
+	}//end issue()
+
+	/**
+	 * Note in the audit trail that a certificate was issued.
+	 *
+	 * @param array<string, mixed> $request     The erasure request.
+	 * @param array<string, mixed> $certificate The certificate row just saved.
+	 * @param array<string, mixed> $outcome     The erased and refused rows, completeness and the acting user (userId).
+	 *
+	 * @return void
+	 *
+	 * @throws SubjectErasureRefusedException When the audit trail refuses the entry.
+	 */
+	private function recordCertified(array $request, array $certificate, array $outcome): void {
+		$this->audit->record(
+			requestUuid: (string) $request['uuid'],
+			action: SubjectErasureAudit::ACTION_CERTIFIED,
+			userId: $outcome['userId'],
+			details: [
+				'certificate' => $certificate['uuid'],
+				'erased' => count($outcome['erased']),
+				'refused' => count($outcome['refused']),
+				'complete' => $outcome['complete'],
+			]
+		);
+
+	}//end recordCertified()
+
+	/**
+	 * The certificate row for one request and its outcome.
+	 *
+	 * @param array<string, mixed> $request The erasure request.
+	 * @param array<string, mixed> $outcome The erased and refused rows, the entries destroyed, republishing, completeness and the acting user (userId).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function certificateRow(array $request, array $outcome): array {
+		return [
+			'request' => (string) $request['uuid'],
+			'issuedAt' => $this->time->getDateTime()->format(format: DateTimeInterface::ATOM),
+			'actor' => mb_substr((string) $outcome['userId'], 0, 255),
+			'ground' => (string) ($request['ground'] ?? ''),
+			'erased' => $outcome['erased'],
+			'refused' => $outcome['refused'],
+			'excluded' => array_values((array) ($request['excluded'] ?? [])),
+			'needsRepublishing' => $outcome['republish'],
+			'mappingEntriesDestroyed' => $outcome['destroyed'],
+			'documentRecordsDeleted' => 0,
+			'complete' => $outcome['complete'],
+		];
+
+	}//end certificateRow()
+
+	/**
+	 * The erased documents, the refused rows and the mapping entries destroyed over every result.
+	 *
+	 * @param array<int, array<string, mixed>> $results The per-document results.
+	 *
+	 * @return array{0: array<int, array{document: mixed, occurrences: int}>, 1: array<int, array<string, string>>, 2: int}
+	 */
+	private function tally(array $results): array {
 		$erased = [];
 		$refused = [];
 		$destroyed = 0;
@@ -85,36 +174,8 @@ class SubjectErasureCertifier {
 			$refused = array_merge($refused, $this->refusedRows(result: $result));
 		}
 
-		$republish = $this->needsRepublishing(documents: array_column($erased, 'document'));
-		$verdict = $this->rules->certificate(request: $request, erased: $erased, refused: $refused, republish: $republish);
-
-		$certificate = $this->store->save(
-			schema: SubjectErasureStore::CERTIFICATE,
-			row: [
-				'request' => (string) $request['uuid'],
-				'issuedAt' => $this->time->getDateTime()->format(format: DateTimeInterface::ATOM),
-				'actor' => mb_substr($userId, 0, 255),
-				'ground' => (string) ($request['ground'] ?? ''),
-				'erased' => $erased,
-				'refused' => $refused,
-				'excluded' => array_values((array) ($request['excluded'] ?? [])),
-				'needsRepublishing' => $republish,
-				'mappingEntriesDestroyed' => $destroyed,
-				'documentRecordsDeleted' => 0,
-				'complete' => $verdict['complete'],
-			]
-		);
-
-		$this->audit->record(
-			requestUuid: (string) $request['uuid'],
-			action: SubjectErasureAudit::ACTION_CERTIFIED,
-			userId: $userId,
-			details: ['certificate' => $certificate['uuid'], 'erased' => count($erased), 'refused' => count($refused), 'complete' => $verdict['complete']]
-		);
-
-		return $certificate;
-
-	}//end issue()
+		return [$erased, $refused, $destroyed];
+	}//end tally()
 
 	/**
 	 * The certificate rows for one refused or failed document.

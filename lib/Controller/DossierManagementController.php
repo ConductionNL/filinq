@@ -280,12 +280,7 @@ class DossierManagementController extends Controller {
 		try {
 			return new JSONResponse($handler(), $status);
 		} catch (RuntimeException $e) {
-			$code = $e->getCode();
-			if ($code < 400 || $code > 599) {
-				$code = Http::STATUS_INTERNAL_SERVER_ERROR;
-			}
-
-			return new JSONResponse(['error' => $e->getMessage()], $code);
+			return new JSONResponse(['error' => $e->getMessage()], self::errorStatusOf(exception: $e));
 		} catch (Throwable $e) {
 			$missing = $this->missingRecordAnswer(exception: $e);
 			if ($missing !== null) {
@@ -304,5 +299,22 @@ class DossierManagementController extends Controller {
 		}
 
 	}//end run()
+
+	/**
+	 * The HTTP status a runtime exception carries; anything outside 400 to 599 is a 500.
+	 *
+	 * @param RuntimeException $exception The exception.
+	 *
+	 * @return int The status.
+	 */
+	private static function errorStatusOf(RuntimeException $exception): int {
+		$code = $exception->getCode();
+		if ($code < 400 || $code > 599) {
+			return Http::STATUS_INTERNAL_SERVER_ERROR;
+		}
+
+		return $code;
+
+	}//end errorStatusOf()
 
 }//end class

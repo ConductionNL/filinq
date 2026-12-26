@@ -178,6 +178,25 @@ class EmlAttachmentRenderer {
 	}//end metaOf()
 
 	/**
+	 * The divider page's HTML: the template, or a plain line when it cannot render.
+	 *
+	 * @param array{index: int, filename: string, mimeType: string, size: int|null, variant: string} $divider The divider data.
+	 *
+	 * @return string The HTML.
+	 */
+	private function dividerHtml(array $divider): string {
+		try {
+			return $this->templateRenderer->renderTemplate(
+				templateContent: $this->templateLoader->load(name: $this->dividerTemplate()),
+				data: array_intersect_key($divider, array_flip(['index', 'filename', 'mimeType', 'size', 'variant']))
+			);
+		} catch (Throwable $e) {
+			return '<p>Bijlage ' . $divider['index'] . ': ' . htmlspecialchars($divider['filename'], ENT_QUOTES, 'UTF-8') . '</p>';
+		}
+
+	}//end dividerHtml()
+
+	/**
 	 * Render a divider/placeholder page for one attachment.
 	 *
 	 * @param \Mpdf\Mpdf $mpdf Shared mPDF instance.
@@ -191,22 +210,7 @@ class EmlAttachmentRenderer {
 	 */
 	public function writeDivider(\Mpdf\Mpdf $mpdf, array $divider): void {
 		$index = $divider['index'];
-		$data = [
-			'index' => $index,
-			'filename' => $divider['filename'],
-			'mimeType' => $divider['mimeType'],
-			'size' => $divider['size'],
-			'variant' => $divider['variant'],
-		];
-
-		try {
-			$html = $this->templateRenderer->renderTemplate(
-				templateContent: $this->templateLoader->load(name: $this->dividerTemplate()),
-				data: $data
-			);
-		} catch (Throwable $e) {
-			$html = '<p>Bijlage ' . $index . ': ' . htmlspecialchars($divider['filename'], ENT_QUOTES, 'UTF-8') . '</p>';
-		}
+		$html = $this->dividerHtml(divider: $divider);
 
 		try {
 			$mpdf->AddPage();
@@ -219,6 +223,37 @@ class EmlAttachmentRenderer {
 		}
 
 	}//end writeDivider()
+
+	/**
+	 * An image as a centred page of HTML, embedded as a data URI.
+	 *
+	 * @param string $bytes The image bytes.
+	 * @param string $mimeType Lowercased MIME.
+	 *
+	 * @return string The HTML.
+	 */
+	private function imageHtml(string $bytes, string $mimeType): string {
+		$dataUri = 'data:' . $mimeType . ';base64,' . base64_encode($bytes);
+		$imgStyle = 'max-width:100%; max-height:100%;';
+
+		return '<div style="text-align:center;"><img src="' . $dataUri . '" style="' . $imgStyle . '"></div>';
+
+	}//end imageHtml()
+
+	/**
+	 * Text as a monospace, preformatted page of HTML.
+	 *
+	 * @param string $bytes The text bytes.
+	 *
+	 * @return string The HTML.
+	 */
+	private function textHtml(string $bytes): string {
+		$escaped = htmlspecialchars($bytes, (ENT_QUOTES | ENT_SUBSTITUTE), 'UTF-8');
+		$preStyle = 'font-family:DejaVuSansMono,monospace; font-size:9pt; white-space:pre-wrap;';
+
+		return '<pre style="' . $preStyle . '">' . $escaped . '</pre>';
+
+	}//end textHtml()
 
 	/**
 	 * Render renderable redacted bytes onto a new page (or pages) of the
@@ -244,17 +279,12 @@ class EmlAttachmentRenderer {
 		}
 
 		if (in_array($mimeType, self::IMAGE_MIMES, true) === true) {
-			$dataUri = 'data:' . $mimeType . ';base64,' . base64_encode($bytes);
-			$imgStyle = 'max-width:100%; max-height:100%;';
-			$html = '<div style="text-align:center;"><img src="' . $dataUri . '" style="' . $imgStyle . '"></div>';
-			$this->writeHtmlPage(mpdf: $mpdf, html: $html, options: $options);
+			$this->writeHtmlPage(mpdf: $mpdf, html: $this->imageHtml(bytes: $bytes, mimeType: $mimeType), options: $options);
 			return;
 		}
 
 		if ($this->isTextLike(mimeType: $mimeType) === true) {
-			$escaped = htmlspecialchars($bytes, (ENT_QUOTES | ENT_SUBSTITUTE), 'UTF-8');
-			$preStyle = 'font-family:DejaVuSansMono,monospace; font-size:9pt; white-space:pre-wrap;';
-			$this->writeHtmlPage(mpdf: $mpdf, html: '<pre style="' . $preStyle . '">' . $escaped . '</pre>', options: $options);
+			$this->writeHtmlPage(mpdf: $mpdf, html: $this->textHtml(bytes: $bytes), options: $options);
 			return;
 		}
 

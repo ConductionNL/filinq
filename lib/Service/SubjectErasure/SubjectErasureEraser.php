@@ -121,36 +121,12 @@ class SubjectErasureEraser {
 	 */
 	public function eraseFinal(File $file, array $values, array $record, string $requestUuid): array {
 		$copy = $this->erasedCopy(file: $file, values: $values);
-		try {
-			$parent = $file->getParent();
-			$name = $parent->getNonExistingName($this->supersedingName(name: $file->getName()));
-			$successor = $parent->newFile($name, $copy->getContent());
-		} catch (Throwable $e) {
-			$this->discard(copy: $copy);
-			throw new RuntimeException('The new version could not be written beside the final document: ' . $e->getMessage(), 0, $e);
-		}
+		$successor = $this->writeSuccessor(file: $file, copy: $copy);
 
 		$supersededUuid = (string) ($record['uuid'] ?? '');
-		$successorRecord = $this->finalDocuments->save(
-			record: [
-				'fileId' => (int) $successor->getId(),
-				'versionLabel' => '',
-				'documentName' => $successor->getName(),
-				'status' => FinalDocumentRepository::STATUS_DRAFT,
-				'supersedes' => $supersededUuid,
-				'finalReason' => 'Subject erasure ' . $requestUuid,
-				'unfrozen' => false,
-			]
-		);
+		$successorRecord = $this->saveDraftSuccessor(successor: $successor, supersedes: ['uuid' => $supersededUuid, 'request' => $requestUuid]);
 
-		try {
-			$file->putContent($copy->getContent());
-		} catch (Throwable $e) {
-			throw new RuntimeException('The superseded version\'s content could not be erased: ' . $e->getMessage(), 0, $e);
-		} finally {
-			$this->discard(copy: $copy);
-		}
-
+		$this->overwriteWithCopy(file: $file, copy: $copy);
 		$deleted = $this->purgeEarlierVersions(file: $file);
 
 		unset($record['uuid'], $record['@self'], $record['id']);
@@ -163,6 +139,73 @@ class SubjectErasureEraser {
 		return ['versionsDeleted' => $deleted, 'newVersionFileId' => (int) $successor->getId()];
 
 	}//end eraseFinal()
+
+	/**
+	 * Save the draft record of the new version, superseding the final one.
+	 *
+	 * @param File                 $successor The new version.
+	 * @param array<string, string> $supersedes The superseded final record (uuid) and the erasure request (request).
+	 *
+	 * @return array<string, mixed> The saved record.
+	 */
+	private function saveDraftSuccessor(File $successor, array $supersedes): array {
+		return $this->finalDocuments->save(
+			record: [
+				'fileId' => (int) $successor->getId(),
+				'versionLabel' => '',
+				'documentName' => $successor->getName(),
+				'status' => FinalDocumentRepository::STATUS_DRAFT,
+				'supersedes' => $supersedes['uuid'],
+				'finalReason' => 'Subject erasure ' . $supersedes['request'],
+				'unfrozen' => false,
+			]
+		);
+
+	}//end saveDraftSuccessor()
+
+	/**
+	 * Overwrite the superseded file with the erased copy, then discard the copy.
+	 *
+	 * @param File $file The superseded file.
+	 * @param File $copy The erased copy.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the content cannot be erased.
+	 */
+	private function overwriteWithCopy(File $file, File $copy): void {
+		try {
+			$file->putContent($copy->getContent());
+		} catch (Throwable $e) {
+			throw new RuntimeException('The superseded version\'s content could not be erased: ' . $e->getMessage(), 0, $e);
+		} finally {
+			$this->discard(copy: $copy);
+		}
+
+	}//end overwriteWithCopy()
+
+	/**
+	 * Write the erased copy as the new version beside the final document.
+	 *
+	 * @param File $file The final document.
+	 * @param File $copy The erased copy, discarded when the write fails.
+	 *
+	 * @return File The new version.
+	 *
+	 * @throws RuntimeException When the new version cannot be written.
+	 */
+	private function writeSuccessor(File $file, File $copy): File {
+		try {
+			$parent = $file->getParent();
+			$name = $parent->getNonExistingName($this->supersedingName(name: $file->getName()));
+
+			return $parent->newFile($name, $copy->getContent());
+		} catch (Throwable $e) {
+			$this->discard(copy: $copy);
+			throw new RuntimeException('The new version could not be written beside the final document: ' . $e->getMessage(), 0, $e);
+		}
+
+	}//end writeSuccessor()
 
 	/**
 	 * The erased copy beside the file, checked to hold none of the values.
@@ -179,21 +222,8 @@ class SubjectErasureEraser {
 			throw new RuntimeException('Nothing to erase: every occurrence in this document was excluded.');
 		}
 
-		try {
-			$parent = $file->getParent();
-			$extension = strtolower(pathinfo($file->getName(), PATHINFO_EXTENSION));
-			$outputName = $parent->getNonExistingName('.filinq-erasure-' . bin2hex(random_bytes(6)) . '.' . $extension);
-			$copy = $this->container->get(self::PROCESSOR)->replaceWords(
-				new WordReplacementRequest(
-					node: $file,
-					replacements: array_fill_keys($values, self::MARK),
-					outputName: $outputName,
-					strict: true
-				)
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException('The document could not be rewritten without the person: ' . $e->getMessage(), 0, $e);
-		}
+		$copy = $this->rewrite(file: $file, values: $values);
+		$extension = strtolower(pathinfo($file->getName(), PATHINFO_EXTENSION));
 
 		$survivor = $this->survivingValue(copy: $copy, extension: $extension, values: $values);
 		if ($survivor !== null) {
@@ -204,6 +234,45 @@ class SubjectErasureEraser {
 		return $copy;
 
 	}//end erasedCopy()
+
+	/**
+	 * A free hidden name next to the file for its erased copy.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return string The name.
+	 */
+	private function outputNameFor(File $file): string {
+		$extension = strtolower(pathinfo($file->getName(), PATHINFO_EXTENSION));
+		return $file->getParent()->getNonExistingName('.filinq-erasure-' . bin2hex(random_bytes(6)) . '.' . $extension);
+
+	}//end outputNameFor()
+
+	/**
+	 * Write the copy of the file with every value replaced by the mark.
+	 *
+	 * @param File               $file   The file.
+	 * @param array<int, string> $values The values.
+	 *
+	 * @return File The copy.
+	 *
+	 * @throws RuntimeException When the document cannot be rewritten.
+	 */
+	private function rewrite(File $file, array $values): File {
+		try {
+			$outputName = $this->outputNameFor(file: $file);
+			return $this->container->get(self::PROCESSOR)->replaceWords(
+				new WordReplacementRequest(
+					node: $file,
+					replacements: array_fill_keys($values, self::MARK),
+					outputName: $outputName,
+					strict: true
+				)
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException('The document could not be rewritten without the person: ' . $e->getMessage(), 0, $e);
+		}
+	}//end rewrite()
 
 	/**
 	 * Delete every earlier Nextcloud version of a rewritten file.

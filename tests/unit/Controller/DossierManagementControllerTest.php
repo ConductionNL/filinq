@@ -185,6 +185,38 @@ final class DossierManagementControllerTest extends TestCase {
 	}//end testOutOfRangeExceptionCodeBecomes500()
 
 	/**
+	 * The edges of the HTTP error range pass through: 400 and 599 are kept, 399 and 600 are not.
+	 *
+	 * @param int $code     The exception code.
+	 * @param int $expected The status the client gets.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider errorRangeEdges
+	 */
+	public function testTheEdgesOfTheErrorRangeAreKept(int $code, int $expected): void {
+		$this->service->method('detail')->willThrowException(new RuntimeException('edge', $code));
+
+		self::assertSame($expected, $this->controller->show('d1')->getStatus());
+
+	}//end testTheEdgesOfTheErrorRangeAreKept()
+
+	/**
+	 * Exception codes either side of the 400 to 599 range.
+	 *
+	 * @return array<string, array{0: int, 1: int}> The code and the status it becomes.
+	 */
+	public static function errorRangeEdges(): array {
+		return [
+			'400 is kept' => [400, 400],
+			'599 is kept' => [599, 599],
+			'399 becomes 500' => [399, 500],
+			'600 becomes 500' => [600, 500],
+		];
+
+	}//end errorRangeEdges()
+
+	/**
 	 * An unexpected failure is logged and answers a generic 500.
 	 *
 	 * The internal message must not reach the client.

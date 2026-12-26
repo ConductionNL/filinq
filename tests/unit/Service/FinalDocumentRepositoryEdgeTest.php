@@ -74,6 +74,39 @@ class FinalDocumentRepositoryEdgeTest extends TestCase {
 	}//end repository()
 
 	/**
+	 * Every finder asks the register for its own schema, with its own filter.
+	 *
+	 * @return void
+	 */
+	public function testEachFinderAsksForItsSchemaAndFilter(): void {
+		$repository = $this->repository();
+		$calls      = [];
+		$this->objects->method('searchObjectsBySlug')->willReturnCallback(
+			static function (mixed ...$arguments) use (&$calls): array {
+				$first    = ($arguments[0] ?? null);
+				$calls[]  = [
+					'register' => (is_object($first) === true ? $first->register : $first),
+					'schema' => (is_object($first) === true ? $first->schema : ($arguments[1] ?? null)),
+					'filters' => (is_object($first) === true ? ($arguments[1] ?? null) : ($arguments[2] ?? null)),
+				];
+				return [];
+			}
+		);
+
+		$repository->findForFile(fileId: 5);
+		$repository->findByCreator(userId: 'pieter');
+		$repository->findByDomain(domain: ['register' => 'r', 'schema' => 's', 'id' => 'x']);
+		$repository->dossierIndex();
+
+		$this->assertSame(expected: ['filinq', 'documentVersion', ['fileId' => 5]], actual: [$calls[0]['register'], $calls[0]['schema'], $calls[0]['filters']]);
+		$this->assertSame(expected: ['filinq', 'documentVersion', ['createdByUser' => 'pieter']], actual: [$calls[1]['register'], $calls[1]['schema'], $calls[1]['filters']]);
+		$this->assertSame(expected: ['filinq', 'documentVersion', []], actual: [$calls[2]['register'], $calls[2]['schema'], $calls[2]['filters']]);
+		$this->assertSame(expected: 'filinq', actual: $calls[3]['register']);
+		$this->assertNotSame(expected: 'documentVersion', actual: $calls[3]['schema']);
+		$this->assertSame(expected: [], actual: $calls[3]['filters']);
+	}//end testEachFinderAsksForItsSchemaAndFilter()
+
+	/**
 	 * A count instead of a list reads as no records, for every finder.
 	 *
 	 * @return void

@@ -130,68 +130,131 @@ class FlowOperationTrigger {
 	 * @param IRuleMatcher          $ruleMatcher The matcher.
 	 *
 	 * @return string|null The queued run's uuid, or null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOutputGuard is a stateless helper or named
-	 * constructor; an instance would add nothing.
 	 */
 	private function queue(AbstractFileOperation $operation, string $eventName, Event $event, IRuleMatcher $ruleMatcher): ?string {
 		$file = $this->fileOf(event: $event);
-		if ($file === null) {
-			// Folders and non-file entities are not Filinq's business.
-			return null;
-		}
-
 		$flows = $ruleMatcher->getFlows(false);
-		if ($flows === []) {
+		$run = null;
+		if ($file !== null && $flows !== []) {
+			// Folders and non-file entities are not Filinq's business.
+			$run = $this->runOf(operation: $operation, event: ['name' => $eventName, 'file' => $file]);
+		}
+
+		if ($run === null || $this->isDuplicate(operation: $operation, run: $run) === true) {
 			return null;
 		}
 
+		return $this->enqueue(operation: $operation, queued: ['run' => $run, 'flows' => $flows]);
+
+	}//end queue()
+
+	/**
+	 * Whether the run is Filinq's own output or the operation already runs for the file.
+	 *
+	 * @param AbstractFileOperation $operation The operation.
+	 * @param array<string, mixed>  $run       The run as it would be stored.
+	 *
+	 * @return bool True when the run must not be queued.
+	 */
+	private function isDuplicate(AbstractFileOperation $operation, array $run): bool {
+		return $this->skippedAsOwnOutput(run: $run) === true
+			|| $this->runs->hasRunInFlight(operation: $operation->key(), fileId: (int) $run['fileId']) === true;
+
+	}//end isDuplicate()
+
+	/**
+	 * The run as it would be stored for the file, or null when the file has no owner.
+	 *
+	 * @param AbstractFileOperation              $operation The operation.
+	 * @param array{name: string, file: File} $event     The event name and the file it is about.
+	 *
+	 * @return array<string, mixed>|null The run, or null.
+	 */
+	private function runOf(AbstractFileOperation $operation, array $event): ?array {
+		$file  = $event['file'];
 		$owner = (string) ($file->getOwner()?->getUID() ?? '');
 		if ($owner === '') {
 			return null;
 		}
 
-		$fileId = (int) $file->getId();
-		$run = [
+		return [
 			'operation' => $operation->key(),
-			'fileId' => $fileId,
+			'fileId' => (int) $file->getId(),
 			'fileName' => $file->getName(),
 			'ownerUserId' => $owner,
-			'triggerEvent' => (self::EVENT_NAMES[$eventName] ?? $this->shortName(eventName: $eventName)),
+			'triggerEvent' => (self::EVENT_NAMES[$event['name']] ?? $this->shortName(eventName: $event['name'])),
 			'resultSummary' => [],
 		];
 
-		if (FlowOutputGuard::isProducing() === true || $this->runs->isProducedFile(fileId: $fileId) === true) {
-			$this->runs->save(
-				run: $run + ['status' => FlowRunStatus::SKIPPED, 'statusReason' => FlowRunStatus::REASON_OWN_OUTPUT]
-			);
-			return null;
+	}//end runOf()
+
+	/**
+	 * Record a skipped run when the file is one of Filinq's own flow outputs, so a flow never feeds itself.
+	 *
+	 * @param array<string, mixed> $run The run as it would be stored.
+	 *
+	 * @return bool True when the file is Filinq's own output and the run was recorded as skipped.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOutputGuard is a process-wide flag.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 */
+	private function skippedAsOwnOutput(array $run): bool {
+		if (FlowOutputGuard::isProducing() === false && $this->runs->isProducedFile(fileId: (int) $run['fileId']) === false) {
+			return false;
 		}
 
-		if ($this->runs->hasRunInFlight(operation: $operation->key(), fileId: $fileId) === true) {
-			return null;
-		}
+		$this->runs->save(
+			run: $run + ['status' => FlowRunStatus::SKIPPED, 'statusReason' => FlowRunStatus::REASON_OWN_OUTPUT]
+		);
 
-		// One run per {operation, file}: the first matching rule's options win.
-		$first = reset($flows);
-		$config = '';
-		if (is_array($first) === true) {
-			$config = (string) ($first['operation'] ?? '');
-		}
+		return true;
 
+	}//end skippedAsOwnOutput()
+
+	/**
+	 * Store the run as queued and hand it to the background job.
+	 *
+	 * One run per {operation, file}: the first matching rule's options win.
+	 *
+	 * @param AbstractFileOperation                                      $operation The operation.
+	 * @param array{run: array<string, mixed>, flows: array<mixed>} $queued    The run as it would be stored, and the matching flows.
+	 *
+	 * @return string The stored run's uuid.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 */
+	private function enqueue(AbstractFileOperation $operation, array $queued): string {
+		['run' => $run, 'flows' => $flows] = $queued;
 		$stored = $this->runs->save(run: $run + ['status' => FlowRunStatus::QUEUED]);
 		$this->jobList->add(
 			FlowOperationJob::class,
 			[
 				'operationClass' => $operation::class,
-				'config' => $config,
+				'config' => $this->firstConfig(flows: $flows),
 				'run' => $stored,
 			]
 		);
 
 		return (string) ($stored['uuid'] ?? '');
 
-	}//end queue()
+	}//end enqueue()
+
+	/**
+	 * The operation options of the first matching rule, or '' when it carries none.
+	 *
+	 * @param array<mixed> $flows The matching flows.
+	 *
+	 * @return string The options.
+	 */
+	private function firstConfig(array $flows): string {
+		$first = reset($flows);
+		if (is_array($first) === true) {
+			return (string) ($first['operation'] ?? '');
+		}
+
+		return '';
+	}//end firstConfig()
 
 	/**
 	 * The file an event is about, or null for a folder, a non-file object or an unknown event shape.
@@ -201,25 +264,7 @@ class FlowOperationTrigger {
 	 * @return File|null The file.
 	 */
 	private function fileOf(Event $event): ?File {
-		$node = null;
-		if ($event instanceof MapperEvent) {
-			if ($event->getObjectType() !== 'files') {
-				return null;
-			}
-
-			$node = $this->rootFolder->getFirstNodeById((int) $event->getObjectId());
-		} else if ($event instanceof AbstractNodesEvent) {
-			$node = $event->getTarget();
-		} else if ($event instanceof AbstractNodeEvent) {
-			$node = $event->getNode();
-		} else if ($event instanceof GenericEvent) {
-			$node = $event->getSubject();
-			if (is_array($node) === true) {
-				// Rename and copy carry [source, target]; the target is the file now.
-				$node = end($node);
-			}
-		}
-
+		$node = $this->nodeOf(event: $event);
 		if ($node instanceof File) {
 			return $node;
 		}
@@ -227,6 +272,66 @@ class FlowOperationTrigger {
 		return null;
 
 	}//end fileOf()
+
+	/**
+	 * The node an event carries, whatever its shape, or null when it carries none.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return mixed The node, or null.
+	 */
+	private function nodeOf(Event $event): mixed {
+		if ($event instanceof MapperEvent) {
+			return $this->mappedNode(event: $event);
+		}
+
+		if ($event instanceof AbstractNodesEvent) {
+			return $event->getTarget();
+		}
+
+		if ($event instanceof AbstractNodeEvent) {
+			return $event->getNode();
+		}
+
+		if ($event instanceof GenericEvent) {
+			return $this->subjectNode(event: $event);
+		}
+
+		return null;
+
+	}//end nodeOf()
+
+	/**
+	 * The file a mapper event names; null for any other object type.
+	 *
+	 * @param MapperEvent $event The event.
+	 *
+	 * @return mixed The node, or null.
+	 */
+	private function mappedNode(MapperEvent $event): mixed {
+		if ($event->getObjectType() !== 'files') {
+			return null;
+		}
+
+		return $this->rootFolder->getFirstNodeById((int) $event->getObjectId());
+	}//end mappedNode()
+
+	/**
+	 * The node a generic event's subject carries.
+	 *
+	 * @param GenericEvent $event The event.
+	 *
+	 * @return mixed The node.
+	 */
+	private function subjectNode(GenericEvent $event): mixed {
+		$node = $event->getSubject();
+		if (is_array($node) === true) {
+			// Rename and copy carry [source, target]; the target is the file now.
+			return end($node);
+		}
+
+		return $node;
+	}//end subjectNode()
 
 	/**
 	 * The part of an event name after its last `::`.

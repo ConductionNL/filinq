@@ -139,14 +139,7 @@ class EngineRedactionProfile {
 		}
 
 		try {
-			$row = $this->asSystem(
-				objects: $objects,
-				reason: 'filinq reads its Woo profile from the redaction policy',
-				operation: static fn (): mixed => $objects->find(
-					id: $uuid,
-					options: new ObjectFindOptions(register: EngineTermRules::REGISTER, schema: self::SCHEMA)
-				)
-			);
+			$row = $this->findProfile(objects: $objects, uuid: $uuid);
 		} catch (Throwable $e) {
 			$this->logger->warning('EngineRedactionProfile: the profile could not be read', ['error' => $e->getMessage()]);
 			return null;
@@ -155,6 +148,25 @@ class EngineRedactionProfile {
 		return self::profileOf(row: self::rowOf(object: $row));
 
 	}//end readFromTheEngine()
+
+	/**
+	 * Find the profile object as the system user.
+	 *
+	 * @param ObjectServiceInterface $objects OpenRegister's object service.
+	 * @param string $uuid The profile's uuid.
+	 *
+	 * @return mixed The stored object.
+	 */
+	private function findProfile(ObjectServiceInterface $objects, string $uuid): mixed {
+		return $this->asSystem(
+			objects: $objects,
+			reason: 'filinq reads its Woo profile from the redaction policy',
+			operation: static fn (): mixed => $objects->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: EngineTermRules::REGISTER, schema: self::SCHEMA)
+			)
+		);
+	}//end findProfile()
 
 	/**
 	 * Create the profile in OpenRegister, or update the one it holds; remembers its uuid.
@@ -185,6 +197,23 @@ class EngineRedactionProfile {
 	}//end write()
 
 	/**
+	 * The save options for the profile, addressing an existing object when it has a uuid.
+	 *
+	 * @param string $uuid The uuid it has in OpenRegister, '' for a new one.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function saveOptions(string $uuid): ObjectSaveOptions {
+		$target = new ObjectFindTarget(register: EngineTermRules::REGISTER, schema: self::SCHEMA);
+		if ($uuid !== '') {
+			return new ObjectSaveOptions(target: $target, uuid: $uuid);
+		}
+
+		return new ObjectSaveOptions(target: $target);
+
+	}//end saveOptions()
+
+	/**
 	 * Save the profile as the system.
 	 *
 	 * @param ObjectServiceInterface $objects The object service.
@@ -194,10 +223,7 @@ class EngineRedactionProfile {
 	 * @return string The uuid OpenRegister holds it under, '' when the save failed.
 	 */
 	private function save(ObjectServiceInterface $objects, array $data, string $uuid): string {
-		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: EngineTermRules::REGISTER, schema: self::SCHEMA));
-		if ($uuid !== '') {
-			$options = new ObjectSaveOptions(target: $options->target, uuid: $uuid);
-		}
+		$options = $this->saveOptions(uuid: $uuid);
 
 		try {
 			$saved = $this->asSystem(
@@ -210,13 +236,26 @@ class EngineRedactionProfile {
 			return '';
 		}
 
-		if (is_object($saved) === true && method_exists($saved, 'getUuid') === true) {
-			$uuid = (string)($saved->getUuid() ?? $uuid);
-		}
-
-		return $uuid;
+		return $this->savedUuid(saved: $saved, fallback: $uuid);
 
 	}//end save()
+
+	/**
+	 * The uuid OpenRegister holds a saved profile under, or the fallback when it does not say.
+	 *
+	 * @param mixed  $saved    What the save returned.
+	 * @param string $fallback The uuid the profile had before the save.
+	 *
+	 * @return string The uuid.
+	 */
+	private function savedUuid(mixed $saved, string $fallback): string {
+		if (is_object($saved) === true && method_exists($saved, 'getUuid') === true) {
+			return (string)($saved->getUuid() ?? $fallback);
+		}
+
+		return $fallback;
+
+	}//end savedUuid()
 
 	/**
 	 * The `redactionProfile` object a filinq profile becomes.

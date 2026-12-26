@@ -180,13 +180,7 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 	 * @return string filed, failed or duplicates.
 	 */
 	private function ingest(File $email, array $route): string {
-		$record = [
-			'sourceFileRef' => (string) $email->getId(),
-			'dossierRef' => $route['dossierRef'],
-			'contentHash' => $this->handling->reader->contentHash(file: $email),
-			'ingestSource' => $route['source'],
-			'ingestedAt' => $this->now(),
-		];
+		$record = $this->startRecord(email: $email, route: $route);
 
 		try {
 			if ($this->extension(file: $email) !== 'eml') {
@@ -209,6 +203,38 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 			return $this->fail(record: $record, reason: $e->getMessage());
 		}
 
+		return $this->recordFiled(record: $record, filed: $filed);
+
+	}//end ingest()
+
+	/**
+	 * The ingest record of an email before it is read.
+	 *
+	 * @param File                                       $email The email in its inbox.
+	 * @param array{dossierRef: string, source: string} $route The dossier it goes to and how it arrived.
+	 *
+	 * @return array<string, mixed> The record so far.
+	 */
+	private function startRecord(File $email, array $route): array {
+		return [
+			'sourceFileRef' => (string) $email->getId(),
+			'dossierRef' => $route['dossierRef'],
+			'contentHash' => $this->handling->reader->contentHash(file: $email),
+			'ingestSource' => $route['source'],
+			'ingestedAt' => $this->now(),
+		];
+
+	}//end startRecord()
+
+	/**
+	 * Convert a filed email to PDF and store its ingest record as filed.
+	 *
+	 * @param array<string, mixed> $record The ingest record so far.
+	 * @param File                 $filed  The email in the dossier.
+	 *
+	 * @return string filed.
+	 */
+	private function recordFiled(array $record, File $filed): string {
 		$record['sourceFileRef'] = (string) $filed->getId();
 		$pdf = $this->handling->filing->convert(email: $filed);
 		if ($pdf !== '') {
@@ -220,7 +246,7 @@ class EmailIngestionService implements EmailIngestionServiceInterface {
 
 		return 'filed';
 
-	}//end ingest()
+	}//end recordFiled()
 
 	/**
 	 * Record a failure; the file stays in the inbox.

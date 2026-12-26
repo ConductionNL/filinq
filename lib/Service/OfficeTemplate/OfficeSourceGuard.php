@@ -76,26 +76,7 @@ class OfficeSourceGuard {
 	 */
 	public function inspect(string $fileName, string $bytes, int $maxBytes): string {
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-		if (in_array($extension, self::MACRO_EXTENSIONS, true) === true) {
-			throw new OfficeSourceRefusedException(
-				message: 'Macro-enabled files cannot be templates.',
-				reason: OfficeSourceRefusedException::REASON_MACRO
-			);
-		}
-
-		if (strlen($bytes) > $maxBytes) {
-			throw new OfficeSourceRefusedException(
-				message: 'The file is larger than the '.$maxBytes.' bytes a template may be.',
-				reason: OfficeSourceRefusedException::REASON_SIZE
-			);
-		}
-
-		if (in_array($extension, ['docx', 'odt'], true) === false) {
-			throw new OfficeSourceRefusedException(
-				message: 'Only DOCX and ODT files can be office templates.',
-				reason: OfficeSourceRefusedException::REASON_TYPE
-			);
-		}
+		$this->refuseUnlessAcceptable(extension: $extension, sizes: [strlen($bytes), $maxBytes]);
 
 		$detected = $this->detectedKind(bytes: $bytes);
 		if ($detected !== $extension) {
@@ -107,6 +88,33 @@ class OfficeSourceGuard {
 
 		return $detected;
 	}//end inspect()
+
+	/**
+	 * Refuse a macro-enabled, oversized or non-DOCX/ODT file by name and size.
+	 *
+	 * @param string        $extension The lower-cased file extension.
+	 * @param array{int, int} $sizes     The size in bytes and the largest size allowed.
+	 *
+	 * @return void
+	 *
+	 * @throws OfficeSourceRefusedException When the file may not become a template.
+	 */
+	private function refuseUnlessAcceptable(string $extension, array $sizes): void {
+		[$size, $maxBytes] = $sizes;
+		$refusal           = null;
+		if (in_array($extension, self::MACRO_EXTENSIONS, true) === true) {
+			$refusal = ['Macro-enabled files cannot be templates.', OfficeSourceRefusedException::REASON_MACRO];
+		} else if ($size > $maxBytes) {
+			$refusal = ['The file is larger than the '.$maxBytes.' bytes a template may be.', OfficeSourceRefusedException::REASON_SIZE];
+		} else if (in_array($extension, ['docx', 'odt'], true) === false) {
+			$refusal = ['Only DOCX and ODT files can be office templates.', OfficeSourceRefusedException::REASON_TYPE];
+		}
+
+		if ($refusal !== null) {
+			throw new OfficeSourceRefusedException(message: $refusal[0], reason: $refusal[1]);
+		}
+
+	}//end refuseUnlessAcceptable()
 
 	/**
 	 * Which kind of office file the bytes are.
@@ -124,19 +132,33 @@ class OfficeSourceGuard {
 
 		$path = tempnam(sys_get_temp_dir(), 'filinq-office-');
 		file_put_contents($path, $bytes);
-		$zip = new ZipArchive();
 		try {
-			if ($zip->open($path, ZipArchive::RDONLY) !== true) {
-				return '';
-			}
-
-			$kind = $this->packageKind(zip: $zip);
-			$zip->close();
-			return $kind;
+			return $this->kindOfFile(path: $path);
 		} finally {
 			unlink($path);
 		}
 	}//end detectedKind()
+
+	/**
+	 * Which kind of office package a file on disk is.
+	 *
+	 * @param string $path The file path.
+	 *
+	 * @return string `docx`, `odt`, or '' when it does not open as an archive.
+	 *
+	 * @throws OfficeSourceRefusedException When the package carries macros.
+	 */
+	private function kindOfFile(string $path): string {
+		$zip = new ZipArchive();
+		if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+			return '';
+		}
+
+		$kind = $this->packageKind(zip: $zip);
+		$zip->close();
+
+		return $kind;
+	}//end kindOfFile()
 
 	/**
 	 * Which kind of office package an open archive is.
@@ -148,22 +170,11 @@ class OfficeSourceGuard {
 	 * @throws OfficeSourceRefusedException When the package carries macros.
 	 */
 	private function packageKind(ZipArchive $zip): string {
-		for ($index = 0; $index < $zip->numFiles; $index++) {
-			$name = (string) $zip->getNameIndex($index);
-			if (strcasecmp(basename($name), 'vbaProject.bin') === 0) {
-				throw new OfficeSourceRefusedException(
-					message: 'The file contains macros, which a template may not carry.',
-					reason: OfficeSourceRefusedException::REASON_MACRO
-				);
-			}
-		}
+		$this->assertNoMacroProject(zip: $zip);
 
 		$contentTypes = $zip->getFromName('[Content_Types].xml');
 		if (is_string($contentTypes) === true && stripos($contentTypes, 'macroEnabled') !== false) {
-			throw new OfficeSourceRefusedException(
-				message: 'The file contains macros, which a template may not carry.',
-				reason: OfficeSourceRefusedException::REASON_MACRO
-			);
+			throw $this->macroRefusal();
 		}
 
 		if (is_string($contentTypes) === true && $zip->locateName('word/document.xml') !== false) {
@@ -176,4 +187,34 @@ class OfficeSourceGuard {
 
 		return '';
 	}//end packageKind()
+
+	/**
+	 * Refuse a package that ships a VBA project.
+	 *
+	 * @param ZipArchive $zip The open package.
+	 *
+	 * @return void
+	 *
+	 * @throws OfficeSourceRefusedException When the package carries a `vbaProject.bin`.
+	 */
+	private function assertNoMacroProject(ZipArchive $zip): void {
+		for ($index = 0; $index < $zip->numFiles; $index++) {
+			$name = (string) $zip->getNameIndex($index);
+			if (strcasecmp(basename($name), 'vbaProject.bin') === 0) {
+				throw $this->macroRefusal();
+			}
+		}
+	}//end assertNoMacroProject()
+
+	/**
+	 * The refusal for a package that carries macros.
+	 *
+	 * @return OfficeSourceRefusedException The refusal.
+	 */
+	private function macroRefusal(): OfficeSourceRefusedException {
+		return new OfficeSourceRefusedException(
+			message: 'The file contains macros, which a template may not carry.',
+			reason: OfficeSourceRefusedException::REASON_MACRO
+		);
+	}//end macroRefusal()
 }//end class

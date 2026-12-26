@@ -122,34 +122,67 @@ class MdtoMappingService {
 			$proposals['aggregatieniveau'] = self::proposal(value: self::AGGREGATION[$recordType]);
 		}
 
-		$dates = self::datesOf(record: $record);
+		$records = [$record];
 		if ($recordType === 'dossier') {
-			$dates = [];
-			foreach ($members as $member) {
-				$dates = array_merge($dates, self::datesOf(record: $member));
-			}
+			$records = $members;
 		}
 
-		if ($dates !== []) {
-			sort($dates);
-			$proposals['dekkingInTijdBegin'] = self::proposal(value: $dates[0]);
-			$proposals['dekkingInTijdEind']  = self::proposal(value: $dates[count($dates) - 1]);
-		}
-
+		$proposals += self::coverage(records: $records);
 		if ($sources !== null) {
-			if ($today === '') {
-				$today = (new DateTimeImmutable())->format('Y-m-d');
-			}
-
-			$restrictions = $this->proposer->propose(sources: $sources, today: $today);
-			if ($restrictions !== []) {
-				$proposals['beperkingGebruik'] = self::proposal(value: $restrictions);
-			}
+			$proposals += $this->restriction(sources: $sources, today: $today);
 		}
 
 		return $proposals;
 
 	}//end prefill()
+
+	/**
+	 * The coverage-in-time proposals: the earliest and latest date the records carry, or none.
+	 *
+	 * @param array<int, array<string, mixed>> $records The document, or a dossier's documents.
+	 *
+	 * @return array<string, array{value: mixed, proposed: bool}> dekkingInTijdBegin/Eind, or [].
+	 */
+	private static function coverage(array $records): array {
+		$dates = [];
+		foreach ($records as $record) {
+			$dates = array_merge($dates, self::datesOf(record: $record));
+		}
+
+		if ($dates === []) {
+			return [];
+		}
+
+		sort($dates);
+
+		return [
+			'dekkingInTijdBegin' => self::proposal(value: $dates[0]),
+			'dekkingInTijdEind'  => self::proposal(value: $dates[count($dates) - 1]),
+		];
+
+	}//end coverage()
+
+	/**
+	 * The beperkingGebruik proposal from the restriction sources, or none.
+	 *
+	 * @param MdtoRestrictionSources $sources The consent, prohibition and anonymisation state.
+	 * @param string                 $today   The date (Y-m-d) prohibitions are checked against; '' is today.
+	 *
+	 * @return array<string, array{value: mixed, proposed: bool}> beperkingGebruik, or [].
+	 */
+	private function restriction(MdtoRestrictionSources $sources, string $today): array {
+		if ($today === '') {
+			$today = (new DateTimeImmutable())->format('Y-m-d');
+		}
+
+		$restrictions = $this->proposer->propose(sources: $sources, today: $today);
+		if ($restrictions === []) {
+			return [];
+		}
+
+		return ['beperkingGebruik' => self::proposal(value: $restrictions)];
+
+	}//end restriction()
 
 	/**
 	 * Whether a record carries the MDTO minimum set, and which fields it lacks.

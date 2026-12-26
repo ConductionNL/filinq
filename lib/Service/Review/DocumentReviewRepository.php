@@ -147,24 +147,32 @@ class DocumentReviewRepository {
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.3
 	 */
 	public function save(array $mark): array {
+		return $this->storedFields(row: $this->saveObject(mark: $mark));
+
+	}//end save()
+
+	/**
+	 * Write the mark through OpenRegister under the caller's rights.
+	 *
+	 * @param array<string, mixed> $mark The mark.
+	 *
+	 * @return mixed What OpenRegister stored.
+	 *
+	 * @throws RuntimeException When OpenRegister throws.
+	 */
+	private function saveObject(array $mark): mixed {
 		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
+			return $this->objectResolver->resolve()->saveObject(
 				object: $mark,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: self::SCHEMA)
 				)
 			);
 		} catch (Throwable $e) {
-			throw new RuntimeException(
-				message: 'The review mark could not be recorded: '.$e->getMessage(),
-				code: 0,
-				previous: $e
-			);
+			throw new RuntimeException(message: 'The review mark could not be recorded: '.$e->getMessage(), code: 0, previous: $e);
 		}
 
-		return $this->storedFields(row: $stored);
-
-	}//end save()
+	}//end saveObject()
 
 	/**
 	 * Delete one mark with the app's own authority: for replacing a mark the

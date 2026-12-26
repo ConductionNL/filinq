@@ -343,13 +343,7 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	 */
 	public function convertTagged(string $bytes, string $extension, bool $pdfa): string {
 		if ($this->isAvailable() === false) {
-			throw new ConversionFailedException(
-				message: 'Accessible PDF output needs LibreOffice, which is not available; no untagged PDF is made instead.',
-				attempts: [
-					['name' => $this->name(), 'available' => false, 'supports' => true, 'reason' => 'backend disabled or soffice binary not found'],
-				],
-				code: 503
-			);
+			throw (new SofficeRefusals(backend: $this->name()))->taggedUnavailable();
 		}
 
 		// SelectPdfVersion 3 is PDF/A-3b, 0 is plain PDF.
@@ -423,18 +417,8 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	 */
 	public function convertDocument(string $bytes, string $fromExtension, string $toExtension): string {
 		if ($this->isAvailable() === false || isset(self::DOCUMENT_EXPORT_FILTERS[$toExtension]) === false) {
-			throw new ConversionFailedException(
-				message: self::UNAVAILABLE_REASON,
-				attempts: [
-					[
-						'name' => $this->name(),
-						'available' => $this->isAvailable(),
-						'supports' => isset(self::DOCUMENT_EXPORT_FILTERS[$toExtension]),
-						'reason' => 'backend disabled, soffice binary not found or no such output',
-					],
-				],
-				code: 503
-			);
+			$refusals = new SofficeRefusals(backend: $this->name());
+			throw $refusals->documentRefused(available: $this->isAvailable(), supports: isset(self::DOCUMENT_EXPORT_FILTERS[$toExtension]));
 		}
 
 		$binary = $this->resolveBinaryPath();
@@ -468,18 +452,7 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 		try {
 			$this->lockingProvider->acquireLock(self::LOCK_KEY, ILockingProvider::LOCK_EXCLUSIVE);
 		} catch (LockedException $e) {
-			throw new ConversionFailedException(
-				message: 'LibreOffice headless lock contention; cascade falling through.',
-				attempts: [
-					[
-						'name' => $this->name(),
-						'available' => true,
-						'supports' => true,
-						'reason' => 'could not acquire soffice:headless:convert lock: ' . $e->getMessage(),
-					],
-				],
-				previous: $e
-			);
+			throw (new SofficeRefusals(backend: $this->name()))->lockContention(cause: $e);
 		}
 
 		try {
@@ -488,8 +461,6 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 			try {
 				$this->lockingProvider->releaseLock(self::LOCK_KEY, ILockingProvider::LOCK_EXCLUSIVE);
 			} catch (Throwable $ignored) {
-				// Lock release failures are non-fatal; log but don't
-				// mask the real result/exception.
 				$this->logger->warning(
 					'[LibreOfficeHeadlessBackend] Failed to release lock after conversion',
 					['message' => $ignored->getMessage()]
@@ -521,36 +492,10 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 		try {
 			file_put_contents($srcPath, $export->bytes);
 
-			// The array form of proc_open avoids the `/bin/sh -c` layer entirely.
-			// `--norestore` and `--nofirststartwizard` keep soffice from bringing
-			// up its on-disk profile UI under headless; the input filter, when
-			// there is one, chooses how soffice opens the source.
-			$argv = [
-				$command->binary,
-				'--headless',
-				'--norestore',
-				'--nofirststartwizard',
-				...$command->inputFilter,
-				'--convert-to',
-				$export->convertTo,
-				'--outdir',
-				$tmpDir,
-				$srcPath,
-			];
-
+			$argv     = $command->argv(export: $export, srcPath: $srcPath);
 			$exitCode = $this->processRunner->run(argv: $argv, timeout: $command->timeout, tmpDir: $tmpDir, backendName: $this->name());
 			if ($exitCode !== 0) {
-				throw new ConversionFailedException(
-					message: sprintf('soffice exited with code %d.', $exitCode),
-					attempts: [
-						[
-							'name' => $this->name(),
-							'available' => true,
-							'supports' => true,
-							'reason' => sprintf('soffice non-zero exit: %d', $exitCode),
-						],
-					]
-				);
+				throw $command->failure(backend: $this->name(), exitCode: $exitCode);
 			}
 
 			return $this->readEmittedPdf(tmpDir: $tmpDir, baseName: self::INPUT_STEM, extension: $export->outputExtension);
@@ -662,17 +607,7 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	 * @return ConversionFailedException The failure, with this backend's attempt record.
 	 */
 	private function outputFailure(string $message, string $reason): ConversionFailedException {
-		return new ConversionFailedException(
-			message: $message,
-			attempts: [
-				[
-					'name' => $this->name(),
-					'available' => true,
-					'supports' => true,
-					'reason' => $reason,
-				],
-			]
-		);
+		return (new BackendFailure(message: $message, reason: $reason))->exception(backendName: $this->name());
 	}//end outputFailure()
 
 

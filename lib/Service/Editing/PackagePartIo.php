@@ -75,28 +75,53 @@ class PackagePartIo {
 		$path = $this->spill(bytes: $packageBytes);
 
 		try {
-			$zip = new ZipArchive();
-			if ($zip->open($path) !== true) {
-				throw new RuntimeException('The file is not a readable document package.');
-			}
-
-			$names = [];
-			for ($i = 0; $i < $zip->numFiles; $i++) {
-				$name = $zip->getNameIndex($i);
-				if ($name !== false) {
-					$names[] = $name;
-				}
-			}
-
-			$zip->close();
-
-			return $names;
+			return $this->namesAt(path: $path);
 		} finally {
 			if (file_exists($path) === true) {
 				unlink($path);
 			}
 		}
 	}//end listParts()
+
+	/**
+	 * The entry names of the ZIP package stored at a path.
+	 *
+	 * @param string $path The package on disk.
+	 *
+	 * @return array<int, string> The entry names.
+	 *
+	 * @throws RuntimeException When the package cannot be read.
+	 */
+	private function namesAt(string $path): array {
+		$zip = new ZipArchive();
+		if ($zip->open($path) !== true) {
+			throw new RuntimeException('The file is not a readable document package.');
+		}
+
+		$names = $this->entryNames(zip: $zip);
+		$zip->close();
+
+		return $names;
+	}//end namesAt()
+
+	/**
+	 * The entry names of an open ZIP archive, in archive order.
+	 *
+	 * @param ZipArchive $zip The open archive.
+	 *
+	 * @return array<int, string> The names.
+	 */
+	private function entryNames(ZipArchive $zip): array {
+		$names = [];
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			$name = $zip->getNameIndex($i);
+			if ($name !== false) {
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}//end entryNames()
 
 	/**
 	 * Read one entry from a ZIP package.
@@ -114,25 +139,39 @@ class PackagePartIo {
 		$path = $this->spill(bytes: $packageBytes);
 
 		try {
-			$zip = new ZipArchive();
-			if ($zip->open($path) !== true) {
-				throw new RuntimeException('The file is not a readable document package.');
-			}
-
-			$xml = $zip->getFromName($part);
-			$zip->close();
-
-			if ($xml === false) {
-				throw new RuntimeException(
-					sprintf('The document package has no "%s" part; it may be corrupt.', $part)
-				);
-			}
-
-			return $xml;
+			return $this->entryOf(path: $path, part: $part);
 		} finally {
 			unlink($path);
 		}
 	}//end readPart()
+
+	/**
+	 * Read one entry from a package on disk.
+	 *
+	 * @param string $path The package path.
+	 * @param string $part The entry name.
+	 *
+	 * @return string The entry contents.
+	 *
+	 * @throws RuntimeException When the package or the entry cannot be read.
+	 */
+	private function entryOf(string $path, string $part): string {
+		$zip = new ZipArchive();
+		if ($zip->open($path) !== true) {
+			throw new RuntimeException('The file is not a readable document package.');
+		}
+
+		$xml = $zip->getFromName($part);
+		$zip->close();
+
+		if ($xml === false) {
+			throw new RuntimeException(
+				sprintf('The document package has no "%s" part; it may be corrupt.', $part)
+			);
+		}
+
+		return $xml;
+	}//end entryOf()
 
 	/**
 	 * Whether a package carries an entry.
@@ -183,28 +222,56 @@ class PackagePartIo {
 		$path = $this->spill(bytes: $packageBytes);
 
 		try {
-			$zip = new ZipArchive();
-			if ($zip->open($path) !== true) {
-				throw new RuntimeException('The file is not a writable document package.');
-			}
+			$this->replaceEntry(path: $path, entry: ['part' => $part, 'xml' => $xml]);
 
-			if ($zip->addFromString($part, $xml) === false) {
-				$zip->close();
-				throw new RuntimeException(sprintf('Could not rewrite the "%s" part.', $part));
-			}
-
-			$zip->close();
-
-			$bytes = file_get_contents($path);
-			if ($bytes === false) {
-				throw new RuntimeException('Could not read the rewritten document package.');
-			}
-
-			return $bytes;
+			return $this->readSpilled(path: $path);
 		} finally {
 			unlink($path);
 		}
 	}//end writePart()
+
+	/**
+	 * Replace one entry of a spilled package, in place.
+	 *
+	 * @param string                           $path  The spilled package path.
+	 * @param array{part: string, xml: string} $entry The part name and its new content.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the package cannot be opened or the part rewritten.
+	 */
+	private function replaceEntry(string $path, array $entry): void {
+		$part = $entry['part'];
+		$zip = new ZipArchive();
+		if ($zip->open($path) !== true) {
+			throw new RuntimeException('The file is not a writable document package.');
+		}
+
+		if ($zip->addFromString($part, $entry['xml']) === false) {
+			$zip->close();
+			throw new RuntimeException(sprintf('Could not rewrite the "%s" part.', $part));
+		}
+
+		$zip->close();
+	}//end replaceEntry()
+
+	/**
+	 * Read a rewritten, spilled package back.
+	 *
+	 * @param string $path The spilled package path.
+	 *
+	 * @return string The package bytes.
+	 *
+	 * @throws RuntimeException When the file cannot be read.
+	 */
+	private function readSpilled(string $path): string {
+		$bytes = file_get_contents($path);
+		if ($bytes === false) {
+			throw new RuntimeException('Could not read the rewritten document package.');
+		}
+
+		return $bytes;
+	}//end readSpilled()
 
 	/**
 	 * Spill bytes to a temporary file, because `ZipArchive` has no in-memory mode.

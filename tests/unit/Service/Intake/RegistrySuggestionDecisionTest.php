@@ -189,6 +189,8 @@ class RegistrySuggestionDecisionTest extends TestCase {
 	public function testRefusals(): void {
 		$decided = self::document();
 		$decided['registrySuggestion'][0]['written'] = true;
+		$dismissed = self::document();
+		$dismissed['registrySuggestion'][0]['dismissed'] = true;
 
 		$cases = [
 			'unknown decision' => [fn () => $this->decision(document: self::document())->decide(uuid: 'intake-1', index: 0, decision: 'maybe'), 400],
@@ -197,6 +199,7 @@ class RegistrySuggestionDecisionTest extends TestCase {
 			'no write right' => [fn () => $this->decision(document: self::document(), mayWrite: false)->decide(uuid: 'intake-1', index: 0, decision: 'accepted'), 403],
 			'no such suggestion' => [fn () => $this->decision(document: self::document())->decide(uuid: 'intake-1', index: 3, decision: 'accepted'), 404],
 			'already decided' => [fn () => $this->decision(document: $decided)->decide(uuid: 'intake-1', index: 0, decision: 'dismissed'), 409],
+			'already dismissed' => [fn () => $this->decision(document: $dismissed)->decide(uuid: 'intake-1', index: 0, decision: 'accepted'), 409],
 		];
 
 		foreach ($cases as $name => [$call, $status]) {

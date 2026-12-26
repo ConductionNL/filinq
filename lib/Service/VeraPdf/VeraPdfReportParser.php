@@ -60,6 +60,24 @@ class VeraPdfReportParser {
 	 * @spec openspec/changes/archive/2026-09-29-verapdf-validation/tasks.md#task-2.1
 	 */
 	public function parse(string $json): array {
+		[$report, $job] = $this->readJob(json: $json);
+		$result = $this->validationResult(job: $job);
+		$rules = $this->failedRules(summaries: (array) ($result['details']['ruleSummaries'] ?? []));
+
+		return $this->verdictOf(result: $result, rules: $rules) + ['validatorVersion' => $this->version(report: $report)];
+
+	}//end parse()
+
+	/**
+	 * Decode the report and pick its first job.
+	 *
+	 * @param string $json The report JSON.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The report, then its job.
+	 *
+	 * @throws VeraPdfException When the report holds no job, or the job failed to run.
+	 */
+	private function readJob(string $json): array {
 		$report = json_decode($json, true);
 		if (is_array($report) === false || is_array($report['report']['jobs'][0] ?? null) === false) {
 			throw new VeraPdfException(reason: VeraPdfException::REASON_FAILED, message: 'veraPDF did not print a report.');
@@ -73,9 +91,18 @@ class VeraPdfReportParser {
 			);
 		}
 
-		$result = $this->validationResult(job: $job);
-		$rules = $this->failedRules(summaries: (array) ($result['details']['ruleSummaries'] ?? []));
+		return [$report, $job];
+	}//end readJob()
 
+	/**
+	 * The verdict fields that come from the validation result and the failed rules.
+	 *
+	 * @param array<string, mixed> $result The validation result.
+	 * @param array<string, mixed> $rules The failed rules, as failedRules() returns them.
+	 *
+	 * @return array<string, mixed> The verdict, without the validator version.
+	 */
+	private function verdictOf(array $result, array $rules): array {
 		return [
 			'flavour' => $this->flavour(profileName: (string) ($result['profileName'] ?? '')),
 			'compliant' => ($result['compliant'] && $rules['rules'] === []),
@@ -84,10 +111,8 @@ class VeraPdfReportParser {
 			'fontsNotEmbedded' => $rules['fonts'],
 			'fontsInImportedPages' => $rules['imported'],
 			'onlyFontRulesFailed' => ($rules['rules'] !== [] && $rules['otherFailed'] === false),
-			'validatorVersion' => $this->version(report: $report),
 		];
-
-	}//end parse()
+	}//end verdictOf()
 
 	/**
 	 * The validation result of a job, with its verdict.
@@ -121,26 +146,37 @@ class VeraPdfReportParser {
 	 * @return array{rules: array<int, array<string, mixed>>, fonts: array<int, string>, imported: bool, otherFailed: bool} The failures.
 	 */
 	private function failedRules(array $summaries): array {
-		$rules = [];
-		$fonts = [];
-		$imported = false;
-		$otherFailed = false;
+		$state = ['rules' => [], 'fonts' => [], 'imported' => false, 'otherFailed' => false];
 		foreach (array_filter($summaries, fn (mixed $summary): bool => $this->isFailed(summary: $summary)) as $summary) {
-			$rule = $this->ruleReference(summary: $summary);
-			$rules[] = $rule;
-			if (in_array($rule['clause'], self::FONT_EMBEDDING_CLAUSES, true) === false) {
-				$otherFailed = true;
-				continue;
-			}
-
-			$found = $this->unembeddedFonts(checks: (array) ($summary['checks'] ?? []));
-			$fonts = array_values(array_unique(array_merge($fonts, $found['fonts'])));
-			$imported = ($imported === true || $found['imported'] === true);
+			$state = $this->withFailure(state: $state, summary: $summary);
 		}
 
-		return ['rules' => $rules, 'fonts' => $fonts, 'imported' => $imported, 'otherFailed' => $otherFailed];
+		return $state;
 
 	}//end failedRules()
+
+	/**
+	 * The failure state with one more failed rule folded in.
+	 *
+	 * @param array<string, mixed> $state   The state so far (rules, fonts, imported, otherFailed).
+	 * @param array<string, mixed> $summary The failed rule summary.
+	 *
+	 * @return array{rules: array<int, array<string, mixed>>, fonts: array<int, string>, imported: bool, otherFailed: bool} The new state.
+	 */
+	private function withFailure(array $state, array $summary): array {
+		$rule             = $this->ruleReference(summary: $summary);
+		$state['rules'][] = $rule;
+		if (in_array($rule['clause'], self::FONT_EMBEDDING_CLAUSES, true) === false) {
+			$state['otherFailed'] = true;
+			return $state;
+		}
+
+		$found             = $this->unembeddedFonts(checks: (array) ($summary['checks'] ?? []));
+		$state['fonts']    = array_values(array_unique(array_merge($state['fonts'], $found['fonts'])));
+		$state['imported'] = ($state['imported'] === true || $found['imported'] === true);
+		return $state;
+
+	}//end withFailure()
 
 	/**
 	 * Whether a rule summary is a failed rule.

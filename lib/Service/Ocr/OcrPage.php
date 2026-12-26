@@ -71,9 +71,8 @@ final class OcrPage {
 		}
 
 		foreach ($lines as $line) {
-			// A row without text ends in a tab that exec() strips, so the size row has 11 cells, not 12.
-			$cells = explode("\t", $line);
-			if (count($cells) < 10 || ctype_digit($cells[0]) === false) {
+			$cells = self::cellsOf(line: $line);
+			if ($cells === null) {
 				continue;
 			}
 
@@ -83,21 +82,55 @@ final class OcrPage {
 				continue;
 			}
 
-			$text = trim(implode("\t", array_slice($cells, 11)));
-			if ($cells[0] !== '5' || $text === '' || (int) $cells[8] <= 0 || (int) $cells[9] <= 0) {
-				continue;
+			$word = self::wordOf(cells: $cells);
+			if ($word !== null) {
+				$words[] = $word;
 			}
-
-			$words[] = [
-				'text' => $text,
-				'left' => (int) $cells[6],
-				'top' => (int) $cells[7],
-				'width' => (int) $cells[8],
-				'height' => (int) $cells[9],
-			];
-		}//end foreach
+		}
 
 		return new self(width: $width, height: $height, words: $words);
 
 	}//end fromTsv()
+
+	/**
+	 * The cells of one TSV row, or null for a header or short row.
+	 *
+	 * A row without text ends in a tab that exec() strips, so the size row has 11 cells, not 12.
+	 *
+	 * @param string $line One TSV line.
+	 *
+	 * @return array<int, string>|null The cells, or null when the row carries no level.
+	 */
+	private static function cellsOf(string $line): ?array {
+		$cells = explode("\t", $line);
+		if (count($cells) < 10 || ctype_digit($cells[0]) === false) {
+			return null;
+		}
+
+		return $cells;
+
+	}//end cellsOf()
+
+	/**
+	 * The word a level-5 row describes, or null for any other row, an empty word or a zero-sized box.
+	 *
+	 * @param array<int, string> $cells The cells of one TSV row.
+	 *
+	 * @return array{text: string, left: int, top: int, width: int, height: int}|null The word.
+	 */
+	private static function wordOf(array $cells): ?array {
+		$text = trim(implode("\t", array_slice($cells, 11)));
+		if ($cells[0] !== '5' || $text === '' || (int) $cells[8] <= 0 || (int) $cells[9] <= 0) {
+			return null;
+		}
+
+		return [
+			'text' => $text,
+			'left' => (int) $cells[6],
+			'top' => (int) $cells[7],
+			'width' => (int) $cells[8],
+			'height' => (int) $cells[9],
+		];
+
+	}//end wordOf()
 }//end class

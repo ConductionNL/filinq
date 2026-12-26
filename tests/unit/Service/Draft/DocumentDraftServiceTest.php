@@ -131,6 +131,7 @@ class DocumentDraftServiceTest extends TestCase {
 		$saved = $this->saved[0];
 		$this->assertSame(['filinq', 'documentDraft', null], [$saved['register'], $saved['schema'], $saved['uuid']]);
 		$this->assertSame('correspondence', $saved['object']['origin']);
+		$this->assertSame(['editing', 'template-1'], [$saved['object']['stage'], $saved['object']['templateId']]);
 		$this->assertSame('Algemene brief', $saved['object']['templateName']);
 		$this->assertSame(3, $saved['object']['templateVersion']);
 		$this->assertSame('docx', $saved['object']['format']);
@@ -138,6 +139,15 @@ class DocumentDraftServiceTest extends TestCase {
 		$this->assertSame(['filename' => 'brief', 'recipientType' => 'person'], $saved['object']['outputOptions']);
 		$this->assertArrayNotHasKey('wizardId', $saved['object']);
 	}//end testCreateRendersThePreviewAndSavesAnEditingDraftWithoutFiling()
+
+	public function testCreateDefaultsTheFormatToPdf(): void {
+		$this->templates->method('getTemplate')->willReturn(['name' => 'Brief']);
+		$this->documents->method('generatePreview')->willReturn(['html' => '<p>x</p>', 'warnings' => []]);
+
+		$this->service()->create(templateId: 'template-1', dataRefs: [], options: [], origin: 'correspondence');
+
+		$this->assertSame('pdf', $this->saved[0]['object']['format']);
+	}//end testCreateDefaultsTheFormatToPdf()
 
 	public function testCreateKeepsTheWizardAnswersAndStep(): void {
 		$this->templates->method('getTemplate')->willReturn(['name' => 'Beschikking']);

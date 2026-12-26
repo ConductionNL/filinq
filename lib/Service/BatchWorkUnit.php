@@ -98,12 +98,9 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 		}
 
 		$status = (string)($batch['status'] ?? '');
-		if ($status === BatchLifecycleService::CANCELLING) {
-			return $this->finishCancel(batchId: $batchId, batch: $batch, processed: 0);
-		}
-
-		if ($status !== 'extracting' && $status !== 'anonymizing') {
-			return ['batchId' => $batchId, 'batchStatus' => $status, 'processed' => 0, 'throttled' => false];
+		$exit = $this->nonRunnableOutcome(batchId: $batchId, batch: $batch);
+		if ($exit !== null) {
+			return $exit;
 		}
 
 		$request = null;
@@ -114,18 +111,52 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 			}
 		}
 
-		if (isset($batch['startedAt']) === false) {
-			$batch['startedAt'] = $this->clock->getTime();
-		}
-
 		return $this->processQueue(
 			batchId: $batchId,
-			batch: $batch,
+			batch: $this->withStartedAt(batch: $batch),
 			request: $request,
 			budget: ['files' => max(1, $maxFiles), 'seconds' => $maxSeconds]
 		);
 
 	}//end run()
+
+	/**
+	 * The answer for a batch that is cancelling or not in a runnable phase, or null when it can run.
+	 *
+	 * @param string               $batchId Identifier of the batch.
+	 * @param array<string, mixed> $batch   The batch.
+	 *
+	 * @return array{batchId: string, batchStatus: string, processed: int, throttled: bool}|null
+	 */
+	private function nonRunnableOutcome(string $batchId, array $batch): ?array {
+		$status = (string)($batch['status'] ?? '');
+		if ($status === BatchLifecycleService::CANCELLING) {
+			return $this->finishCancel(batchId: $batchId, batch: $batch, processed: 0);
+		}
+
+		if ($status !== 'extracting' && $status !== 'anonymizing') {
+			return ['batchId' => $batchId, 'batchStatus' => $status, 'processed' => 0, 'throttled' => false];
+		}
+
+		return null;
+
+	}//end nonRunnableOutcome()
+
+	/**
+	 * The batch with its start time set, keeping one that is already there.
+	 *
+	 * @param array<string, mixed> $batch The batch.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withStartedAt(array $batch): array {
+		if (isset($batch['startedAt']) === false) {
+			$batch['startedAt'] = $this->clock->getTime();
+		}
+
+		return $batch;
+
+	}//end withStartedAt()
 
 	/**
 	 * Process the queued files of the batch's phase within the budget, then close the phase when done.
@@ -160,19 +191,53 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 			$this->stateService->updateBatch($batchId, $batch);
 		}//end foreach
 
-		$timedOut = $this->outOfTime(started: $started, seconds: $budget['seconds'])
-			&& $this->queuedIndexes(batch: $batch, phase: $phase) !== [];
-		$batch['throttled'] = ($timedOut === true && (float)$processed < ((float)$budget['files'] * self::THROTTLE_SHARE));
-		$batch = $this->closePhaseWhenDone(batch: $batch, phase: $phase);
+		$run = ['batchId' => $batchId, 'phase' => $phase, 'started' => $started, 'processed' => $processed, 'budget' => $budget];
+		return $this->settlePhase(batch: $batch, run: $run);
+
+	}//end processQueue()
+
+	/**
+	 * Flag a throttled run, close the phase when its queue is empty and save the batch.
+	 *
+	 * @param array<string, mixed> $batch The batch.
+	 * @param array{batchId: string, phase: string, started: int, processed: int, budget: array{files: int, seconds: int}} $run The batch id, the
+	 *                                                                                                                          phase, its start
+	 *                                                                                                                          time, the files done
+	 *                                                                                                                          and the file and
+	 *                                                                                                                          time budget.
+	 *
+	 * @return array{batchId: string, batchStatus: string, processed: int, throttled: bool}
+	 */
+	private function settlePhase(array $batch, array $run): array {
+		$batchId = $run['batchId'];
+		$batch['throttled'] = $this->wasThrottled(batch: $batch, run: $run);
+		$batch = $this->closePhaseWhenDone(batch: $batch, phase: $run['phase']);
 		$this->stateService->updateBatch($batchId, $batch);
 		return [
 			'batchId' => $batchId,
 			'batchStatus' => (string)$batch['status'],
-			'processed' => $processed,
+			'processed' => $run['processed'],
 			'throttled' => $batch['throttled'],
 		];
 
-	}//end processQueue()
+	}//end settlePhase()
+
+	/**
+	 * Whether the run stopped for lack of time with files still queued, having done under its share of the file budget.
+	 *
+	 * @param array<string, mixed> $batch The batch.
+	 * @param array<string, mixed> $run   The phase, its start time, the files done and the file and time budget.
+	 *
+	 * @return bool True when the run was throttled.
+	 */
+	private function wasThrottled(array $batch, array $run): bool {
+		$budget   = $run['budget'];
+		$timedOut = $this->outOfTime(started: $run['started'], seconds: $budget['seconds'])
+			&& $this->queuedIndexes(batch: $batch, phase: $run['phase']) !== [];
+
+		return ($timedOut === true && (float)$run['processed'] < ((float)$budget['files'] * self::THROTTLE_SHARE));
+
+	}//end wasThrottled()
 
 	/**
 	 * Whether a unit that started at this time has spent its time budget.

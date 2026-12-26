@@ -140,13 +140,7 @@ class RunOcrOperation extends AbstractFileOperation {
 	public function execute(File $file, array $config, Folder $ownerHome): FlowOperationOutcome {
 		$result = $this->ocr->run(file: $file, trigger: self::TRIGGER);
 		if ($result['processed'] === true) {
-			$stored = (array) ($result['result'] ?? []);
-			return FlowOperationOutcome::succeeded(
-				summary: [
-					'confidence' => (float) ($stored['confidence'] ?? 0.0),
-					'textLength' => (int) ($stored['textLength'] ?? mb_strlen($result['text'])),
-				]
-			);
+			return $this->recognised(result: $result);
 		}
 
 		$reason = (string) ($result['reason'] ?? OcrRunServiceInterface::SKIP_FAILED);
@@ -157,6 +151,27 @@ class RunOcrOperation extends AbstractFileOperation {
 		return FlowOperationOutcome::skipped(reason: $reason);
 
 	}//end execute()
+
+	/**
+	 * The success outcome for a processed OCR result.
+	 *
+	 * @param array<string, mixed> $result The OCR run's answer.
+	 *
+	 * @return FlowOperationOutcome The outcome.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless named constructor.
+	 */
+	private function recognised(array $result): FlowOperationOutcome {
+		$stored = (array) ($result['result'] ?? []);
+
+		return FlowOperationOutcome::succeeded(
+			summary: [
+				'confidence' => (float) ($stored['confidence'] ?? 0.0),
+				'textLength' => (int) ($stored['textLength'] ?? mb_strlen($result['text'])),
+			]
+		);
+
+	}//end recognised()
 
 	/**
 	 * The owner-facing message for an OCR refusal.

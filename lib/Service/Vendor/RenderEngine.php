@@ -60,28 +60,62 @@ final class RenderEngine {
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
 	 */
 	public function vendorSlug(mixed $engine): ?string {
-		if ($engine === null || $engine === '' || $engine === self::FILINQ) {
+		if (self::isFilinq(engine: $engine) === true) {
 			return null;
 		}
 
-		if (is_string($engine) === true && str_starts_with($engine, self::VENDOR_PREFIX) === true) {
-			$slug = trim(substr($engine, strlen(self::VENDOR_PREFIX)));
-			if ($slug !== '') {
-				return $slug;
-			}
-		}
-
-		$shown = 'a non-text value';
-		if (is_scalar($engine) === true) {
-			$shown = '"' . (string) $engine . '"';
+		$slug = self::slugOf(engine: $engine);
+		if ($slug !== '') {
+			return $slug;
 		}
 
 		throw new Exception(
-			message: 'options.engine ' . $shown . ' is no engine; use "filinq" or "vendor:<sourceSlug>".',
+			message: 'options.engine ' . self::shown(engine: $engine) . ' is no engine; use "filinq" or "vendor:<sourceSlug>".',
 			code: 400
 		);
 
 	}//end vendorSlug()
+
+	/**
+	 * Whether the `options.engine` value asks for filinq's own rendering: absent, empty or `filinq`.
+	 *
+	 * @param mixed $engine The `options.engine` value.
+	 *
+	 * @return bool
+	 */
+	private static function isFilinq(mixed $engine): bool {
+		return $engine === null || $engine === '' || $engine === self::FILINQ;
+	}//end isFilinq()
+
+	/**
+	 * The source slug after the `vendor:` prefix, empty when the value has none.
+	 *
+	 * @param mixed $engine The `options.engine` value.
+	 *
+	 * @return string
+	 */
+	private static function slugOf(mixed $engine): string {
+		if (is_string($engine) === true && str_starts_with($engine, self::VENDOR_PREFIX) === true) {
+			return trim(substr($engine, strlen(self::VENDOR_PREFIX)));
+		}
+
+		return '';
+	}//end slugOf()
+
+	/**
+	 * How a refused engine value is named in the error.
+	 *
+	 * @param mixed $engine The refused value.
+	 *
+	 * @return string The quoted value, or a description when it is not text.
+	 */
+	private static function shown(mixed $engine): string {
+		if (is_scalar($engine) === true) {
+			return '"' . (string) $engine . '"';
+		}
+
+		return 'a non-text value';
+	}//end shown()
 
 	/**
 	 * The engine name of a vendor source slug.

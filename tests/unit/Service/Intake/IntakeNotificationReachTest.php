@@ -91,6 +91,26 @@ class IntakeNotificationReachTest extends TestCase {
 	}//end testTheWarningNamesTheGroupToAddPeopleTo()
 
 	/**
+	 * The two warning texts are pinned whole, so a reworded or truncated
+	 * message is a deliberate change rather than a silent one.
+	 *
+	 * @return void
+	 */
+	public function testTheWarningTextsAreExact(): void {
+		$this->assertSame(
+			'Nobody is in "filinq-woo-officers", so if a document cannot be read tonight, no one will be told. '
+			.'Add at least one person to that group.',
+			$this->reach->describe(failureCount: 0, groupMembers: 0)['warning']
+		);
+		$this->assertSame(
+			'4 document(s) could not be read, and nobody is in "filinq-woo-officers", so no one was told. '
+			.'You are seeing this because you opened the inbox, not because anybody was notified. '
+			.'Add at least one person to that group.',
+			$this->reach->describe(failureCount: 4, groupMembers: 0)['warning']
+		);
+	}//end testTheWarningTextsAreExact()
+
+	/**
 	 * A staffed group warns about nothing, so the warning means something when
 	 * it does appear.
 	 *

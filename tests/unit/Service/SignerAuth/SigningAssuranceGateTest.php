@@ -236,6 +236,22 @@ class SigningAssuranceGateTest extends TestCase {
 	}//end testEvidenceFromAnUnregisteredProviderIsRefused()
 
 	/**
+	 * Evidence naming the portal carries an act only when a verified portal actor acts.
+	 *
+	 * Stored evidence that claims the portal provider, presented in a plain
+	 * Nextcloud session, is refused as unregistered: otherwise anything that
+	 * could write evidence labelled 'portaliq' would sign without a portal.
+	 *
+	 * @return void
+	 */
+	public function testPortalEvidenceWithoutAPortalActorIsRefused(): void {
+		$this->stepUp(assurance: 'high', provider: SigningAssuranceGate::PORTAL_PROVIDER);
+
+		$this->assertStepUp(fn () => $this->act(request: []), 'unregistered', 'low');
+
+	}//end testPortalEvidenceWithoutAPortalActorIsRefused()
+
+	/**
 	 * A QES request is held at high, whatever evidence the signer brings.
 	 *
 	 * @return void

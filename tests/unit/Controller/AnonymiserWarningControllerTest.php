@@ -118,6 +118,10 @@ class AnonymiserWarningControllerTest extends TestCase {
 			->method('setUserValue')
 			->with('admin1', Application::APP_ID, AnonymiserWarningController::DISMISSED_KEY, '1');
 
+		$this->mockLogger->expects($this->once())
+			->method('info')
+			->with('Anonymiser backend warning dismissed', ['userId' => 'admin1']);
+
 		$response = $this->controller->dismiss();
 		$data = $response->getData();
 
@@ -142,6 +146,10 @@ class AnonymiserWarningControllerTest extends TestCase {
 		$this->mockConfig->expects($this->once())
 			->method('deleteUserValue')
 			->with('admin1', Application::APP_ID, AnonymiserWarningController::DISMISSED_KEY);
+
+		$this->mockLogger->expects($this->once())
+			->method('info')
+			->with('Anonymiser backend warning reset', ['userId' => 'admin1']);
 
 		$response = $this->controller->reset();
 		$data = $response->getData();

@@ -107,30 +107,59 @@ class IntakeController extends Controller {
 		try {
 			// A translatable subject or reason is a language map in the slug search's rows; show its text.
 			$display = new TranslatableDisplay(acceptLanguage: $this->request->getHeader('Accept-Language'));
-			if ($mode === 'overdue') {
-				$overdue = $display->rows(rows: $this->handling->overdue->list(), fields: self::TRANSLATABLE);
-
-				return new JSONResponse(
-					data: ['results' => $overdue, 'total' => count($overdue), 'mode' => 'overdue'],
-					statusCode: Http::STATUS_OK
-				);
-			}
-
-			$waiting = $display->rows(rows: $this->handling->intake->listWaiting(), fields: self::TRANSLATABLE);
-
-			return new JSONResponse(
-				data: [
-					'results' => $waiting,
-					'total' => count($waiting),
-					'notificationReach' => $this->notificationReach(waiting: $waiting),
-				],
-				statusCode: Http::STATUS_OK
-			);
+			return $this->listing(mode: $mode, display: $display);
 		} catch (Throwable $e) {
 			return $this->failure(error: $e);
 		}
 
 	}//end index()
+
+	/**
+	 * The intake list for a mode: the overdue documents, or the ones waiting for a case.
+	 *
+	 * @param string              $mode    `overdue`, or anything else for the waiting list.
+	 * @param TranslatableDisplay $display Shows translatable subjects and reasons as text.
+	 *
+	 * @return JSONResponse The list.
+	 *
+	 * @spec openspec/specs/document-intake-inbox/spec.md
+	 */
+	private function listing(string $mode, TranslatableDisplay $display): JSONResponse {
+		if ($mode === 'overdue') {
+			return $this->overdueListing(display: $display);
+		}
+
+		$waiting = $display->rows(rows: $this->handling->intake->listWaiting(), fields: self::TRANSLATABLE);
+
+		return new JSONResponse(
+			data: [
+				'results' => $waiting,
+				'total' => count($waiting),
+				'notificationReach' => $this->notificationReach(waiting: $waiting),
+			],
+			statusCode: Http::STATUS_OK
+		);
+
+	}//end listing()
+
+	/**
+	 * The overdue documents.
+	 *
+	 * @param TranslatableDisplay $display Shows translatable subjects and reasons as text.
+	 *
+	 * @return JSONResponse The list.
+	 *
+	 * @spec openspec/specs/document-intake-inbox/spec.md
+	 */
+	private function overdueListing(TranslatableDisplay $display): JSONResponse {
+		$overdue = $display->rows(rows: $this->handling->overdue->list(), fields: self::TRANSLATABLE);
+
+		return new JSONResponse(
+			data: ['results' => $overdue, 'total' => count($overdue), 'mode' => 'overdue'],
+			statusCode: Http::STATUS_OK
+		);
+
+	}//end overdueListing()
 
 	/**
 	 * Whether the readingFailed notification reaches anybody, said on the inbox.
@@ -188,16 +217,7 @@ class IntakeController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function assign(string $uuid): Response {
-		$body = $this->typedRequestParameters(
-			spec: [
-				'register' => ['string', ''],
-				'schema' => ['string', ''],
-				'id' => ['string', ''],
-				'declaringApp' => ['string', ''],
-				'typeReference' => ['string', ''],
-				'withAttachments' => ['bool', false],
-			]
-		);
+		$body = $this->assignParameters();
 		if ($body === null) {
 			return $this->badRequest();
 		}
@@ -207,19 +227,9 @@ class IntakeController extends Controller {
 			return $unauthenticated;
 		}
 
-		$withAttachments = $body['withAttachments'];
-		unset($body['withAttachments']);
-
 		try {
-			if ($withAttachments === true) {
-				return new JSONResponse(
-					data: $this->handling->intake->assignWithAttachments(uuid: $uuid, target: $body),
-					statusCode: Http::STATUS_OK
-				);
-			}
-
 			return new JSONResponse(
-				data: $this->handling->intake->assign(uuid: $uuid, target: $body),
+				data: $this->assignTo(uuid: $uuid, body: $body),
 				statusCode: Http::STATUS_OK
 			);
 		} catch (Throwable $e) {
@@ -227,6 +237,50 @@ class IntakeController extends Controller {
 		}
 
 	}//end assign()
+
+	/**
+	 * The typed target of an assign request, or null when it is malformed.
+	 *
+	 * @return array<string, mixed>|null The target and `withAttachments`, or null.
+	 *
+	 * @spec openspec/specs/document-intake-inbox/spec.md
+	 */
+	private function assignParameters(): ?array {
+		return $this->typedRequestParameters(
+			spec: [
+				'register' => ['string', ''],
+				'schema' => ['string', ''],
+				'id' => ['string', ''],
+				'declaringApp' => ['string', ''],
+				'typeReference' => ['string', ''],
+				'withAttachments' => ['bool', false],
+			]
+		);
+
+	}//end assignParameters()
+
+	/**
+	 * Assign one document, with its attachments when asked.
+	 *
+	 * @param string               $uuid The intake document.
+	 * @param array<string, mixed> $body The target (register, schema, id, declaringApp, typeReference) and
+	 *                                   withAttachments, whether the attachments go along.
+	 *
+	 * @return array<string, mixed> The assigned document.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-document-intake-inbox/specs/document-intake-inbox/spec.md
+	 */
+	private function assignTo(string $uuid, array $body): array {
+		$withAttachments = $body['withAttachments'];
+		$target          = $body;
+		unset($target['withAttachments']);
+		if ($withAttachments === true) {
+			return $this->handling->intake->assignWithAttachments(uuid: $uuid, target: $target);
+		}
+
+		return $this->handling->intake->assign(uuid: $uuid, target: $target);
+
+	}//end assignTo()
 
 	/**
 	 * Reject one waiting document.
@@ -369,20 +423,11 @@ class IntakeController extends Controller {
 		}
 
 		if (in_array($decision, ['accepted', 'edited', 'rejected'], true) === false) {
-			return new JSONResponse(
-				data: ['error' => 'A party decision is accepted, edited or rejected.'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->error(message: 'A party decision is accepted, edited or rejected.', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
-			$correction = $this->parties->recordDecision(
-				sender: $sender,
-				decision: $decision,
-				suggested: $suggested,
-				accepted: $accepted,
-				intakeDocument: $intakeDocument
-			);
+			$correction = $this->parties->recordDecision(...compact('sender', 'decision', 'suggested', 'accepted', 'intakeDocument'));
 
 			return new JSONResponse(data: $correction, statusCode: Http::STATUS_OK);
 		} catch (Throwable $e) {
@@ -416,10 +461,7 @@ class IntakeController extends Controller {
 		}
 
 		if ($this->handling->registry === null) {
-			return new JSONResponse(
-				data: ['error' => 'Registry suggestions are not available.'],
-				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			return $this->error(message: 'Registry suggestions are not available.', status: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
 		try {
@@ -436,6 +478,19 @@ class IntakeController extends Controller {
 		}
 
 	}//end decideRegistry()
+
+	/**
+	 * An error response with a message and a status.
+	 *
+	 * @param string $message The error message.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return JSONResponse The error response.
+	 */
+	private function error(string $message, int $status): JSONResponse {
+		return new JSONResponse(data: ['error' => $message], statusCode: $status);
+
+	}//end error()
 
 	/**
 	 * Store what a consuming app declares about one of its record types.

@@ -85,19 +85,10 @@ class PdfPasswordRemovalService implements PdfPasswordRemovalServiceInterface {
 		}
 
 		try {
-			$bytes = (string)$file->getContent();
-			// A file that is not a PDF is refused first: that answer is true whether or not qpdf is installed.
-			if (str_starts_with($bytes, '%PDF') === false) {
-				return ['outcome' => self::FAILED, 'message' => 'This file is not a PDF.'];
-			}
-
-			if ($this->qpdf->isAvailable() === false) {
-				return ['outcome' => self::NO_TOOL];
-			}
-
-			// A PDF without a password gets no '(unlocked)' copy; when qpdf cannot tell, try as before.
-			if ($this->qpdf->isEncrypted(pdf: $bytes) === false) {
-				return ['outcome' => self::NOT_ENCRYPTED];
+			$bytes   = (string)$file->getContent();
+			$refusal = $this->refusalBeforeDecrypting(bytes: $bytes);
+			if ($refusal !== null) {
+				return $refusal;
 			}
 
 			$unlocked = $this->qpdf->decrypt(pdf: $bytes, password: $password);
@@ -107,18 +98,61 @@ class PdfPasswordRemovalService implements PdfPasswordRemovalServiceInterface {
 
 			$copy = $this->writeCopy(original: $file, bytes: $unlocked);
 		} catch (Throwable $e) {
-			// The exception never carries the password (QpdfDecryptor); the
-			// context names the file and the class only.
-			$this->logger->warning(
-				'Filinq: a PDF password could not be removed',
-				['fileId' => $file->getId(), 'exception' => $e::class]
-			);
-			return ['outcome' => self::FAILED, 'message' => 'The password could not be removed from this PDF.'];
+			return $this->failed(file: $file, error: $e);
 		}
 
 		return ['outcome' => self::UNLOCKED, 'fileId' => (int)$copy->getId(), 'name' => $copy->getName()]
 			+ $this->validation->validate(file: $copy);
 	}//end unlock()
+
+	/**
+	 * Why the bytes are not decrypted at all, or null when they are a password-protected PDF qpdf can open.
+	 *
+	 * @param string $bytes The file's bytes.
+	 *
+	 * @return array<string, mixed>|null The outcome, or null to decrypt.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-intake-pdf-password-removal/tasks.md#1-service-and-route
+	 */
+	private function refusalBeforeDecrypting(string $bytes): ?array {
+		// A file that is not a PDF is refused first: that answer is true whether or not qpdf is installed.
+		if (str_starts_with($bytes, '%PDF') === false) {
+			return ['outcome' => self::FAILED, 'message' => 'This file is not a PDF.'];
+		}
+
+		if ($this->qpdf->isAvailable() === false) {
+			return ['outcome' => self::NO_TOOL];
+		}
+
+		// A PDF without a password gets no '(unlocked)' copy; when qpdf cannot tell, try as before.
+		if ($this->qpdf->isEncrypted(pdf: $bytes) === false) {
+			return ['outcome' => self::NOT_ENCRYPTED];
+		}
+
+		return null;
+
+	}//end refusalBeforeDecrypting()
+
+	/**
+	 * Log a failed removal and answer it, never naming the password.
+	 *
+	 * @param File      $file  The file.
+	 * @param Throwable $error What failed.
+	 *
+	 * @return array<string, mixed> The failed outcome.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-intake-pdf-password-removal/tasks.md#1-service-and-route
+	 */
+	private function failed(File $file, Throwable $error): array {
+		// The exception never carries the password (QpdfDecryptor); the
+		// context names the file and the class only.
+		$this->logger->warning(
+			'Filinq: a PDF password could not be removed',
+			['fileId' => $file->getId(), 'exception' => $error::class]
+		);
+		return ['outcome' => self::FAILED, 'message' => 'The password could not be removed from this PDF.'];
+
+	}//end failed()
 
 	/**
 	 * The name of the copy: `<name> (unlocked).pdf`.

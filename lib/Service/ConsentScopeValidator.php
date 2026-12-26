@@ -130,15 +130,7 @@ class ConsentScopeValidator {
 		$existingScope = (string)($existing['scope'] ?? 'document');
 		$updateScope = (string)($update['scope'] ?? $existingScope);
 
-		if ($existingScope !== $updateScope) {
-			throw new InvalidArgumentException(
-				sprintf(
-					'publicationConsent.scope cannot change from "%s" to "%s" after creation.',
-					$existingScope,
-					$updateScope
-				)
-			);
-		}
+		$this->assertScopeUnchanged(from: $existingScope, to: $updateScope);
 
 		// Validate the merged record against the scope contract.
 		$merged = array_merge($existing, $update);
@@ -146,6 +138,25 @@ class ConsentScopeValidator {
 		$this->assertValid(consent: $merged);
 
 	}//end validateTransition()
+
+	/**
+	 * Refuse a write that moves a consent to another scope.
+	 *
+	 * @param string $from The scope the consent was created with.
+	 * @param string $to   The scope the write asks for.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the two differ.
+	 */
+	private function assertScopeUnchanged(string $from, string $to): void {
+		if ($from !== $to) {
+			throw new InvalidArgumentException(
+				sprintf('publicationConsent.scope cannot change from "%s" to "%s" after creation.', $from, $to)
+			);
+		}
+
+	}//end assertScopeUnchanged()
 
 	/**
 	 * Validate a candidate publicationConsent write.

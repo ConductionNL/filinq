@@ -359,22 +359,7 @@ class DossierEntityCollector {
 	private function shapeGroups(array $grouped, array $labelMap): array {
 		$shaped = [];
 		foreach ($grouped as $group) {
-			$basesRefs = array_keys($group['basesSet']);
-			$labels = [];
-			foreach ($basesRefs as $ref) {
-				$labels[] = ($labelMap[$ref]['name'] ?? $ref);
-			}
-
-			$shaped[] = [
-				'placeholder' => $group['placeholder'],
-				'entityId' => $group['entityId'],
-				'entityType' => $group['entityType'],
-				'entityText' => $group['entityText'],
-				'count' => $group['count'],
-				'bases' => $basesRefs,
-				'baseLabels' => $labels,
-				'basesText' => implode(', ', $labels),
-			];
+			$shaped[] = self::shapeGroup(group: $group, labelMap: $labelMap);
 		}
 
 		$ranker = $this->ranker;
@@ -387,4 +372,29 @@ class DossierEntityCollector {
 
 		return $shaped;
 	}//end shapeGroups()
+
+	/**
+	 * One entity group as the row the dossier shows.
+	 *
+	 * @param array<string, mixed>                                     $group    The grouped entity.
+	 * @param array<string, array{name: string, description: string}> $labelMap Resolved base labels.
+	 *
+	 * @return array<string, mixed> The shaped row.
+	 */
+	private static function shapeGroup(array $group, array $labelMap): array {
+		$basesRefs = array_keys($group['basesSet']);
+		$labels    = array_map(static fn ($ref) => ($labelMap[$ref]['name'] ?? $ref), $basesRefs);
+
+		return [
+			'placeholder' => $group['placeholder'],
+			'entityId' => $group['entityId'],
+			'entityType' => $group['entityType'],
+			'entityText' => $group['entityText'],
+			'count' => $group['count'],
+			'bases' => $basesRefs,
+			'baseLabels' => $labels,
+			'basesText' => implode(', ', $labels),
+		];
+
+	}//end shapeGroup()
 }//end class

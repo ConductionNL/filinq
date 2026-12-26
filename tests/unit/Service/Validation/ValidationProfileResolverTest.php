@@ -165,5 +165,6 @@ class ValidationProfileResolverTest extends TestCase {
 		$this->assertSame(['besluit', 'brief', 'default'], $this->resolver('{"besluit":{},"brief":{"allowedMimes":[]}}')->documentTypes());
 		$this->assertSame(['besluit', 'default'], $this->resolver('{"besluit":{},"default":{}}')->documentTypes());
 		$this->assertSame(['default'], $this->resolver('not json')->documentTypes());
+		$this->assertSame(['default'], $this->resolver('42')->documentTypes());
 	}//end testTheConfiguredKeysAreTheKnownDocumentTypes()
 }//end class

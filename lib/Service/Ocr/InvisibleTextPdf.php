@@ -65,28 +65,12 @@ class InvisibleTextPdf extends Fpdi {
 		$fontIndex = $this->CurrentFont['i'];
 
 		$this->_out(s: 'q 3 Tr');
+		$frame = ['scaleX' => $scaleX, 'scaleY' => $scaleY, 'fontIndex' => $fontIndex];
 		$written = 0;
 		foreach ($page->words as $word) {
-			$text = $this->latin1(text: $word['text']);
-			$size = max(1.0, ($word['height'] * $scaleY));
-			$this->SetFontSize(size: $size);
-			$natural = $this->GetStringWidth(s: $text);
-			if ($text === '' || $natural <= 0.0) {
-				continue;
+			if ($this->writeWord(word: $word, frame: $frame) === true) {
+				$written++;
 			}
-
-			$this->_out(
-				s: sprintf(
-					'BT /F%d %.2F Tf %.2F Tz %.2F %.2F Td (%s) Tj ET',
-					$fontIndex,
-					$size,
-					(100 * ($word['width'] * $scaleX) / $natural),
-					($word['left'] * $scaleX),
-					($this->h - (($word['top'] + $word['height']) * $scaleY)),
-					$this->_escape(s: $text)
-				)
-			);
-			$written++;
 		}
 
 		$this->_out(s: 'Q');
@@ -94,6 +78,50 @@ class InvisibleTextPdf extends Fpdi {
 		return $written;
 
 	}//end addInvisibleWords()
+
+	/**
+	 * Write one word as invisible text over its box; false when it has nothing to write.
+	 *
+	 * @param array<string, mixed> $word  The word: text, left, top, width, height in image pixels.
+	 * @param array<string, mixed> $frame scaleX, scaleY (pixels to page) and fontIndex.
+	 *
+	 * @return bool Whether the word was written.
+	 */
+	private function writeWord(array $word, array $frame): bool {
+		$text = $this->latin1(text: $word['text']);
+		$size = max(1.0, ($word['height'] * $frame['scaleY']));
+		$this->SetFontSize(size: $size);
+		$natural = $this->GetStringWidth(s: $text);
+		if ($text === '' || $natural <= 0.0) {
+			return false;
+		}
+
+		$this->_out(s: $this->textOperator(placed: ['text' => $text, 'size' => $size, 'natural' => $natural] + $word, frame: $frame));
+
+		return true;
+
+	}//end writeWord()
+
+	/**
+	 * The PDF text operator that stretches a word over its box.
+	 *
+	 * @param array<string, mixed> $placed The word with its Windows-1252 text, font size and natural width.
+	 * @param array<string, mixed> $frame  scaleX, scaleY (pixels to page) and fontIndex.
+	 *
+	 * @return string
+	 */
+	private function textOperator(array $placed, array $frame): string {
+		return sprintf(
+			'BT /F%d %.2F Tf %.2F Tz %.2F %.2F Td (%s) Tj ET',
+			$frame['fontIndex'],
+			$placed['size'],
+			(100 * ($placed['width'] * $frame['scaleX']) / $placed['natural']),
+			($placed['left'] * $frame['scaleX']),
+			($this->h - (($placed['top'] + $placed['height']) * $frame['scaleY'])),
+			$this->_escape(s: $placed['text'])
+		);
+
+	}//end textOperator()
 
 	/**
 	 * A word in the Windows-1252 encoding of the core fonts; what has no equivalent is dropped.

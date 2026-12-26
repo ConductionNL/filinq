@@ -91,14 +91,7 @@ class BatchExtractionService implements BatchExtractionServiceInterface {
 		$idx = $this->findNextPendingIndex(files: $batch['files']);
 
 		if ($idx === null) {
-			$batch['status'] = 'review';
-			$this->stateService->updateBatch($batchId, $batch);
-			return [
-				'batchStatus' => 'review',
-				'message' => 'All files extracted',
-				'filesExtracted' => count($batch['files']),
-				'totalFiles' => count($batch['files']),
-			];
+			return $this->finishBatch(batchId: $batchId, batch: $batch);
 		}
 
 		$file = $batch['files'][$idx];
@@ -121,6 +114,27 @@ class BatchExtractionService implements BatchExtractionServiceInterface {
 		];
 
 	}//end extractNext()
+
+	/**
+	 * Move a batch with nothing left to extract to review.
+	 *
+	 * @param string               $batchId The batch id.
+	 * @param array<string, mixed> $batch   The batch state.
+	 *
+	 * @return array<string, mixed> The answer for a batch whose files are all extracted.
+	 */
+	private function finishBatch(string $batchId, array $batch): array {
+		$batch['status'] = 'review';
+		$this->stateService->updateBatch($batchId, $batch);
+
+		return [
+			'batchStatus' => 'review',
+			'message' => 'All files extracted',
+			'filesExtracted' => count($batch['files']),
+			'totalFiles' => count($batch['files']),
+		];
+
+	}//end finishBatch()
 
 	/**
 	 * Find the key of the first file still awaiting extraction.

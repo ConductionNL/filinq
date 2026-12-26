@@ -197,4 +197,16 @@ class CvProfileParserTest extends TestCase {
 
 		$this->assertSame(expected: ['loon-heffing', 'power_bi'], actual: $found);
 	}//end testCompetencesMatchWholeWords()
+
+	/**
+	 * A competence inside a longer word does not count, and hyphens and
+	 * underscores in the code match each other.
+	 *
+	 * @return void
+	 */
+	public function testACompetenceInsideALongerWordOrAcrossOtherSeparatorsIsNotFound(): void {
+		$found = $this->parser->competences(text: 'Kennis van xjava en de power-bi stack, ook loon_heffing.', codes: ['java', 'power_bi', 'loon-heffing', 'power.bi']);
+
+		$this->assertSame(expected: ['power_bi', 'loon-heffing'], actual: $found);
+	}//end testACompetenceInsideALongerWordOrAcrossOtherSeparatorsIsNotFound()
 }//end class

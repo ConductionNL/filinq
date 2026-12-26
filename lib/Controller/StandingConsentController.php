@@ -118,12 +118,8 @@ class StandingConsentController extends Controller {
 
 		try {
 			$this->requireStandingConsentPermission(action: 'read');
-			$record = $this->crudService->getStandingConsent(uuid: $id);
-			if ($record === null) {
-				return new JSONResponse(['error' => $this->l10n->t('Standing consent not found')], 404);
-			}
 
-			return new JSONResponse($record);
+			return $this->recordResponse(uuid: $id);
 		} catch (PolicyPermissionDeniedException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (Exception $e) {
@@ -131,6 +127,25 @@ class StandingConsentController extends Controller {
 		}
 
 	}//end show()
+
+	/**
+	 * The response for one standing consent: the record, or a 404.
+	 *
+	 * @param string $uuid The standing consent uuid.
+	 *
+	 * @return JSONResponse The record or the 404.
+	 *
+	 * @throws Exception When the record cannot be read.
+	 */
+	private function recordResponse(string $uuid): JSONResponse {
+		$record = $this->crudService->getStandingConsent(uuid: $uuid);
+		if ($record === null) {
+			return new JSONResponse(['error' => $this->l10n->t('Standing consent not found')], 404);
+		}
+
+		return new JSONResponse($record);
+
+	}//end recordResponse()
 
 	/**
 	 * Create a standing consent.
@@ -148,8 +163,7 @@ class StandingConsentController extends Controller {
 
 		try {
 			$this->requireStandingConsentPermission(action: 'create');
-			$data = $this->request->getParams();
-			return new JSONResponse($this->crudService->createStandingConsent(data: $data), 201);
+			return new JSONResponse($this->crudService->createStandingConsent(data: $this->request->getParams()), 201);
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 403);
 		} catch (InvalidArgumentException $e) {
@@ -178,21 +192,37 @@ class StandingConsentController extends Controller {
 
 		try {
 			$this->requireStandingConsentPermission(action: 'update');
-			$data = $this->request->getParams();
-			return new JSONResponse(
-				$this->crudService->updateStandingConsent(uuid: $id, data: $data)
-			);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 403);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 400);
-		} catch (DoesNotExistException) {
-			return new JSONResponse(['error' => $this->l10n->t('Standing consent not found')], Http::STATUS_NOT_FOUND);
+
+			return new JSONResponse($this->crudService->updateStandingConsent(uuid: $id, data: $this->request->getParams()));
 		} catch (Exception $e) {
-			return $this->error(message: 'Failed to update standing consent: ', exception: $e);
+			return $this->updateFailure(exception: $e);
 		}
 
 	}//end update()
+
+	/**
+	 * The response for an update that failed.
+	 *
+	 * @param Exception $exception What went wrong.
+	 *
+	 * @return JSONResponse 403 for a refusal, 400 for bad input, 404 for an unknown record, else the generic error.
+	 */
+	private function updateFailure(Exception $exception): JSONResponse {
+		if ($exception instanceof RuntimeException) {
+			return new JSONResponse(['error' => $exception->getMessage()], 403);
+		}
+
+		if ($exception instanceof InvalidArgumentException) {
+			return new JSONResponse(['error' => $exception->getMessage()], 400);
+		}
+
+		if ($exception instanceof DoesNotExistException) {
+			return new JSONResponse(['error' => $this->l10n->t('Standing consent not found')], Http::STATUS_NOT_FOUND);
+		}
+
+		return $this->error(message: 'Failed to update standing consent: ', exception: $exception);
+
+	}//end updateFailure()
 
 	/**
 	 * Delete a standing consent.

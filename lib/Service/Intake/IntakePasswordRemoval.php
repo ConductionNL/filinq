@@ -76,14 +76,7 @@ class IntakePasswordRemoval implements IntakePasswordRemovalInterface {
 			throw new IntakeRefusedException(message: 'This document is not in the intake inbox.', status: 404);
 		}
 
-		$status = (string)($document['status'] ?? '');
-		if (in_array($status, [IntakeRepository::STATUS_RECEIVED, IntakeRepository::STATUS_DETACHED], true) === false) {
-			throw new IntakeRefusedException(message: 'This document has already left the inbox: it is ' . $status . '.', status: 409);
-		}
-
-		if ($this->gate->mayWrite(register: IntakeRepository::REGISTER, schema: IntakeRepository::SCHEMA) === false) {
-			throw new IntakeRefusedException(message: 'You may not change intake documents.', status: 403);
-		}
+		$this->assertUnlockable(document: $document);
 
 		$arrived = (int)($document['file'] ?? 0);
 		$file    = $this->files->find(fileId: $arrived);
@@ -104,4 +97,25 @@ class IntakePasswordRemoval implements IntakePasswordRemovalInterface {
 
 		return $result + ['intakeDocument' => $this->repository->save(document: $document, uuid: $uuid)];
 	}//end unlock()
+
+	/**
+	 * Refuse a document that has left the inbox, or a user who may not change it.
+	 *
+	 * @param array<string, mixed> $document The intake document.
+	 *
+	 * @return void
+	 *
+	 * @throws IntakeRefusedException With 409 when the document left the inbox, 403 when the user may not write.
+	 */
+	private function assertUnlockable(array $document): void {
+		$status = (string)($document['status'] ?? '');
+		if (in_array($status, [IntakeRepository::STATUS_RECEIVED, IntakeRepository::STATUS_DETACHED], true) === false) {
+			throw new IntakeRefusedException(message: 'This document has already left the inbox: it is ' . $status . '.', status: 409);
+		}
+
+		if ($this->gate->mayWrite(register: IntakeRepository::REGISTER, schema: IntakeRepository::SCHEMA) === false) {
+			throw new IntakeRefusedException(message: 'You may not change intake documents.', status: 403);
+		}
+
+	}//end assertUnlockable()
 }//end class

@@ -119,8 +119,7 @@ class UploadFragmentReaper implements UploadFragmentReaperInterface {
 	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
 	 */
 	public function reap(Folder $folder, int $maxAgeSeconds, int $now): array {
-		$removed = 0;
-		$bytes = 0;
+		$sizes = [];
 		$kept = 0;
 		$refused = [];
 
@@ -142,29 +141,56 @@ class UploadFragmentReaper implements UploadFragmentReaperInterface {
 			}
 
 			try {
-				$size = (int)$fragment->getSize();
-				$path = $this->pathOf(node: $fragment);
-				$fragment->delete();
-				$removed++;
-				$bytes += $size;
-				unset($path);
+				$sizes[] = $this->deleteFragment(fragment: $fragment);
 			} catch (Throwable $e) {
 				$refused[] = ['path' => $this->pathOf(node: $fragment), 'reason' => $e->getMessage()];
 			}
 		}//end foreach
 
+		$result = ['removed' => count($sizes), 'bytes' => array_sum($sizes), 'kept' => $kept, 'refused' => $refused];
+		$this->logSweep(result: $result);
+
+		return $result;
+
+	}//end reap()
+
+	/**
+	 * Delete one fragment and report the bytes it held.
+	 *
+	 * @param Node $fragment The fragment to delete.
+	 *
+	 * @return int The size of the deleted fragment in bytes.
+	 *
+	 * @throws Throwable When the size cannot be read or the delete fails.
+	 */
+	private function deleteFragment(Node $fragment): int {
+		$size = (int)$fragment->getSize();
+		$fragment->delete();
+
+		return $size;
+
+	}//end deleteFragment()
+
+	/**
+	 * Log what a sweep did: one summary line, and one warning per refused fragment.
+	 *
+	 * @param array{removed: int, bytes: int, kept: int, refused: array<int, array{path: string, reason: string}>} $result What the sweep did.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 */
+	private function logSweep(array $result): void {
 		$this->logger->info(
 			'filinq.upload-fragments.reaped',
-			['removed' => $removed, 'bytes' => $bytes, 'kept' => $kept, 'refused' => count($refused)]
+			['removed' => $result['removed'], 'bytes' => $result['bytes'], 'kept' => $result['kept'], 'refused' => count($result['refused'])]
 		);
 
-		foreach ($refused as $entry) {
+		foreach ($result['refused'] as $entry) {
 			$this->logger->warning('filinq.upload-fragments.refused', $entry);
 		}
 
-		return ['removed' => $removed, 'bytes' => $bytes, 'kept' => $kept, 'refused' => $refused];
-
-	}//end reap()
+	}//end logSweep()
 
 	/**
 	 * Every fragment in a tree, depth first.

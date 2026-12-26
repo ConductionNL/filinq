@@ -93,24 +93,7 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 		$config = $this->registerResolver->getVersionRegisterAndSchema();
 		$versionNumber = $this->getNextVersionNumber(templateId: $templateId);
 
-		$versionData = [
-			'templateId' => $templateId,
-			'version' => $versionNumber,
-			'content' => $templateState['content'] ?? '',
-			'name' => $templateState['name'] ?? '',
-			'description' => $templateState['description'] ?? '',
-			'format' => $templateState['format'] ?? 'A4',
-			'orientation' => $templateState['orientation'] ?? 'P',
-			'editor' => $editor,
-			'changelog' => $changelog ?? '',
-		];
-		// An office template's version points at its own immutable source file
-		// (office-template-authoring REQ-DDOTA-006); a Twig snapshot is unchanged.
-		foreach (['sourceFileId', 'contentHash'] as $sourceField) {
-			if (empty($templateState[$sourceField]) === false) {
-				$versionData[$sourceField] = $templateState[$sourceField];
-			}
-		}
+		$versionData = $this->versionData(version: compact('templateId', 'editor', 'changelog') + ['number' => $versionNumber], state: $templateState);
 
 		$result = $objectService->saveObject(
 			object: $versionData,
@@ -125,6 +108,58 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 
 		return $result;
 	}//end createVersion()
+
+	/**
+	 * The stored fields of a template version.
+	 *
+	 * @param array<string, mixed> $version The template id (`templateId`), the version `number`, the editing user
+	 *                                      (`editor`) and the `changelog`, if any.
+	 * @param array<string, mixed> $state   The template state being versioned.
+	 *
+	 * @return array<string, mixed> The version data.
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 */
+	private function versionData(array $version, array $state): array {
+		$versionData = [
+			'templateId' => $version['templateId'],
+			'version' => $version['number'],
+			'content' => $state['content'] ?? '',
+			'name' => $state['name'] ?? '',
+			'description' => $state['description'] ?? '',
+			'format' => $state['format'] ?? 'A4',
+			'orientation' => $state['orientation'] ?? 'P',
+			'editor' => $version['editor'],
+			'changelog' => $version['changelog'] ?? '',
+		];
+
+		return $this->withSourceFile(versionData: $versionData, templateState: $state);
+
+	}//end versionData()
+
+	/**
+	 * Point an office template's version at its own immutable source file.
+	 *
+	 * Office-template-authoring REQ-DDOTA-006; a Twig snapshot carries neither
+	 * field and is returned unchanged.
+	 *
+	 * @param array $versionData   The version object being built.
+	 * @param array $templateState The template data being captured.
+	 *
+	 * @return array The version object with `sourceFileId` and `contentHash` when the template has them.
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 */
+	private function withSourceFile(array $versionData, array $templateState): array {
+		foreach (['sourceFileId', 'contentHash'] as $sourceField) {
+			if (empty($templateState[$sourceField]) === false) {
+				$versionData[$sourceField] = $templateState[$sourceField];
+			}
+		}
+
+		return $versionData;
+
+	}//end withSourceFile()
 
 	/**
 	 * List versions for a template, ordered by version number descending
@@ -378,20 +413,7 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 		);
 
 		// Restore the target version's data to the template.
-		$restoreData = [
-			'content' => $targetVersion['content'],
-			'name' => $targetVersion['name'],
-			'description' => $targetVersion['description'] ?? '',
-			'format' => $targetVersion['format'] ?? 'A4',
-			'orientation' => $targetVersion['orientation'] ?? 'P',
-		];
-		// Restoring an office version re-points the template at that version's
-		// source, so text, file and checksum move back together.
-		foreach (['sourceFileId', 'contentHash'] as $sourceField) {
-			if (empty($targetVersion[$sourceField]) === false) {
-				$restoreData[$sourceField] = $targetVersion[$sourceField];
-			}
-		}
+		$restoreData = $this->restoreFields(version: $targetVersion);
 
 		return $service->updateTemplateWithoutVersion(
 			id: $templateId,
@@ -399,6 +421,32 @@ class TemplateVersionService implements TemplateVersionServiceInterface {
 		);
 
 	}//end restoreVersion()
+
+	/**
+	 * The template fields a restore writes back from a stored version.
+	 *
+	 * Restoring an office version re-points the template at that version's
+	 * source, so text, file and checksum move back together.
+	 *
+	 * @param array<string, mixed> $version The stored version.
+	 *
+	 * @return array<string, mixed> The template fields.
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 */
+	private function restoreFields(array $version): array {
+		return $this->withSourceFile(
+			versionData: [
+				'content' => $version['content'],
+				'name' => $version['name'],
+				'description' => $version['description'] ?? '',
+				'format' => $version['format'] ?? 'A4',
+				'orientation' => $version['orientation'] ?? 'P',
+			],
+			templateState: $version
+		);
+
+	}//end restoreFields()
 
 	/**
 	 * Get two versions for client-side diff comparison

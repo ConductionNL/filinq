@@ -131,21 +131,18 @@ class SigningVerificationService implements SigningVerificationServiceInterface 
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.2
 	 */
 	public function summarise(string $pdfContent): array {
-		$summaries = [];
-		foreach ($this->extractSignatures(pdfContent: $pdfContent) as $signature) {
-			$verified = ($signature['status'] === 'verified');
-			$summaries[] = [
+		return array_map(
+			static fn (array $signature): array => [
 				'status' => (string)$signature['status'],
 				'level' => (string)$signature['level'],
 				'method' => (string)$signature['method'],
 				'signerAsserted' => (string)$signature['signer'],
 				'signedAt' => (string)$signature['timestamp'],
-				'integrityVerified' => $verified,
-				'identityBound' => $verified,
-			];
-		}
-
-		return $summaries;
+				'integrityVerified' => ($signature['status'] === 'verified'),
+				'identityBound' => ($signature['status'] === 'verified'),
+			],
+			array_values($this->extractSignatures(pdfContent: $pdfContent))
+		);
 	}//end summarise()
 
 	/**
@@ -348,34 +345,42 @@ class SigningVerificationService implements SigningVerificationServiceInterface 
 		foreach ($dataMatches[1] as $encoded) {
 			$decoded = json_decode(base64_decode($encoded), true);
 			if (is_array($decoded) === true) {
-				$verification = $this->verifyAssertion(
-					assertion: $decoded,
-					pdfContent: $pdfContent
-				);
-
-				$signatures[] = [
-					'signer' => $decoded['signer'] ?? 'Unknown',
-					'timestamp' => $decoded['timestamp'] ?? '',
-					'level' => $decoded['level'] ?? 'SES',
-					'method' => $decoded['method'] ?? 'unknown',
-					'ip' => $decoded['ip'] ?? '',
-					'status' => $verification['status'],
-					'reason' => $verification['reason'],
-					// What was checked, against which key, and what the
-					// verdict proves — so a result on a screen is readable
-					// by the person it is shown to.
-					'checked' => $verification['checked'],
-					'keyId' => $verification['keyId'],
-					'means' => $verification['means'],
-					// Derived boolean kept for response-shape
-					// compatibility (REQ-DDSTR-005).
-					'valid' => ($verification['status'] === 'verified'),
-				];
+				$signatures[] = $this->signatureRecord(decoded: $decoded, pdfContent: $pdfContent);
 			}
 		}
 
 		return $signatures;
 	}//end markedSignatures()
+
+	/**
+	 * One marker's decoded assertion with its verification.
+	 *
+	 * @param array<string, mixed> $decoded    The decoded assertion.
+	 * @param string               $pdfContent The PDF file content.
+	 *
+	 * @return array<string, mixed> The signature record.
+	 */
+	private function signatureRecord(array $decoded, string $pdfContent): array {
+		$verification = $this->verifyAssertion(assertion: $decoded, pdfContent: $pdfContent);
+
+		return array_merge(
+			[
+				'signer' => $decoded['signer'] ?? 'Unknown',
+				'timestamp' => $decoded['timestamp'] ?? '',
+				'level' => $decoded['level'] ?? 'SES',
+				'method' => $decoded['method'] ?? 'unknown',
+				'ip' => $decoded['ip'] ?? '',
+			],
+			// Status, reason, and what was checked, against which key and
+			// what the verdict proves (account()), so a result on a screen
+			// is readable by the person it is shown to.
+			$verification,
+			// Derived boolean kept for response-shape
+			// compatibility (REQ-DDSTR-005).
+			['valid' => ($verification['status'] === 'verified')]
+		);
+
+	}//end signatureRecord()
 
 	/**
 	 * One unverifiable record per signature entry Filinq did not write.

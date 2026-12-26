@@ -243,13 +243,36 @@ class PostRegisterReader implements PostRegisterReaderInterface {
 			return [];
 		}
 
+		$results = $this->readSeries(unitId: $unitId);
+
+		$entries = [];
+		foreach ((array)$results as $row) {
+			$entry = $this->plain(row: $row);
+			if ($entry !== null) {
+				$entries[] = $entry;
+			}
+		}
+
+		return $this->series(registrations: $entries);
+	}//end seriesFor()
+
+	/**
+	 * Read the register rows of one unit, raising when the read fails.
+	 *
+	 * @param string $unitId The unit.
+	 *
+	 * @return mixed The raw search result.
+	 *
+	 * @throws Throwable When the read failed.
+	 */
+	private function readSeries(string $unitId): mixed {
 		try {
 			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
 			// Handed slugs, `searchObjects` returns zero rows and no error,
 			// so this method gave every auditor an empty series with a clean
 			// HTTP 200, which is exactly the answer the comment below says
 			// must never be given by accident.
-			$results = $this->objectResolver->slugSearch()->search(
+			return $this->objectResolver->slugSearch()->search(
 				register: self::REGISTER,
 				schema: self::SCHEMA,
 				filters: ['unit' => $unitId]
@@ -265,18 +288,9 @@ class PostRegisterReader implements PostRegisterReaderInterface {
 			);
 
 			throw $e;
-		}
+		}//end try
 
-		$entries = [];
-		foreach ((array)$results as $row) {
-			$entry = $this->plain(row: $row);
-			if ($entry !== null) {
-				$entries[] = $entry;
-			}
-		}
-
-		return $this->series(registrations: $entries);
-	}//end seriesFor()
+	}//end readSeries()
 
 	/**
 	 * Order two entries oldest first, with an undated entry last.

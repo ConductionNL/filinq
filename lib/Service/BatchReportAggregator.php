@@ -48,23 +48,9 @@ class BatchReportAggregator {
 	 */
 	public function summarise(array $batch): array {
 		$files = array_values(array_filter((array)($batch['files'] ?? []), 'is_array'));
-		$failures = [];
-		$qaSamples = [];
-		$succeeded = 0;
-		foreach ($files as $file) {
-			if (($file['status'] ?? '') === 'error') {
-				$reason = self::reasonOf(file: $file);
-				$failures[$reason] = (($failures[$reason] ?? 0) + 1);
-				continue;
-			}
-
-			$succeeded++;
-			if (($file['qaSampled'] ?? false) === true) {
-				$qaSamples[(string)($file['fileId'] ?? '')] = (string)($file['qaOutcome'] ?? BatchQaSampler::OUTCOME_PENDING);
-			}
-		}
-
-		arsort($failures);
+		$failures = self::failuresByReason(files: $files);
+		$succeeded = (count($files) - (int) array_sum($failures));
+		$qaSamples = self::qaSamplesOf(files: $files);
 
 		return [
 			'files' => count($files),
@@ -79,6 +65,51 @@ class BatchReportAggregator {
 			'qaSamples' => $qaSamples,
 		];
 	}//end summarise()
+
+	/**
+	 * How many files failed per failure group, the largest group first.
+	 *
+	 * @param array<int, array<string, mixed>> $files The batch's files.
+	 *
+	 * @return array<string, int> Failed files by reason.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
+	 */
+	private static function failuresByReason(array $files): array {
+		$failures = [];
+		foreach ($files as $file) {
+			if (($file['status'] ?? '') === 'error') {
+				$reason = self::reasonOf(file: $file);
+				$failures[$reason] = (($failures[$reason] ?? 0) + 1);
+			}
+		}
+
+		arsort($failures);
+
+		return $failures;
+
+	}//end failuresByReason()
+
+	/**
+	 * The QA outcome of every sampled file that did not fail, by file id.
+	 *
+	 * @param array<int, array<string, mixed>> $files The batch's files.
+	 *
+	 * @return array<string, string> QA outcomes by file id.
+	 *
+	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
+	 */
+	private static function qaSamplesOf(array $files): array {
+		$qaSamples = [];
+		foreach ($files as $file) {
+			if (($file['status'] ?? '') !== 'error' && ($file['qaSampled'] ?? false) === true) {
+				$qaSamples[(string)($file['fileId'] ?? '')] = (string)($file['qaOutcome'] ?? BatchQaSampler::OUTCOME_PENDING);
+			}
+		}
+
+		return $qaSamples;
+
+	}//end qaSamplesOf()
 
 	/**
 	 * The failure group of a failed file: its recorded category, a conversion

@@ -73,22 +73,16 @@ class MergeTagClassifier {
 	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
 	 */
 	public function report(array $tags, ?array $properties, string $severity): array {
-		$severity = $this->severity(value: $severity);
 		$entries = [];
-		$unknown = [];
 		foreach ($tags as $tag) {
-			$status = $this->status(tag: $tag, properties: $properties);
-			$entries[] = ['tag' => $tag, 'status' => $status];
-			if ($status === 'unknown') {
-				$unknown[] = $tag;
-			}
+			$entries[] = ['tag' => $tag, 'status' => $this->status(tag: $tag, properties: $properties)];
 		}
 
 		$report = [
 			'validated' => $properties !== null,
-			'severity' => $severity,
-			'tags' => $entries,
-			'unknown' => $unknown,
+			'severity'  => $this->severity(value: $severity),
+			'tags'      => $entries,
+			'unknown'   => self::unknownTags(entries: $entries),
 		];
 		if ($properties === null) {
 			$report['notice'] = 'Not validated against a schema: the template is not bound to one.';
@@ -96,6 +90,24 @@ class MergeTagClassifier {
 
 		return $report;
 	}//end report()
+
+	/**
+	 * The tags whose status is unknown.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The tag and status pairs.
+	 *
+	 * @return array<int, mixed> The unknown tags, in order.
+	 */
+	private static function unknownTags(array $entries): array {
+		$unknown = [];
+		foreach ($entries as $entry) {
+			if ($entry['status'] === 'unknown') {
+				$unknown[] = $entry['tag'];
+			}
+		}
+
+		return $unknown;
+	}//end unknownTags()
 
 	/**
 	 * Whether a report refuses the upload.
@@ -169,11 +181,7 @@ class MergeTagClassifier {
 			return true;
 		}
 
-		$definition = $properties[$name];
-		$nested = null;
-		if (is_array($definition) === true) {
-			$nested = ($definition['properties'] ?? ($definition['items']['properties'] ?? null));
-		}
+		$nested = $this->nestedProperties(definition: $properties[$name]);
 
 		if (is_array($nested) === false || $nested === []) {
 			return true;
@@ -181,4 +189,20 @@ class MergeTagClassifier {
 
 		return $this->pathExists(parts: $parts, properties: $nested);
 	}//end pathExists()
+
+	/**
+	 * The properties a schema property nests, directly or through its items.
+	 *
+	 * @param mixed $definition The schema property.
+	 *
+	 * @return mixed The nested properties, or null when it nests none.
+	 */
+	private function nestedProperties(mixed $definition): mixed {
+		if (is_array($definition) === false) {
+			return null;
+		}
+
+		return ($definition['properties'] ?? ($definition['items']['properties'] ?? null));
+
+	}//end nestedProperties()
 }//end class

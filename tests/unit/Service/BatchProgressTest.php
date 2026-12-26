@@ -94,6 +94,9 @@ class BatchProgressTest extends TestCase {
 		$this->assertSame(80.0, $progress['documentsPerHour']);
 		$this->assertSame(100.0, $progress['progressPercent']);
 		$this->assertSame(0.0, (new BatchProgress())->figuresFor(batch: ['status' => 'review', 'files' => []], now: 0)['progressPercent']);
+		// One of three files done reads to one decimal.
+		$third = ['status' => 'anonymizing', 'files' => self::files(['anonymized', 'pending', 'pending'])];
+		$this->assertSame(33.3, (new BatchProgress())->figuresFor(batch: $third, now: 0)['progressPercent']);
 		$this->assertNull((new BatchProgress())->figuresFor(batch: ['startedAt' => 0, 'files' => []], now: 30)['documentsPerHour']);
 
 	}//end testThroughputEndsAtCompletion()

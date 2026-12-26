@@ -38,6 +38,7 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  * @covers \OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository
  * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
  * @uses \OCA\Filinq\Service\SlugSearch
+ * @uses \OCA\Filinq\Service\Redaction\ReadFailureLog
  */
 class RedactionReviewMarkRepositoryTest extends TestCase {
 
@@ -117,6 +118,18 @@ class RedactionReviewMarkRepositoryTest extends TestCase {
 
 		$this->assertSame(expected: 'first', actual: $repository->findFor(document: 'doc-1')['uuid']);
 	}//end testAnEqualCheckTimeKeepsTheFirstMark()
+
+	/**
+	 * A mark without a check time is still found when it is the only one.
+	 *
+	 * @return void
+	 */
+	public function testAMarkWithoutACheckTimeIsStillTheLatest(): void {
+		$repository = $this->repository();
+		$this->objects->method('searchObjectsBySlug')->willReturn([['uuid' => 'only']]);
+
+		$this->assertSame(expected: 'only', actual: $repository->findFor(document: 'doc-1')['uuid']);
+	}//end testAMarkWithoutACheckTimeIsStillTheLatest()
 
 	/**
 	 * A blank document asks nothing; no rows, or a count instead of rows,

@@ -176,18 +176,9 @@ class ImageRedactionService {
 	 * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#task-3.1
 	 */
 	public function detect(File $file, array $ocrFields = []): array {
-		if ($this->isScanOrImage(file: $file, ocrFields: $ocrFields) === false) {
-			if ($this->hasEmbeddedImages(file: $file) === false) {
-				return ['regions' => [], 'fields' => []];
-			}
-
-			if ($this->seam->detectsEmbeddedPdfImages() === false) {
-				return ['regions' => [], 'fields' => ['imageDetectionSkipped' => ['reason' => self::REASON_EMBEDDED_IMAGES_UNSUPPORTED]]];
-			}
-		}
-
-		if ($this->seam->available() === false) {
-			return ['regions' => [], 'fields' => ['imageDetectionSkipped' => ['reason' => self::REASON_BACKEND_UNAVAILABLE]]];
+		$skipped = $this->skippedBeforeDetection(file: $file, ocrFields: $ocrFields);
+		if ($skipped !== null) {
+			return $skipped;
 		}
 
 		try {
@@ -214,6 +205,36 @@ class ImageRedactionService {
 		return ['regions' => $outcome['regions'], 'fields' => $fields];
 
 	}//end detect()
+
+	/**
+	 * The skip answer when detection should not run for this file, or null when it should.
+	 *
+	 * A file that is not a scan or image runs only when it embeds images the backend can read;
+	 * nothing runs without a backend.
+	 *
+	 * @param File                 $file      The file.
+	 * @param array<string, mixed> $ocrFields The OCR fields stored for it.
+	 *
+	 * @return array{regions: array, fields: array<string, mixed>}|null The skip answer, or null.
+	 */
+	private function skippedBeforeDetection(File $file, array $ocrFields): ?array {
+		if ($this->isScanOrImage(file: $file, ocrFields: $ocrFields) === false) {
+			if ($this->hasEmbeddedImages(file: $file) === false) {
+				return ['regions' => [], 'fields' => []];
+			}
+
+			if ($this->seam->detectsEmbeddedPdfImages() === false) {
+				return ['regions' => [], 'fields' => ['imageDetectionSkipped' => ['reason' => self::REASON_EMBEDDED_IMAGES_UNSUPPORTED]]];
+			}
+		}
+
+		if ($this->seam->available() === false) {
+			return ['regions' => [], 'fields' => ['imageDetectionSkipped' => ['reason' => self::REASON_BACKEND_UNAVAILABLE]]];
+		}
+
+		return null;
+
+	}//end skippedBeforeDetection()
 
 	/**
 	 * The entity rows with a detection's regions attached, and its fields.

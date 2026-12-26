@@ -206,7 +206,7 @@ class PseudonymMapServiceTest extends TestCase {
 			$this->fail('A scalar key must be refused.');
 		} catch (PseudonymRestoreRefusedException $refusal) {
 			$this->assertSame(PseudonymRestoreRefusedException::REASON_MAP_UNREADABLE, $refusal->getReason());
-			$this->assertStringContainsString('not a list of pairs', $refusal->getMessage());
+			$this->assertSame('The key of this anonymisation decrypted to something that is not a list of pairs.', $refusal->getMessage());
 		}
 
 	}//end testAKeyDecryptingToAScalarIsRefused()

@@ -187,16 +187,10 @@ class GlAccountSuggestionService implements GlAccountSuggestionServiceInterface 
 			return;
 		}
 
-		$booking = [
-			'supplierIdentity' => $resolved['identity'],
-			'identityType' => $resolved['identityType'],
-			'accountCode' => $accountCode,
-			'accountLabel' => $accountLabel,
-			'bookedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'source' => 'correction',
-			'extractionId' => $extractionId,
-			'sourceApp' => (string)($extraction['sourceApp'] ?? ''),
-		];
+		$booking = $this->correctionRow(
+			source: ['resolved' => $resolved, 'extraction' => $extraction, 'extractionId' => $extractionId],
+			account: [$accountCode, $accountLabel]
+		);
 
 		$objectService = $this->settingsService->getObjectService();
 		// Fails closed on the WRITE. This is the tuning corpus every future
@@ -210,6 +204,29 @@ class GlAccountSuggestionService implements GlAccountSuggestionServiceInterface 
 		);
 
 	}//end recordBooking()
+
+	/**
+	 * The booking object a correction is stored as.
+	 *
+	 * @param array{resolved: array, extraction: array, extractionId: string} $source  The supplier identity and its type, the extraction the
+	 *                                                                                 correction is for, and its id.
+	 * @param array{0: string, 1: ?string}                                    $account The account code and label.
+	 *
+	 * @return array<string, mixed> The booking.
+	 */
+	private function correctionRow(array $source, array $account): array {
+		return [
+			'supplierIdentity' => $source['resolved']['identity'],
+			'identityType' => $source['resolved']['identityType'],
+			'accountCode' => $account[0],
+			'accountLabel' => $account[1],
+			'bookedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'source' => 'correction',
+			'extractionId' => $source['extractionId'],
+			'sourceApp' => (string)($source['extraction']['sourceApp'] ?? ''),
+		];
+
+	}//end correctionRow()
 
 	/**
 	 * Compute the deterministic (history-first, keyword-fallback) suggestion

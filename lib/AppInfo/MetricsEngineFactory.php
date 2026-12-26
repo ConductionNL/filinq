@@ -67,24 +67,52 @@ class MetricsEngineFactory {
 	public function build(ContainerInterface $container): object {
 		$namespace = '\\OCA\\OpenRegister\\AppHost\\Observability\\';
 		$engine = $namespace . 'MetricsEngine';
-		$sources = $namespace . 'MetricSources';
-		$runtime = $namespace . 'MetricsRuntime';
 
 		return new $engine(
-			sources: new $sources(
-				object: $container->get($namespace . 'Source\\ObjectMetricSource'),
-				table: $container->get($namespace . 'Source\\TableMetricSource'),
-				appConfig: $container->get($namespace . 'Source\\AppConfigMetricSource'),
-				provider: $container->get($namespace . 'Source\\ProviderMetricSource')
-			),
+			sources: $this->sources(container: $container),
 			renderer: $container->get($namespace . 'PrometheusRenderer'),
-			runtime: new $runtime(
-				manifestLoader: $container->get($namespace . 'ManifestLoader'),
-				cacheFactory: $container->get(ICacheFactory::class),
-				config: $container->get(IConfig::class)
-			),
+			runtime: $this->runtime(container: $container),
 			logger: $container->get(LoggerInterface::class)
 		);
 
 	}//end build()
+
+	/**
+	 * Build the metric sources bundle.
+	 *
+	 * @param ContainerInterface $container The server container.
+	 *
+	 * @return object The OpenRegister MetricSources value object.
+	 */
+	private function sources(ContainerInterface $container): object {
+		$namespace = '\\OCA\\OpenRegister\\AppHost\\Observability\\';
+		$sources = $namespace . 'MetricSources';
+
+		return new $sources(
+			object: $container->get($namespace . 'Source\\ObjectMetricSource'),
+			table: $container->get($namespace . 'Source\\TableMetricSource'),
+			appConfig: $container->get($namespace . 'Source\\AppConfigMetricSource'),
+			provider: $container->get($namespace . 'Source\\ProviderMetricSource')
+		);
+
+	}//end sources()
+
+	/**
+	 * Build the metrics runtime bundle.
+	 *
+	 * @param ContainerInterface $container The server container.
+	 *
+	 * @return object The OpenRegister MetricsRuntime value object.
+	 */
+	private function runtime(ContainerInterface $container): object {
+		$namespace = '\\OCA\\OpenRegister\\AppHost\\Observability\\';
+		$runtime = $namespace . 'MetricsRuntime';
+
+		return new $runtime(
+			manifestLoader: $container->get($namespace . 'ManifestLoader'),
+			cacheFactory: $container->get(ICacheFactory::class),
+			config: $container->get(IConfig::class)
+		);
+
+	}//end runtime()
 }//end class

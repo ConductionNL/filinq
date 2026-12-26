@@ -232,19 +232,7 @@ class SigningAuditService implements SigningAuditServiceInterface {
 
 		usort(
 			$entries,
-			function (AuditTrail $a, AuditTrail $b): int {
-				$aTs = 0;
-				if ($a->getCreated() !== null) {
-					$aTs = $a->getCreated()->getTimestamp();
-				}
-
-				$bTs = 0;
-				if ($b->getCreated() !== null) {
-					$bTs = $b->getCreated()->getTimestamp();
-				}
-
-				return $aTs <=> $bTs;
-			}
+			fn (AuditTrail $a, AuditTrail $b): int => $this->createdAt(entry: $a) <=> $this->createdAt(entry: $b)
 		);
 
 		return array_values(
@@ -255,4 +243,20 @@ class SigningAuditService implements SigningAuditServiceInterface {
 		);
 
 	}//end getAuditTrail()
+
+	/**
+	 * When an audit entry was written, as a timestamp; 0 when it carries no moment.
+	 *
+	 * @param AuditTrail $entry The audit entry.
+	 *
+	 * @return int The creation timestamp.
+	 */
+	private function createdAt(AuditTrail $entry): int {
+		if ($entry->getCreated() === null) {
+			return 0;
+		}
+
+		return $entry->getCreated()->getTimestamp();
+
+	}//end createdAt()
 }//end class

@@ -226,19 +226,59 @@ class TemplateImportService implements TemplateImportServiceInterface {
 			return $job;
 		}
 
-		$job = array_merge($job, ['status' => 'running', 'imported' => 0, 'failed' => 0, 'skipped' => 0, 'report' => []]);
-		$job['startedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-		$job = $this->save(job: $job);
+		$job = $this->started(job: $job);
 
 		try {
 			$entries = $this->entries(job: $job);
 		} catch (Throwable $e) {
-			$job['status'] = 'failed';
 			$job['report'][] = ['file' => '', 'status' => 'failed', 'reason' => 'The import source could not be read: '.$e->getMessage()];
-			$job['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-			return $this->save(job: $job);
+
+			return $this->finish(job: $job, status: 'failed');
 		}
 
+		return $this->finish(job: $this->importAll(job: $job, entries: $entries), status: 'completed');
+	}//end run()
+
+	/**
+	 * Close the job with a final status and its finish time, and save it.
+	 *
+	 * @param array<string, mixed> $job    The job.
+	 * @param string               $status The final status.
+	 *
+	 * @return array<string, mixed> The saved job.
+	 */
+	private function finish(array $job, string $status): array {
+		$job['status'] = $status;
+		$job['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+
+		return $this->save(job: $job);
+	}//end finish()
+
+	/**
+	 * Mark the job running, with its counters and report reset, and save it.
+	 *
+	 * @param array<string, mixed> $job The job.
+	 *
+	 * @return array<string, mixed> The saved job.
+	 */
+	private function started(array $job): array {
+		$job = array_merge($job, ['status' => 'running', 'imported' => 0, 'failed' => 0, 'skipped' => 0, 'report' => []]);
+		$job['startedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+
+		return $this->save(job: $job);
+	}//end started()
+
+	/**
+	 * Import every entry, counting and reporting each, and save the job every SAVE_EVERY files.
+	 *
+	 * @param array<string, mixed>   $job     The running job.
+	 * @param array<string, callable> $entries The readers of the source files, by name.
+	 *
+	 * @return array<string, mixed> The job with its totals and report.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md#requirement-bulk-import-migrates-existing-template-estates-req-ddota-005
+	 */
+	private function importAll(array $job, array $entries): array {
 		$job['totalFiles'] = count($entries);
 		$count = 0;
 		foreach ($entries as $name => $read) {
@@ -251,11 +291,9 @@ class TemplateImportService implements TemplateImportServiceInterface {
 			}
 		}
 
-		$job['status'] = 'completed';
-		$job['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		return $job;
 
-		return $this->save(job: $job);
-	}//end run()
+	}//end importAll()
 
 	/**
 	 * Import one file and describe the outcome.
@@ -294,21 +332,34 @@ class TemplateImportService implements TemplateImportServiceInterface {
 		$folders = explode('/', trim($name, '/'));
 		$fileName = (string) array_pop($folders);
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-		$kind = null;
-		if (in_array($extension, self::TEMPLATE_EXTENSIONS, true) === true) {
-			$kind = 'template';
-		}
-
-		if (in_array(self::FRAGMENTS_FOLDER, array_map('strtolower', $folders), true) === true
-			&& in_array($extension, self::FRAGMENT_EXTENSIONS, true) === true
-		) {
-			$kind = 'fragment';
-		}
-
+		$kind = self::kindOf(extension: $extension, folders: $folders);
 		$title = trim((string) pathinfo($fileName, PATHINFO_FILENAME));
 
 		return ['name' => $name, 'fileName' => $fileName, 'extension' => $extension, 'title' => $title, 'folders' => $folders, 'kind' => $kind];
 	}//end entry()
+
+	/**
+	 * An entry's kind: a fragment inside the fragments folder, else a template by its extension, else none.
+	 *
+	 * @param string             $extension The entry's extension, lower case.
+	 * @param array<int, string> $folders   The folders the entry sits in.
+	 *
+	 * @return string|null `fragment`, `template`, or null.
+	 */
+	private static function kindOf(string $extension, array $folders): ?string {
+		if (in_array(self::FRAGMENTS_FOLDER, array_map('strtolower', $folders), true) === true
+			&& in_array($extension, self::FRAGMENT_EXTENSIONS, true) === true
+		) {
+			return 'fragment';
+		}
+
+		if (in_array($extension, self::TEMPLATE_EXTENSIONS, true) === true) {
+			return 'template';
+		}
+
+		return null;
+
+	}//end kindOf()
 
 	/**
 	 * Create one template from an entry, in the first folder's category.
@@ -327,10 +378,23 @@ class TemplateImportService implements TemplateImportServiceInterface {
 		}
 
 		$created = $this->templates->create(fields: $fields, fileName: $entry['fileName'], bytes: (string) $entry['bytes']);
+
+		return $this->templateRow(name: (string) $entry['name'], created: $created);
+	}//end importTemplate()
+
+	/**
+	 * The report row of one imported template.
+	 *
+	 * @param string               $name    The entry's file name.
+	 * @param array<string, mixed> $created What the template service answered.
+	 *
+	 * @return array<string, mixed> The report row.
+	 */
+	private function templateRow(string $name, array $created): array {
 		$unknown = array_values((array) ($created['tagReport']['unknown'] ?? []));
 
 		return [
-			'file' => $entry['name'],
+			'file' => $name,
 			'status' => 'imported',
 			'kind' => 'template',
 			'id' => (string) ($created['template']['id'] ?? ''),
@@ -339,7 +403,41 @@ class TemplateImportService implements TemplateImportServiceInterface {
 			'unknown' => $unknown,
 			'converted' => $created['converted'],
 		];
-	}//end importTemplate()
+	}//end templateRow()
+
+	/**
+	 * The plain text of a fragment entry: HTML keeps its line breaks and loses its markup.
+	 *
+	 * @param array<string, mixed> $entry The entry: its `extension` and `bytes`.
+	 *
+	 * @return string The trimmed text with Unix line breaks.
+	 */
+	private function plainText(array $entry): string {
+		$text = (string) $entry['bytes'];
+		if ($entry['extension'] !== 'txt') {
+			$text = (string) preg_replace('#<\s*(br|/p|/div|/li)[^>]*>#i', "\n", $text);
+			$text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+		}
+
+		return trim(str_replace(["\r\n", "\r"], "\n", $text));
+	}//end plainText()
+
+	/**
+	 * The fields a fragment is created with.
+	 *
+	 * @param array<string, mixed> $job   The job.
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return array<string, mixed> The fragment data.
+	 */
+	private function fragmentData(array $job, array $entry): array {
+		return [
+			'name' => $entry['title'],
+			'slug' => $this->slug(title: $entry['title']),
+			'content' => $this->plainText(entry: $entry),
+			'namespace' => $job['namespace'],
+		];
+	}//end fragmentData()
 
 	/**
 	 * Import one text fragment.
@@ -350,17 +448,7 @@ class TemplateImportService implements TemplateImportServiceInterface {
 	 * @return array<string, mixed> The report row.
 	 */
 	private function importFragment(array $job, array $entry): array {
-		$text = (string) $entry['bytes'];
-		if ($entry['extension'] !== 'txt') {
-			// HTML fragments keep their line breaks and lose their markup.
-			$text = (string) preg_replace('#<\s*(br|/p|/div|/li)[^>]*>#i', "\n", $text);
-			$text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-		}
-
-		$text = trim(str_replace(["\r\n", "\r"], "\n", $text));
-		$fragment = $this->fragments->create(
-			data: ['name' => $entry['title'], 'slug' => $this->slug(title: $entry['title']), 'content' => $text, 'namespace' => $job['namespace']]
-		);
+		$fragment = $this->fragments->create(data: $this->fragmentData(job: $job, entry: $entry));
 
 		return [
 			'file' => $entry['name'],

@@ -114,30 +114,12 @@ final class OpenRegisterAutoloader {
 		try {
 			$appManager ??= \OCP\Server::get(\OCP\App\IAppManager::class);
 
-			// Checked before the short-circuit: under a long-lived worker this
-			// static outlives the request, and an OpenRegister disabled since
-			// must not stay wired.
-			if ($appManager->isEnabledForAnyone(self::OPENREGISTER_APP_ID) === false) {
-				self::unregister();
-				return false;
+			$path = self::wiredPath(appManager: $appManager);
+			if ($path === null) {
+				return self::$loader !== null;
 			}
 
-			if (self::$loader !== null) {
-				return true;
-			}
-
-			$path = rtrim($appManager->getAppPath(self::OPENREGISTER_APP_ID), '/');
-			if (is_dir($path.'/lib') === false) {
-				return false;
-			}
-
-			self::$loader = static function (string $class) use ($path): void {
-				$file = self::classFile(appPath: $path, class: $class);
-				if ($file !== null && is_file($file) === true) {
-					require_once $file;
-				}
-			};
-			spl_autoload_register(self::$loader);
+			self::install(path: $path);
 
 			return true;
 		} catch (\Throwable) {
@@ -150,6 +132,53 @@ final class OpenRegisterAutoloader {
 		}//end try
 
 	}//end register()
+
+	/**
+	 * The OpenRegister lib path to wire, or null when nothing needs wiring.
+	 *
+	 * Checked before the short-circuit: under a long-lived worker this static
+	 * outlives the request, and an OpenRegister disabled since must not stay wired.
+	 *
+	 * @param \OCP\App\IAppManager $appManager The app manager.
+	 *
+	 * @return string|null The app path, or null when disabled, already wired or without a lib directory.
+	 */
+	private static function wiredPath(\OCP\App\IAppManager $appManager): ?string {
+		if ($appManager->isEnabledForAnyone(self::OPENREGISTER_APP_ID) === false) {
+			self::unregister();
+			return null;
+		}
+
+		if (self::$loader !== null) {
+			return null;
+		}
+
+		$path = rtrim($appManager->getAppPath(self::OPENREGISTER_APP_ID), '/');
+		if (is_dir($path.'/lib') === false) {
+			return null;
+		}
+
+		return $path;
+
+	}//end wiredPath()
+
+	/**
+	 * Create the class loader for the OpenRegister app path and put it on the SPL chain.
+	 *
+	 * @param string $path The OpenRegister app path, without trailing slash.
+	 *
+	 * @return void
+	 */
+	private static function install(string $path): void {
+		self::$loader = static function (string $class) use ($path): void {
+			$file = self::classFile(appPath: $path, class: $class);
+			if ($file !== null && is_file($file) === true) {
+				require_once $file;
+			}
+		};
+		spl_autoload_register(self::$loader);
+
+	}//end install()
 
 	/**
 	 * Take the loader off the SPL chain (tests, and OpenRegister disabled).

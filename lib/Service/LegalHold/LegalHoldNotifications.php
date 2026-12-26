@@ -25,6 +25,7 @@ use OCA\Filinq\Kernel\Contracts\LegalHoldNotificationsInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
+use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -75,18 +76,7 @@ class LegalHoldNotifications implements LegalHoldNotificationsInterface {
 			}
 
 			try {
-				$notification = $this->notifications->createNotification();
-				$notification->setApp(AppIdentity::APP_ID)
-					->setUser($userId)
-					->setDateTime($this->time->getDateTime())
-					->setObject('legalHoldCase', (string) $case['uuid'])
-					->setSubject(
-						$subject,
-						[
-							'name' => (string) ($case['name'] ?? ''),
-							'caseReference' => (string) ($case['caseReference'] ?? ''),
-						]
-					);
+				$notification = $this->build(case: $case, subject: $subject)->setUser($userId);
 				$this->notifications->notify($notification);
 				$notified[] = $userId;
 			} catch (Throwable $e) {
@@ -100,4 +90,27 @@ class LegalHoldNotifications implements LegalHoldNotificationsInterface {
 		return $notified;
 
 	}//end notify()
+
+	/**
+	 * Build one hold notification.
+	 *
+	 * @param array<string, mixed> $case    The case, with `uuid`.
+	 * @param string               $subject SUBJECT_PLACED or SUBJECT_RELEASED.
+	 *
+	 * @return INotification The notification without its recipient, not yet sent.
+	 */
+	private function build(array $case, string $subject): INotification {
+		return $this->notifications->createNotification()
+			->setApp(AppIdentity::APP_ID)
+			->setDateTime($this->time->getDateTime())
+			->setObject('legalHoldCase', (string) $case['uuid'])
+			->setSubject(
+				$subject,
+				[
+					'name' => (string) ($case['name'] ?? ''),
+					'caseReference' => (string) ($case['caseReference'] ?? ''),
+				]
+			);
+
+	}//end build()
 }//end class

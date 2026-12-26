@@ -98,8 +98,7 @@ class FieldSuggestionDecisions {
 		$suggested  = (array)($suggestion['suggestions'] ?? []);
 		$now        = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 
-		$updates = [];
-		$taken   = [];
+		[$updates, $taken] = [[], []];
 		foreach ($suggested as $field => $entry) {
 			$field    = (string)$field;
 			$decision = $this->decisionFor(decisions: $decisions, field: $field);
@@ -109,14 +108,7 @@ class FieldSuggestionDecisions {
 				$updates[$field] = $value;
 			}
 
-			$taken[] = [
-				'field' => $field,
-				'decision' => $decision['decision'],
-				'suggested' => ($entry['value'] ?? null),
-				'written' => $value,
-				'decidedBy' => $userId,
-				'decidedAt' => $now,
-			];
+			$taken[] = $this->takenDecision(parts: [$field, $decision['decision'], $entry['value'] ?? null, $value, $userId, $now]);
 		}
 
 		if ($updates !== []) {
@@ -127,7 +119,43 @@ class FieldSuggestionDecisions {
 		$suggestion['decidedBy'] = $userId;
 		$suggestion['decidedAt'] = $now;
 		$suggestion['status']    = 'decided';
+		$this->saveDecided(id: $id, suggestion: $suggestion);
 
+		return $suggestion;
+
+	}//end decide()
+
+	/**
+	 * One decision as recorded on the suggestion.
+	 *
+	 * @param array $parts The field, the decision, the suggested value, the written value, the deciding user and when it was decided.
+	 *
+	 * @return array<string, mixed> The decision record.
+	 */
+	private function takenDecision(array $parts): array {
+		[$field, $decision, $suggested, $written, $by, $at] = $parts;
+
+		return [
+			'field'     => $field,
+			'decision'  => $decision,
+			'suggested' => $suggested,
+			'written'   => $written,
+			'decidedBy' => $by,
+			'decidedAt' => $at,
+		];
+
+	}//end takenDecision()
+
+
+	/**
+	 * Store the decided suggestion back under its own id.
+	 *
+	 * @param string               $id         The suggestion.
+	 * @param array<string, mixed> $suggestion The decided suggestion.
+	 *
+	 * @return void
+	 */
+	private function saveDecided(string $id, array $suggestion): void {
 		$object = $suggestion;
 		unset($object['uuid'], $object['@self'], $object['id']);
 		$this->objectResolver->resolve()->saveObject(
@@ -138,9 +166,7 @@ class FieldSuggestionDecisions {
 			)
 		);
 
-		return $suggestion;
-
-	}//end decide()
+	}//end saveDecided()
 
 
 	/**

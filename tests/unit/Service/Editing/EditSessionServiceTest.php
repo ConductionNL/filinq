@@ -385,6 +385,35 @@ class EditSessionServiceTest extends TestCase {
 	}//end testALongReadIsTruncatedToTheBlockCap()
 
 	/**
+	 * A read of exactly the block cap is complete: nothing was cut, so it must not
+	 * claim to be truncated.
+	 *
+	 * @return void
+	 */
+	public function testAReadOfExactlyTheBlockCapIsNotTruncated(): void {
+		$path = tempnam(sys_get_temp_dir(), 'filinq-session-');
+		$this->spilled[] = $path;
+		unlink($path);
+		$zip = new ZipArchive();
+		$zip->open($path, ZipArchive::CREATE);
+		$paragraphs = '';
+		for ($i = 1; $i <= 400; $i++) {
+			$paragraphs .= '<w:p><w:r><w:t>Paragraph ' . $i . '</w:t></w:r></w:p>';
+		}
+
+		$zip->addFromString('word/document.xml', '<w:document xmlns:w="urn:w"><w:body>' . $paragraphs . '</w:body></w:document>');
+		$zip->close();
+		$this->attach($this->file((string)file_get_contents($path), 'etag-exact'));
+
+		$outline = $this->service()->openForAgent(uid: self::UID, fileId: self::FILE_ID);
+
+		$this->assertSame(400, $outline['blockCount']);
+		$this->assertFalse($outline['truncated']);
+		$this->assertCount(400, $outline['blocks']);
+
+	}//end testAReadOfExactlyTheBlockCapIsNotTruncated()
+
+	/**
 	 * A read returns text, never bytes. A tool that hands a package back to the
 	 * model both poisons the prompt and moves document content somewhere with
 	 * different access rules.

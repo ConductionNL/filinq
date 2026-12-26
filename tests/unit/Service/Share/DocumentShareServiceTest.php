@@ -138,6 +138,8 @@ class InMemoryLinkShares implements LinkShareGateway {
 /**
  * @covers \OCA\Filinq\Service\Share\DocumentShareService
  * @uses \OCA\Filinq\Service\ConfidentialityLabel
+ * @uses \OCA\Filinq\Service\Share\ShareTerms
+ * @uses \OCA\Filinq\Service\Share\ShareGrant
  */
 class DocumentShareServiceTest extends TestCase {
 
@@ -224,11 +226,11 @@ class DocumentShareServiceTest extends TestCase {
 				'kind' => 'document',
 				'files' => [['fileId' => 42, 'name' => 'besluit-2026-114.pdf', 'version' => 'etag-7', 'label' => '']],
 				'shareId' => '101',
+				'labelConfirmed' => false,
 				'sharedBy' => 'clara',
 				'sharedAt' => '2026-11-13T15:30:00+00:00',
 				'expiresAt' => '2026-11-27',
 				'note' => 'Advies bezwaarcommissie',
-				'labelConfirmed' => false,
 				'status' => 'active',
 			],
 			$this->saved[0][0]
@@ -455,11 +457,11 @@ class DocumentShareServiceTest extends TestCase {
 				'shareId' => '101',
 				'archiveJob' => 'job-1',
 				'archiveFileId' => 9001,
+				'labelConfirmed' => true,
 				'sharedBy' => 'clara',
 				'sharedAt' => '2026-11-13T15:30:00+00:00',
 				'expiresAt' => '2026-11-20',
 				'note' => 'Bezwaarcommissie',
-				'labelConfirmed' => true,
 				'status' => 'active',
 			],
 			$this->saved[0][0]

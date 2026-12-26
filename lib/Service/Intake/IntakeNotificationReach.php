@@ -49,6 +49,13 @@ use OCA\Filinq\Kernel\Contracts\IntakeNotificationReachInterface;
  */
 class IntakeNotificationReach implements IntakeNotificationReachInterface {
 
+	private const WARNING_NO_FAILURES = 'Nobody is in "%s", so if a document cannot be read tonight, no one will be told. Add at '
+		.'least one person to that group.';
+
+	private const WARNING_WITH_FAILURES = '%d document(s) could not be read, and nobody is in "%s", so no one was told. You are seeing '
+		.'this because you opened the inbox, not because anybody was notified. Add at least one '
+		.'person to that group.';
+
 	/**
 	 * What the inbox shows about who will be told.
 	 *
@@ -60,25 +67,11 @@ class IntakeNotificationReach implements IntakeNotificationReachInterface {
 	 * @spec openspec/changes/archive/2026-10-09-intake-failure-reaches-someone/specs/filinq-notifications/spec.md
 	 */
 	public function describe(int $failureCount, int $groupMembers): array {
-		$staffed = ($groupMembers > 0);
-
 		if ($failureCount === 0) {
-			$warning = '';
-			if ($staffed === false) {
-				$warning = $this->unstaffedWarning(failureCount: 0);
-			}
-
-			return [
-				'notificationReaches' => $groupMembers,
-				'staffed' => $staffed,
-				// 🔴 SAID EVEN WITH NOTHING FAILING. An unstaffed rule is worth
-				// knowing about BEFORE the night it is needed, and an inbox
-				// that only mentions it once something has already gone
-				// unnoticed is telling somebody too late.
-				'warning' => $warning,
-				'needsAPerson' => ($staffed === false),
-			];
+			return $this->withoutFailures(groupMembers: $groupMembers);
 		}
+
+		$staffed = ($groupMembers > 0);
 
 		if ($staffed === true) {
 			return [
@@ -98,6 +91,35 @@ class IntakeNotificationReach implements IntakeNotificationReachInterface {
 	}//end describe()
 
 	/**
+	 * The reach of a rule while nothing has failed; an unstaffed rule is still warned about.
+	 *
+	 * @param int $groupMembers How many people the rule's group holds.
+	 *
+	 * @return array<string, mixed> The reach.
+	 *
+	 * @spec openspec/changes/archive/2026-10-09-intake-failure-reaches-someone/specs/filinq-notifications/spec.md
+	 */
+	private function withoutFailures(int $groupMembers): array {
+		$staffed = ($groupMembers > 0);
+		$warning = '';
+		if ($staffed === false) {
+			$warning = $this->unstaffedWarning(failureCount: 0);
+		}
+
+		return [
+			'notificationReaches' => $groupMembers,
+			'staffed' => $staffed,
+			// 🔴 SAID EVEN WITH NOTHING FAILING. An unstaffed rule is worth
+			// knowing about BEFORE the night it is needed, and an inbox
+			// that only mentions it once something has already gone
+			// unnoticed is telling somebody too late.
+			'warning' => $warning,
+			'needsAPerson' => ($staffed === false),
+		];
+
+	}//end withoutFailures()
+
+	/**
 	 * What the inbox says when nobody is in the group.
 	 *
 	 * Names the group, because "nobody is configured" sends an administrator
@@ -110,19 +132,9 @@ class IntakeNotificationReach implements IntakeNotificationReachInterface {
 	 */
 	private function unstaffedWarning(int $failureCount): string {
 		if ($failureCount === 0) {
-			return sprintf(
-				'Nobody is in "%s", so if a document cannot be read tonight, no one will be told. Add at '
-				.'least one person to that group.',
-				self::GROUP
-			);
+			return sprintf(self::WARNING_NO_FAILURES, self::GROUP);
 		}
 
-		return sprintf(
-			'%d document(s) could not be read, and nobody is in "%s", so no one was told. You are seeing '
-			.'this because you opened the inbox, not because anybody was notified. Add at least one '
-			.'person to that group.',
-			$failureCount,
-			self::GROUP
-		);
+		return sprintf(self::WARNING_WITH_FAILURES, $failureCount, self::GROUP);
 	}//end unstaffedWarning()
 }//end class

@@ -117,14 +117,29 @@ class MergeJobRepository implements MergeJobRepositoryInterface {
 			return null;
 		}
 
+		$object = $this->readStored(uuid: $uuid);
+		if ($object === null) {
+			return null;
+		}
+
+		return $this->storedFieldsKeepingSelf(row: $object);
+
+	}//end find()
+
+	/**
+	 * Read one stored merge job object, or null when OpenRegister has none.
+	 *
+	 * @param string $uuid The uuid, not empty.
+	 *
+	 * @return mixed The stored object, or null when there is none.
+	 *
+	 * @throws MergeJobStoreUnreadableException When the read failed, as opposed to finding nothing.
+	 *
+	 * @spec openspec/specs/document-merge/spec.md
+	 */
+	private function readStored(string $uuid): mixed {
 		try {
-			$object = $this->objectResolver->resolve()->find(
-				id: $uuid,
-				options: new ObjectFindOptions(
-					register: IntakeRepository::REGISTER,
-					schema: DocumentMergeService::SCHEMA
-				)
-			);
+			return $this->findStored(uuid: $uuid);
 		} catch (DoesNotExistException $e) {
 			// OpenRegister answers an id it has no object for by throwing,
 			// not with null: that IS "no such merge".
@@ -135,25 +150,13 @@ class MergeJobRepository implements MergeJobRepositoryInterface {
 			// `show()` cannot tell it apart from an id nobody queued, so it
 			// answered 404 and the client stopped polling a job that was
 			// still in the queue. Raising keeps the two apart.
-			$this->logger->warning(
-				message: '[MergeJobRepository] could not read one merge job',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $e->getMessage()]
-			);
-
-			throw new MergeJobStoreUnreadableException(
-				message: 'The merge job could not be read: '.$e->getMessage(),
-				code: 0,
-				previous: $e
+			throw $this->unreadable(
+				failure: ['log' => 'could not read one merge job', 'message' => 'The merge job', 'context' => ['uuid' => $uuid]],
+				error: $e
 			);
 		}//end try
 
-		if ($object === null) {
-			return null;
-		}
-
-		return $this->storedFieldsKeepingSelf(row: $object);
-
-	}//end find()
+	}//end readStored()
 
 	/**
 	 * Every job still queued, oldest first.
@@ -165,32 +168,7 @@ class MergeJobRepository implements MergeJobRepositoryInterface {
 	 * @spec openspec/specs/document-merge/spec.md
 	 */
 	public function findQueued(): array {
-		try {
-			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
-			// `searchObjects` answers a slug with zero rows and no error, so
-			// MergeDocumentsJob iterated nothing, logged nothing and reported
-			// a clean run every interval while every queued merge sat there.
-			$results = $this->objectResolver->slugSearch()->search(
-				register: IntakeRepository::REGISTER,
-				schema: DocumentMergeService::SCHEMA,
-				filters: ['status' => DocumentMergeService::STATUS_QUEUED]
-			);
-		} catch (Throwable $e) {
-			// 🔴 AN UNREADABLE QUEUE IS NOT AN EMPTY QUEUE. Returning an empty
-			// list here let MergeDocumentsJob finish, log nothing and report a
-			// clean run over a queue it never read. Raising makes the run fail
-			// where the scheduler can see it.
-			$this->logger->warning(
-				message: '[MergeJobRepository] could not read the merge queue',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-
-			throw new MergeJobStoreUnreadableException(
-				message: 'The merge queue could not be read: '.$e->getMessage(),
-				code: 0,
-				previous: $e
-			);
-		}//end try
+		$results = $this->readQueue();
 
 		if (is_array($results) === false) {
 			return [];
@@ -204,6 +182,79 @@ class MergeJobRepository implements MergeJobRepositoryInterface {
 		return $jobs;
 
 	}//end findQueued()
+
+	/**
+	 * Read the queued merge rows.
+	 *
+	 * @return mixed The raw search result.
+	 *
+	 * @throws MergeJobStoreUnreadableException When the read failed, as opposed to finding nothing.
+	 */
+	private function readQueue(): mixed {
+		try {
+			// 🔴 SLUGS GO THROUGH `searchObjectsBySlug`, NEVER `searchObjects`.
+			// `searchObjects` answers a slug with zero rows and no error, so
+			// MergeDocumentsJob iterated nothing, logged nothing and reported
+			// a clean run every interval while every queued merge sat there.
+			return $this->objectResolver->slugSearch()->search(
+				register: IntakeRepository::REGISTER,
+				schema: DocumentMergeService::SCHEMA,
+				filters: ['status' => DocumentMergeService::STATUS_QUEUED]
+			);
+		} catch (Throwable $e) {
+			// 🔴 AN UNREADABLE QUEUE IS NOT AN EMPTY QUEUE. Returning an empty
+			// list here let MergeDocumentsJob finish, log nothing and report a
+			// clean run over a queue it never read. Raising makes the run fail
+			// where the scheduler can see it.
+			throw $this->unreadable(
+				failure: ['log' => 'could not read the merge queue', 'message' => 'The merge queue', 'context' => []],
+				error: $e
+			);
+		}//end try
+
+	}//end readQueue()
+
+	/**
+	 * Find one stored merge job object in OpenRegister.
+	 *
+	 * @param string $uuid The uuid, not empty.
+	 *
+	 * @return mixed The stored object.
+	 *
+	 * @throws DoesNotExistException When OpenRegister has no object for the id.
+	 */
+	private function findStored(string $uuid): mixed {
+		return $this->objectResolver->resolve()->find(
+			id: $uuid,
+			options: new ObjectFindOptions(
+				register: IntakeRepository::REGISTER,
+				schema: DocumentMergeService::SCHEMA
+			)
+		);
+
+	}//end findStored()
+
+	/**
+	 * Log a failed read and build the exception that reports it.
+	 *
+	 * @param array{log: string, message: string, context: array<string, mixed>} $failure What could not be read.
+	 * @param Throwable                                                            $error   The failure of the read.
+	 *
+	 * @return MergeJobStoreUnreadableException The exception to throw.
+	 */
+	private function unreadable(array $failure, Throwable $error): MergeJobStoreUnreadableException {
+		$this->logger->warning(
+			message: '[MergeJobRepository] '.$failure['log'],
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $failure['context'], ['error' => $error->getMessage()])
+		);
+
+		return new MergeJobStoreUnreadableException(
+			message: $failure['message'].' could not be read: '.$error->getMessage(),
+			code: 0,
+			previous: $error
+		);
+
+	}//end unreadable()
 
 	/**
 	 * Write one job.
@@ -221,20 +272,11 @@ class MergeJobRepository implements MergeJobRepositoryInterface {
 		unset($job['uuid']);
 
 		try {
-			$arguments = [
-				'object' => $job,
-				'register' => IntakeRepository::REGISTER,
-				'schema' => DocumentMergeService::SCHEMA,
-			];
-			if ($uuid !== null) {
-				$arguments['uuid'] = $uuid;
-			}
-
 			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $arguments['object'],
+				object: $job,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $arguments['register'], schema: $arguments['schema']),
-					uuid: $arguments['uuid'] ?? null
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: DocumentMergeService::SCHEMA),
+					uuid: $uuid
 				)
 			);
 		} catch (Throwable $e) {

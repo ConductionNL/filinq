@@ -87,7 +87,24 @@ class LlmDetectionProvider implements DetectionProviderInterface, LlmDetectionPr
 			throw new RuntimeException('LLM detection is unavailable: '.$reason);
 		}
 
-		$items = $this->client->entities(
+		$items = $this->askAgentflow(request: $request, text: $text);
+
+		return new DetectionResult(
+			entities: $this->mapper->map(items: $items, defaultConfidence: $this->config->defaultConfidence()),
+			providerUsed: self::ID
+		);
+	}//end detect()
+
+	/**
+	 * Ask the configured agentflow for the entities in a text.
+	 *
+	 * @param DetectionRequest $request The detection request.
+	 * @param string $text The text to scan.
+	 *
+	 * @return mixed The raw items the agentflow answered with.
+	 */
+	private function askAgentflow(DetectionRequest $request, string $text): mixed {
+		return $this->client->entities(
 			target: new AgentflowTarget(
 				endpoint: $this->config->endpoint(),
 				agentflow: $this->config->agentflow(),
@@ -96,12 +113,7 @@ class LlmDetectionProvider implements DetectionProviderInterface, LlmDetectionPr
 			text: $text,
 			entityTypes: $request->entityTypes
 		);
-
-		return new DetectionResult(
-			entities: $this->mapper->map(items: $items, defaultConfidence: $this->config->defaultConfidence()),
-			providerUsed: self::ID
-		);
-	}//end detect()
+	}//end askAgentflow()
 
 	/**
 	 * The provider id.

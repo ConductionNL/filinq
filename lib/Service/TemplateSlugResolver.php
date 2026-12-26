@@ -86,34 +86,10 @@ class TemplateSlugResolver {
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
 	 */
 	public function resolve(string $namespace, string $slug, ?string $tenantId = null): array {
-		if ($tenantId !== null && $tenantId !== '') {
-			$tenantMatch = $this->query(
-				filters: [
-					'namespace' => $namespace,
-					'slug' => $slug,
-					'tenantId' => $tenantId,
-				],
-				limit: 1
-			);
-
-			if (empty($tenantMatch) === false) {
-				return $this->normaliseResult(result: $tenantMatch[0]);
-			}
-		}
-
-		$namespaceMatch = $this->query(
-			filters: [
-				'namespace' => $namespace,
-				'slug' => $slug,
-			],
-			limit: 20
-		);
-
-		foreach ($namespaceMatch as $candidate) {
-			$candidate = $this->normaliseResult(result: $candidate);
-			if (empty($candidate['tenantId'] ?? null) === true) {
-				return $candidate;
-			}
+		$template = $this->tenantTemplate(filters: ['namespace' => $namespace, 'slug' => $slug, 'tenantId' => $tenantId]);
+		$template ??= $this->defaultTemplate(namespace: $namespace, slug: $slug);
+		if ($template !== null) {
+			return $template;
 		}
 
 		throw new Exception(
@@ -125,6 +101,56 @@ class TemplateSlugResolver {
 			code: 404
 		);
 	}//end resolve()
+
+	/**
+	 * The tenant's own template for a slug, if a tenant is given and has one.
+	 *
+	 * @param array{namespace: string, slug: string, tenantId: string|null} $filters The owning app's namespace, the
+	 *                                                                             template identifier and the tenant
+	 *                                                                             to prefer.
+	 *
+	 * @return array|null The template, or null.
+	 *
+	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
+	 */
+	private function tenantTemplate(array $filters): ?array {
+		if ($filters['tenantId'] === null || $filters['tenantId'] === '') {
+			return null;
+		}
+
+		$tenantMatch = $this->query(filters: $filters, limit: 1);
+
+		if (empty($tenantMatch) === true) {
+			return null;
+		}
+
+		return $this->normaliseResult(result: $tenantMatch[0]);
+
+	}//end tenantTemplate()
+
+	/**
+	 * The namespace-wide template for a slug: the first match without a tenant.
+	 *
+	 * @param string $namespace The owning app's namespace.
+	 * @param string $slug      The template identifier.
+	 *
+	 * @return array|null The template, or null.
+	 *
+	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
+	 */
+	private function defaultTemplate(string $namespace, string $slug): ?array {
+		$namespaceMatch = $this->query(filters: ['namespace' => $namespace, 'slug' => $slug], limit: 20);
+
+		foreach ($namespaceMatch as $candidate) {
+			$candidate = $this->normaliseResult(result: $candidate);
+			if (empty($candidate['tenantId'] ?? null) === true) {
+				return $candidate;
+			}
+		}
+
+		return null;
+
+	}//end defaultTemplate()
 
 	/**
 	 * Resolve a template for the document render endpoint, as the system.

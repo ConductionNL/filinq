@@ -422,6 +422,30 @@ class SigningCancellationServiceTest extends TestCase {
 
 		$this->service($this->request(), $this->provider())->cancel(uid: 'alice', requestId: 'req-1');
 	}//end testAFailedTransitionSaysTheProviderWithdrewIt()
+
+	/**
+	 * A failed transition is recorded as such, with the actor, the request and the failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 */
+	public function testAFailedTransitionIsRecordedAsFailedTransition(): void {
+		$this->transitionFails = true;
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->anything(),
+			$this->callback(static fn (array $c): bool => ($c['outcome'] ?? '') === 'failed-transition' && ($c['actor'] ?? '') === 'alice' && ($c['requestId'] ?? '') === 'req-1' && ($c['detail'] ?? '') === 'register down')
+		);
+
+		try {
+			$this->service($this->request(), $this->provider(), null, $logger)->cancel(uid: 'alice', requestId: 'req-1');
+			$this->fail('a failed transition was reported as cancelled');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('could not be recorded', $e->getMessage());
+		}
+	}//end testAFailedTransitionIsRecordedAsFailedTransition()
+
 	/**
 	 * A LibreSign request is withdrawn at LibreSign, whatever the active provider is now.
 	 *

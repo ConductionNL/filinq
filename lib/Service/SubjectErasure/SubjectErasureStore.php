@@ -148,25 +148,13 @@ class SubjectErasureStore {
 	 */
 	public function save(string $schema, array $row): array {
 		$uuid = (string) ($row['uuid'] ?? '');
+		unset($row['uuid'], $row['@self'], $row['id']);
 		$existing = null;
 		if ($uuid !== '') {
 			$existing = $uuid;
 		}
 
-		unset($row['uuid'], $row['@self'], $row['id']);
-		try {
-			$stored = $this->objectResolver->resolve()->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: $schema),
-					uuid: $existing,
-					actor: new SaveActor(unowned: true)
-				),
-				_rbac: false
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException(message: 'The ' . $schema . ' could not be saved: ' . $e->getMessage(), code: 0, previous: $e);
-		}
+		$stored = $this->persist(target: ['schema' => $schema, 'uuid' => $existing], row: $row);
 
 		$saved = ($this->storedEntityFields(row: $stored) + ['uuid' => '']);
 		if ($saved['uuid'] === '') {
@@ -176,6 +164,35 @@ class SubjectErasureStore {
 		return array_merge($row, $saved);
 
 	}//end save()
+
+	/**
+	 * Hand a row to OpenRegister without RBAC, as an unowned save.
+	 *
+	 * @param array{schema: string, uuid: string|null} $target The schema slug, and the uuid to update (null for a create).
+	 * @param array<string, mixed>                     $row    The row, without its identifiers.
+	 *
+	 * @return mixed What OpenRegister stored.
+	 *
+	 * @throws RuntimeException When OpenRegister refuses it.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-erase-a-person-while-the-records-stay/tasks.md#task-1.1
+	 */
+	private function persist(array $target, array $row): mixed {
+		try {
+			return $this->objectResolver->resolve()->saveObject(
+				object: $row,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: IntakeRepository::REGISTER, schema: $target['schema']),
+					uuid: $target['uuid'],
+					actor: new SaveActor(unowned: true)
+				),
+				_rbac: false
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException(message: 'The ' . $target['schema'] . ' could not be saved: ' . $e->getMessage(), code: 0, previous: $e);
+		}
+
+	}//end persist()
 
 	/**
 	 * The stored request object, for the ids an audit entry sits on.

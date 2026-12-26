@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * from the implementation before it was split.
  *
  * @covers \OCA\Filinq\Service\TemplateMergeFieldService
+ * @uses \OCA\Filinq\Service\Template\TwigPrintedPaths
  */
 class TemplateMergeFieldResolveGoldenTest extends TestCase {
 

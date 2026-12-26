@@ -69,13 +69,7 @@ class CategoryKeywordMapper {
 			return null;
 		}
 
-		$ordered = $rules;
-		usort(
-			$ordered,
-			static fn (array $left, array $right): int => (int)($right['priority'] ?? 0) <=> (int)($left['priority'] ?? 0)
-		);
-
-		foreach ($ordered as $rule) {
+		foreach ($this->byPriority(rules: $rules) as $rule) {
 			$match = $this->matchRule(haystack: $haystack, rule: $rule);
 			if ($match !== null) {
 				return $match;
@@ -84,6 +78,23 @@ class CategoryKeywordMapper {
 
 		return null;
 	}//end match()
+
+	/**
+	 * The rules, highest priority first.
+	 *
+	 * @param array<int, array<string, mixed>> $rules The mapping rules, in any order.
+	 *
+	 * @return array<int, array<string, mixed>> The same rules, ordered.
+	 */
+	private function byPriority(array $rules): array {
+		usort(
+			$rules,
+			static fn (array $left, array $right): int => (int)($right['priority'] ?? 0) <=> (int)($left['priority'] ?? 0)
+		);
+
+		return $rules;
+
+	}//end byPriority()
 
 	/**
 	 * Attempt to match a single rule's keywords against the haystack.
@@ -106,15 +117,27 @@ class CategoryKeywordMapper {
 				continue;
 			}
 
-			$code = (string)($rule['accountCode'] ?? '');
-			return [
-				'code' => $code,
-				'label' => ($rule['accountLabel'] ?? null),
-				'confidence' => self::COLD_START_CONFIDENCE,
-				'rationale' => sprintf("Keyword '%s' matched mapping rule \u{2192} %s", $keyword, $code),
-			];
+			return self::suggestion(rule: $rule, keyword: $keyword);
 		}
 
 		return null;
 	}//end matchRule()
+
+	/**
+	 * The suggestion a matched keyword yields.
+	 *
+	 * @param array<string, mixed> $rule    The matched rule.
+	 * @param mixed                $keyword The keyword that matched.
+	 *
+	 * @return array<string, mixed> The suggestion.
+	 */
+	private static function suggestion(array $rule, mixed $keyword): array {
+		$code = (string)($rule['accountCode'] ?? '');
+		return [
+			'code' => $code,
+			'label' => ($rule['accountLabel'] ?? null),
+			'confidence' => self::COLD_START_CONFIDENCE,
+			'rationale' => sprintf("Keyword '%s' matched mapping rule \u{2192} %s", $keyword, $code),
+		];
+	}//end suggestion()
 }//end class

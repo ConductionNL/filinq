@@ -38,6 +38,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -129,16 +130,46 @@ class FlowOperationJob extends QueuedJob {
 			run: array_merge($run, ['status' => FlowRunStatus::RUNNING, 'startedAt' => $this->now()])
 		);
 
+		$this->finish(run: $run, outcome: $this->safeOutcome(argument: $argument, run: $run));
+
+	}//end run()
+
+	/**
+	 * Run the operation and turn an exception into a failed outcome, so the run is always closed.
+	 *
+	 * @param array<string, mixed> $argument The job argument.
+	 * @param array<string, mixed> $run      The started run.
+	 *
+	 * @return FlowOperationOutcome The outcome, failed when the operation threw.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome::failed is a named constructor.
+	 */
+	private function safeOutcome(array $argument, array $run): FlowOperationOutcome {
 		try {
-			$outcome = $this->outcome(argument: $argument, run: $run);
+			return $this->outcome(argument: $argument, run: $run);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Filinq Flow: the operation failed',
 				['run' => $run['uuid'], 'exception' => $e->getMessage()]
 			);
-			$outcome = FlowOperationOutcome::failed(reason: FlowRunStatus::REASON_ERROR, message: $e->getMessage());
+			return FlowOperationOutcome::failed(reason: FlowRunStatus::REASON_ERROR, message: $e->getMessage());
 		}
 
+	}//end safeOutcome()
+
+	/**
+	 * Store the run as finished with the outcome's status, reason and result.
+	 *
+	 * @param array<string, mixed> $run     The started run.
+	 * @param FlowOperationOutcome $outcome The outcome.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-2.3
+	 */
+	private function finish(array $run, FlowOperationOutcome $outcome): void {
 		$this->runs->save(
 			run: array_merge(
 				$run,
@@ -153,7 +184,7 @@ class FlowOperationJob extends QueuedJob {
 			)
 		);
 
-	}//end run()
+	}//end finish()
 
 	/**
 	 * Resolve the operation, the owner and the file, and run the operation as the owner.
@@ -168,46 +199,111 @@ class FlowOperationJob extends QueuedJob {
 	 * constructor; an instance would add nothing.
 	 */
 	private function outcome(array $argument, array $run): FlowOperationOutcome {
-		if (in_array((string) ($argument['operationClass'] ?? ''), self::OPERATIONS, true) === false) {
-			return FlowOperationOutcome::failed(reason: self::REASON_INVALID, message: 'Unknown Flow operation');
-		}
-
-		$operation = $this->container->get((string) ($argument['operationClass'] ?? ''));
-		if ($operation instanceof AbstractFileOperation === false) {
+		$operation = $this->operationOf(argument: $argument);
+		if ($operation === null) {
 			return FlowOperationOutcome::failed(reason: self::REASON_INVALID, message: 'Unknown Flow operation');
 		}
 
 		try {
 			// The options are checked again: a rule stored before a profile was removed is still refused.
-			$operation->validateOperation(name: '', checks: [], operation: (string) ($argument['config'] ?? ''));
-			$options = $operation->decodeConfig(operation: (string) ($argument['config'] ?? ''));
+			$config = (string) ($argument['config'] ?? '');
+			$operation->validateOperation(name: '', checks: [], operation: $config);
+			$options = $operation->decodeConfig(operation: $config);
 		} catch (Throwable $e) {
 			return FlowOperationOutcome::failed(reason: self::REASON_INVALID, message: $e->getMessage());
 		}
 
+		return $this->ownedOutcome(run: $run, job: ['operation' => $operation, 'options' => $options]);
+
+	}//end outcome()
+
+	/**
+	 * The operation a run was queued for; null when it is not one of ours.
+	 *
+	 * @param array<string, mixed> $argument The job argument.
+	 *
+	 * @return AbstractFileOperation|null The operation.
+	 */
+	private function operationOf(array $argument): ?AbstractFileOperation {
+		$class = (string) ($argument['operationClass'] ?? '');
+		if (in_array($class, self::OPERATIONS, true) === false) {
+			return null;
+		}
+
+		$operation = $this->container->get($class);
+
+		if ($operation instanceof AbstractFileOperation === false) {
+			return null;
+		}
+
+		return $operation;
+	}//end operationOf()
+
+	/**
+	 * Find the file owner and run the operation as them.
+	 *
+	 * @param array<string, mixed> $run The started run.
+	 * @param array<string, mixed> $job The operation and its decoded options.
+	 *
+	 * @return FlowOperationOutcome The outcome.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome is a stateless helper or named
+	 * constructor; an instance would add nothing.
+	 */
+	private function ownedOutcome(array $run, array $job): FlowOperationOutcome {
 		$uid = (string) ($run['ownerUserId'] ?? '');
 		$owner = $this->users->get($uid);
 		if ($owner === null) {
 			return FlowOperationOutcome::failed(reason: FlowRunStatus::REASON_OWNER_GONE, message: 'The file owner no longer exists');
 		}
 
+		return $this->runAsOwner(owner: $owner, job: $job + ['uid' => $uid, 'fileId' => (int) ($run['fileId'] ?? 0)]);
+	}//end ownedOutcome()
+
+	/**
+	 * Run the operation on the file as its owner, and switch back to whoever was active.
+	 *
+	 * @param IUser                $owner The file owner.
+	 * @param array<string, mixed> $job   operation (AbstractFileOperation), options, uid (the owner'''s), fileId.
+	 *
+	 * @return FlowOperationOutcome The outcome.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome and FlowOutputGuard are stateless helpers.
+	 */
+	private function runAsOwner(IUser $owner, array $job): FlowOperationOutcome {
 		$previous = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser($owner);
 		try {
-			$home = $this->rootFolder->getUserFolder($uid);
-			$file = $home->getFirstNodeById((int) ($run['fileId'] ?? 0));
-			if ($file instanceof File === false) {
-				return FlowOperationOutcome::failed(reason: FlowRunStatus::REASON_FILE_GONE, message: 'The file is gone');
-			}
-
-			return FlowOutputGuard::producing(
-				static fn (): FlowOperationOutcome => $operation->execute(file: $file, config: $options, ownerHome: $home)
-			);
+			return $this->produce(job: $job);
 		} finally {
 			$this->userSession->setVolatileActiveUser($previous);
 		}
 
-	}//end outcome()
+	}//end runAsOwner()
+
+	/**
+	 * Run the operation on the owner's file.
+	 *
+	 * @param array<string, mixed> $job operation (AbstractFileOperation), options, uid (the owner's), fileId.
+	 *
+	 * @return FlowOperationOutcome The outcome.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowOperationOutcome and FlowOutputGuard are stateless helpers.
+	 */
+	private function produce(array $job): FlowOperationOutcome {
+		$home = $this->rootFolder->getUserFolder($job['uid']);
+		$file = $home->getFirstNodeById($job['fileId']);
+		if ($file instanceof File === false) {
+			return FlowOperationOutcome::failed(reason: FlowRunStatus::REASON_FILE_GONE, message: 'The file is gone');
+		}
+
+		$operation = $job['operation'];
+		$options = $job['options'];
+
+		return FlowOutputGuard::producing(
+			static fn (): FlowOperationOutcome => $operation->execute(file: $file, config: $options, ownerHome: $home)
+		);
+	}//end produce()
 
 	/**
 	 * The current moment, as the register stores it.

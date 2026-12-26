@@ -126,24 +126,7 @@ class LegalHoldCaseService implements LegalHoldCaseServiceInterface {
 	 */
 	public function place(array $input, string $userId): array {
 		$this->authority->assertAuthority(userId: $userId);
-		$case = [
-			'name' => $this->shape->required(input: $input, field: 'name', max: 255),
-			'holdType' => $this->shape->holdType(input: $input),
-			'reason' => $this->shape->required(input: $input, field: 'reason', max: 2000),
-			'scopeDocuments' => $this->shape->refs(value: ($input['scopeDocuments'] ?? [])),
-			'scopeDossiers' => $this->shape->refs(value: ($input['scopeDossiers'] ?? [])),
-			'status' => 'active',
-			'placedBy' => $userId,
-			'placedAt' => $this->now(),
-			'fanOut' => [],
-			'notifiedOwners' => [],
-		];
-		foreach (['caseReference' => 255, 'custodian' => 64] as $field => $max) {
-			$value = trim((string) ($input[$field] ?? ''));
-			if ($value !== '') {
-				$case[$field] = mb_substr($value, 0, $max);
-			}
-		}
+		$case = $this->newCase(input: $input, userId: $userId);
 
 		if ($case['scopeDocuments'] === [] && $case['scopeDossiers'] === []) {
 			throw new LegalHoldRefusedException(reason: LegalHoldRefusedException::REASON_INVALID, message: 'A hold needs at least one document or dossier.');
@@ -156,6 +139,54 @@ class LegalHoldCaseService implements LegalHoldCaseServiceInterface {
 		return $this->freezeRefs(case: $case, refs: $this->shape->scope(case: $case), subject: LegalHoldNotifications::SUBJECT_PLACED);
 
 	}//end place()
+
+	/**
+	 * Build the active case record from the placement input.
+	 *
+	 * @param array<string, mixed> $input  The placement input.
+	 * @param string               $userId The placing user.
+	 *
+	 * @return array<string, mixed> The case, not yet saved.
+	 *
+	 * @throws LegalHoldRefusedException When a required field is missing.
+	 */
+	private function newCase(array $input, string $userId): array {
+		$case = [
+			'name' => $this->shape->required(input: $input, field: 'name', max: 255),
+			'holdType' => $this->shape->holdType(input: $input),
+			'reason' => $this->shape->required(input: $input, field: 'reason', max: 2000),
+			'scopeDocuments' => $this->shape->refs(value: ($input['scopeDocuments'] ?? [])),
+			'scopeDossiers' => $this->shape->refs(value: ($input['scopeDossiers'] ?? [])),
+			'status' => 'active',
+			'placedBy' => $userId,
+			'placedAt' => $this->now(),
+			'fanOut' => [],
+			'notifiedOwners' => [],
+		];
+
+		return array_merge($case, $this->optionalFields(input: $input));
+
+	}//end newCase()
+
+	/**
+	 * The optional text fields of a placement that the input fills, trimmed and capped.
+	 *
+	 * @param array<string, mixed> $input The placement input.
+	 *
+	 * @return array<string, string> The filled optional fields.
+	 */
+	private function optionalFields(array $input): array {
+		$fields = [];
+		foreach (['caseReference' => 255, 'custodian' => 64] as $field => $max) {
+			$value = trim((string) ($input[$field] ?? ''));
+			if ($value !== '') {
+				$fields[$field] = mb_substr($value, 0, $max);
+			}
+		}
+
+		return $fields;
+
+	}//end optionalFields()
 
 	/**
 	 * Add references to an active case and freeze only those.

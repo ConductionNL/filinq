@@ -77,26 +77,7 @@ class ContentHasher {
 		}
 
 		try {
-			$node = $this->rootFolder->getFirstNodeById($fileId);
-			if (($node instanceof File) === false) {
-				return null;
-			}
-
-			$handle = $node->fopen('r');
-			if (is_resource($handle) === false) {
-				return null;
-			}
-
-			try {
-				$context = hash_init('sha256');
-				while (hash_update_stream($context, $handle, self::CHUNK_BYTES) > 0) {
-					// Each pass hashes the next chunk.
-				}
-
-				return hash_final($context);
-			} finally {
-				fclose($handle);
-			}
+			return $this->hashOfNode(fileId: $fileId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[ContentHasher] could not read the file to hash it, keeping the document without a hash',
@@ -106,4 +87,49 @@ class ContentHasher {
 		}//end try
 
 	}//end hashOf()
+
+	/**
+	 * The hash of the file with this id, or null when the id names no file.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return string|null The hash.
+	 */
+	private function hashOfNode(int $fileId): ?string {
+		$node = $this->rootFolder->getFirstNodeById($fileId);
+		if (($node instanceof File) === false) {
+			return null;
+		}
+
+		return $this->streamHash(file: $node);
+
+	}//end hashOfNode()
+
+	/**
+	 * The sha256 of a file's content, read in chunks; null when it cannot be opened.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return string|null The hex digest.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-intake-worklist-deadline-and-duplicates/specs/intake-worklist-signals/spec.md#requirement-an-arrival-whose-content-came-before-is-marked-never-refused-req-iws-003
+	 */
+	private function streamHash(File $file): ?string {
+		$handle = $file->fopen('r');
+		if (is_resource($handle) === false) {
+			return null;
+		}
+
+		try {
+			$context = hash_init('sha256');
+			while (hash_update_stream($context, $handle, self::CHUNK_BYTES) > 0) {
+				// Each pass hashes the next chunk.
+			}
+
+			return hash_final($context);
+		} finally {
+			fclose($handle);
+		}
+
+	}//end streamHash()
 }//end class

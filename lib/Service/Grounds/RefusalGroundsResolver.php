@@ -142,10 +142,50 @@ class RefusalGroundsResolver implements RefusalGroundsResolverInterface {
 	 * @return array{source: string, version: string, grounds: list<array<string, mixed>>}|null
 	 */
 	private function fromDossiq(bool $withRetired): ?array {
-		if ($this->appManager->isEnabledForAnyone('dossiq') === false || class_exists($this->groundsClass) === false) {
+		if ($this->dossiqAvailable() === false) {
 			return null;
 		}
 
+		$grounds = $this->readDossiqList(withRetired: $withRetired);
+		if (is_array($grounds) === false || $grounds === []) {
+			return null;
+		}
+
+		return ['source' => 'dossiq', 'version' => $this->listVersion(), 'grounds' => array_values($grounds)];
+	}//end fromDossiq()
+
+	/**
+	 * The version dossiq declares for its list, empty when it declares none.
+	 *
+	 * @return string
+	 */
+	private function listVersion(): string {
+		if (defined($this->groundsClass . '::LIST_VERSION') === true) {
+			return (string)constant($this->groundsClass . '::LIST_VERSION');
+		}
+
+		return '';
+	}//end listVersion()
+
+	/**
+	 * Whether dossiq is enabled and its grounds class can be loaded.
+	 *
+	 * @return bool
+	 */
+	private function dossiqAvailable(): bool {
+		return $this->appManager->isEnabledForAnyone('dossiq') === true && class_exists($this->groundsClass) === true;
+	}//end dossiqAvailable()
+
+	/**
+	 * What dossiq's list returns, null when dossiq says it cannot read it.
+	 *
+	 * @param bool $withRetired Whether retired grounds are included.
+	 *
+	 * @return mixed The list, or null when dossiq cannot read it.
+	 *
+	 * @throws Throwable Anything other than dossiq saying it cannot read its list.
+	 */
+	private function readDossiqList(bool $withRetired): mixed {
 		try {
 			$list   = $this->container->get($this->groundsClass);
 			$method = 'list';
@@ -153,28 +193,32 @@ class RefusalGroundsResolver implements RefusalGroundsResolverInterface {
 				$method = 'listWithRetired';
 			}
 
-			$grounds = $list->$method();
+			return $list->$method();
 		} catch (Throwable $e) {
-			$reason = $e->getMessage();
-			if (is_a($e, self::DOSSIQ_UNAVAILABLE) === false) {
-				throw $e;
-			}
-
-			$this->logger->warning('Filinq: dossiq cannot read its refusal grounds, using the snapshot', ['error' => $reason]);
-			return null;
+			return $this->snapshotInstead(error: $e);
 		}
 
-		if (is_array($grounds) === false || $grounds === []) {
-			return null;
+	}//end readDossiqList()
+
+	/**
+	 * Null (use the snapshot) when dossiq says it cannot read its list; anything else is raised again.
+	 *
+	 * @param Throwable $error What reading dossiq's list threw.
+	 *
+	 * @return null Always null; the snapshot answers instead.
+	 *
+	 * @throws Throwable The error itself, when it is not dossiq saying it cannot read its list.
+	 */
+	private function snapshotInstead(Throwable $error): null {
+		$reason = $error->getMessage();
+		if (is_a($error, self::DOSSIQ_UNAVAILABLE) === false) {
+			throw $error;
 		}
 
-		$version = '';
-		if (defined($this->groundsClass . '::LIST_VERSION') === true) {
-			$version = (string)constant($this->groundsClass . '::LIST_VERSION');
-		}
+		$this->logger->warning('Filinq: dossiq cannot read its refusal grounds, using the snapshot', ['error' => $reason]);
+		return null;
 
-		return ['source' => 'dossiq', 'version' => $version, 'grounds' => array_values($grounds)];
-	}//end fromDossiq()
+	}//end snapshotInstead()
 
 	/**
 	 * The snapshot's grounds: the active ones, or all of them with retired ones included.
@@ -186,6 +230,28 @@ class RefusalGroundsResolver implements RefusalGroundsResolverInterface {
 	 * @throws RuntimeException When the snapshot cannot be read or holds no grounds.
 	 */
 	private function fromSnapshot(bool $withRetired): array {
+		$snapshot = $this->readSnapshot();
+		$grounds = array_values(
+			array_filter(
+				$snapshot['grounds'],
+				static fn (mixed $ground): bool => is_array($ground) === true && ($withRetired === true || ($ground['status'] ?? '') === 'active')
+			)
+		);
+		if ($grounds === []) {
+			throw new RuntimeException('The Woo refusal grounds snapshot holds no active grounds.');
+		}
+
+		return ['source' => 'snapshot', 'version' => (string)($snapshot['version'] ?? ''), 'grounds' => $grounds];
+	}//end fromSnapshot()
+
+	/**
+	 * Read and decode the shipped snapshot file.
+	 *
+	 * @return array<string, mixed> The decoded snapshot, with a `grounds` list.
+	 *
+	 * @throws RuntimeException When the snapshot cannot be read.
+	 */
+	private function readSnapshot(): array {
 		$snapshot = null;
 		$path = ($this->snapshotPath ?? self::SNAPSHOT);
 		if (is_readable($path) === true) {
@@ -199,16 +265,6 @@ class RefusalGroundsResolver implements RefusalGroundsResolverInterface {
 			throw new RuntimeException('The Woo refusal grounds snapshot cannot be read.');
 		}
 
-		$grounds = array_values(
-			array_filter(
-				$snapshot['grounds'],
-				static fn (mixed $ground): bool => is_array($ground) === true && ($withRetired === true || ($ground['status'] ?? '') === 'active')
-			)
-		);
-		if ($grounds === []) {
-			throw new RuntimeException('The Woo refusal grounds snapshot holds no active grounds.');
-		}
-
-		return ['source' => 'snapshot', 'version' => (string)($snapshot['version'] ?? ''), 'grounds' => $grounds];
-	}//end fromSnapshot()
+		return $snapshot;
+	}//end readSnapshot()
 }//end class

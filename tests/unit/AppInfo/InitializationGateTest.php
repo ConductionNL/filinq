@@ -257,4 +257,36 @@ class InitializationGateTest extends TestCase {
 		$this->assertSame(expected: '8.117.0', actual: $gate->shippedVersion());
 
 	}//end testAFailingCacheStillDecodesTheFile()
+
+	/**
+	 * An empty cached version is not an answer; the file is decoded again.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyCachedVersionIsDecodedAgain(): void {
+		$gate = $this->gate();
+		$gate->shippedVersion();
+		foreach (array_keys($this->cached) as $key) {
+			$this->cached[$key] = '';
+		}
+
+		$this->assertSame(expected: '8.117.0', actual: $gate->shippedVersion());
+
+	}//end testAnEmptyCachedVersionIsDecodedAgain()
+
+	/**
+	 * A cache that fails on read is treated as empty; the file is decoded.
+	 *
+	 * @return void
+	 */
+	public function testACacheThatFailsOnReadStillDecodesTheFile(): void {
+		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache->method('get')->willThrowException(new \RuntimeException('cache read failed'));
+		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory->method('createLocal')->willReturn($cache);
+		$gate = new InitializationGate(config: $this->createMock(originalClassName: IAppConfig::class), cacheFactory: $factory, settingsFile: $this->file);
+
+		$this->assertSame(expected: '8.117.0', actual: $gate->shippedVersion());
+
+	}//end testACacheThatFailsOnReadStillDecodesTheFile()
 }//end class

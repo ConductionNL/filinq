@@ -102,28 +102,36 @@ class CaseDocumentsController extends Controller {
 			return $unauthenticated;
 		}
 
-		$domain = ['register' => $register, 'schema' => $schema, 'id' => $id];
-		try {
-			// The `mode` query parameter `content` also finds the words in the files.
-			if ($this->request->getParam(key: 'mode', default: 'name') === 'content' && trim($search) !== '') {
-				return new JSONResponse(
-					data: $this->flatList->searchContent(domain: $domain, search: $search, page: $page, limit: $limit),
-					statusCode: Http::STATUS_OK
-				);
-			}
-
-			return new JSONResponse(
-				data: $this->flatList->listFor(domain: $domain, page: $page, limit: $limit, search: $search),
-				statusCode: Http::STATUS_OK
-			);
-		} catch (Throwable $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
-		}
+		return $this->listing(
+			domain: ['register' => $register, 'schema' => $schema, 'id' => $id],
+			query: ['page' => $page, 'limit' => $limit, 'search' => $search]
+		);
 
 	}//end files()
+
+	/**
+	 * The page of files as a response; the `mode` query parameter `content` also finds the words in the files.
+	 *
+	 * @param array<string, string>                          $domain The register, schema and id.
+	 * @param array{page: int, limit: int, search: string} $query  The page, the page size and the words to find.
+	 *
+	 * @return JSONResponse
+	 */
+	private function listing(array $domain, array $query): JSONResponse {
+		['page' => $page, 'limit' => $limit, 'search' => $search] = $query;
+		try {
+			$content = $this->request->getParam(key: 'mode', default: 'name') === 'content' && trim($search) !== '';
+			$data = match ($content) {
+				true => $this->flatList->searchContent(domain: $domain, search: $search, page: $page, limit: $limit),
+				false => $this->flatList->listFor(domain: $domain, page: $page, limit: $limit, search: $search),
+			};
+
+			return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
+		} catch (Throwable $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+	}//end listing()
 
 	/**
 	 * Which of the caller's listed files hold the words (My documents).

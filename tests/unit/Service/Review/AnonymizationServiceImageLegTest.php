@@ -70,6 +70,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\Filinq\Service\Support\AnonymisationRecords
  * @uses \OCA\Filinq\Service\Support\AnonymisedOutputs
  * @uses \OCA\Filinq\Service\TesseractCommand
+ * @uses \OCA\Filinq\Service\OcrSettings
  * @uses \OCA\Filinq\Service\VeraPdf\ConformanceReportRepository
  * @uses \OCA\Filinq\Service\Redaction\FourEyesPolicy
  */

@@ -124,19 +124,7 @@ class PseudonymRestoreService implements PseudonymRestoreServiceInterface {
 			throw $refusal;
 		}
 
-		try {
-			$this->audit->record(
-				linkId: $linkId,
-				action: PseudonymRestoreAudit::ACTION_GRANTED,
-				userId: $userId,
-				details: ['pseudonymMap' => $map['uuid'], 'anonymizedFileId' => $copy->getId()]
-			);
-		} catch (RuntimeException $e) {
-			throw new PseudonymRestoreRefusedException(
-				reason: PseudonymRestoreRefusedException::REASON_AUDIT_UNAVAILABLE,
-				message: 'The restore was not done because the audit trail could not record it: ' . $e->getMessage()
-			);
-		}
+		$this->recordGrant(who: ['linkId' => $linkId, 'userId' => $userId], used: ['mapUuid' => $map['uuid'], 'copyId' => $copy->getId()]);
 
 		$result = $this->produce(copy: $copy, pairs: $map['pairs']);
 		$this->recordOutcome(linkId: $linkId, userId: $userId, result: $result);
@@ -144,6 +132,32 @@ class PseudonymRestoreService implements PseudonymRestoreServiceInterface {
 		return $result;
 
 	}//end restore()
+
+	/**
+	 * Record that the restore is granted; no audit entry means no restore.
+	 *
+	 * @param array<string, string> $who  The link (linkId) and the caller (userId).
+	 * @param array<string, mixed>  $used The pseudonym map used (mapUuid) and the anonymised copy's file id (copyId).
+	 *
+	 * @return void
+	 *
+	 * @throws PseudonymRestoreRefusedException When the audit trail cannot record it.
+	 */
+	private function recordGrant(array $who, array $used): void {
+		try {
+			$this->audit->record(
+				linkId: $who['linkId'],
+				action: PseudonymRestoreAudit::ACTION_GRANTED,
+				userId: $who['userId'],
+				details: ['pseudonymMap' => $used['mapUuid'], 'anonymizedFileId' => $used['copyId']]
+			);
+		} catch (RuntimeException $e) {
+			throw new PseudonymRestoreRefusedException(
+				reason: PseudonymRestoreRefusedException::REASON_AUDIT_UNAVAILABLE,
+				message: 'The restore was not done because the audit trail could not record it: ' . $e->getMessage()
+			);
+		}
+	}//end recordGrant()
 
 	/**
 	 * Whether this link kept a key and whether the caller may use it.
@@ -260,11 +274,23 @@ class PseudonymRestoreService implements PseudonymRestoreServiceInterface {
 			];
 		}
 
+		return $this->writeRestoredCopy(copy: $copy, pairs: $pairs);
+
+	}//end produce()
+
+	/**
+	 * Write the restored text next to the anonymised copy.
+	 *
+	 * @param File $copy The anonymised copy.
+	 * @param array<int, array<string, mixed>> $pairs The pseudonym pairs.
+	 *
+	 * @return array<string, mixed> The `copy` result.
+	 *
+	 * @throws PseudonymRestoreRefusedException When the restored copy cannot be written.
+	 */
+	private function writeRestoredCopy(File $copy, array $pairs): array {
 		try {
-			$reversed = $this->pairs->reverse(text: (string) $copy->getContent(), pairs: $pairs);
-			$folder = $copy->getParent();
-			$name = $folder->getNonExistingName($this->restoredName(name: (string) $copy->getName()));
-			$restored = $folder->newFile($name, $reversed['text']);
+			[$restored, $reversed] = $this->writeReversed(copy: $copy, pairs: $pairs);
 		} catch (Throwable $e) {
 			throw new PseudonymRestoreRefusedException(
 				reason: PseudonymRestoreRefusedException::REASON_WRITE_FAILED,
@@ -280,7 +306,24 @@ class PseudonymRestoreService implements PseudonymRestoreServiceInterface {
 			'restored' => $reversed['restored'],
 		];
 
-	}//end produce()
+	}//end writeRestoredCopy()
+
+	/**
+	 * Reverse the pairs in the anonymised copy and write the text as a new file beside it.
+	 *
+	 * @param File                             $copy  The anonymised copy.
+	 * @param array<int, array<string, mixed>> $pairs The pseudonym pairs.
+	 *
+	 * @return array{0: File, 1: array<string, mixed>} The new file and the reversal (text, restored).
+	 */
+	private function writeReversed(File $copy, array $pairs): array {
+		$reversed = $this->pairs->reverse(text: (string) $copy->getContent(), pairs: $pairs);
+		$folder = $copy->getParent();
+		$name = $folder->getNonExistingName($this->restoredName(name: (string) $copy->getName()));
+
+		return [$folder->newFile($name, $reversed['text']), $reversed];
+
+	}//end writeReversed()
 
 	/**
 	 * `brief_anonymized.txt` becomes `brief_restored.txt`.

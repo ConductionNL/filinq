@@ -97,6 +97,38 @@ class PolicyMatchServiceTest extends TestCase {
 	}//end testMatchProhibitionReturnsProhibitionRule()
 
 	/**
+	 * The match carries the rule's entity type and the legal bases it names, and no more.
+	 *
+	 * @return void
+	 */
+	public function testTheMatchCarriesTheEntityTypeAndTheBasesOfTheRule(): void {
+		$service = $this->makeService(
+			[
+				[
+					'uuid' => 'R-PROHIBIT-2',
+					'kind' => PolicyMatchService::KIND_PROHIBITION,
+					'entityType' => 'OTHER',
+					'primaryName' => 'Zaaknummer',
+					'bases' => ['5.1.2.e'],
+					'matchRules' => [['type' => 'exact', 'value' => 'Z-1']],
+				],
+			]
+		);
+
+		$this->assertSame(
+			[
+				'uuid' => 'R-PROHIBIT-2',
+				'kind' => PolicyMatchService::KIND_PROHIBITION,
+				'entityType' => 'OTHER',
+				'primaryName' => 'Zaaknummer',
+				'bases' => ['5.1.2.e'],
+			],
+			$service->matchProhibition('Z-1', 'PERSON')
+		);
+
+	}//end testTheMatchCarriesTheEntityTypeAndTheBasesOfTheRule()
+
+	/**
 	 * A standing-consent rule is never returned by matchProhibition, even
 	 * though the general match() would surface it.
 	 *
