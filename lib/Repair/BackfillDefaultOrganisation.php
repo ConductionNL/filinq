@@ -33,7 +33,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-2.5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * Stamps OpenRegister's default organisation on Filinq objects that carry none.
  *
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-2.5
  */
 class BackfillDefaultOrganisation implements IRepairStep {
 
@@ -96,7 +96,7 @@ class BackfillDefaultOrganisation implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-2.5
 	 */
 	public function getName(): string {
 		return 'Give Filinq objects without an organisation the default organisation';
@@ -110,7 +110,7 @@ class BackfillDefaultOrganisation implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-2.5
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-2.5
 	 */
 	public function run(IOutput $output): void {
 		$organisation = $this->defaultOrganisation();

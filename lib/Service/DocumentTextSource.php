@@ -16,7 +16,7 @@
  * @link      https://www.filinq.app
  *
  * @spec openspec/specs/financial-document-field-extraction/spec.md
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  */
 class DocumentTextSource {
 
@@ -72,7 +72,7 @@ class DocumentTextSource {
 	 *
 	 * @return bool True when the file is found in the session user's files.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function readable(int $fileId): bool {
 		if ($fileId <= 0) {
@@ -91,7 +91,7 @@ class DocumentTextSource {
 	 *
 	 * @return array{text: string, ocrConfidence: float}
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function resolveText(?int $fileId): array {
 		if ($fileId === null || $fileId <= 0) {

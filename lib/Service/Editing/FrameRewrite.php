@@ -18,7 +18,7 @@
  *
  * @link https://filinq.app
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
  */
 
 declare(strict_types=1);

@@ -25,7 +25,7 @@ namespace OCA\Filinq\Service;
  * The percentage of succeeded files to sample, held between 0 and 100, and
  * the seed that ranks them, so the same draw always picks the same files.
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
  */
 final class BatchQaDraw {
 
@@ -44,7 +44,7 @@ final class BatchQaDraw {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
 	 */
 	public function __construct(
 		int $rate,

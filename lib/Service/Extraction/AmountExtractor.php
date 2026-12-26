@@ -34,7 +34,7 @@ namespace OCA\Filinq\Service\Extraction;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/financial-document-field-extraction/tasks.md#2-4
+ * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/tasks.md#2-4
  */
 class AmountExtractor {
 
@@ -144,7 +144,7 @@ class AmountExtractor {
 	 *
 	 * @return array<int, array{raw: string, value: float}> Amounts found.
 	 *
-	 * @spec openspec/changes/financial-document-field-extraction/tasks.md#2-4
+	 * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/tasks.md#2-4
 	 */
 	public function extractAll(string $text): array {
 		$matchCount = preg_match_all('/' . self::AMOUNT_TOKEN . '/', $text, $matches);

@@ -26,7 +26,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-12-05-boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Answers "is the boot-time settings import already done?" cheaply.
  *
- * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-12-05-boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
  */
 final class InitializationGate {
 
@@ -62,7 +62,7 @@ final class InitializationGate {
 	 * @param ICacheFactory $cacheFactory The local cache for the shipped version.
 	 * @param string        $settingsFile The shipped register file (tests pass their own).
 	 *
-	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
 	 */
 	public function __construct(
 		private readonly IAppConfig $config,
@@ -80,7 +80,7 @@ final class InitializationGate {
 	 *
 	 * @return bool True when initialize() would change nothing.
 	 *
-	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
 	 */
 	public function upToDate(): bool {
 		$shipped = $this->shippedVersion();
@@ -117,7 +117,7 @@ final class InitializationGate {
 	 *
 	 * @return string|null The version, or null when the file cannot be read.
 	 *
-	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
 	 */
 	public function shippedVersion(): ?string {
 		$key = $this->versionCacheKey();
@@ -207,7 +207,7 @@ final class InitializationGate {
 	 *
 	 * @return string|null The version, or null when the file holds none.
 	 *
-	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
 	 */
 	private function decodeShippedVersion(): ?string {
 		$content = file_get_contents($this->settingsFile);

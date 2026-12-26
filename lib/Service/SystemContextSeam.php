@@ -16,7 +16,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-openregister-enforcement-is-on-by-default-bypasses-are-removed-req-ddmth-002
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-openregister-enforcement-is-on-by-default-bypasses-are-removed-req-ddmth-002
  */
 class SystemContextSeam {
 
@@ -84,7 +84,7 @@ class SystemContextSeam {
 	 *
 	 * @throws InvalidArgumentException When the reason is missing or not a single short line.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#2-backend-enforcement
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#2-backend-enforcement
 	 */
 	public function run(ObjectServiceInterface $objectService, string $reason, callable $operation): mixed {
 		$reason = trim($reason);

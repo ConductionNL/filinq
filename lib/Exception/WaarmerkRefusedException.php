@@ -37,7 +37,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 class WaarmerkRefusedException extends RuntimeException {
 
@@ -66,7 +66,7 @@ class WaarmerkRefusedException extends RuntimeException {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 	 */
 	public function getStatus(): int {
 		return $this->status;
@@ -78,7 +78,7 @@ class WaarmerkRefusedException extends RuntimeException {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 	 */
 	public function getDetails(): array {
 		return $this->details;

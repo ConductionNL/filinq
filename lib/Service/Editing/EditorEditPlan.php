@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
  */
 class EditorEditPlan {
 
@@ -63,7 +63,7 @@ class EditorEditPlan {
 	 *
 	 * @throws RuntimeException When an edit cannot be expressed as an unambiguous replacement.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	public function replacements(array $blocks, array $edits): array {
 		if ($edits === []) {
@@ -93,7 +93,7 @@ class EditorEditPlan {
 	 *
 	 * @throws RuntimeException When the edit cannot be expressed as an unambiguous replacement.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	private function replacementFor(array $edit, array $texts): array {
 		$action = (string)($edit['action'] ?? 'replace');
@@ -118,7 +118,7 @@ class EditorEditPlan {
 	 *
 	 * @throws RuntimeException When the action is neither replacing nor deleting text.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	private function assertExpressible(string $action): void {
 		if (in_array($action, ['replace', 'delete'], true) === false) {
@@ -143,7 +143,7 @@ class EditorEditPlan {
 	 *
 	 * @throws RuntimeException When the anchor is unknown, the paragraph is empty or its text is not unique.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	private function uniqueText(string $anchor, array $texts): string {
 		if (array_key_exists($anchor, $texts) === false) {

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/anonymisation-grondslagen-summary-rendering/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-grondslagen-summary-rendering/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/anonymisation-grondslagen-summary-rendering/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-grondslagen-summary-rendering/tasks.md#task-7
  *
  * @psalm-suppress MismatchingDocblockReturnType
  */
@@ -73,7 +73,7 @@ class DossierCheckedOnListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-grondslagen-summary-rendering/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-grondslagen-summary-rendering/tasks.md#task-7
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -94,7 +94,7 @@ class DossierCheckedOnListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-grondslagen-summary-rendering/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-grondslagen-summary-rendering/tasks.md#task-7
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
@@ -116,7 +116,7 @@ class DossierCheckedOnListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-grondslagen-summary-rendering/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-grondslagen-summary-rendering/tasks.md#task-7
 	 */
 	private function processObjectUpdatedEvent(ObjectUpdatedEvent $event): void {
 		$dossierId = $this->dossierToRegenerate(event: $event);
@@ -134,7 +134,7 @@ class DossierCheckedOnListener implements IEventListener {
 	 *
 	 * @return int|null The dossier id, when it is a dossier whose checkedOn changed and auto-regen is on.
 	 *
-	 * @spec openspec/changes/anonymisation-grondslagen-summary-rendering/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-grondslagen-summary-rendering/tasks.md#task-7
 	 */
 	private function dossierToRegenerate(ObjectUpdatedEvent $event): ?int {
 		$newObject = $event->getNewObject();
@@ -180,7 +180,7 @@ class DossierCheckedOnListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-grondslagen-summary-rendering/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-grondslagen-summary-rendering/tasks.md#task-7
 	 */
 	private function regenerate(int $dossierId): void {
 		try {

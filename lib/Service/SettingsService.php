@@ -49,7 +49,7 @@ use RuntimeException;
  * @link     https://www.filinq.app
  *
  * @spec openspec/changes/ocr-document-scanning/tasks.md#task-4.1
- * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-optionally-suggest-batchfolder-analysis-priority-req-ddfcl-003
+ * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-optionally-suggest-batchfolder-analysis-priority-req-ddfcl-003
  */
 class SettingsService implements SettingsServiceInterface {
 	use ReadsSettingsSources;

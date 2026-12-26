@@ -83,7 +83,7 @@ interface DocumentVersionServiceInterface {
 	 * @throws ComparisonException 404 (not writeable) / 422 / 404 (unknown version).
 	 *
 	 * @spec openspec/specs/document-versions/spec.md
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function restoreVersion(int $fileId, int $versionTimestamp): void;
 }//end interface

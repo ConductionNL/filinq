@@ -106,7 +106,7 @@ class FolderFileEnumerator {
 	 *                   or the resolved node is not a folder (400)
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-creation-via-multi-file-upload
-	 * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-4
 	 */
 	public function resolveFolder(?int $folderId, ?string $folderPath, Folder $userFolder): Folder {
 		$node = $this->resolveFolderNode(
@@ -131,7 +131,7 @@ class FolderFileEnumerator {
 	 *
 	 * @throws Exception If neither/both inputs provided (400), or folder not found (404)
 	 *
-	 * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-4
 	 */
 	private function resolveFolderNode(FolderReference $reference, Folder $userFolder): Node {
 		$this->refuseAmbiguousReference(reference: $reference);
@@ -228,8 +228,8 @@ class FolderFileEnumerator {
 	 * @return File[] Array of file nodes
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-creation-via-multi-file-upload
-	 * @spec openspec/changes/anonymisation-folder-output-folder-layout/tasks.md#task-3
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-optionally-suggest-batchfolder-analysis-priority-req-ddfcl-003
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-folder-output-folder-layout/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-optionally-suggest-batchfolder-analysis-priority-req-ddfcl-003
 	 */
 	public function enumerate(Folder $folder): array {
 		$files = [];
@@ -260,7 +260,7 @@ class FolderFileEnumerator {
 	 *
 	 * @return File[] The files, in analysis order
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
 	 */
 	public function enumerateRecursive(Folder $folder): array {
 		return $this->applyConfidentialityPriorityOrdering(files: $this->collectRecursive(folder: $folder));
@@ -273,7 +273,7 @@ class FolderFileEnumerator {
 	 *
 	 * @return File[] The files, in walk order.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
 	 */
 	private function collectRecursive(Folder $folder): array {
 		$outputFolder = $this->layout->getSubfolderName();
@@ -314,7 +314,7 @@ class FolderFileEnumerator {
 	 *
 	 * @return array<int, Node> The listing without the renditions.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
 	 */
 	private function withoutRenditions(array $nodes): array {
 		if ($this->renditions === null) {
@@ -364,7 +364,7 @@ class FolderFileEnumerator {
 	 *
 	 * @return array<int, true> The rendition file ids, as keys.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
 	 */
 	private function renditionIdsAmong(array $sources, array $pdfs): array {
 		$renditionIds = [];
@@ -397,7 +397,7 @@ class FolderFileEnumerator {
 	 *
 	 * @return File[] Files in analysis order
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-optionally-suggest-batchfolder-analysis-priority-req-ddfcl-003
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-optionally-suggest-batchfolder-analysis-priority-req-ddfcl-003
 	 */
 	private function applyConfidentialityPriorityOrdering(array $files): array {
 		if ((new AppConfigFlag(config: $this->appConfig))->isOn(app: 'filinq', key: self::PRIORITISE_ANALYSIS_KEY) === false) {

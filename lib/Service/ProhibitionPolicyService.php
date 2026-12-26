@@ -21,10 +21,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-5
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-5
  */
 class ProhibitionPolicyService {
 
@@ -90,7 +90,7 @@ class ProhibitionPolicyService {
 	 *
 	 * @throws ProhibitionGateException When the gate blocks the call.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
 	 */
 	public function runGate(int $fileId, array $requestEntities, array $overrides, string $userId): void {
 		$this->gate->run(
@@ -123,7 +123,7 @@ class ProhibitionPolicyService {
 	 *
 	 * @return array<int, array<string, mixed>> Entities with `prohibitionMatch` attached.
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-7
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.1
 	 */
 	public function applyPolicyDecisions(array $entities, mixed $entityRelationMapper): array {
@@ -160,7 +160,7 @@ class ProhibitionPolicyService {
 	 *
 	 * @return array{status: 200|404|422, body: array<string, mixed>} HTTP status + response body.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	public function applyRelationSkipDecision(int $relationId, bool $skip, ?array $bases, bool $force): array {
 		return $this->skipDecisions->apply(
@@ -188,7 +188,7 @@ class ProhibitionPolicyService {
 	 *
 	 * @return array<int, array<string, mixed>> Absolute-tier violations (may be empty).
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
 	 */
 	public function absoluteProhibitionViolations(int $fileId): array {
 		$matcher = $this->backstopMatcher();
@@ -231,7 +231,7 @@ class ProhibitionPolicyService {
 	 *
 	 * @return array<int, array<string, mixed>> Violation records: [{entityId, entityText, ruleId, ruleName}]
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
 	 */
 	public function checkUnredactedProhibitions(array $unredactedEntities): array {
 		$policyService = $this->tryGetPolicyMatchService();
@@ -258,7 +258,7 @@ class ProhibitionPolicyService {
 	 *
 	 * @return array<string, mixed>|null The violation.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
 	 */
 	private function violationOf(mixed $policyService, array $entry): ?array {
 		$match = $this->prohibitionHint(policyService: $policyService, entry: $entry);
@@ -311,7 +311,7 @@ class ProhibitionPolicyService {
 	 *
 	 * @return mixed PolicyMatchService instance or null.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
 	 */
 	private function tryGetPolicyMatchService(): mixed {
 		try {
@@ -332,7 +332,7 @@ class ProhibitionPolicyService {
 	 * @return array{matcher: mixed, threshold: float}|null The matcher + threshold, or null when
 	 *                                                      the policy pass must be skipped.
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-7
 	 */
 	private function resolvePolicyMatcher(): ?array {
 		try {
@@ -362,7 +362,7 @@ class ProhibitionPolicyService {
 	 *
 	 * @return array<string, mixed> The entity with `prohibitionMatch` (and possibly the auto-skip) applied.
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-7
 	 */
 	private function applyPolicyToEntity(array $entity, array $policy): array {
 		$entity['prohibitionMatch'] = null;
@@ -398,7 +398,7 @@ class ProhibitionPolicyService {
 	 *
 	 * @return array<string, mixed> The entity with the match applied.
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-7
 	 */
 	private function withMatch(array $entity, array $policy): array {
 		return match ($policy['match']['kind']) {
@@ -486,7 +486,7 @@ class ProhibitionPolicyService {
 	 *
 	 * @return array<string, mixed> The entity, with `skipAnonymization` set when the write succeeded.
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-7
 	 */
 	private function autoSkipStandingConsent(array $entity, mixed $entityRelationMapper): array {
 		if (((bool)($entity['skipAnonymization'] ?? false)) === true

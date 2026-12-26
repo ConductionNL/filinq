@@ -115,7 +115,7 @@ class DocumentRenderPipeline {
 	 * @return array|null The huisstijl configuration or null if not configured
 	 *
 	 * @spec openspec/specs/document-register/spec.md
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-3.1
 	 * @spec openspec/changes/archive/2026-11-25-templates-house-style-from-thematiq/tasks.md#task-2.1
 	 */
 	public function loadHuisstijl(?string $huisstijlId, ?string $uid = null): ?array {
@@ -141,7 +141,7 @@ class DocumentRenderPipeline {
 	 *
 	 * @return array|null The huisstijl, or null for neutral styling.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-per-organisation-template-library-and-branding-req-ddmth-004
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-per-organisation-template-library-and-branding-req-ddmth-004
 	 */
 	private function soleOrganisationHuisstijl(): ?array {
 		try {

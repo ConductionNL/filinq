@@ -37,7 +37,7 @@ use OCA\Filinq\Kernel\Contracts\WaarmerkCmsInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
  */
 class WaarmerkCms implements WaarmerkCmsInterface {
 
@@ -63,7 +63,7 @@ class WaarmerkCms implements WaarmerkCmsInterface {
 	 * which is checked; the PHP warning it would also raise adds nothing, and a temp-file unlink is
 	 * best-effort cleanup.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	public function sign(string $hash, string $certificatePem, string $keyPem): string {
 		$content = $this->tempFile(content: $hash);
@@ -101,7 +101,7 @@ class WaarmerkCms implements WaarmerkCmsInterface {
 	 * which is checked; the PHP warning it would also raise adds nothing, and a temp-file unlink is
 	 * best-effort cleanup.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
 	 */
 	public function verify(string $hash, string $cmsBase64, string $fingerprint): ?string {
 		$der = base64_decode($cmsBase64, true);

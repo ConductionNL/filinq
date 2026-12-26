@@ -47,7 +47,7 @@ interface BatchLifecycleServiceInterface {
 	 * @return array{status: int, batchId?: string, batchStatus?: string, reason?: string}
 	 *         404 for an unknown or foreign batch, 409 for a finished one, else 202.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
 	 */
 	public function cancel(string $batchId): array;
 
@@ -65,8 +65,8 @@ interface BatchLifecycleServiceInterface {
 	 * @return array{status: int, batchId?: string, batchStatus?: string, requeued?: int, reason?: string}
 	 *         404 for an unknown or foreign batch, 409 for one that cannot be resumed, else 202.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/tasks.md#5.6
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5.6
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
 	 */
 	public function resume(string $batchId): array;
 }//end interface

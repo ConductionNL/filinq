@@ -22,8 +22,8 @@
  * @spec openspec/specs/anonymization/spec.md
  * @spec openspec/specs/anonymization/spec.md
  * @spec openspec/specs/anonymization/spec.md
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-1
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The thirteenth type is
  * RedactionNotReviewedException, caught here so a document nobody checked is
@@ -345,12 +345,12 @@ class AnonymizationController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-1
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-1
 	 * @spec openspec/specs/anonymization/spec.md
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-11
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-11
 	 * @spec openspec/changes/archive/2026-10-30-anonymise-asks-for-the-review-mark/tasks.md#task-1
 	 */
 	public function anonymize(int $fileId): JSONResponse {
@@ -476,7 +476,7 @@ class AnonymizationController extends Controller {
 	 *
 	 * @return array{body: array<array-key, mixed>, status: int}|null The refusal, or null to go on.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
 	 */
 	private function accessOrProhibitionRefusal(int $fileId, array $unredactedEntities): ?array {
 		$accessError = $this->anonymizeRequest->verifyFileAccess(fileId: $fileId);
@@ -493,7 +493,7 @@ class AnonymizationController extends Controller {
 	 *
 	 * @return JSONResponse The response.
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-1
 	 */
 	private function invalidOutputFormatResponse(): JSONResponse {
 		return new JSONResponse(
@@ -618,7 +618,7 @@ class AnonymizationController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 *
 	 * @no-admin-idor-exempt RelationSkipDecisionService::apply() refuses (404) a relation whose file is
 	 * not in the caller's own user folder (requireRelationAccess()) before the decision is written.

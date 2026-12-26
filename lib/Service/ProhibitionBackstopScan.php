@@ -16,7 +16,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
  * The redaction backstop of the prohibition gate: every confident prohibition
  * match a file is about to leave un-redacted, each logged.
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
  */
 final class ProhibitionBackstopScan {
 
@@ -47,7 +47,7 @@ final class ProhibitionBackstopScan {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -62,7 +62,7 @@ final class ProhibitionBackstopScan {
 	 *
 	 * @return array<int, array<string, mixed>> Absolute-tier violations (may be empty).
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
 	 */
 	public function scan(array $sources, int $fileId): array {
 		['matcher' => $matcher, 'mapper' => $mapper] = $sources;
@@ -166,7 +166,7 @@ final class ProhibitionBackstopScan {
 	 *
 	 * @return array<int, bool> Relation ids present in the anonymise set, keyed for isset() lookup.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
 	 */
 	private function collectRedactionRelationIds(mixed $mapper, int $fileId): array {
 		$redactIds = [];

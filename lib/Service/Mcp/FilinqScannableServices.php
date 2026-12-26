@@ -34,7 +34,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/filinq-mcp-adoption/tasks.md#task-2-2
+ * @spec openspec/changes/archive/2026-10-07-filinq-mcp-adoption/tasks.md#task-2-2
  */
 
 declare(strict_types=1);

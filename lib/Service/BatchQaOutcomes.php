@@ -32,7 +32,7 @@ use Throwable;
  * is `confirmed`. The read goes through the schema's own cascade: any
  * authenticated user may read a review.
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
  */
 class BatchQaOutcomes {
 
@@ -78,7 +78,7 @@ class BatchQaOutcomes {
 	 *
 	 * @return array<string, mixed> The batch, sampled files carrying their current `qaOutcome`.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
 	 */
 	public function refresh(array $batch): array {
 		foreach ((array)($batch['files'] ?? []) as $index => $file) {
@@ -106,7 +106,7 @@ class BatchQaOutcomes {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
 	 */
 	public function outcomeFor(int $fileId): ?string {
 		if ($fileId <= 0) {
@@ -142,7 +142,7 @@ class BatchQaOutcomes {
 	 *
 	 * @return string corrected or confirmed.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
 	 */
 	private static function outcomeOfReview(mixed $review): string {
 		if (is_object($review) === true && method_exists($review, 'jsonSerialize') === true) {

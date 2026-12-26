@@ -56,7 +56,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
  * @spec openspec/specs/portal-signing-surface/spec.md
  * @spec openspec/specs/portal-signing-actions/spec.md
  */
@@ -90,7 +90,7 @@ use Throwable;
  * because `signingRequest` carries no direct subject-scope property. Rationale +
  * whitelist tables: openspec/changes/portal-contribution/design.md.
  *
- * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
  */
 class PortalContributionProvider {
 
@@ -407,7 +407,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, string> The audience identifiers.
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
 	 */
 	public function getAudiences(): array {
 		return ['data-subject', 'signer'];
@@ -421,7 +421,7 @@ class PortalContributionProvider {
 	 *
 	 * @return string The primary audience identifier.
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
 	 */
 	public function getAudience(): string {
 		return 'data-subject';
@@ -440,7 +440,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>|null The manifest, or null when not contributing.
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
 	 */
 	public function getContribution(array $subject): ?array {
 		$audience = ($subject['audience'] ?? '');
@@ -472,7 +472,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The data-subject manifest.
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
 	 */
 	private function dataSubjectContribution(): array {
 		return [
@@ -593,7 +593,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The signer manifest.
 	 *
-	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
 	 * @spec openspec/specs/portal-signing-surface/spec.md
 	 * @spec openspec/specs/portal-signing-actions/spec.md
 	 */

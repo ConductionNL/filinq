@@ -18,7 +18,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+ * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,7 +45,7 @@ use OCP\EventDispatcher\Event;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+ * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
  */
 class SigningConcludedEvent extends Event {
 	/**
@@ -88,7 +88,7 @@ class SigningConcludedEvent extends Event {
 	 *
 	 * @return string The signing-request id.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function getSigningRequestId(): string {
 		return $this->signingRequestId;
@@ -99,7 +99,7 @@ class SigningConcludedEvent extends Event {
 	 *
 	 * @return string The status.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function getStatus(): string {
 		return $this->status;
@@ -110,7 +110,7 @@ class SigningConcludedEvent extends Event {
 	 *
 	 * @return string|null The signed document reference, or null.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function getSignedDocumentRef(): ?string {
 		return $this->signedDocumentRef;
@@ -121,7 +121,7 @@ class SigningConcludedEvent extends Event {
 	 *
 	 * @return array<int, mixed> The signers.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function getSigners(): array {
 		return $this->signers;
@@ -132,7 +132,7 @@ class SigningConcludedEvent extends Event {
 	 *
 	 * @return string|null The signed-at timestamp, or null.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function getSignedAt(): ?string {
 		return $this->signedAt;
@@ -143,7 +143,7 @@ class SigningConcludedEvent extends Event {
 	 *
 	 * @return string The source app id.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function getSourceApp(): string {
 		return $this->provenance->getSourceApp();
@@ -154,7 +154,7 @@ class SigningConcludedEvent extends Event {
 	 *
 	 * @return string|null The subject register, or null.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function getSubjectRegister(): ?string {
 		return $this->provenance->getSubjectRegister();
@@ -165,7 +165,7 @@ class SigningConcludedEvent extends Event {
 	 *
 	 * @return string|null The subject schema, or null.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function getSubjectSchema(): ?string {
 		return $this->provenance->getSubjectSchema();
@@ -176,7 +176,7 @@ class SigningConcludedEvent extends Event {
 	 *
 	 * @return string|null The subject id, or null.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function getSubjectId(): ?string {
 		return $this->provenance->getSubjectId();
@@ -187,7 +187,7 @@ class SigningConcludedEvent extends Event {
 	 *
 	 * @return string The external reference.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function getExternalReference(): string {
 		return $this->provenance->getExternalReference();
@@ -198,7 +198,7 @@ class SigningConcludedEvent extends Event {
 	 *
 	 * @return string The correlation id.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function getCorrelationId(): string {
 		return $this->provenance->getCorrelationId();

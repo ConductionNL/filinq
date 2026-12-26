@@ -11,7 +11,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
  */
 class BatchLifecycleService implements BatchLifecycleServiceInterface {
 
@@ -105,7 +105,7 @@ class BatchLifecycleService implements BatchLifecycleServiceInterface {
 	 * @return array{status: int, batchId?: string, batchStatus?: string, reason?: string}
 	 *         404 for an unknown or foreign batch, 409 for a finished one, else 202.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
 	 */
 	public function cancel(string $batchId): array {
 		$batch = $this->stateService->getBatch($batchId);
@@ -145,8 +145,8 @@ class BatchLifecycleService implements BatchLifecycleServiceInterface {
 	 * @return array{status: int, batchId?: string, batchStatus?: string, requeued?: int, reason?: string}
 	 *         404 for an unknown or foreign batch, 409 for one that cannot be resumed, else 202.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/tasks.md#5.6
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5.6
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
 	 */
 	public function resume(string $batchId): array {
 		$batch = $this->stateService->getBatch($batchId);
@@ -185,7 +185,7 @@ class BatchLifecycleService implements BatchLifecycleServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
 	 */
 	private function continuesInBackground(array $batch): bool {
 		return ($batch['background'] ?? false) === true && is_array($batch['anonymizeRequest'] ?? null) === true;
@@ -204,8 +204,8 @@ class BatchLifecycleService implements BatchLifecycleServiceInterface {
 	 *
 	 * @return array{batch: array<string, mixed>, requeued: int}
 	 *
-	 * @spec openspec/changes/redaction-at-scale/tasks.md#5.6
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5.6
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
 	 */
 	private function requeueUnfinished(array $batch, ?array $only): array {
 		$requeued = 0;

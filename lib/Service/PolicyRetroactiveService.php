@@ -111,7 +111,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 	 *
 	 * @return int Number of in-flight records that were force-resolved.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-2.2
 	 */
 	public function applyProhibitionMutation(array $prohibition): int {
 		$scope = $this->sweepScope(prohibition: $prohibition);

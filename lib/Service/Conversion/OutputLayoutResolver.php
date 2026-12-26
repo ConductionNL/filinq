@@ -35,7 +35,7 @@
  * @link      https://www.filinq.app
  *
  * @spec openspec/changes/archive/2026-11-25-anonymisation-batch-output-folder-layout/tasks.md
- * @spec openspec/changes/anonymisation-folder-output-folder-layout/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-folder-output-folder-layout/tasks.md
  */
 
 declare(strict_types=1);

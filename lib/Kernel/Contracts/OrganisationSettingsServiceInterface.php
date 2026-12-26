@@ -47,7 +47,7 @@ interface OrganisationSettingsServiceInterface {
 	 *
 	 * @return array<string, mixed> `organisation`, `canEdit`, `settings`, `instanceDefaults`.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
 	 */
 	public function view(): array;
 
@@ -71,7 +71,7 @@ interface OrganisationSettingsServiceInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationSettingsInput checks the posted settings as a
 	 * stateless helper; an instance would add nothing.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
 	 */
 	public function save(array $input): array;
 }//end interface

@@ -52,7 +52,7 @@ interface GenerationRequestServiceInterface {
 	 *
 	 * @throws UnexpectedValueException When the request is unusable.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-configuration-that-cannot-run-is-refused-when-the-flow-is-saved
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-configuration-that-cannot-run-is-refused-when-the-flow-is-saved
 	 */
 	public function validate(array $request): void;
 
@@ -81,7 +81,7 @@ interface GenerationRequestServiceInterface {
 	 * @throws RuntimeException When no user can own the file, or the field has no object to go to.
 	 * @throws \Exception When the template cannot be found or rendering, storing or writing fails.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
 	 */
 	public function generate(array $request, string $requestingApp): array;
 }//end interface
