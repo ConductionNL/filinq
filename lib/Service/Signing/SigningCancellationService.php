@@ -46,9 +46,9 @@ use Throwable;
  *
  * **The accepted consequence:** a creator who has left the organisation
  * permanently blocks cancellation of their requests. There is no in-app override,
- * deliberately. The refusal names the creator so a blocked user knows who to ask
- * rather than concluding the feature is broken. An "absent creator" escape hatch is
- * a separate change with its own authorisation argument — adding one here on
+ * deliberately. The refusal does not name the creator: it would reveal who made a
+ * request that is not the caller's. A blocked user asks whoever sent the request.
+ * An "absent creator" escape hatch is a separate change with its own authorisation argument — adding one here on
  * operational grounds is how the administrator path returns through the back door.
  *
  * ## Order of checks is load-bearing
@@ -201,7 +201,7 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 			);
 
 			throw new SigningCancellationRefusedException(
-				message: $this->refusalMessage(request: $request),
+				message: $this->refusalMessage(),
 				code: SigningCancellationRefusedException::NOT_CREATOR
 			);
 		}
@@ -343,29 +343,14 @@ class SigningCancellationService implements SigningCancellationServiceInterface 
 	/**
 	 * Build the refusal.
 	 *
-	 * Names the creator when there is one. A bare "not permitted" leaves the user
-	 * concluding the feature is broken, when what they need is to know who to ask —
-	 * which matters more here than usual, because an absent creator blocks
-	 * cancellation permanently and by design.
-	 *
-	 * @param array|null $request The request, or null when it does not exist.
+	 * One sentence for every refusal. It names no user and does not change with the
+	 * request, so "not yours" and "does not exist" read the same and the body reveals
+	 * neither who created a request nor whether its id exists. The attempt log still
+	 * records the actor and the request id.
 	 *
 	 * @return string The refusal message.
 	 */
-	private function refusalMessage(?array $request): string {
-		$creator = '';
-		if ($request !== null) {
-			$creator = (string)($request['initiatorUserId'] ?? '');
-		}
-
-		if ($creator !== '') {
-			return sprintf(
-				'Only the person who created this signing request can withdraw it: %s. '
-				. 'Administrators cannot withdraw it on their behalf.',
-				$creator
-			);
-		}
-
+	private function refusalMessage(): string {
 		return 'Only the person who created this signing request can withdraw it.';
 	}//end refusalMessage()
 
