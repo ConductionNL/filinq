@@ -88,6 +88,8 @@ class DocumentWebhookEventsTest extends TestCase {
 	 * @param array<string, mixed> $details The event's own fields.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-webhooks/spec.md#REQ-CDW-002
 	 */
 	#[DataProvider('events')]
 	public function testEnvelopeHoldsExactlyTheListedKeys(string $class, string $name, array $details): void {
@@ -125,6 +127,8 @@ class DocumentWebhookEventsTest extends TestCase {
 	 * @param array<string, mixed> $details The event's own fields.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-webhooks/spec.md#REQ-CDW-002
 	 */
 	#[DataProvider('events')]
 	public function testContentAndPersonalDataAreDropped(string $class, string $name, array $details): void {
