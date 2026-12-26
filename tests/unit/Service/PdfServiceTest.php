@@ -149,6 +149,10 @@ class PdfServiceTest extends TestCase {
 	 * The mPDF page setup defaults to A4 portrait with 15 mm margins, and each request option overrides only itself.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-a4-portrait-with-default-margins
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-landscape-a3-with-custom-margins
 	 */
 	public function testThePageSetupDefaultsAndOverrides(): void {
 		$config = new \ReflectionMethod($this->service, 'buildMpdfConfig');
@@ -441,6 +445,8 @@ class PdfServiceTest extends TestCase {
 	 * A titled PDF/A instance carries its title, author and creator.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-pdf-title-metadata
 	 */
 	public function testCreateMpdfInstanceSetsTitleAndPdfaAuthorship(): void {
 		$mpdf = $this->service->createMpdfInstance(['title' => 'Besluit', 'pdfa' => true]);
@@ -455,6 +461,8 @@ class PdfServiceTest extends TestCase {
 	 * Without margins in the options every page margin is 15 mm; a given margin replaces only its own side.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-a4-portrait-with-default-margins
 	 */
 	public function testPageMarginsDefaultToFifteenMillimetres(): void {
 		$dir = sys_get_temp_dir() . '/filinq-mpdf-' . bin2hex(random_bytes(4));
