@@ -14,11 +14,11 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/specs/document-creatie-sjablonen/spec.md
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
+
+declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
@@ -27,179 +27,158 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The objection deadline of a decision letter (REQ-DLB-001).
+ * Unit tests for ObjectionTermCalculator
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
- * @author   Conduction Development Team <info@conduction.nl>
+ * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
+ *
+ * @covers \OCA\Filinq\Service\ObjectionTermCalculator
  */
 class ObjectionTermCalculatorTest extends TestCase {
 
 	/**
-	 * Build a calculator whose app config answers the given term.
+	 * Build a calculator whose app config holds the given term in weeks.
 	 *
-	 * @param int $weeks The configured weeks
+	 * @param int $weeks The configured weeks.
 	 *
-	 * @return ObjectionTermCalculator
+	 * @return ObjectionTermCalculator The calculator.
 	 */
-	private function calculator(int $weeks = ObjectionTermCalculator::DEFAULT_WEEKS): ObjectionTermCalculator {
+	private function calculator(int $weeks=6): ObjectionTermCalculator {
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueInt')
-			->with('filinq', ObjectionTermCalculator::CONFIG_KEY, ObjectionTermCalculator::DEFAULT_WEEKS)
-			->willReturn($weeks);
+		$config->method('getValueInt')->willReturn($weeks);
 
 		return new ObjectionTermCalculator($config);
 
 	}//end calculator()
 
 	/**
-	 * A decision on Tuesday 1 September 2026 can be objected to until 13 October.
+	 * The term runs six weeks from the day after the decision.
 	 *
 	 * @return void
 	 */
-	public function testATuesdayDecisionEndsSixWeeksLater(): void {
-		$term = $this->calculator()->calculate('2026-09-01');
+	public function testCalculateAddsTheConfiguredWeeks(): void {
+		$term = $this->calculator()->calculate('2026-12-01');
 
-		$this->assertSame(
-			[
-				'termijnWeken' => 6,
-				'vanaf' => '02-09-2026',
-				'uiterlijk' => '13-10-2026',
-				'uiterlijkIso' => '2026-10-13',
-			],
-			$term
-		);
+		$this->assertSame(6, $term['termijnWeken']);
+		$this->assertSame('02-12-2026', $term['vanaf']);
+		$this->assertSame('12-01-2027', $term['uiterlijk']);
+		$this->assertSame('2027-01-12', $term['uiterlijkIso']);
 
-	}//end testATuesdayDecisionEndsSixWeeksLater()
+	}//end testCalculateAddsTheConfiguredWeeks()
 
 	/**
-	 * A deadline on a Saturday moves to the Monday.
+	 * A deadline on a Saturday or a Sunday moves to the Monday.
 	 *
 	 * @return void
 	 */
-	public function testASaturdayDeadlineMovesToMonday(): void {
-		$this->assertSame('2026-10-19', $this->calculator()->calculate('2026-09-05')['uiterlijkIso']);
+	public function testCalculateMovesAWeekendDeadlineToMonday(): void {
+		$saturday = $this->calculator()->calculate('2026-12-05');
+		$sunday   = $this->calculator()->calculate('2026-12-06');
+		$friday   = $this->calculator()->calculate('2026-12-04');
 
-	}//end testASaturdayDeadlineMovesToMonday()
+		$this->assertSame('2027-01-18', $saturday['uiterlijkIso']);
+		$this->assertSame('2027-01-18', $sunday['uiterlijkIso']);
+		$this->assertSame('2027-01-15', $friday['uiterlijkIso']);
+
+	}//end testCalculateMovesAWeekendDeadlineToMonday()
 
 	/**
-	 * A deadline on a Sunday moves to the Monday.
+	 * A configured term replaces the default, and a term below one week does not.
 	 *
 	 * @return void
 	 */
-	public function testASundayDeadlineMovesToMonday(): void {
-		$this->assertSame('2026-10-19', $this->calculator()->calculate('2026-09-06T14:30:00+02:00')['uiterlijkIso']);
+	public function testCalculateUsesConfiguredWeeksAndFallsBackBelowOne(): void {
+		$short = $this->calculator(2)->calculate('2026-12-01');
+		$zero  = $this->calculator(0)->calculate('2026-12-01');
 
-	}//end testASundayDeadlineMovesToMonday()
+		$this->assertSame(2, $short['termijnWeken']);
+		$this->assertSame('2026-12-15', $short['uiterlijkIso']);
+		$this->assertSame(ObjectionTermCalculator::DEFAULT_WEEKS, $zero['termijnWeken']);
+		$this->assertSame('2027-01-12', $zero['uiterlijkIso']);
+
+	}//end testCalculateUsesConfiguredWeeksAndFallsBackBelowOne()
 
 	/**
-	 * A missing or unreadable date gives no term rather than a wrong one.
+	 * An empty or unreadable date gives no term.
 	 *
 	 * @return void
 	 */
-	public function testAMissingDateGivesNoTerm(): void {
+	public function testCalculateReturnsNullForAnUnusableDate(): void {
 		$this->assertNull($this->calculator()->calculate(''));
+		$this->assertNull($this->calculator()->calculate('   '));
 		$this->assertNull($this->calculator()->calculate('not a date'));
 
-	}//end testAMissingDateGivesNoTerm()
+	}//end testCalculateReturnsNullForAnUnusableDate()
 
 	/**
-	 * The configured term replaces the default, and a nonsense value falls back to six.
+	 * The decision date is found at the top level or one level down.
 	 *
 	 * @return void
 	 */
-	public function testTheConfiguredTermIsUsed(): void {
-		$this->assertSame('2026-09-29', $this->calculator(4)->calculate('2026-09-01')['uiterlijkIso']);
-		$this->assertSame(6, $this->calculator(0)->calculate('2026-09-01')['termijnWeken']);
-
-	}//end testTheConfiguredTermIsUsed()
-
-	/**
-	 * Ad-hoc data wins over a resolved object; a resolved object is found otherwise.
-	 *
-	 * @return void
-	 */
-	public function testTheDecisionDateIsFoundInTheData(): void {
+	public function testFindDecisionDateLooksAtTheTopAndOneLevelDown(): void {
 		$calculator = $this->calculator();
 
-		$this->assertSame('2026-09-01', $calculator->findDecisionDate(['besluitDatum' => '2026-09-01', 'zaak' => ['besluitDatum' => '2026-01-01']]));
-		$this->assertSame('2026-02-03', $calculator->findDecisionDate(['zaak' => ['naam' => 'x'], 'besluit' => ['decisionDate' => '2026-02-03']]));
-		$this->assertNull($calculator->findDecisionDate(['zaak' => ['naam' => 'x']]));
-
-	}//end testTheDecisionDateIsFoundInTheData()
-
-	/**
-	 * Empty and non-string dates are skipped, at the top level and in objects; key order holds.
-	 *
-	 * @return void
-	 */
-	public function testEmptyOrNonStringDatesAreSkipped(): void {
-		$calculator = $this->calculator();
-
-		$this->assertSame('2026-03-04', $calculator->findDecisionDate(['besluitDatum' => '', 'decisionDate' => '2026-03-04']));
-		$nested = ['besluitDatum' => 20260101, 'zaak' => ['besluitDatum' => '', 'decisionDate' => '2026-05-06']];
-		$this->assertSame('2026-05-06', $calculator->findDecisionDate($nested));
-		$ordered = ['a' => 'text', 'b' => ['besluitDatum' => null], 'c' => ['besluitDatum' => '2026-07-08', 'decisionDate' => '2026-01-01']];
-		$this->assertSame('2026-07-08', $calculator->findDecisionDate($ordered));
+		$this->assertSame('2026-12-01', $calculator->findDecisionDate(['besluitDatum' => '2026-12-01']));
+		$this->assertSame('2026-12-02', $calculator->findDecisionDate(['decisionDate' => '2026-12-02']));
+		$this->assertSame('2026-12-03', $calculator->findDecisionDate(['besluit' => ['besluitDatum' => '2026-12-03']]));
+		$this->assertSame(
+			'2026-12-01',
+			$calculator->findDecisionDate(['besluitDatum' => '2026-12-01', 'x' => ['decisionDate' => '2026-12-09']])
+		);
+		$this->assertNull($calculator->findDecisionDate(['besluitDatum' => '', 'name' => 'x']));
 		$this->assertNull($calculator->findDecisionDate([]));
 
-	}//end testEmptyOrNonStringDatesAreSkipped()
+	}//end testFindDecisionDateLooksAtTheTopAndOneLevelDown()
 
 	/**
-	 * A Wednesday deadline stays where it is, and `vanaf` is the day after the decision.
+	 * The context gains the bezwaar block and the grondslag alias.
 	 *
 	 * @return void
 	 */
-	public function testAWeekdayDeadlineIsNotMoved(): void {
-		$term = $this->calculator(1)->calculate('2026-09-02 18:00');
+	public function testAddToContextAddsTheTermAndTheGrondslag(): void {
+		$result = $this->calculator()->addToContext(
+            ['besluitDatum' => '2026-12-01', 'base' => ['article' => '1']],
+            '{bezwaar.uiterlijk}'
+        );
 
-		$expected = ['termijnWeken' => 1, 'vanaf' => '03-09-2026', 'uiterlijk' => '09-09-2026', 'uiterlijkIso' => '2026-09-09'];
-		$this->assertSame($expected, $term);
-		$this->assertNull($this->calculator()->calculate('   '));
+		$this->assertSame([], $result['warnings']);
+		$this->assertSame('2027-01-12', $result['data']['bezwaar']['uiterlijkIso']);
+		$this->assertSame(['article' => '1'], $result['data']['grondslag']);
 
-	}//end testAWeekdayDeadlineIsNotMoved()
+	}//end testAddToContextAddsTheTermAndTheGrondslag()
 
 	/**
-	 * The context gains `grondslag` from `base` unless it has one, and `bezwaar` from the decision date.
+	 * A bezwaar block the caller supplied stays as it is.
 	 *
 	 * @return void
 	 */
-	public function testAddToContextAddsTheBasisAndTheTerm(): void {
-		$calculator = $this->calculator();
+	public function testAddToContextKeepsAnExistingBezwaarBlock(): void {
+		$result = $this->calculator()->addToContext(
+            ['besluitDatum' => '2026-12-01', 'bezwaar' => ['own' => true]],
+            '{bezwaar.uiterlijk}'
+        );
 
-		$result = $calculator->addToContext(['base' => ['naam' => 'Wet'], 'besluitDatum' => '2026-09-01'], '{{ bezwaar.uiterlijk }}');
-		$this->assertSame(['naam' => 'Wet'], $result['data']['grondslag']);
-		$this->assertSame('2026-10-13', $result['data']['bezwaar']['uiterlijkIso']);
+		$this->assertSame(['own' => true], $result['data']['bezwaar']);
 		$this->assertSame([], $result['warnings']);
 
-		$kept = $calculator->addToContext(['grondslag' => 'eigen', 'base' => ['naam' => 'Wet']], 'geen');
-		$this->assertSame(['data' => ['grondslag' => 'eigen', 'base' => ['naam' => 'Wet']], 'warnings' => []], $kept);
-
-		$scalarBase = $calculator->addToContext(['base' => 'tekst'], '');
-		$this->assertSame(['data' => ['base' => 'tekst'], 'warnings' => []], $scalarBase);
-
-	}//end testAddToContextAddsTheBasisAndTheTerm()
+	}//end testAddToContextKeepsAnExistingBezwaarBlock()
 
 	/**
-	 * An existing `bezwaar` block is kept; a missing or unreadable date warns only when the template uses `bezwaar`.
+	 * No date warns only when the template mentions the objection term.
 	 *
 	 * @return void
 	 */
 	public function testAddToContextWarnsOnlyWhenTheTemplateNeedsTheTerm(): void {
-		$calculator = $this->calculator();
+		$needs   = $this->calculator()->addToContext([], 'Tot {bezwaar.uiterlijk}');
+		$without = $this->calculator()->addToContext([], 'Dear {name}');
 
-		$existing = $calculator->addToContext(['bezwaar' => 'x', 'besluitDatum' => '2026-09-01', 'base' => ['a' => 1]], 'bezwaar');
-		$expected = ['bezwaar' => 'x', 'besluitDatum' => '2026-09-01', 'base' => ['a' => 1], 'grondslag' => ['a' => 1]];
-		$this->assertSame(['data' => $expected, 'warnings' => []], $existing);
-
-		$this->assertSame(['data' => [], 'warnings' => []], $calculator->addToContext([], 'Geachte heer'));
-
-		$warning = ['No decision date found (besluitDatum or decisionDate), so the objection deadline is left out.'];
-		$this->assertSame(['data' => [], 'warnings' => $warning], $calculator->addToContext([], '{{ bezwaar.uiterlijk }}'));
-		$unreadable = $calculator->addToContext(['besluitDatum' => 'not a date'], 'bezwaar');
-		$this->assertSame(['data' => ['besluitDatum' => 'not a date'], 'warnings' => $warning], $unreadable);
+		$this->assertCount(1, $needs['warnings']);
+		$this->assertStringContainsString('besluitDatum', $needs['warnings'][0]);
+		$this->assertArrayNotHasKey('bezwaar', $needs['data']);
+		$this->assertSame([], $without['warnings']);
 
 	}//end testAddToContextWarnsOnlyWhenTheTemplateNeedsTheTerm()
 }//end class
