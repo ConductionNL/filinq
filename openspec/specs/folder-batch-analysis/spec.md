@@ -26,6 +26,7 @@ The system SHALL accept either a folder ID (`folderId`, integer) or a folder pat
 - **AND** creates a batch with each file's fileId, fileName, and status "uploaded"
 - **AND** stores both `folderId` (from the resolved node) and `folderPath: "/Documents/WOB-2024"` on the batch
 - **AND** returns `{ batchId, folderId, folderPath: "/Documents/WOB-2024", fileCount: 5, files: [...] }`
+- @e2e exclude covered in part by tests/unit/Service/FolderBatchServiceTest.php::testCreateFolderBatchByPathHappyPath (phpunit); the batch comes back with its id, source type, folder id and path; the per-file entries and the HTTP route are not asserted there
 
 #### Scenario: Initiate folder analysis by folder ID
 - **WHEN** an authenticated user calls `POST /api/anonymization/batch/folder` with `{ "folderId": 12345 }`
@@ -34,63 +35,77 @@ The system SHALL accept either a folder ID (`folderId`, integer) or a folder pat
 - **AND** creates a batch with each file's fileId, fileName, and status "uploaded"
 - **AND** stores both `folderId: 12345` and `folderPath` (resolved snapshot, e.g. "/Documents/WOB-2024") on the batch
 - **AND** returns `{ batchId, folderId: 12345, folderPath: "/Documents/WOB-2024", fileCount: 5, files: [...] }`
+- @e2e exclude covered in part by tests/unit/Service/FolderBatchServiceTest.php::testCreateFolderBatchByIdHappyPath (phpunit); the folder is resolved by id and the batch records the id and the path snapshot; the HTTP route is not asserted
 
 #### Scenario: Folder ID resolves to multiple mounts — prefer writable
 - **WHEN** a user provides `{ "folderId": 12345 }` and the ID resolves to two nodes: a read-only group folder mount and a writable share mount
 - **THEN** the system selects the writable share mount
 - **AND** the batch is created successfully
 - **AND** the stored `folderPath` reflects the path of the writable mount
+- @e2e exclude covered by tests/unit/Service/FolderBatchServiceTest.php::testCreateFolderBatchByIdPrefersWritableMount (phpunit); the writable mount wins and its path is stored
 
 #### Scenario: Folder ID resolves to a single read-only mount
 - **WHEN** a user provides `{ "folderId": 12345 }` and the ID resolves to one read-only node
 - **THEN** the system selects that node (falling back to readable when no writable node exists)
 - **AND** the batch is created successfully
 - **AND** the stored `folderPath` reflects the read-only mount's path
+- @e2e exclude covered by tests/unit/Service/FolderBatchServiceTest.php::testCreateFolderBatchByIdFallsBackToReadableWhenNoneWritable (phpunit); the read-only node is used and its path is stored
 
 #### Scenario: Neither folderId nor folderPath provided
 - **WHEN** a user calls `POST /api/anonymization/batch/folder` with an empty body or neither param
 - **THEN** the system returns HTTP 400 with error "Either folderId or folderPath must be provided"
+- @e2e exclude covered in part by tests/unit/Service/FolderBatchServiceTest.php::testCreateFolderBatchRejectsNeitherParam (phpunit); the service refuses with that message and code 400, the controller's HTTP mapping is not asserted
 
 #### Scenario: Both folderId and folderPath provided
 - **WHEN** a user calls `POST /api/anonymization/batch/folder` with `{ "folderId": 12345, "folderPath": "/Documents/WOB-2024" }`
 - **THEN** the system returns HTTP 400 with error "Provide only one of folderId or folderPath"
 - **AND** no batch is created
+- @e2e exclude covered in part by tests/unit/Service/FolderBatchServiceTest.php::testCreateFolderBatchRejectsBothParams (phpunit); the service refuses with that message and nothing is created, the controller's HTTP mapping is not asserted
 
 #### Scenario: Folder ID does not exist or is not accessible
 - **WHEN** a user provides a `folderId` that does not resolve to any node in the user's tree (unknown ID, or ID belongs to another user's unshared folder)
 - **THEN** the system returns HTTP 404 with error "Folder not found"
+- @e2e exclude covered by tests/unit/Service/FolderBatchServiceTest.php::testCreateFolderBatchByIdReturns404WhenIdNotResolvable (phpunit); code 404 with "Folder not found"
 
 #### Scenario: Folder path does not exist
 - **WHEN** a user provides a `folderPath` that does not exist in their Nextcloud files
 - **THEN** the system returns HTTP 404 with error "Folder not found"
+- @e2e exclude covered in part by tests/unit/Service/FolderBatchServiceTest.php::testFolderPathNotFoundThrows404 (phpunit); code 404 is asserted, the message is not
 
 #### Scenario: ID points to a file, not a folder
 - **WHEN** a user provides a `folderId` that resolves to a file node instead of a folder
 - **THEN** the system returns HTTP 400 with error "Path is not a folder"
+- @e2e exclude covered by tests/unit/Service/FolderBatchServiceTest.php::testCreateFolderBatchByIdReturns400WhenNodeIsFile (phpunit); code 400 with "Path is not a folder"
 
 #### Scenario: Path points to a file, not a folder
 - **WHEN** a user provides a `folderPath` that resolves to a file node instead of a folder
 - **THEN** the system returns HTTP 400 with error "Path is not a folder"
+- @e2e exclude covered in part by tests/unit/Service/FolderBatchServiceTest.php::testFolderPathIsFileThrows400 (phpunit); code 400 is asserted for a path that resolves to a file
 
 #### Scenario: Folder is empty (by ID)
 - **WHEN** a user provides a `folderId` pointing to an empty folder (no files, only subdirectories or nothing)
 - **THEN** the system returns HTTP 400 with error "No files found in folder"
+- @e2e exclude covered by tests/unit/Service/FolderBatchServiceTest.php::testCreateFolderBatchByIdReturns400WhenFolderEmpty (phpunit); code 400 with "No files found in folder"
 
 #### Scenario: Folder is empty (by path)
 - **WHEN** a user provides a `folderPath` pointing to an empty folder (no files, only subdirectories or nothing)
 - **THEN** the system returns HTTP 400 with error "No files found in folder"
+- @e2e exclude covered by tests/unit/Service/FolderBatchServiceTest.php::testAnEmptyFolderIsRefused (phpunit); code 400 with "No files found in folder" and no batch created
 
 #### Scenario: Folder exceeds maximum batch size (by ID)
 - **WHEN** a folder resolved by `folderId` contains more files than the configured maximum (default 100)
 - **THEN** the system returns HTTP 400 with error "Folder contains too many files (found: N, maximum: M)"
+- @e2e exclude covered in part by tests/unit/Service/FolderBatchServiceTest.php::testCreateFolderBatchByIdReturns400WhenTooManyFiles (phpunit); code 400 with a "too many files" message; the counts in the message are asserted by the by-path test
 
 #### Scenario: Folder exceeds maximum batch size (by path)
 - **WHEN** a folder resolved by `folderPath` contains more files than the configured maximum (default 100)
 - **THEN** the system returns HTTP 400 with error "Folder contains too many files (found: N, maximum: M)"
+- @e2e exclude covered by tests/unit/Service/FolderBatchServiceTest.php::testAFolderOverTheLimitIsRefusedWithBothCounts (phpunit); code 400 with "found: 2, maximum: 1" and no batch created
 
 #### Scenario: Folder analysis requires authentication
 - **WHEN** an unauthenticated request hits `POST /api/anonymization/batch/folder`
 - **THEN** the system returns HTTP 401
+- @e2e exclude covered in part by tests/unit/Service/FolderBatchServiceTest.php::testNoUserThrows401 (phpunit); the service refuses a caller without a session with code 401, the route's own authentication middleware is not asserted
 
 ### Requirement: Background extraction via QueuedJob
 The system SHALL process folder-batch extraction in background work units under the `redaction-at-scale` coordinator (REQ-DDRAS-002), one file at a time, each through `AnonymizationService::extractAndDetectEntities()`. Each file's OR child object SHALL be updated (status "extracted" or "error") before the next file begins, and a pending cancellation (REQ-DDRAS-004) SHALL be honoured between files. When all files have been attempted, the batch status SHALL change to "review". A file failure SHALL NOT abort the batch.
