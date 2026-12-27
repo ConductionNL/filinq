@@ -31,7 +31,7 @@ The service MUST resolve base UUIDs to human-readable names by querying Filinq's
 - **WHEN** the summary is rendered
 - **THEN** the displayed string is `⟨grondslag verwijderd: <short-uuid>⟩` (or equivalent localised pattern)
 - **AND** the audit log records the unresolved UUID for diagnostics
-- @e2e exclude service logic; covered by PHPUnit `BaseLabelResolverTest::testADeletedBaseUuidReadsAsDeleted`
+- @e2e exclude service logic; covered by PHPUnit `BaseLabelResolverTest::testADeletedBaseUuidReadsAsDeleted` and `BaseLabelResolverTest::testADeletedBaseUuidIsLoggedWithItsFullUuid`
 
 #### Scenario: Null bases displays a labelled placeholder
 
