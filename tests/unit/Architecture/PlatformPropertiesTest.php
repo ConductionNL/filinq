@@ -47,7 +47,7 @@ class PlatformPropertiesTest extends TestCase {
 	/**
 	 * Every PHP file under lib/ names EUPL-1.2 in an SPDX header.
 	 *
-	 * @spec openspec/specs/platform-properties/spec.md#every-source-file-names-its-licence
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-every-source-file-names-its-licence
 	 *
 	 * @return void
 	 */
@@ -74,7 +74,7 @@ class PlatformPropertiesTest extends TestCase {
 	/**
 	 * The bundled LICENSE is the EUPL v1.2 text and the manifests declare EUPL-1.2.
 	 *
-	 * @spec openspec/specs/platform-properties/spec.md#anyone-can-read-the-source
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-anyone-can-read-the-source
 	 *
 	 * @return void
 	 */
