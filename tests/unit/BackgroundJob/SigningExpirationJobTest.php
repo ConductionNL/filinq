@@ -173,6 +173,35 @@ class SigningExpirationJobTest extends TestCase {
 	}//end testRunExpiresOverdueRequest()
 
 	/**
+	 * An expired request lets its document go.
+	 *
+	 * @return void
+	 */
+	public function testAnExpiredRequestReleasesTheDocumentLock(): void {
+		$lock = $this->createMock(\OCA\Filinq\Service\Signing\SigningDocumentLock::class);
+		$lock->expects($this->once())->method('release')->with($this->callback(static fn (array $request): bool => $request['status'] === 'EXPIRED'));
+		$timeFactory = $this->createMock(ITimeFactory::class);
+		$timeFactory->method('getTime')->willReturn(time());
+		$job = new SigningExpirationJob(
+			time: $timeFactory,
+			settingsService: $this->settingsService,
+			auditService: $this->auditService,
+			config: $this->config,
+			logger: $this->createMock(LoggerInterface::class),
+			signingService: $this->createMock(SigningService::class),
+			documentLock: $lock
+		);
+		$this->objectService->method('findAll')->willReturnOnConsecutiveCalls(
+			[['id' => 'req-expired', 'status' => 'PENDING', 'deadline' => '2020-01-01T00:00:00+00:00', 'documentFileId' => '1001']],
+			[]
+		);
+
+		$method = (new ReflectionClass($job))->getMethod('run');
+		$method->setAccessible(true);
+		$method->invoke($job, []);
+	}//end testAnExpiredRequestReleasesTheDocumentLock()
+
+	/**
 	 * run() skips requests whose deadline is still in the future
 	 *
 	 * @return void
