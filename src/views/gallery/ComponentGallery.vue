@@ -238,7 +238,7 @@
 						<span class="dd-tag">{{ kindLabel(row) }}</span>
 					</template>
 					<template #row-actions>
-						<DdButton variant="tertiary" icon="discover_tune" label="" />
+						<DdButton variant="tertiary" icon="discover_tune" label="" :aria-label="t('filinq', 'Actions')" />
 					</template>
 				</DdDataTable>
 			</div>
