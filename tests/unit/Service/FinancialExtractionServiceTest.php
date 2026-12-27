@@ -231,6 +231,26 @@ TEXT;
 	}//end testNonReconcilingTotalsGetNoBoost()
 
 	/**
+	 * Reconciling totals raise the confidence of the three amounts; totals that do not add up get no raise.
+	 *
+	 * @return void
+	 */
+	public function testReconcilingTotalsRaiseTheAmountConfidence(): void {
+		$reconciled = $this->service->runExtraction(text: 'Subtotaal € 100,00 BTW € 21,00 Totaal € 121,00', docType: 'supplier-invoice');
+		$unreconciled = $this->service->runExtraction(text: 'Subtotaal € 100,00 BTW € 21,00 Totaal € 130,00', docType: 'supplier-invoice');
+
+		$this->assertTrue(condition: $reconciled['reconciled']);
+		foreach (['totalExcl', 'totalVat', 'totalIncl'] as $field) {
+			$this->assertGreaterThan(
+				expected: $unreconciled['fieldConfidence'][$field],
+				actual: $reconciled['fieldConfidence'][$field],
+				message: $field.' is raised only when the totals reconcile'
+			);
+		}
+
+	}//end testReconcilingTotalsRaiseTheAmountConfidence()
+
+	/**
 	 * A VAT breakdown with two distinct rates yields two entries, each
 	 * carrying its own base and amount.
 	 *
