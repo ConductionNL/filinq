@@ -262,14 +262,14 @@ rejected assertion, because the assertion itself was valid.
 - WHEN the signer signs
 - THEN the act is refused with a 403 that names the guardian requirement
 - AND the signer record and the request are unchanged
-- @e2e exclude backend guard with no screen of its own, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php, tests/unit/Service/SigningServiceGuardianConsentTest.php)
+- @e2e exclude covered by tests/unit/Service/SigningServiceGuardianConsentTest.php::testAMinorCannotSignARequestThatNamesNoGuardian (phpunit)
 
 #### Scenario: The age is a setting, and a request can only raise it
 
 - GIVEN the setting `signing_guardian_consent_age` is unset
 - WHEN a request is created with `guardianConsentAge: 12`, and another with `guardianConsentAge: 18`
 - THEN the first persists `guardianConsentAge: 16` and the second persists `guardianConsentAge: 18`
-- @e2e exclude creation-time normalisation, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php)
+- @e2e exclude covered by tests/unit/Service/Signing/GuardianConsentGuardTest.php::testARequestCanRaiseTheAgeButNeverLowerIt and tests/unit/Service/Signing/GuardianConsentGuardTest.php::testTheAgeDefaultsToSixteen (phpunit)
 
 #### Scenario: A signer who has reached the age signs alone
 
@@ -277,14 +277,14 @@ rejected assertion, because the assertion itself was valid.
 - WHEN the signer signs a request that names no guardian
 - THEN the signature is accepted
 - AND the completed request carries no `consentBasis`
-- @e2e exclude backend guard, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php)
+- @e2e exclude covered by tests/unit/Service/Signing/GuardianConsentGuardTest.php::testASignerWhoReachedTheAgeSignsAlone and tests/unit/Service/Signing/GuardianConsentGuardTest.php::testWithConsentBasisTouchesOnlyARequestThatNeedsIt (phpunit)
 
 #### Scenario: No artifact without a guardian who acted
 
 - GIVEN every signer record on a request is SIGNED, one of them signed under the age, and no SIGNED guardian record points at that signer
 - WHEN the request would complete
 - THEN no signed artifact is produced and the request does not become COMPLETED
-- @e2e exclude completion-time defence in depth that no screen can reach, covered by PHPUnit (tests/unit/Service/SigningServiceGuardianConsentTest.php)
+- @e2e exclude covered by tests/unit/Service/SigningServiceGuardianConsentTest.php::testNoArtifactWithoutAGuardianWhoActed (phpunit)
 
 #### Scenario: A portal refusal is a refused act, not a downstream failure
 
@@ -343,21 +343,21 @@ while the pupil signs with a Nextcloud login.
 - WHEN the learner signs and then the guardian signs, each in their own Nextcloud session
 - THEN both acts are accepted
 - AND each record carries `provider: nextcloud-session`, `assurance: low` and the moment of the act
-- @e2e exclude backend guard, covered by PHPUnit (tests/unit/Service/SigningServiceGuardianConsentTest.php)
+- @e2e exclude covered by tests/unit/Service/SigningServiceGuardianConsentTest.php::testTheParentCoSignsAndTheRecordNamesBothSigners (phpunit)
 
 #### Scenario: A guardian cannot be the minor, or a minor
 
 - GIVEN a guardian record whose `userId` equals the learner's, or whose `birthDate` is 15 years ago
 - WHEN the guardian signs
 - THEN the act is refused with a 403 and nothing is mutated
-- @e2e exclude backend guard, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php)
+- @e2e exclude covered by tests/unit/Service/Signing/GuardianConsentGuardTest.php::testAGuardianWhoIsTheMinorIsRefused and tests/unit/Service/Signing/GuardianConsentGuardTest.php::testAGuardianUnderTheAgeIsRefused (phpunit)
 
 #### Scenario: A consent act needs the statement the guardian agrees to
 
 - GIVEN a creation payload whose guardian entry declares `guardianAct: consent` and no `consentStatement`, or whose `guardianFor` names nobody on the request
 - WHEN the request is created
 - THEN it is rejected with a 400 before any object is persisted
-- @e2e exclude creation-time validation, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php)
+- @e2e exclude covered by tests/unit/Service/Signing/GuardianConsentGuardTest.php::testCreationRefusesAConsentActWithoutAStatement and tests/unit/Service/Signing/GuardianConsentGuardTest.php::testCreationRefusesAGuardianForNobody (phpunit)
 
 #### Scenario: A portal guardian's trust lands as assurance
 
@@ -365,7 +365,7 @@ while the pupil signs with a Nextcloud login.
 - WHEN the act is recorded
 - THEN the guardian's record says `provider: portaliq` and `assurance: substantial`
 - AND it holds no portal subject reference
-- @e2e exclude portal-assertion path, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php)
+- @e2e exclude covered by tests/unit/Service/Signing/GuardianConsentGuardTest.php::testAPortalGuardiansTrustLandsAsAssurance (phpunit)
 
 ### Requirement: The signed document records both signers and the consent basis (REQ-DDSIR-010)
 
