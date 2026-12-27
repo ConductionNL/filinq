@@ -41,7 +41,7 @@ Rows: `fil-employer-statement` (humaniq matrix)
 - WHEN the template is rendered with humaniq's data and no `statement` block
 - THEN the PDF shows the employer's name and KvK number, Jansen's name and date of birth, "vast" as contract type, 36 hours, 3.800,00 per month, and "niet opgegeven" for holiday allowance
 - AND the PDF contains no BSN
-- @e2e exclude a rendering contract between two apps; covered by PHPUnit `EmployerStatementTemplateTest::testAPermanentContractWithoutAStatementBlock` (the seeded content rendered through `TemplateRenderer` without a `statement` block: employer and KvK, name and date of birth, "onbepaalde tijd", 36 hours, 3.800,00, "niet opgegeven" for holiday allowance, no BSN)
+- @e2e exclude a rendering contract between two apps; covered by PHPUnit `EmployerStatementTemplateTest::testAPermanentContractWithoutAStatementBlockSaysNotStatedForTheRest` (the seeded content rendered through `TemplateRenderer` without a `statement` block: employer and KvK, name and date of birth, "onbepaalde tijd", 36 hours, 3.800,00, "niet opgegeven" for holiday allowance, no BSN)
 
 #### Scenario: A fixed-term contract with an intention to extend
 
