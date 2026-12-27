@@ -34,6 +34,8 @@ use Throwable;
  * The lock is an app lock under its own owner, so releasing it can never release the lock
  * a legal hold put on the same file. A file that is already locked, or a missing lock
  * provider, never stops a request from being created or concluded: the failure is logged.
+ *
+ * @spec openspec/specs/document-signing/spec.md
  */
 class SigningDocumentLock {
 
@@ -123,8 +125,13 @@ class SigningDocumentLock {
 			$this->lockManager->unlock($context);
 			return true;
 		} catch (Throwable $exception) {
+			$verb = 'released';
+			if ($locking === true) {
+				$verb = 'taken';
+			}
+
 			$this->logger->warning(
-				'Filinq: the signing document lock could not be '.($locking === true ? 'taken' : 'released').': '.$exception->getMessage(),
+				'Filinq: the signing document lock could not be '.$verb.': '.$exception->getMessage(),
 				['app' => AppIdentity::APP_ID, 'documentFileId' => $fileId]
 			);
 			return false;
