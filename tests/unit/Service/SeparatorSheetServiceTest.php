@@ -325,6 +325,8 @@ class SeparatorSheetServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-intake-paper-archive-digitisation/specs/paper-archive-digitisation/spec.md#requirement-a-separator-sheet-names-the-original-it-precedes-req-pad-002
+	 *
+	 * @spec openspec/specs/paper-archive-digitisation/spec.md#scenario-a-scan-operator-prints-the-sheets-for-a-box
 	 */
 	public function testTheQrPayloadOfAnOriginalsSheetNamesTheOriginal(): void {
 		$service = $this->sheets();
