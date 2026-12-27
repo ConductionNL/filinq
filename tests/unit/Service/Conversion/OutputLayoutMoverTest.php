@@ -103,6 +103,10 @@ class OutputLayoutMoverTest extends TestCase {
 	 * A fresh output lands in a newly created `anonymised/` with a clean name.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-single-source-file-lands-in-the-subfolder
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-subfolder-is-created-if-it-doesn-t-exist
 	 */
 	public function testOutputMovesIntoNewSubfolderWithCleanName(): void {
 		$sub     = $this->createMock(Folder::class);
@@ -146,6 +150,8 @@ class OutputLayoutMoverTest extends TestCase {
 	 * A previous run's file of the same name is replaced; the folder is reused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-re-run-overwrites-prior-output
 	 */
 	public function testExistingSubfolderIsReusedAndPreviousOutputReplaced(): void {
 		$previous = $this->createMock(File::class);
@@ -238,4 +244,78 @@ class OutputLayoutMoverTest extends TestCase {
 		$this->assertSame(OutputLayoutMover::MOVE_FAILED, $out['warning']['code']);
 
 	}//end testMissingNodeIsNotReportedAsMoved()
+
+	/**
+	 * A source that never carried the suffix keeps its name inside the subfolder.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-fresh-source-filename-copies-cleanly
+	 */
+	public function testAFreshFilenameIsKeptAsItIs(): void {
+		$dossier = $this->createMock(Folder::class);
+		$dossier->method('getPath')->willReturn('/alice/files/Dossier');
+		$dossier->method('nodeExists')->willReturn(false);
+		$dossier->method('newFolder')->willReturn($this->createMock(Folder::class));
+
+		$file = $this->redactedOutput(name: 'foo.pdf', dossier: $dossier);
+		$file->expects($this->once())->method('move')->with('/alice/files/Dossier/anonymised/foo.pdf');
+
+		$this->assertSame(
+			'/alice/files/Dossier/anonymised/foo.pdf',
+			$this->mover()->relocate('alice', 99, 'fresh')['path']
+		);
+
+	}//end testAFreshFilenameIsKeptAsItIs()
+
+	/**
+	 * `_anonymized` is stripped only at the end of the base name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-anonymized-in-the-middle-of-a-filename-is-preserved
+	 */
+	public function testTheSuffixInTheMiddleOfAFilenameIsPreserved(): void {
+		$dossier = $this->createMock(Folder::class);
+		$dossier->method('getPath')->willReturn('/alice/files/Dossier');
+		$dossier->method('nodeExists')->willReturn(false);
+		$dossier->method('newFolder')->willReturn($this->createMock(Folder::class));
+
+		$file = $this->redactedOutput(name: 'foo_anonymized_v2.pdf', dossier: $dossier);
+		$file->expects($this->once())->method('move')->with('/alice/files/Dossier/anonymised/foo_anonymized_v2.pdf');
+
+		$this->assertSame(
+			'/alice/files/Dossier/anonymised/foo_anonymized_v2.pdf',
+			$this->mover()->relocate('alice', 99, 'middle')['path']
+		);
+
+	}//end testTheSuffixInTheMiddleOfAFilenameIsPreserved()
+
+	/**
+	 * Only the file with the same destination name is replaced; other files in the subfolder stay.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-stale-files-in-the-subfolder-are-not-auto-removed
+	 */
+	public function testAStaleFileInTheSubfolderIsLeftAlone(): void {
+		$stale = $this->createMock(File::class);
+		$stale->expects($this->never())->method('delete');
+		$sub = $this->createMock(Folder::class);
+		$sub->method('nodeExists')->willReturnCallback(static fn (string $name): bool => $name === 'old-file.pdf');
+		$sub->method('get')->willReturn($stale);
+
+		$dossier = $this->createMock(Folder::class);
+		$dossier->method('getPath')->willReturn('/alice/files/Dossier');
+		$dossier->method('nodeExists')->with('anonymised')->willReturn(true);
+		$dossier->method('get')->with('anonymised')->willReturn($sub);
+
+		$file = $this->redactedOutput(name: 'foo.pdf', dossier: $dossier);
+		$file->expects($this->once())->method('move')->with('/alice/files/Dossier/anonymised/foo.pdf');
+
+		$result = $this->mover()->relocate('alice', 99, 'stale');
+
+		$this->assertNull($result['warning']);
+
+	}//end testAStaleFileInTheSubfolderIsLeftAlone()
 }//end class
