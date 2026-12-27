@@ -4,7 +4,7 @@ status: done
 
 # Capability — filinq-or-adoption
 
-@e2e exclude Backend OR-abstraction adoption: lifecycle/archival/calculation/notification schema annotations, OR object persistence, manifest version pin, OCR admin-config and Accept-Language wiring have no navigable UI assertion. Covered by PHPUnit: tests/unit/Architecture/SigningAuditStorageTest.php (retention declared on the signing schemas), tests/unit/Service/Signing/NativeSigningProviderSessionTest.php and tests/unit/Service/SigningServiceTest.php (signing states), tests/unit/Service/OpenRegisterAvailabilityServiceTest.php (the manifest version pin) and tests/unit/Service/OcrServiceTest.php (OCR languages).
+@e2e exclude Backend OR-abstraction adoption: lifecycle/archival/calculation/notification schema annotations, OR object persistence, manifest version pin, OCR admin-config and Accept-Language wiring have no navigable UI assertion. Covered by PHPUnit: tests/unit/Architecture/OrAdoptionDeclarationsTest.php (lifecycle states and roles, retention per category, the batch rate calculations, the signing notification, the batch object), tests/unit/Middleware/LanguageNegotiationMiddlewareTest.php (Accept-Language), tests/unit/Architecture/SigningAuditStorageTest.php (retention declared on the signing schemas), tests/unit/Service/Signing/NativeSigningProviderSessionTest.php and tests/unit/Service/SigningServiceTest.php (signing states), tests/unit/Service/OpenRegisterAvailabilityServiceTest.php (the manifest version pin) and tests/unit/Service/OcrServiceTest.php (OCR languages).
 
 ## Purpose
 
