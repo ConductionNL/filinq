@@ -183,4 +183,51 @@ class ObservabilityManifestParityTest extends TestCase {
 		}
 
 	}//end testEveryMetricDeclaresHelpAndAPrometheusType()
+
+	/**
+	 * Health severity mapping: a failing critical check reports `error`, a failing
+	 * degraded check reports `degraded`, and the two checks the spec names are the
+	 * only ones declared, so a healthy install reports both as `ok`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-healthy-application
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-degraded-state
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-error-state
+	 */
+	public function testHealthSeverityMapsToTheThreeStatusesOfTheSpec(): void {
+		$checks = $this->manifest['observability']['health']['checks'];
+
+		$severityById = [];
+		foreach ($checks as $check) {
+			$severityById[$check['id']] = $check['severity'];
+		}
+
+		// Healthy: exactly the database and openregister checks are reported.
+		$this->assertSame(['database', 'openregister'], array_keys($severityById));
+		// Error: the database is the only critical check, so it alone yields `error`.
+		$this->assertSame(['database'], array_keys(array_filter($severityById, static fn (string $severity): bool => $severity === 'critical')));
+		// Degraded: an unavailable OpenRegister must not take the status past `degraded`.
+		$this->assertSame('degraded', $severityById['openregister']);
+
+	}//end testHealthSeverityMapsToTheThreeStatusesOfTheSpec()
+
+	/**
+	 * Both endpoints are routed: metrics at `api/metrics` and health at `api/health`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-retrieve-metrics
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-healthy-application
+	 */
+	public function testMetricsAndHealthEndpointsAreRouted(): void {
+		$routes = (string)file_get_contents(__DIR__ . '/../../../appinfo/routes.php');
+
+		$this->assertMatchesRegularExpression("/'name' => 'metrics#index', 'url' => '\\/?api\\/metrics', 'verb' => 'GET'/", $routes);
+		$this->assertMatchesRegularExpression("/'name' => 'health#index', 'url' => '\\/?api\\/health', 'verb' => 'GET'/", $routes);
+
+	}//end testMetricsAndHealthEndpointsAreRouted()
 }//end class
