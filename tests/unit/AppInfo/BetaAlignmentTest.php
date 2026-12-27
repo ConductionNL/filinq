@@ -36,6 +36,8 @@ class BetaAlignmentTest extends TestCase {
 	 * Every summary carries a language; English and Dutch are both there and the Dutch one is a translation.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/beta-alignment/spec.md#scenario-infoxml-has-a-single-language-less-summary
 	 */
 	public function testTheSummaryIsSplitIntoEnglishAndDutch(): void {
 		$summaries = [];
@@ -55,6 +57,8 @@ class BetaAlignmentTest extends TestCase {
 	 * The documentation links point at the live docs site the docs/ Docusaurus build deploys to, not the old gitbook host.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/beta-alignment/spec.md#scenario-infoxml-points-at-a-dead-docs-host
 	 */
 	public function testTheDocumentationLinksPointAtTheLiveDocsSite(): void {
 		$config = (string)file_get_contents(self::ROOT . '/docs/docusaurus.config.js');
@@ -78,6 +82,8 @@ class BetaAlignmentTest extends TestCase {
 	 * No docs page claims a WCAG compliance service unless lib/ has one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/beta-alignment/spec.md#scenario-a-claim-references-a-service-that-does-not-exist-in-lib
 	 */
 	public function testNoDocsPageClaimsAWcagServiceLibDoesNotHave(): void {
 		$libHasIt = $this->anyFileMatches(dir: self::ROOT . '/lib', pattern: '/wcagService|class\s+Wcag\w*/i', extensions: ['php']);

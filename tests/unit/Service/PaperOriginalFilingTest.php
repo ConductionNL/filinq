@@ -153,6 +153,8 @@ class PaperOriginalFilingTest extends TestCase {
 	 * The scan is recorded on the original: file, batch, moment and the draw's status.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/paper-archive-digitisation/spec.md#scenario-a-scanned-box-lands-on-the-dossier
 	 */
 	public function testMarkScannedRecordsTheScanOnTheOriginal(): void {
 		$place = ['original' => ['id' => 'po-1', '@self' => ['id' => 'po-1'], 'status' => 'registered'], 'project' => ['checkShare' => 100], 'folder' => $this->createMock(Folder::class)];

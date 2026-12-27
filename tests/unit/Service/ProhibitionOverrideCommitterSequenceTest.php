@@ -101,6 +101,8 @@ class ProhibitionOverrideCommitterSequenceTest extends TestCase {
 	 * Two overrides commit in submission order, each audited before its patch.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-multiple-overrides-commit-sequentially-happy-path
 	 */
 	public function testTwoOverridesCommitSequentiallyAuditFirst(): void {
 		$this->build();
@@ -113,6 +115,8 @@ class ProhibitionOverrideCommitterSequenceTest extends TestCase {
 	 * A failing patch for the second override leaves the first committed, the second audited, the third untouched.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-or-patch-fails-during-override-processing
 	 */
 	public function testAFailingSecondPatchLeavesTheThirdUntouched(): void {
 		$this->build(failPatchOn: 8);
@@ -131,6 +135,8 @@ class ProhibitionOverrideCommitterSequenceTest extends TestCase {
 	 * A retry of the same overrides writes a fresh audit entry and patch for every one, the earlier ones included.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-retry-after-partial-failure-is-idempotent
 	 */
 	public function testARetryAuditsAndPatchesEveryOverrideAgain(): void {
 		$this->build(failPatchOn: 8);

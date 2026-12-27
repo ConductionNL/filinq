@@ -110,6 +110,8 @@ class ReportRenderControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-missing-or-mismatched-token-is-rejected
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-missing-or-mismatched-token-is-rejected
 	 */
 	public function testRenderRejectsInvalidToken(): void {
 		$this->request = $this->createMock(IRequest::class);
@@ -140,6 +142,8 @@ class ReportRenderControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @dataProvider missingTokenProvider
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-missing-or-mismatched-token-is-rejected
 	 */
 	public function testRenderRejectsAMissingToken(string $header): void {
 		$request = $this->createMock(IRequest::class);
@@ -181,6 +185,8 @@ class ReportRenderControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-no-token-configured-refuses-every-call
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-no-token-configured-refuses-every-call
 	 */
 	public function testRenderRejectsWhenNoTokenConfigured(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -208,6 +214,8 @@ class ReportRenderControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-missing-templateslug-is-rejected
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-missing-templateslug-is-rejected
 	 */
 	public function testRenderRejectsMissingTemplateSlug(): void {
 		$this->request->method('getParam')
@@ -228,6 +236,8 @@ class ReportRenderControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-successful-render-returns-a-document-reference
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-successful-render-returns-a-document-reference
 	 */
 	public function testRenderReturnsDocumentRefOnSuccess(): void {
 		$this->request->method('getParam')
@@ -306,6 +316,8 @@ class ReportRenderControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-unknown-slug-returns-404
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-unknown-slug-returns-404
 	 */
 	public function testRenderPropagates404FromService(): void {
 		$this->request->method('getParam')
@@ -331,6 +343,8 @@ class ReportRenderControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-empty-items-array-is-rejected
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-empty-items-array-is-rejected
 	 */
 	public function testRenderBatchRejectsEmptyItems(): void {
 		$this->request->method('getParam')
@@ -354,6 +368,8 @@ class ReportRenderControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/report-render-api/spec.md#scenario-batch-render-produces-one-zip
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-batch-render-produces-one-zip
 	 */
 	public function testRenderBatchReturnsDocumentRefAndCount(): void {
 		$this->request->method('getParam')
@@ -389,6 +405,8 @@ class ReportRenderControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @dataProvider requestNamedUserProvider
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-the-request-does-not-choose-the-storage-user
 	 */
 	public function testARequestNamingAStorageUserIsRefused(string $endpoint, array $params): void {
 		$params += ['templateSlug' => 'report-card', 'items' => [['data' => []]]];
