@@ -427,6 +427,7 @@ Settings retrieval gracefully handles TypeErrors from OpenRegister internals to 
 | SET-079 | `getAllSettings()` catches generic `Exception` from `findAll()` and falls back to empty register list | MUST | Implemented |
 | SET-080 | Both catch blocks log warnings with exception details (message, file, line) for diagnostics | MUST | Implemented |
 | SET-081 | The settings page remains functional even when OpenRegister throws internal errors | MUST | Implemented |
+- @e2e exclude covered in part by tests/unit/Service/SettingsServiceTest.php::testGetAllSettingsListsRegistersAndSurvivesADiscoveryFailure (phpunit); when register discovery fails the service returns an empty register list instead of raising; the page loading and the other settings staying functional are browser behaviour not asserted here
 
 ### Requirement: Signing provider configuration
 The admin settings page SHALL include a "Digital Signing" section that allows administrators to configure the signing provider, provider-specific settings, default signature level, and request expiry period.
@@ -517,18 +518,21 @@ The Anonymisation section of filinq's admin page SHALL offer the setting "Vier o
 - **GIVEN** an install where `redaction_four_eyes` was never set
 - **WHEN** an administrator opens the Anonymisation section
 - **THEN** "Alleen bij Woo-zaken" is selected
+- @e2e exclude covered in part by tests/unit/Service/SettingsServiceTest.php::testTheFourEyesChoiceDefaultsToWoo (phpunit); the stored choice reads as `woo` when it was never set, and `always` and `off` read back as stored; that "Alleen bij Woo-zaken" is the selected option in the page is not asserted
 
 #### Scenario: The administrator switches it off
 
 - **GIVEN** the setting is `woo`
 - **WHEN** an administrator picks "Uit" and saves
 - **THEN** `redaction_four_eyes` is `off` and one officer may check and anonymise a Woo document
+- @e2e exclude covered in part by tests/unit/Service/SettingsServiceTest.php::testTheFourEyesChoiceIsWritable (phpunit); saving `off` writes `redaction_four_eyes` as `off` once and the answer carries it; the officer's behaviour with the setting off belongs to the review-gate tests, not this one
 
 #### Scenario: An unknown value is refused
 
 - **GIVEN** the setting is `woo`
 - **WHEN** an administrator posts `redaction_four_eyes` = `sometimes`
 - **THEN** the answer is 400 and the setting stays `woo`
+- @e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testAnUnknownFourEyesChoiceIsRefusedAndNothingIsWritten (phpunit); `sometimes` is refused with code 400 and the message "redaction_four_eyes must be one of woo, always, off." and nothing is written, so the setting stays as it was
 
 ### Requirement: Per-organisation settings are stored as organisationSettings objects (REQ-DDMTH-007)
 
