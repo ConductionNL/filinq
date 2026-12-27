@@ -63,6 +63,10 @@ class AnonymizationLinkSchemaTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-register/spec.md
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-schema-present-in-document-register-after-version-bump
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-anonymizationlink-archival-after-7-years
 	 */
 	public function testTheLinkIsOnTheRegisterWithSevenYearsOfRetention(): void {
 		$parsed = json_decode((string) file_get_contents(__DIR__ . '/../../../lib/Settings/filinq_register.json'), true);

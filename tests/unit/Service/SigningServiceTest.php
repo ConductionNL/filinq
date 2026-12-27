@@ -446,6 +446,8 @@ class SigningServiceTest extends TestCase {
 	 * stored so the terminal SigningConcludedEvent can correlate back.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-requested-event-creates-a-provenance-carrying-signing-request
 	 */
 	public function testCreateRequestPersistsProvenance(): void {
 		$captured = [];
@@ -492,6 +494,8 @@ class SigningServiceTest extends TestCase {
 	 * createRequest() leaves an internal request free of provenance.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-internal-request-carries-no-provenance
 	 */
 	public function testCreateRequestInternalHasNoProvenance(): void {
 		$captured = [];
@@ -1252,6 +1256,8 @@ class SigningServiceTest extends TestCase {
 	 * trust and never QES (portal-signing-surface REQ-DDPSS-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-signing-surface/spec.md#scenario-a-substantial-trust-portal-signature-is-aes-never-qes
 	 */
 	public function testPortalSignatureRecordsAssuranceNoHigherThanTheSession(): void {
 		$requestData = [
@@ -1342,6 +1348,8 @@ class SigningServiceTest extends TestCase {
 	 * signedDocumentRef to that artifact (native-ses-signature-embedding).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-the-signed-reference-points-at-the-artifact-not-the-original
 	 */
 	public function testCompletingSignatureStoresArtifactAndSetsRef(): void {
 		$request = [
@@ -1834,6 +1842,8 @@ class SigningServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-signing/spec.md#scenario-initiator-cancels-a-signing-request
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-cancelled-request-stops-reminding
 	 */
 	public function testCancelRequestMarksPendingSignerRecordsCancelled(): void {
 		$records = [
@@ -2031,6 +2041,8 @@ class SigningServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-a-completed-delegated-request-emits-the-event
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-the-signed-reference-points-at-the-artifact-not-the-original
 	 */
 	public function testCompletingADelegatedRequestEmitsTheSignedConclusion(): void {
 		$request = [
@@ -2246,6 +2258,8 @@ class SigningServiceTest extends TestCase {
 	 * and answers success or failure for every request, whatever happened to the others.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-bulk-sign-multiple-documents
 	 */
 	public function testBulkSignSignsEachRequestAndAuditsEachOne(): void {
 		$rows = [];
@@ -2423,6 +2437,8 @@ class SigningServiceTest extends TestCase {
 	 * so the first signer got "Cannot decline request in status: PENDING".
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-first-signer-declines-before-anybody-signed
 	 */
 	public function testFirstSignerCanDeclineAFreshPendingRequest(): void {
 		$requestData = [
@@ -2855,6 +2871,8 @@ class SigningServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-libresign-signing-provider/tasks.md#task-3.1
+	 *
+	 * @spec openspec/specs/libresign-signing-provider/spec.md#scenario-a-signing-request-is-delegated-to-libresign
 	 */
 	public function testALibreSignRequestIsDelegatedAndKeepsItsExternalId(): void {
 		$client = new class implements \OCA\Filinq\Service\Signing\LibreSignClient {

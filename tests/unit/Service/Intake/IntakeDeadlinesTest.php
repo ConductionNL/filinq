@@ -60,6 +60,8 @@ class IntakeDeadlinesTest extends TestCase {
 	 * A rule with ten handling days gives a letter of Monday 5 October the deadline Monday 19 October.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-worklist-signals/spec.md#scenario-a-letter-gets-ten-working-days
 	 */
 	public function testTheRulesHandlingDaysCountFromArrival(): void {
 		$deadline = $this->deadlines(rule: ['uuid' => 'r', 'handlingDays' => 10], adminDays: 3)

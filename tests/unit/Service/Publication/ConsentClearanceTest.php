@@ -65,6 +65,12 @@ class ConsentClearanceTest extends TestCase {
 	 * All 75 combinations, one record each.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/publication-consent/spec.md#scenario-all-consents-terminal-and-permitting
+	 *
+	 * @spec openspec/specs/publication-consent/spec.md#scenario-unresolved-objection-blocks-clearance
+	 *
+	 * @spec openspec/specs/publication-consent/spec.md#scenario-rejection-decision-blocks-clearance-regardless-of-status
 	 */
 	public function testEveryCombination(): void {
 		$now = new DateTimeImmutable('2026-09-29T12:00:00+00:00');

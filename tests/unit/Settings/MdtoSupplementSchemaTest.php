@@ -57,6 +57,8 @@ class MdtoSupplementSchemaTest extends TestCase {
 	 * The schema is in the register, validated hard, with the fields and enums of design D1.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tmlo-mdto-metadata/spec.md#scenario-a-use-restriction-has-a-closed-type
 	 */
 	public function testTheSchemaIsInTheRegisterWithItsFields(): void {
 		$this->assertContains('mdtoSupplement', $this->descriptor()['components']['registers']['filinq']['schemas']);

@@ -95,6 +95,8 @@ class FlowOperationRunSchemaTest extends TestCase {
 	 * The run carries every field of the processing log, with the four operations and five statuses.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-run-schema-holds-the-processing-log
 	 */
 	public function testTheRunCarriesTheProcessingLogFields(): void {
 		$run = $this->runSchema();
@@ -115,6 +117,8 @@ class FlowOperationRunSchemaTest extends TestCase {
 	 * A run starts queued, runs, and ends succeeded or failed; a queued or a started run can be skipped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-run-schema-holds-the-processing-log
 	 */
 	public function testTheLifecycleStartsQueuedAndEndsInATerminalState(): void {
 		$lifecycle = $this->runSchema()['x-openregister-lifecycle'];
@@ -143,6 +147,8 @@ class FlowOperationRunSchemaTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-1.3
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-approved-retention-satisfies-the-gate
 	 */
 	public function testRetentionIsTheSelectielijstTerm(): void {
 		$archival = $this->runSchema()['x-openregister-archival'];
@@ -162,6 +168,8 @@ class FlowOperationRunSchemaTest extends TestCase {
 	 * A failed run is reported to the file owner only, never to an outside address.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-failure-notice-goes-to-the-owners-nextcloud-account
 	 */
 	public function testAFailedRunIsReportedToTheFileOwner(): void {
 		$notice = $this->runSchema()['x-openregister-notifications']['flowOperationFailed'];

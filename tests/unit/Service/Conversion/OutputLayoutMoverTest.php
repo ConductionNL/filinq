@@ -107,6 +107,8 @@ class OutputLayoutMoverTest extends TestCase {
 	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-single-source-file-lands-in-the-subfolder
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-subfolder-is-created-if-it-doesn-t-exist
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-legacy-_anonymized-suffixed-source-filename-strips-the-suffix
 	 */
 	public function testOutputMovesIntoNewSubfolderWithCleanName(): void {
 		$sub     = $this->createMock(Folder::class);
@@ -129,6 +131,8 @@ class OutputLayoutMoverTest extends TestCase {
 	 * A legacy `_anonymized` source re-anonymised does not keep any suffix.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-legacy-_anonymized-suffixed-source-filename-strips-the-suffix
 	 */
 	public function testReAnonymisedLegacyOutputLosesEverySuffix(): void {
 		$dossier = $this->createMock(Folder::class);
@@ -177,6 +181,8 @@ class OutputLayoutMoverTest extends TestCase {
 	 * With the subfolder configured as `redacted`, outputs land there and an older `anonymised` folder is never touched.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-tenant-can-override-to-a-different-valid-name
 	 */
 	public function testAConfiguredSubfolderReceivesTheOutputAndLeavesTheOldOneAlone(): void {
 		$config = $this->createMock(IAppConfig::class);
@@ -212,6 +218,8 @@ class OutputLayoutMoverTest extends TestCase {
 	 * A failed move keeps the legacy path and says so.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-filesystem-error-during-move-surfaces-as-a-warning
 	 */
 	public function testFailedMoveKeepsLegacyPathWithWarning(): void {
 		$dossier = $this->createMock(Folder::class);
