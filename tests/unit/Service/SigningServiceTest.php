@@ -1829,6 +1829,46 @@ class SigningServiceTest extends TestCase {
 	}//end testCancelRequestTransitionsToCancel()
 
 	/**
+	 * A new request locks its document.
+	 *
+	 * @return void
+	 */
+	public function testANewRequestLocksItsDocument(): void {
+		$lock = $this->createMock(\OCA\Filinq\Service\Signing\SigningDocumentLock::class);
+		$lock->expects($this->once())->method('lock')->with($this->callback(static fn (array $request): bool => ($request['documentFileId'] ?? '') === '1001'));
+		$lock->expects($this->never())->method('release');
+		$saved = ['id' => 'req-001', 'documentFileId' => '1001', 'documentName' => 'besluit.pdf', 'initiatorUserId' => 'alice', 'signatureLevel' => 'SES', 'signingMode' => 'sequential', 'status' => 'PENDING', 'provider' => 'native', 'signerIds' => []];
+		$this->providerFactory->method('getProvider')->willReturn($this->makeSupportingProvider());
+		$this->objectService->method('saveObject')->willReturn($saved);
+		$this->persistAuditsThroughTheRealService();
+
+		$this->rebuild(documentLock: $lock)->createRequest(
+			data: [
+				'documentFileId' => '1001',
+				'documentName' => 'besluit.pdf',
+				'signatureLevel' => 'SES',
+				'signingMode' => 'sequential',
+				'signers' => [['displayName' => 'Bea', 'email' => 'bea@example.org']],
+			]
+		);
+	}//end testANewRequestLocksItsDocument()
+
+	/**
+	 * A cancelled request lets its document go.
+	 *
+	 * @return void
+	 */
+	public function testCancellingReleasesTheDocumentLock(): void {
+		$lock = $this->createMock(\OCA\Filinq\Service\Signing\SigningDocumentLock::class);
+		$lock->expects($this->once())->method('release')->with($this->callback(static fn (array $request): bool => ($request['status'] ?? '') === 'CANCELLED'));
+		$this->objectService->method('find')->willReturn(['id' => 'req-001', 'status' => 'PENDING', 'documentFileId' => '1001']);
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+		$this->persistAuditsThroughTheRealService();
+
+		$this->rebuild(documentLock: $lock)->cancelRequest(requestId: 'req-001');
+	}//end testCancellingReleasesTheDocumentLock()
+
+	/**
 	 * Cancelling a request moves its PENDING signer records to CANCELLED and leaves the others alone.
 	 *
 	 * @return void
@@ -3892,6 +3932,7 @@ class SigningServiceTest extends TestCase {
 		?\OCA\Filinq\Service\Signing\SigningMail $mail = null,
 		?\OCA\Filinq\Service\Signing\SigningDelegationService $delegations = null,
 		?SettingsService $settings = null,
+		?\OCA\Filinq\Service\Signing\SigningDocumentLock $documentLock = null,
 	): SigningService {
 		$settings = $settings ?? $this->settingsService;
 		return new SigningService(
@@ -3922,7 +3963,8 @@ class SigningServiceTest extends TestCase {
 					logger: $this->createMock(LoggerInterface::class),
 					eventFactory: new SigningConcludedEventFactory()
 				),
-				mail: $mail
+				mail: $mail,
+				documentLock: $documentLock
 			),
 			files: $this->files
 		);

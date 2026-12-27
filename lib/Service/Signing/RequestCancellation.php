@@ -83,6 +83,7 @@ class RequestCancellation {
 		[$requestId, $actor] = [$cancel['id'], $cancel['actor']];
 		$this->moveToCancelled(request: $request, cancel: $cancel);
 		$request['status'] = 'CANCELLED';
+		$this->outputs->documentLock?->release(request: $request);
 		$this->cancelPendingSigners(request: $request);
 
 		// Cross-app delegated-signing contract: a cancelled request is terminal

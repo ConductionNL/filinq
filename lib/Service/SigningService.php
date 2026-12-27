@@ -237,6 +237,7 @@ class SigningService implements SigningServiceInterface {
 			objectService: $objectService,
 			toStore: ['request' => $request, 'entries' => new SignerEntries(entries: $signers, prepared: $prepared)]
 		);
+		$this->outputs->documentLock?->lock(request: $request);
 		$createdRequest['assuranceFloor'] = $this->guards->assuranceGate->floorFor(request: $request);
 
 		$this->announceCreated(drafted: ['request' => $request, 'created' => $createdRequest], by: [$initiatorUserId, $initiatorDisplayName, $via]);
@@ -750,6 +751,7 @@ class SigningService implements SigningServiceInterface {
 		$this->steps()->persistSigner(signer: $signer);
 
 		$request = $this->steps()->persistDeclined(request: $request);
+		$this->outputs->documentLock?->release(request: $request);
 
 		// Cross-app delegated-signing contract: a declined request is terminal —
 		// emit SigningConcludedEvent (status=declined) for a delegated request.

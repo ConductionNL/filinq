@@ -200,7 +200,15 @@ class SigningCompletion {
 		$producer = $this->outputs->artifactProducer;
 		$token    = $producer->newVerificationToken();
 		$evidence = ($draft['request'] + ['accepterIds' => $draft['accepterIds']]);
-		$ref      = $producer->produce(request: $evidence, verifiedActor: $act->verifiedActor, signers: $draft['signers'], verificationToken: $token);
+		// The signed file is written over the document, so the signing lock goes first and comes back if that fails.
+		$this->outputs->documentLock?->release(request: $draft['request']);
+		try {
+			$ref = $producer->produce(request: $evidence, verifiedActor: $act->verifiedActor, signers: $draft['signers'], verificationToken: $token);
+		} catch (\Throwable $exception) {
+			$this->outputs->documentLock?->lock(request: $draft['request']);
+			throw $exception;
+		}
+
 
 		$request = array_merge($draft['request'], ['status' => 'COMPLETED', 'signedDocumentRef' => $ref]);
 		$token   = $producer->recordVerification(request: $request, signedDocumentRef: $ref, token: $token);

@@ -27,6 +27,7 @@ namespace OCA\Filinq\Service\Support;
 use OCA\Filinq\Service\SignedArtifactProducer;
 use OCA\Filinq\Service\SigningAuditService;
 use OCA\Filinq\Service\SigningConclusionEmitter;
+use OCA\Filinq\Service\Signing\SigningDocumentLock;
 use OCA\Filinq\Service\Signing\SigningMail;
 
 /**
@@ -60,6 +61,7 @@ final class SigningOutputs {
 		public readonly SignedArtifactProducer $artifactProducer,
 		public readonly SigningConclusionEmitter $emitter,
 		public readonly ?SigningMail $mail = null,
+		public readonly ?SigningDocumentLock $documentLock = null,
 	) {
 
 	}//end __construct()
