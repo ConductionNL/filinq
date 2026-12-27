@@ -226,12 +226,12 @@ class SettingsSaveRules {
 	 */
 	private function isJson(string $value): bool {
 		try {
-			json_decode($value, associative: true, flags: JSON_THROW_ON_ERROR);
+			$decoded = json_decode($value, associative: true, flags: JSON_THROW_ON_ERROR);
 		} catch (\JsonException $e) {
 			unset($e);
 			return false;
 		}
 
-		return true;
+		return $decoded === null || is_scalar($decoded) || is_array($decoded);
 	}//end isJson()
 }//end class
