@@ -849,11 +849,13 @@ MUST carry evidence.
 - WHEN they set `consentStatus` to consent_given with evidence "Signed form received by post on 20 October"
 - THEN the record's status is consent_given
 - AND `statusEvents` ends with that change, the officer, the time and the evidence
+- @e2e exclude covered in part by tests/unit/Service/ConsentStatusEventsTest.php::testAConsentWithEvidenceIsRecorded (phpunit); the status event holds the field, the old and new value, the trimmed evidence, the user and the time; that the user is in `filinq-woo-officers` is the role guard's and is not asserted here
 
 #### Scenario: consent without evidence
 - GIVEN the same record
 - WHEN an officer sets `consentStatus` to consent_given without evidence
 - THEN the change is refused with 400 and the record is unchanged
+- @e2e exclude covered in part by tests/unit/Service/ConsentStatusEventsTest.php::testConsentWithoutEvidenceIsRefused (phpunit); a blank evidence is refused with code 400; that the record stays unchanged is not asserted, and the test uses an objection rather than a consent
 
 #### Scenario: the person who opened the request
 - GIVEN a consent record opened by a user who is not an officer, policy admin or admin
@@ -865,6 +867,7 @@ MUST carry evidence.
 - GIVEN a consent record with `consentStatus` objection_received
 - WHEN an officer sets it to pending
 - THEN the change is refused with 400
+- @e2e exclude covered by tests/unit/Service/ConsentStatusEventsTest.php::testAnUndeclaredMoveIsRefused (phpunit); objection_received to pending is refused with code 400
 
 ### Requirement: Consent Notification Routes Through the Email Leaf
 
