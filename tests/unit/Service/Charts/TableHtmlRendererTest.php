@@ -55,6 +55,8 @@ class TableHtmlRendererTest extends TestCase {
 	 * than an empty or absent table (REQ-DDTCH-004).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-empty-collection-shows-an-empty-state
 	 */
 	public function testEmptyState(): void {
 		$html = $this->renderer->render(

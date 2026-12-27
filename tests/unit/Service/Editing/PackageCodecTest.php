@@ -618,6 +618,8 @@ class PackageCodecTest extends TestCase {
 	 * each -- runs joined, deleted text excluded.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-reading-and-editing-work-with-no-office-suite-installed
 	 */
 	public function testReadingYieldsTheVisibleTextOfEachParagraph(): void {
 		$read = $this->codec->readBlocks($this->docx(), 'docx');
@@ -746,6 +748,8 @@ class PackageCodecTest extends TestCase {
 	 * formatting -- the edit changes what it says, not how it looks.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-reading-and-editing-work-with-no-office-suite-installed
 	 */
 	public function testReplacementKeepsTheParagraphsOwnFormatting(): void {
 		$before = $this->docx();

@@ -95,6 +95,8 @@ class BatchStateServiceKeepAliveTest extends TestCase {
 	 * Test that getBatch resets TTL by calling cache set on read
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-ttl-is-reset-on-status-poll
 	 */
 	public function testGetBatchResetsTtlOnRead(): void {
 		$batchData = json_encode(['batchId' => 'test-123', 'status' => 'review', 'files' => []]);
