@@ -44,6 +44,8 @@ class SigningEventsTest extends TestCase {
 	 * The request event exposes constructed values and a writable result slot.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-request-getters-are-immutable
 	 */
 	public function testRequestedEventGettersAndResultSlot(): void {
 		$event = new DocumentSigningRequestedEvent(
@@ -89,6 +91,8 @@ class SigningEventsTest extends TestCase {
 	 * fromRequest() maps the persisted request + status onto the conclusion event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-concluded-event-exposes-the-outcome-envelope-to-consumers
 	 */
 	public function testConcludedEventFromRequest(): void {
 		$request = [
