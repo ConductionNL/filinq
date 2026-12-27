@@ -84,6 +84,8 @@ class OfficeSuiteDefaultProfileTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-suite-portability/spec.md
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-neither-suite-starts-by-default
 	 */
 	public function testNeitherSuiteStartsWithoutAProfile(): void {
 		foreach ($this->services('docker-compose.yml') as $name => $service) {

@@ -326,6 +326,8 @@ class SigningVerificationServiceTest extends TestCase {
 	 * inability to verify (signing-trust-rebuild REQ-DDSTR-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signature-verification-portal/spec.md#scenario-the-three-statuses
 	 */
 	public function testComputeVerdictDistinguishesStates(): void {
 		$ref = new ReflectionClass($this->service);
@@ -350,6 +352,8 @@ class SigningVerificationServiceTest extends TestCase {
 	 * REQ-DDSTR-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signature-verification-portal/spec.md#scenario-the-three-statuses
 	 */
 	public function testExternalSignatureIsUnverifiableNotInvalid(): void {
 		$externalPdf = "%PDF-1.4\n1 0 obj\n<< /Type /Sig /Filter /Adobe.PPKLite >>\nendobj\n%%EOF\n";
@@ -524,6 +528,10 @@ class SigningVerificationServiceTest extends TestCase {
 	 * the public verdict built from that record says `tampered`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signature-verification-portal/spec.md#scenario-a-rewritten-signer-field-is-not-presented-as-verified-identity
+	 *
+	 * @spec openspec/specs/signature-verification-portal/spec.md#scenario-identity-follows-what-the-mac-covers
 	 */
 	public function testRewrittenSignerNotVerifiedIdentity(): void {
 		$secret = 'e2e-verification-secret';
@@ -566,6 +574,8 @@ class SigningVerificationServiceTest extends TestCase {
 	 * A genuine v2 signature is summarised with both guarantees, because its MAC covers the signer fields.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signature-verification-portal/spec.md#scenario-identity-follows-what-the-mac-covers
 	 */
 	public function testAGenuineSignatureIsSummarisedAsBound(): void {
 		$secret = 'e2e-verification-secret';

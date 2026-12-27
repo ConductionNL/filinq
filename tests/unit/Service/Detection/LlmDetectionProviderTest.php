@@ -114,6 +114,8 @@ class LlmDetectionProviderTest extends TestCase {
 	 * A public endpoint with require-local on is unavailable, and nothing is sent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/llm-entity-detection-provider/spec.md#scenario-a-non-local-endpoint-is-refused
 	 */
 	public function testNonLocalEndpointRefused(): void {
 		$this->locality->method('isLocal')->with('https://llm.example.com/run')->willReturn(false);
@@ -134,6 +136,8 @@ class LlmDetectionProviderTest extends TestCase {
 	 * Without an endpoint the provider is unconfigured; with require-local off a public host is allowed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/llm-entity-detection-provider/spec.md#scenario-an-unconfigured-or-unreachable-provider-reports-unavailable
 	 */
 	public function testUnconfiguredAndRequireLocalOff(): void {
 		$this->assertSame('unconfigured', $this->provider(endpoint: '')->unavailableReason());
@@ -168,6 +172,8 @@ class LlmDetectionProviderTest extends TestCase {
 	 * The connectivity test reports an endpoint that does not answer, and one that does.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/llm-entity-detection-provider/spec.md#scenario-an-unconfigured-or-unreachable-provider-reports-unavailable
 	 */
 	public function testConnectionReportsReachability(): void {
 		$this->locality->method('isLocal')->willReturn(true);
