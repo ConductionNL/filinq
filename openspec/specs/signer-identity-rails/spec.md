@@ -158,7 +158,7 @@ declared additively in the register JSON with a register version bump.
 - GIVEN a completed broker-authenticated signing flow whose test IdP subject deliberately embeds a BSN-like value
 - WHEN stored objects, audit entries, logs and the artifact are scanned
 - THEN no BSN-like value and no raw ID token appear; only the pseudonym and the evidence hash
-- @e2e exclude negative data-leak scan — covered by PHPUnit assertions over store/audit/log fixtures (tests/unit/Service/SignerAuth/EvidenceMinimisationTest.php)
+- @e2e exclude negative data-leak scan — covered by PHPUnit assertions over store/audit/log fixtures (tests/unit/Service/SignerAuth/EvidenceMinimisationTest.php::testNothingDownstreamOfTheCallbackHoldsTheBsnOrTheToken and tests/unit/Service/SignerAuth/OidcBrokerProviderTest.php::testTheEvidenceKeepsNoTokenAndNoBsn)
 
 ### Requirement: Broker credentials resolve via credentialRef (REQ-DDSIR-005)
 
@@ -178,7 +178,7 @@ line, or frontend response (ADR-064).
 - WHEN the register JSON, app-config dump and admin-settings API response are inspected
 - THEN only the `credentialRef` appears; the client secret value appears nowhere
 - AND the token exchange still succeeds by resolving the reference at call time
-- @e2e exclude custody grep + resolver round-trip — covered by PHPUnit (tests/unit/Service/SignerAuth/CredentialCustodyTest.php); no browser surface exposes secrets
+- @e2e exclude custody grep + resolver round-trip — covered by PHPUnit (tests/unit/Service/SignerAuth/CredentialCustodyTest.php::testTheSettingsHoldOnlyAReference, ::testNoSecretAtRestAfterAnExchange and ::testNoSigningSchemaDeclaresASecretProperty; the call-time resolution is OidcBrokerProviderTest::testTheSecretIsResolvedFromTheReferenceAtExchangeTime); no browser surface exposes secrets
 
 ### Requirement: EUDI-wallet QES is a proven plugin target (REQ-DDSIR-006)
 
@@ -204,7 +204,7 @@ shipped wallet integration.
 - GIVEN a fixture provider declaring means `eudi-wallet` and assurance `high`
 - WHEN it is run through the abstract provider contract suite
 - THEN the suite exercises initiate/complete/fail-closed cases without any Filinq core change
-- @e2e exclude plugin-seam conformance — covered by PHPUnit (tests/unit/Service/SignerAuth/SignerAuthProviderContractTestCase.php)
+- @e2e exclude plugin-seam conformance — covered by PHPUnit (tests/unit/Service/SignerAuth/EudiWalletFixtureProviderContractTest.php, which runs the abstract SignerAuthProviderContractTestCase against a fixture declaring means `eudi-wallet` and assurance `high`)
 
 ### Requirement: Resolved assurance is surfaced to downstream consumers (REQ-DDSIR-007)
 
@@ -227,7 +227,7 @@ may accompany it.
 - WHEN the delegation-seam completion payload and the `portal-signing-actions` `minTrust` gate read the assurance
 - THEN both observe `substantial` — the exact value from `identityEvidence`, not a re-derived or client-supplied one
 - AND neither receives a BSN nor the raw ID token
-- @e2e exclude cross-app assurance propagation — covered by PHPUnit (tests/unit/Service/SigningServiceTest.php) + the filinq-signing seam Newman contract
+- @e2e exclude cross-app assurance propagation — covered by PHPUnit (tests/unit/Service/SigningServiceTest.php::testCompletionRecordsTheResolvedAssuranceAndHandsTheEvidenceToTheArtifact and ::testTheCompletionPayloadCarriesTheRecordedAssurance, SigningAssuranceGateTest::testAPortalSignersTrustIsTheEvidence) + the filinq-signing seam Newman contract
 
 ### Requirement: A signer under the guardian consent age signs only with a guardian (REQ-DDSIR-008)
 
