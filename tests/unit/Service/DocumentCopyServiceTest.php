@@ -210,6 +210,8 @@ class DocumentCopyServiceTest extends TestCase {
 	 * A merged PDF goes to a related case: same name and content, linked to B, audited on both.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-merge/spec.md#scenario-a-merged-pdf-goes-to-a-related-case
 	 */
 	public function testACopyLandsOnTheTargetRecord(): void {
 		$result = $this->service()->copy(
@@ -237,6 +239,8 @@ class DocumentCopyServiceTest extends TestCase {
 	 * No write on the target, no copy: refused, and nothing written, linked or audited.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-merge/spec.md#scenario-no-write-on-the-target-no-copy
 	 */
 	public function testNoWriteOnTheTargetNoCopy(): void {
 		try {

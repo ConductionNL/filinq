@@ -337,6 +337,8 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
 	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-selectable-entity-types-from-a-curated-list
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-multiple-bases-for-one-type
 	 */
 	public function testTheAnonymisationSectionIsStored(): void {
 		$written = [];
@@ -516,6 +518,8 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
+	 *
+	 * @spec openspec/specs/anonymization-review-workbench/spec.md#scenario-a-certain-from-below-the-floor-is-refused
 	 */
 	public function testCertainFromBelowTheFloorIsRefused(): void {
 		$this->mockConfig->expects($this->never())->method('setValueString');
@@ -939,7 +943,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
+	 * @spec openspec/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
 	 */
 	public function testAStoredConfidentialityVocabularyIsReturned(): void {
 		$this->mockConfig->method('getValueString')->willReturnCallback(

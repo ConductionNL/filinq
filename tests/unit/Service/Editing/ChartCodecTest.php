@@ -143,6 +143,8 @@ class ChartCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-chart-embedding/spec.md
+	 *
+	 * @spec openspec/specs/document-chart-embedding/spec.md#scenario-the-relationship-id-matches-between-the-rels-and-the-drawing
 	 */
 	public function testTheRelationshipIdMatchesBetweenRelsAndDrawing(): void {
 		$result = $this->codec->embedChart($this->docx(), 'docx', self::CHART);
@@ -169,6 +171,8 @@ class ChartCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-chart-embedding/spec.md
+	 *
+	 * @spec openspec/specs/document-chart-embedding/spec.md#scenario-a-document-with-six-relationships-gets-the-seventh
 	 */
 	public function testAnExistingRelationshipIsNeverOverwritten(): void {
 		$result = $this->codec->embedChart($this->docx(existingRelationships: 6), 'docx', self::CHART);
@@ -194,6 +198,8 @@ class ChartCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-chart-embedding/spec.md
+	 *
+	 * @spec openspec/specs/document-chart-embedding/spec.md#scenario-the-content-type-is-declared
 	 */
 	public function testTheContentTypeOverrideIsDeclared(): void {
 		$result = $this->codec->embedChart($this->docx(), 'docx', self::CHART);
@@ -239,6 +245,8 @@ class ChartCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-chart-embedding/spec.md
+	 *
+	 * @spec openspec/specs/document-chart-embedding/spec.md#scenario-an-appended-chart-precedes-the-section-properties
 	 */
 	public function testTheDrawingIsPlacedBeforeTheSectionProperties(): void {
 		$result = $this->codec->embedChart($this->docx(), 'docx', self::CHART);
@@ -282,6 +290,8 @@ class ChartCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-chart-embedding/spec.md
+	 *
+	 * @spec openspec/specs/document-chart-embedding/spec.md#scenario-an-unresolvable-anchor-is-refused
 	 */
 	public function testAnUnresolvableAnchorIsRefused(): void {
 		$this->expectException(RuntimeException::class);
@@ -299,6 +309,8 @@ class ChartCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-chart-embedding/spec.md
+	 *
+	 * @spec openspec/specs/document-chart-embedding/spec.md#scenario-a-short-series-is-refused
 	 */
 	public function testAMismatchedSeriesLengthIsRefused(): void {
 		$chart = self::CHART;
@@ -337,6 +349,8 @@ class ChartCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-chart-embedding/spec.md
+	 *
+	 * @spec openspec/specs/document-chart-embedding/spec.md#scenario-a-pie-chart-carries-no-axes
 	 */
 	public function testAPieChartCarriesNoAxes(): void {
 		$chart = self::CHART;
@@ -381,6 +395,8 @@ class ChartCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-chart-embedding/spec.md
+	 *
+	 * @spec openspec/specs/document-chart-embedding/spec.md#scenario-an-odf-chart-request-is-refused
 	 */
 	public function testOdfIsRefusedByName(): void {
 		$this->assertFalse($this->codec->supports('odt'));
@@ -397,6 +413,8 @@ class ChartCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-chart-embedding/spec.md
+	 *
+	 * @spec openspec/specs/document-chart-embedding/spec.md#scenario-a-second-chart-collides-with-neither-the-first-nor-its-relationship
 	 */
 	public function testASecondChartDoesNotCollideWithTheFirst(): void {
 		$first = $this->codec->embedChart($this->docx(), 'docx', self::CHART);
