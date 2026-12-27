@@ -135,6 +135,8 @@ class OpenRegisterResolverBehaviourTest extends TestCase {
 	 * Lowercase alphanumeric namespaces are valid.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-valid-namespace
 	 */
 	public function testValidateNamespaceAcceptsLowercaseAlphanumeric(): void {
 		$this->assertTrue($this->resolver->validateNamespace('filinq2'));
@@ -145,6 +147,8 @@ class OpenRegisterResolverBehaviourTest extends TestCase {
 	 * Anything else is refused with a 400 code.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-invalid-namespace-with-special-characters
 	 */
 	public function testValidateNamespaceRefusesOtherCharacters(): void {
 		try {

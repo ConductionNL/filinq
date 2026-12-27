@@ -92,6 +92,8 @@ class ObjectionDeadlineCheckerTest extends TestCase {
 	 * Test getObjectionPeriodDays returns configured value
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/publication-consent/spec.md#scenario-objection-deadline-keeps-the-configurable-woo-period
 	 */
 	public function testGetObjectionPeriodDaysReturnsConfiguredValue(): void {
 		$this->mockConfig->method('getValueString')
@@ -120,6 +122,8 @@ class ObjectionDeadlineCheckerTest extends TestCase {
 	 * Test calculateDeadline returns future date
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/publication-consent/spec.md#scenario-objection-deadline-keeps-the-configurable-woo-period
 	 */
 	public function testCalculateDeadlineReturnsFutureDate(): void {
 		$this->mockConfig->method('getValueString')
