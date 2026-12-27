@@ -1013,4 +1013,82 @@ class SettingsServiceTest extends TestCase {
 		$this->assertSame([['uuid' => 'x']], $this->settingsService->slugSearch()->search(register: 'filinq', schema: 'dossier'));
 
 	}//end testTransitionEngineAndSlugSearchComeFromOpenRegister()
+
+	/**
+	 * Choosing the native provider stores `native` under `signing_provider`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-configure-native-signing-provider
+	 */
+	public function testTheNativeSigningProviderIsStored(): void {
+		$this->mockConfig->expects($this->once())
+			->method('setValueString')
+			->with('filinq', 'signing_provider', 'native');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('native');
+
+		$result = $this->settingsService->updateSettings(['signing_provider' => 'native']);
+
+		$this->assertSame('native', $result['signing_provider']);
+
+	}//end testTheNativeSigningProviderIsStored()
+
+	/**
+	 * Choosing ValidSign stores `validsign` under `signing_provider`. The scenario's
+	 * `signing_provider_config` part is not asserted: that key is not on the
+	 * settings write list, so the scenario is not linked to this test.
+	 *
+	 * @return void
+	 */
+	public function testTheValidSignSigningProviderIsStored(): void {
+		$this->mockConfig->expects($this->once())
+			->method('setValueString')
+			->with('filinq', 'signing_provider', 'validsign');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('validsign');
+
+		$result = $this->settingsService->updateSettings(['signing_provider' => 'validsign']);
+
+		$this->assertSame('validsign', $result['signing_provider']);
+
+	}//end testTheValidSignSigningProviderIsStored()
+
+	/**
+	 * The default signature level and the request expiry are stored, and the
+	 * response confirms the stored values.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-configure-default-signature-level
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-configure-signing-request-expiry
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-update-signing-settings
+	 */
+	public function testTheDefaultSignatureLevelAndExpiryAreStored(): void {
+		$written = [];
+		$this->mockConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$written): bool {
+				$written[$key] = $value;
+				return true;
+			}
+		);
+		$this->mockConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$written): string {
+				return ($written[$key] ?? $default);
+			}
+		);
+
+		$result = $this->settingsService->updateSettings(
+			['signing_default_level' => 'QES', 'signing_request_expiry_days' => '14']
+		);
+
+		$this->assertSame(['signing_default_level' => 'QES', 'signing_request_expiry_days' => '14'], $written);
+		$this->assertSame('QES', $result['signing_default_level']);
+		$this->assertSame('14', $result['signing_request_expiry_days']);
+
+	}//end testTheDefaultSignatureLevelAndExpiryAreStored()
 }//end class
