@@ -77,6 +77,8 @@ class LegalBasisProposalServiceTest extends TestCase {
 	 * The curated selectable list includes the verified core types.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-selector-lists-the-curated-entity-types
 	 */
 	public function testGetSelectableEntityTypesReturnsCuratedList(): void {
 		$types = $this->makeService('{}')->getSelectableEntityTypes();
@@ -145,6 +147,8 @@ class LegalBasisProposalServiceTest extends TestCase {
 	 * A relation with empty bases is pre-filled from the mapping.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-empty-bases-is-pre-filled-from-the-mapping
 	 */
 	public function testApplyProposalsFillsEmptyBases(): void {
 		$relation = new EntityRelation();
@@ -173,6 +177,8 @@ class LegalBasisProposalServiceTest extends TestCase {
 	 * A relation that already has bases is never overwritten (non-clobber).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-operator-assigned-bases-are-not-clobbered
 	 */
 	public function testApplyProposalsSkipsNonEmptyBases(): void {
 		$relation = new EntityRelation();
@@ -198,6 +204,8 @@ class LegalBasisProposalServiceTest extends TestCase {
 	 * Detected types absent from the mapping are left untouched.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-no-mapping-leaves-the-relation-empty
 	 */
 	public function testApplyProposalsSkipsUnmappedType(): void {
 		$mapper = $this->createMock(EntityRelationMapper::class);
@@ -222,6 +230,8 @@ class LegalBasisProposalServiceTest extends TestCase {
 	 * (no retroactive refresh) — re-running only fills still-empty relations.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-mapping-change-does-not-touch-existing-relations
 	 */
 	public function testApplyProposalsDoesNotRefreshFilledRelationAfterMappingChange(): void {
 		// Relation already carries a basis from an earlier mapping.
@@ -251,6 +261,8 @@ class LegalBasisProposalServiceTest extends TestCase {
 	 * The available-bases list includes operator-added `base` records.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-available-bases-include-operator-added-ones
 	 */
 	public function testGetAvailableBasesIncludesOperatorAddedBase(): void {
 		$objectService = $this->createMock(ObjectService::class);
@@ -666,6 +678,8 @@ class LegalBasisProposalServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-multiple-bases-for-one-type
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-unconfigured-type-has-no-entry
 	 */
 	public function testAStoredMappingReadsBackWithOrderAndWithoutUnconfiguredTypes(): void {
 		$stored = json_encode(['PERSON' => ['uitvoering-publiekrechtelijke-taak'], 'BSN' => ['wettelijke-verplichting', 'algemeen-belang'], 'LOCATION' => ['gemeentelijke-verordening']]);

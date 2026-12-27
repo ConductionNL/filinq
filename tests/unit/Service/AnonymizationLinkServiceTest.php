@@ -216,6 +216,8 @@ class AnonymizationLinkServiceTest extends TestCase {
 	 * Not-found → create: a fresh link record with runCount 1 is saved and its id surfaced.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-first-anonymisation-creates-a-new-link-record
 	 */
 	public function testRecordAnonymizationLinkCreatesNewRecord(): void {
 		$os = $this->makeObjectService(searchResult: [], saveReturn: ['@self' => ['id' => 'new-uuid-001']]);
@@ -247,6 +249,8 @@ class AnonymizationLinkServiceTest extends TestCase {
 	 * Found → update: the existing @self is preserved and runCount is incremented.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-re-anonymisation-updates-existing-record-and-increments-runcount
 	 */
 	public function testRecordAnonymizationLinkUpdatesExistingRecord(): void {
 		$existing = [
@@ -291,6 +295,8 @@ class AnonymizationLinkServiceTest extends TestCase {
 	 * A link of another file is never updated: this file gets its own link.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-re-anonymisation-updates-existing-record-and-increments-runcount
 	 */
 	public function testALinkOfAnotherFileIsNotUpdated(): void {
 		$otherFilesLink = [

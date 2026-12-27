@@ -262,6 +262,8 @@ class PrintJobServiceTest extends TestCase {
 	 * The list holds only the caller's own jobs, newest first.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/print-preview/spec.md#scenario-somebody-elses-jobs-stay-out-of-the-list
 	 */
 	public function testTheListHoldsOnlyTheCallersJobs(): void {
 		$this->service->createJob(request: new PrintJobRequest(templateId: 'tmpl-1'), data: ['naam' => 'An'], userId: 'handler-a');

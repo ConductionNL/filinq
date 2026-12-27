@@ -120,6 +120,7 @@ class TemplateRendererTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-conditional-sections-in-template
 	 * @spec openspec/specs/pdf-generation/spec.md#scenario-conditional-and-loop-rendering
 	 */
 	public function testConditionalSectionRendersWithData(): void {
@@ -142,6 +143,7 @@ class TemplateRendererTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-iteration-over-collections
 	 * @spec openspec/specs/pdf-generation/spec.md#scenario-conditional-and-loop-rendering
 	 */
 	public function testALoopRendersOncePerItemWithEachItemsData(): void {
@@ -165,6 +167,8 @@ class TemplateRendererTest extends TestCase {
 	 * Test conditional section is hidden when condition is not met.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-conditional-sections-in-template
 	 */
 	public function testConditionalSectionHiddenWhenNotMet(): void {
 		$html = '<div data-condition-field="zaaktype" '
@@ -416,6 +420,10 @@ class TemplateRendererTest extends TestCase {
 	 * With a translator wired, the markers and the empty-table row come out translated.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-a-dutch-author-reads-the-marker-in-dutch
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-empty-collection-shows-an-empty-state
 	 */
 	public function testMarkersAndEmptyRowAreTranslated(): void {
 		$l10n = $this->createMock(\OCP\IL10N::class);
