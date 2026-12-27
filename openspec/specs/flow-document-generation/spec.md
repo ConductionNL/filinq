@@ -81,7 +81,7 @@ The node and the command listener SHALL both call `DocumentGenerationRequestServ
 - GIVEN the same request sent through the node and through the command event
 - WHEN each runs
 - THEN both reach `DocumentService::generateFromTemplate()` with the same template, data and options
-- @e2e exclude Structural guarantee; covered by the node and listener tests running over the real service.
+- @e2e exclude covered by tests/unit/Flow/OneGenerationPathTest.php::testTheNodeAndTheEventBehaveTheSame (phpunit)
 
 ### Requirement: Filinq registers its node and still boots without OpenRegister
 
