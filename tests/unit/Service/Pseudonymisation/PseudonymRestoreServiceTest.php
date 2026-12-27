@@ -253,6 +253,8 @@ class PseudonymRestoreServiceTest extends TestCase {
 	 * A PDF cannot be rewritten safely: the answer is the placeholder list, and no file.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reversible-pseudonymization/spec.md#scenario-unsafe-binary-format-yields-a-report-not-corruption
 	 */
 	public function testUnsafeFormatReturnsReport(): void {
 		$container = $this->container();

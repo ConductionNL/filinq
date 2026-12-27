@@ -173,6 +173,8 @@ class EmlPreviewControllerTest extends TestCase {
 	 * renders, so the guard grants nothing less than before.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/eml-preview/spec.md#scenario-preview-returns-the-rendered-original-message
 	 */
 	public function testPreviewRendersFileReachableByTheCaller(): void {
 		$this->givenUserFolderResolvesTo([$this->createMock(File::class)]);
@@ -194,6 +196,10 @@ class EmlPreviewControllerTest extends TestCase {
 	 * unchanged by the guard.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/eml-preview/spec.md#scenario-render-failure-surfaces-as-422
+	 *
+	 * @spec openspec/specs/eml-preview/spec.md#scenario-openregister-unavailable
 	 */
 	public function testPreviewStillReturns422OnRenderFailure(): void {
 		$this->givenUserFolderResolvesTo([$this->createMock(File::class)]);

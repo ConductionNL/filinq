@@ -238,6 +238,8 @@ class EntityRelationDecisionListenerTest extends TestCase {
 	 *  unrelated event at this listener.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-existing-event-handlers-are-unaffected
 	 */
 	public function testAnUnrelatedEventIsIgnored(): void {
 		$this->consentService->expects($this->never())->method('createConsentRequest');

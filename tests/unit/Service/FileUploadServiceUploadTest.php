@@ -202,6 +202,8 @@ class FileUploadServiceUploadTest extends TestCase {
 	 * A policy refusal propagates unwrapped and nothing is touched in storage.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-too-large-is-too-large
 	 */
 	public function testAPolicyRefusalStopsBeforeStorage(): void {
 		$refusal = new UploadRefusedException('Executables are not allowed');

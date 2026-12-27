@@ -106,6 +106,8 @@ class DocumentGuardTest extends TestCase {
 	 * caller can act on it rather than retry.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-an-agent-asks-to-edit-a-document-awaiting-signature
 	 */
 	public function testALiveSigningRequestRefusesAndNamesTheStatus(): void {
 		$refusal = $this->guard(['signingRequest' => [['status' => 'awaiting_signature']]])

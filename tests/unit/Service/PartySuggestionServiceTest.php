@@ -129,6 +129,8 @@ class PartySuggestionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-the-naw-block-is-offered-not-filed
 	 */
 	public function testTheNawBlockIsOfferedAndNotFiled(): void {
 		$service = $this->service(

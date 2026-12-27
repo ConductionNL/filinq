@@ -117,6 +117,8 @@ class TextAnalysisServiceTest extends TestCase {
 	 * Test document type standardization for known types
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-standardize-docx-to-word
 	 */
 	public function testStandardizeDocumentTypeKnownTypes(): void {
 		$this->assertEquals('word', $this->service->standardizeDocumentType('doc'));
@@ -133,6 +135,8 @@ class TextAnalysisServiceTest extends TestCase {
 	 * Test document type standardization returns original for unknown types
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-unknown-type-passed-through
 	 */
 	public function testStandardizeDocumentTypeUnknown(): void {
 		$this->assertEquals('unknown', $this->service->standardizeDocumentType('unknown'));
