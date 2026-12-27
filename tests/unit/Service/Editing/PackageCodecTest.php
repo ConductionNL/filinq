@@ -912,6 +912,8 @@ class PackageCodecTest extends TestCase {
 	 * half landed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-stale-anchor-takes-the-whole-edit-set-with-it
 	 */
 	public function testOneStaleAnchorRejectsTheWholeEditSet(): void {
 		$before = $this->docx();
@@ -1007,10 +1009,12 @@ class PackageCodecTest extends TestCase {
 	 * caller can act on the refusal instead of retrying.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-an-unsupported-format-names-what-is-supported
 	 */
 	public function testUnsupportedFormatRefusalNamesWhatIsSupported(): void {
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessageMatches('/docx.*odt/');
+		$this->expectExceptionMessageMatches('/xlsx.*docx.*odt/');
 
 		$this->codec->readBlocks($this->docx(), 'xlsx');
 
