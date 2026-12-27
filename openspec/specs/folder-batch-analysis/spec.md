@@ -115,6 +115,7 @@ The system SHALL process folder-batch extraction in background work units under 
 - **THEN** file 1 is extracted and its status updated to "extracted" before file 2 begins
 - **AND** file 2 is extracted and its status updated before file 3 begins
 - **AND** after all 3 files are processed, the batch status changes to "review"
+- @e2e exclude covered in part by tests/unit/Service/BatchWorkUnitTest.php::testEachFileIsWrittenBeforeTheNextStarts (phpunit); with 3 files the extraction of each file sees the earlier ones already stored as "extracted" (0, 1, 2) and the batch is written after every file; the move to "review" at the end is asserted by testALargeBatchIsProcessedAcrossThreeUnits
 
 #### Scenario: A work unit stops at its file or time budget
 - **GIVEN** `filinq.batch.files_per_tick` and `filinq.batch.seconds_per_tick`
@@ -134,6 +135,7 @@ The system SHALL process folder-batch extraction in background work units under 
 - **WHEN** the background processing has completed 2 of 5 files
 - **THEN** a poll of `GET /api/anonymization/batch/{batchId}/status` shows batchStatus "extracting", 2 files with status "extracted", and 3 files with status "uploaded"
 - **AND** progress is reported as 40%
+- @e2e exclude covered in part by tests/unit/Service/BatchProgressTest.php::testTheExtractPhaseCountsExtractedFiles (phpunit); a batch of 5 with 2 files done and 3 waiting reports 40 percent; the test counts one extracted and one failed file, and the status endpoint is not asserted
 
 #### Scenario: Extraction spanning multiple work units (REQ-DDRAS-010)
 - **GIVEN** a folder batch of 60 files and `files_per_tick = 25`
