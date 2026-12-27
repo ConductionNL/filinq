@@ -119,6 +119,8 @@ class TemplateRendererTest extends TestCase {
 	 * Test conditional section renders correctly with matching data.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-conditional-and-loop-rendering
 	 */
 	public function testConditionalSectionRendersWithData(): void {
 		$html = '<div data-condition-field="zaaktype" '
@@ -139,6 +141,8 @@ class TemplateRendererTest extends TestCase {
 	 * A for-loop over a collection renders once per item, with each item's own data.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-conditional-and-loop-rendering
 	 */
 	public function testALoopRendersOncePerItemWithEachItemsData(): void {
 		$result = $this->renderer->renderTemplate(
@@ -184,6 +188,8 @@ class TemplateRendererTest extends TestCase {
 	 * before this change (REQ-DDTCH-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-new-functions-are-callable-everything-else-still-refused
 	 */
 	public function testWhitelistIsExact(): void {
 		$chartResult = $this->renderer->renderTemplate(
@@ -207,6 +213,10 @@ class TemplateRendererTest extends TestCase {
 	 * Object method calls remain refused after the whitelist extension.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-object-method-call-blocked
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-new-functions-are-callable-everything-else-still-refused
 	 */
 	public function testObjectMethodCallsStillRefused(): void {
 		$this->expectException(\Exception::class);
@@ -297,6 +307,8 @@ class TemplateRendererTest extends TestCase {
 	 * writable resource or URL argument by construction).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-whitelisted-functions-cannot-write-or-reach-the-network
 	 */
 	public function testVisualFunctionsAreSideEffectBounded(): void {
 		// Both functions accept only plain data (string/array) arguments —
@@ -337,6 +349,8 @@ class TemplateRendererTest extends TestCase {
 	 * The sandbox whitelist is exactly the eight functions, nc_image included.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-new-functions-are-callable-everything-else-still-refused
 	 */
 	public function testFunctionWhitelistIsPinnedExactly(): void {
 		$constant = new \ReflectionClassConstant(TemplateRenderer::class, 'ALLOWED_FUNCTIONS');
@@ -514,4 +528,50 @@ class TemplateRendererTest extends TestCase {
 		$this->assertSame('{% if naam is not empty %}<div>y</div>{% endif %}', $unknown);
 
 	}//end testConvertRemainingOperatorsAndKeepOtherAttributes()
+	/**
+	 * An allowed filter is applied inside the sandbox.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-allowed-filter-usage
+	 */
+	public function testAnAllowedFilterIsApplied(): void {
+		$result = $this->renderer->renderTemplate(templateContent: '{{ name | upper }}', data: ['name' => 'gemeente']);
+
+		$this->assertSame('GEMEENTE', $result);
+
+	}//end testAnAllowedFilterIsApplied()
+
+	/**
+	 * A shell function in a template is refused, as a template error, and nothing is rendered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-forbidden-function-blocked
+	 */
+	public function testAShellFunctionIsRefused(): void {
+		try {
+			$this->renderer->renderTemplate(templateContent: 'before {{ system("ls") }} after', data: []);
+			$this->fail('A template calling system() must be refused.');
+		} catch (\Exception $e) {
+			$this->assertSame(400, $e->getCode());
+			$this->assertStringStartsWith('Template rendering failed: ', $e->getMessage());
+			$this->assertInstanceOf(\Twig\Error\Error::class, $e->getPrevious());
+		}
+
+	}//end testAShellFunctionIsRefused()
+
+	/**
+	 * An undefined variable renders as nothing instead of failing the template.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-strict_variables-disabled
+	 */
+	public function testAnUndefinedVariableRendersEmpty(): void {
+		$result = $this->renderer->renderTemplate(templateContent: 'Beste {{ aanhef }}heer', data: []);
+
+		$this->assertSame('Beste heer', $result);
+
+	}//end testAnUndefinedVariableRendersEmpty()
 }//end class

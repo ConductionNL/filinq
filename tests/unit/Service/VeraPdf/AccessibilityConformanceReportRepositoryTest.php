@@ -63,6 +63,13 @@ class AccessibilityConformanceReportRepositoryTest extends TestCase {
 
 	}//end row()
 
+	/**
+	 * The report is searched in its own schema and matched on the file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-the-reports-fields-and-why-it-stands-apart
+	 */
 	public function testTheReportIsSearchedInItsOwnSchemaAndMatchedOnTheFile(): void {
 		$this->objects->expects($this->once())->method('searchObjectsBySlug')
 			->with(IntakeRepository::REGISTER, AccessibilityConformanceReportRepository::SCHEMA, ['fileId' => 7])

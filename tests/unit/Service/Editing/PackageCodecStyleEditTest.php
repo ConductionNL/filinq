@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
+use OCA\Filinq\Service\Editing\BlockStyleCodec;
 use OCA\Filinq\Service\Editing\PackageCodec;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -210,9 +211,34 @@ class PackageCodecStyleEditTest extends TestCase {
 	}//end testOoxmlStyleIsWrittenIntoTheParagraph()
 
 	/**
-	 * A style edit without any style is refused.
+	 * A bold style edit marks the paragraph's run properties and leaves its words alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-style-edit-changes-formatting-without-touching-the-words
+	 */
+	public function testOoxmlBoldStyleKeepsTheVisibleText(): void {
+		$document = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+			. '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+			. '<w:p><w:r><w:t>Een</w:t></w:r></w:p>'
+			. '<w:p><w:r><w:t>Twee</w:t></w:r></w:p>'
+			. '</w:body></w:document>';
+		$bytes = $this->zip(['[Content_Types].xml' => '<Types/>', 'word/document.xml' => $document]);
+
+		$xml = $this->entry($this->styleSecondBlock(bytes: $bytes, extension: 'docx', style: ['bold' => true]), 'word/document.xml');
+
+		$this->assertStringContainsString('<w:b/>', $xml);
+		$rewritten = $this->zip(['[Content_Types].xml' => '<Types/>', 'word/document.xml' => $xml]);
+		$blocks = (new PackageCodec())->readBlocks(packageBytes: $rewritten, extension: 'docx')['blocks'];
+		$this->assertSame(['Een', 'Twee'], array_column($blocks, 'text'));
+	}//end testOoxmlBoldStyleKeepsTheVisibleText()
+
+	/**
+	 * A style edit without any style is refused, and the refusal names the supported properties.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-style-edit-with-no-properties-is-refused
 	 */
 	public function testStyleEditWithoutStyleIsRefused(): void {
 		$bytes = $this->odt(head: '');
@@ -220,6 +246,7 @@ class PackageCodecStyleEditTest extends TestCase {
 		$anchor = $codec->readBlocks(packageBytes: $bytes, extension: 'odt')['blocks'][0]['anchor'];
 
 		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Supported properties: ' . implode(', ', BlockStyleCodec::STYLE_KEYS));
 
 		$codec->applyEdits(packageBytes: $bytes, extension: 'odt', edits: [['anchor' => $anchor, 'action' => 'style', 'style' => []]]);
 	}//end testStyleEditWithoutStyleIsRefused()
