@@ -45,6 +45,7 @@ use OCA\Filinq\Kernel\Contracts\PortalSignerActsInterface;
 use OCA\Filinq\Kernel\Contracts\PortalSigningDocumentResolverInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
+use OCA\Filinq\Portal\PortalSigningScope;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -82,29 +83,6 @@ class PortalSigningReceiverController extends Controller {
 	 * @var string
 	 */
 	private const THROTTLE_ACTION = 'filinq_portal_signing_assertion';
-
-	/**
-	 * Minimum eIDAS-aligned portal trust required to act (mirrors
-	 * `PortalContributionProvider::SIGNING_MIN_TRUST` — re-checked here as
-	 * defence in depth; the receiver MUST NOT rely on portaliq's own gate).
-	 */
-	private const MIN_TRUST = 'substantial';
-
-	/**
-	 * Ordered trust levels, low to high, for the `>=` comparison.
-	 *
-	 * @var list<string>
-	 */
-	private const TRUST_ORDER = ['low', 'substantial', 'high'];
-
-	/**
-	 * The audiences this receiver serves: an invited signer, and a client
-	 * portal's contact asked to sign. Both are scoped by the same verified
-	 * `signerEmail` claim, never by the organisation alone.
-	 *
-	 * @var list<string>
-	 */
-	private const SIGNING_AUDIENCES = ['signer', 'client'];
 
 	/**
 	 * Constructor.
@@ -531,7 +509,7 @@ class PortalSigningReceiverController extends Controller {
 		// 2. Derive scope from the verified claims — re-check audience + trust
 		// server-side as defence in depth (REQ-DDPSA-003); never trust that
 		// portaliq already gated this.
-		if ($this->scopeAllowed(claims: $claims) === false) {
+		if ((new PortalSigningScope())->allows(claims: $claims) === false) {
 			return $this->forbidden();
 		}
 
@@ -550,24 +528,6 @@ class PortalSigningReceiverController extends Controller {
 
 	}//end verifiedAssertion()
 
-	/**
-	 * Whether the verified claims are for a signing audience at the minimum trust level.
-	 *
-	 * @param array<string, mixed> $claims The verified claims.
-	 *
-	 * @return boolean True when both the audience and the trust level pass.
-	 *
-	 * @spec openspec/specs/portal-signing-actions/spec.md
-	 * @spec openspec/changes/client-audience-signing/specs/portal-signing-actions/spec.md
-	 */
-	private function scopeAllowed(array $claims): bool {
-		if (in_array((string)($claims['audience'] ?? ''), self::SIGNING_AUDIENCES, true) === false) {
-			return false;
-		}
-
-		return $this->trustAtLeast(trust: (string)($claims['trust'] ?? ''), minimum: self::MIN_TRUST);
-
-	}//end scopeAllowed()
 
 	/**
 	 * The verified actor an act is recorded for, from the verified assertion's claims.
@@ -771,24 +731,6 @@ class PortalSigningReceiverController extends Controller {
 		return (bool)preg_match('/^[A-Za-z0-9_-]+$/', $value);
 	}//end isValidOpaqueId()
 
-	/**
-	 * Compare a trust level against a minimum on the ordered trust scale.
-	 *
-	 * @param string $trust The candidate trust level.
-	 * @param string $minimum The minimum required trust level.
-	 *
-	 * @return bool True when the candidate is at or above the minimum.
-	 */
-	private function trustAtLeast(string $trust, string $minimum): bool {
-		$trustIndex = array_search($trust, self::TRUST_ORDER, true);
-		$minimumIndex = array_search($minimum, self::TRUST_ORDER, true);
-
-		if ($trustIndex === false || $minimumIndex === false) {
-			return false;
-		}
-
-		return $trustIndex >= $minimumIndex;
-	}//end trustAtLeast()
 
 	/**
 	 * The uniform not-authorised response — identical for wrong audience,
