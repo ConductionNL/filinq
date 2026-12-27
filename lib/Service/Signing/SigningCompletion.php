@@ -184,6 +184,33 @@ class SigningCompletion {
 	}//end withEvidence()
 
 	/**
+	 * Produce the signed artifact with the signing lock released, and take the lock again when that fails.
+	 *
+	 * @param object               $producer The signed artifact producer.
+	 * @param SigningAct           $act      The signing act, for its verified actor.
+	 * @param array<string, mixed> $produce  The request, the evidence, the signers and the verification token.
+	 *
+	 * @return mixed The reference of the signed artifact.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	private function produceUnlocked(object $producer, SigningAct $act, array $produce): mixed {
+		// The signed file is written over the document, so the signing lock goes first and comes back if that fails.
+		$this->outputs->documentLock?->release(request: $produce['request']);
+		try {
+			return $producer->produce(
+				request: $produce['evidence'],
+				verifiedActor: $act->verifiedActor,
+				signers: $produce['signers'],
+				verificationToken: $produce['token']
+			);
+		} catch (\Throwable $exception) {
+			$this->outputs->documentLock?->lock(request: $produce['request']);
+			throw $exception;
+		}
+	}//end produceUnlocked()
+
+	/**
 	 * Produce the signed artifact and mark the request COMPLETED with its reference.
 	 *
 	 * The verification token comes first, so the QR code linking to its public
@@ -200,15 +227,8 @@ class SigningCompletion {
 		$producer = $this->outputs->artifactProducer;
 		$token    = $producer->newVerificationToken();
 		$evidence = ($draft['request'] + ['accepterIds' => $draft['accepterIds']]);
-		// The signed file is written over the document, so the signing lock goes first and comes back if that fails.
-		$this->outputs->documentLock?->release(request: $draft['request']);
-		try {
-			$ref = $producer->produce(request: $evidence, verifiedActor: $act->verifiedActor, signers: $draft['signers'], verificationToken: $token);
-		} catch (\Throwable $exception) {
-			$this->outputs->documentLock?->lock(request: $draft['request']);
-			throw $exception;
-		}
-
+		$parts    = ['request' => $draft['request'], 'evidence' => $evidence, 'signers' => $draft['signers'], 'token' => $token];
+		$ref      = $this->produceUnlocked(producer: $producer, act: $act, produce: $parts);
 
 		$request = array_merge($draft['request'], ['status' => 'COMPLETED', 'signedDocumentRef' => $ref]);
 		$token   = $producer->recordVerification(request: $request, signedDocumentRef: $ref, token: $token);

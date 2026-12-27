@@ -83,7 +83,6 @@ class RequestCancellation {
 		[$requestId, $actor] = [$cancel['id'], $cancel['actor']];
 		$this->moveToCancelled(request: $request, cancel: $cancel);
 		$request['status'] = 'CANCELLED';
-		$this->outputs->documentLock?->release(request: $request);
 		$this->cancelPendingSigners(request: $request);
 
 		// Cross-app delegated-signing contract: a cancelled request is terminal
@@ -116,6 +115,7 @@ class RequestCancellation {
 	 * @spec openspec/specs/document-signing/spec.md#scenario-initiator-cancels-a-signing-request
 	 */
 	private function cancelPendingSigners(array $request): void {
+		$this->outputs->documentLock?->release(request: $request);
 		$reader = new SigningRecordReader(settingsService: $this->settingsService);
 		foreach (($request['signerIds'] ?? []) as $signerId) {
 			try {
