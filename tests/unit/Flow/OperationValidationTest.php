@@ -94,6 +94,8 @@ class OperationValidationTest extends TestCase {
 	 * Each operation names itself, binds to the file entity and offers itself in both scopes only.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-each-operation-is-a-file-operation-in-both-scopes
 	 */
 	public function testEveryOperationIsAFileOperationInTheAdminAndThePersonalScope(): void {
 		$names = [];
@@ -184,6 +186,8 @@ class OperationValidationTest extends TestCase {
 	 * A target folder must stay inside the owner's tree.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-conversion-services-and-the-target-folder
 	 */
 	public function testTheTargetFolderCannotLeaveTheOwnersTree(): void {
 		$pdfa = $this->operations()['pdfa'];

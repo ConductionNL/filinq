@@ -53,6 +53,8 @@ final class ProhibitionBackstopGoldenTest extends TestCase {
 	 * Redacted rows, empty values and matches below the threshold are left alone; the rest are reported and logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-direct-or-bypass-is-caught-at-anonymise
 	 */
 	public function testOnlyConfidentUnredactedMatchesAreReported(): void {
 		$rows = [

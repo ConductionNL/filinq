@@ -59,6 +59,8 @@ class GrondslagenPdfWriterDossierSummaryTest extends TestCase {
 	 * A first summary creates the subfolder and lands in it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-summary-lands-in-the-subfolder
 	 */
 	public function testSummaryLandsInANewSubfolder(): void {
 		$written = $this->createMock(File::class);
@@ -79,6 +81,8 @@ class GrondslagenPdfWriterDossierSummaryTest extends TestCase {
 	 * A regenerated summary refreshes the one already in the subfolder.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-summary-lands-in-the-subfolder
 	 */
 	public function testSummaryRefreshesTheOneInTheExistingSubfolder(): void {
 		$existing = $this->createMock(File::class);
