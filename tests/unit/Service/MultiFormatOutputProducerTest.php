@@ -253,6 +253,8 @@ class MultiFormatOutputProducerTest extends TestCase {
 	 * @param array<string, mixed> $options The request options.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-a-pin-is-not-silently-ignored-by-a-multi-format-request
 	 */
 	public function testAMalformedFormatsRequestIsA400AndNothingIsMade(array $options): void {
 		try {
