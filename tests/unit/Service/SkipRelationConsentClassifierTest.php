@@ -39,10 +39,9 @@ class SkipRelationConsentClassifierTest extends TestCase {
 	 * @return array{blocking: list<array<string, mixed>>, missing: list<string>}
 	 */
 	private function classify(array $consents, array $skipped=['Anneke Jansen']): array {
-		return (new SkipRelationConsentClassifier())->classify(
+		return (new SkipRelationConsentClassifier(now: new DateTimeImmutable('2026-12-27T12:00:00+00:00')))->classify(
 			skippedValues: $skipped,
-			consents: $consents,
-			now: new DateTimeImmutable('2026-12-27T12:00:00+00:00')
+			consents: $consents
 		);
 	}
 

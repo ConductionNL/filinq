@@ -69,7 +69,7 @@ class SkipRelationConsentGate {
 		}
 
 		$records = $this->consents->getConsentsByDocument(documentId: (string) $fileId, register: $config['register'], schema: $config['schema']);
-		$verdict = (new SkipRelationConsentClassifier())->classify(skippedValues: $skipped, consents: $records, now: $now);
+		$verdict = (new SkipRelationConsentClassifier(now: $now))->classify(skippedValues: $skipped, consents: $records);
 		if ($verdict['missing'] !== []) {
 			$this->logger->warning('Skip-marked relations have no consent record', ['fileId' => $fileId, 'count' => count($verdict['missing'])]);
 		}
@@ -81,32 +81,37 @@ class SkipRelationConsentGate {
 	/**
 	 * The 422 answer for a file that is blocked, or null when the call may go on.
 	 *
-	 * @param int               $fileId The Nextcloud file id.
-	 * @param DateTimeImmutable $now    The moment deadlines are judged at.
-	 * @param IL10N             $l10n   Translates the error text.
+	 * @param int   $fileId The Nextcloud file id.
+	 * @param IL10N $l10n   Translates the error text.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null The payload with `blockingConsents`, or null.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md#requirement-the-anonymise-endpoint-must-reject-calls-when-any-skip-marked-relation-has-a-blocking-consent-record
 	 */
-	public function refusal(int $fileId, DateTimeImmutable $now, IL10N $l10n): ?array {
-		$blocking = $this->blockingConsents(fileId: $fileId, now: $now);
+	public function refusal(int $fileId, IL10N $l10n): ?array {
+		$blocking = $this->blockingConsents(fileId: $fileId, now: new DateTimeImmutable());
 		if ($blocking === []) {
 			return null;
 		}
 
-		return [
-			'status' => 422,
-			'body' => [
-				'error' => $l10n->t(
-					'A relation marked to skip still has an open consent request. '
-					. 'Wait for the objection window to close or for the objection to be decided.'
-				),
-				'blockingConsents' => $blocking,
-			],
-		];
+		return ['status' => 422, 'body' => ['error' => $this->errorText(l10n: $l10n), 'blockingConsents' => $blocking]];
 
 	}//end refusal()
+
+	/**
+	 * The translated error of a blocked call.
+	 *
+	 * @param IL10N $l10n Translates the text.
+	 *
+	 * @return string
+	 */
+	private function errorText(IL10N $l10n): string {
+		return $l10n->t(
+			'A relation marked to skip still has an open consent request. '
+			. 'Wait for the objection window to close or for the objection to be decided.'
+		);
+
+	}//end errorText()
 
 	/**
 	 * The entity text of every relation of the file that is marked skip.

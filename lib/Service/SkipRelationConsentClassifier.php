@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use DateTimeImmutable;
-use Throwable;
 
 /**
  * Which consent records of skip-marked relations still block an anonymise call. Pure: reads nothing.
@@ -46,42 +45,74 @@ final class SkipRelationConsentClassifier {
 	public const UNDER_REVIEW = 'objection_under_review';
 
 	/**
+	 * Constructor.
+	 *
+	 * @param DateTimeImmutable $now The moment deadlines are judged at.
+	 */
+	public function __construct(
+		private readonly DateTimeImmutable $now,
+	) {
+	}//end __construct()
+
+	/**
 	 * Sort the skipped values' consent records into blocking ones and values without a record.
 	 *
 	 * @param list<string>                     $skippedValues The entity text of every skip-marked relation of the file.
 	 * @param array<int, array<string, mixed>> $consents      The file's consent records.
-	 * @param DateTimeImmutable                $now           The moment deadlines are judged at.
 	 *
 	 * @return array{blocking: list<array<string, mixed>>, missing: list<string>}
 	 *
 	 * @spec openspec/specs/anonymization/spec.md#requirement-the-anonymise-endpoint-must-reject-calls-when-any-skip-marked-relation-has-a-blocking-consent-record
 	 */
-	public function classify(array $skippedValues, array $consents, DateTimeImmutable $now): array {
+	public function classify(array $skippedValues, array $consents): array {
 		$blocking = [];
 		$missing = [];
-		$keys = [];
-		foreach ($skippedValues as $value) {
-			$keys[self::key(text: $value)] = true;
-		}
-
-		foreach (array_keys($keys) as $key) {
+		foreach (array_keys(array_flip(array_map(static fn (string $text): string => self::key(text: $text), $skippedValues))) as $key) {
 			$records = $this->recordsFor(key: (string) $key, consents: $consents);
-			if ($records === []) {
-				$missing[] = (string) $key;
-				continue;
-			}
-
-			foreach ($records as $record) {
-				$reason = $this->blockingReason(consent: $record, now: $now);
-				if ($reason !== null) {
-					$blocking[] = self::entry(consent: $record, reason: $reason);
-				}
-			}
+			$missing = array_merge($missing, $this->missingOf(key: (string) $key, records: $records));
+			$blocking = array_merge($blocking, $this->blockingOf(records: $records));
 		}
 
 		return ['blocking' => $blocking, 'missing' => $missing];
 
 	}//end classify()
+
+	/**
+	 * The key itself when no record names it, else nothing.
+	 *
+	 * @param string                           $key     The comparison key of a skipped value.
+	 * @param array<int, array<string, mixed>> $records The records of that value.
+	 *
+	 * @return list<string>
+	 */
+	private function missingOf(string $key, array $records): array {
+		if ($records === []) {
+			return [$key];
+		}
+
+		return [];
+
+	}//end missingOf()
+
+	/**
+	 * The 422 entries of the records that block.
+	 *
+	 * @param array<int, array<string, mixed>> $records The records of one skipped value.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function blockingOf(array $records): array {
+		$entries = [];
+		foreach ($records as $record) {
+			$reason = $this->blockingReason(consent: $record);
+			if ($reason !== null) {
+				$entries[] = self::entry(consent: $record, reason: $reason);
+			}
+		}
+
+		return $entries;
+
+	}//end blockingOf()
 
 	/**
 	 * The requests (not standing consents) whose entity text is the key.
@@ -104,28 +135,52 @@ final class SkipRelationConsentClassifier {
 	 * Why one record blocks, or null when it does not.
 	 *
 	 * @param array<string, mixed> $consent The record.
-	 * @param DateTimeImmutable    $now     The moment.
 	 *
 	 * @return string|null The reason.
 	 */
-	private function blockingReason(array $consent, DateTimeImmutable $now): ?string {
+	private function blockingReason(array $consent): ?string {
 		$status = (string) ($consent['consentStatus'] ?? 'pending');
-		if ($status === 'pending') {
-			$deadline = self::deadline(consent: $consent);
-			if ($deadline !== null && $deadline > $now) {
-				return self::WINDOW_OPEN;
-			}
 
-			return null;
+		return match ($status) {
+			'pending' => $this->windowReason(consent: $consent),
+			'objection_received' => $this->objectionReason(consent: $consent),
+			default => null,
+		};
+
+	}//end blockingReason()
+
+	/**
+	 * The reason of a pending request whose objection deadline is still ahead, else null.
+	 *
+	 * @param array<string, mixed> $consent The record.
+	 *
+	 * @return string|null
+	 */
+	private function windowReason(array $consent): ?string {
+		$deadline = self::deadline(consent: $consent);
+		if ($deadline !== null && $deadline > $this->now) {
+			return self::WINDOW_OPEN;
 		}
 
-		if ($status === 'objection_received' && (string) ($consent['publicationDecision'] ?? 'pending') === 'pending') {
+		return null;
+
+	}//end windowReason()
+
+	/**
+	 * The reason of an objection whose publication decision is still pending, else null.
+	 *
+	 * @param array<string, mixed> $consent The record.
+	 *
+	 * @return string|null
+	 */
+	private function objectionReason(array $consent): ?string {
+		if ((string) ($consent['publicationDecision'] ?? 'pending') === 'pending') {
 			return self::UNDER_REVIEW;
 		}
 
 		return null;
 
-	}//end blockingReason()
+	}//end objectionReason()
 
 	/**
 	 * The 422 body entry of one blocking record.
@@ -161,15 +216,12 @@ final class SkipRelationConsentClassifier {
 	 */
 	private static function deadline(array $consent): ?DateTimeImmutable {
 		$value = (string) ($consent['objectionDeadline'] ?? '');
-		if ($value === '') {
+		$parsed = date_create_immutable($value);
+		if ($value === '' || $parsed === false) {
 			return null;
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable) {
-			return null;
-		}
+		return $parsed;
 
 	}//end deadline()
 

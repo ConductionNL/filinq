@@ -37,7 +37,6 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
-use DateTimeImmutable;
 use Exception;
 use OCA\Filinq\Exception\DetectionUnavailableException;
 use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
@@ -233,7 +232,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 * @spec openspec/specs/anonymization/spec.md#requirement-the-anonymise-endpoint-must-reject-calls-when-any-skip-marked-relation-has-a-blocking-consent-record
 	 */
 	public function checkSkipRelationConsents(int $fileId): ?array {
-		return $this->skipConsents?->refusal(fileId: $fileId, now: new DateTimeImmutable(), l10n: $this->l10n);
+		return $this->skipConsents?->refusal(fileId: $fileId, l10n: $this->l10n);
 
 	}//end checkSkipRelationConsents()
 
