@@ -178,6 +178,8 @@ class BatchReportServiceTest extends TestCase {
 	 * Every row names the organisation the batch is stamped with, by name and UUID.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/multi-tenant-hardening/spec.md#scenario-batch-report-is-labelled-with-its-organisation
 	 */
 	public function testEveryRowNamesTheBatchOrganisation(): void {
 		$organisation = new class {
