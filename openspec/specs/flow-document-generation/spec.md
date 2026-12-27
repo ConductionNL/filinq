@@ -15,7 +15,7 @@ Filinq SHALL contribute a flow node with id `filinq.generate-document`. For each
 - WHEN the step runs
 - THEN two documents are generated, each stored under `DocuDesk/<namespace>/<object id>`
 - AND each outgoing item carries its own file id under `document`, and keeps its own fields
-- @e2e exclude Flow-engine step with no UI of its own; covered by GenerateDocumentNodeTest.
+- @e2e exclude covered by tests/unit/Flow/GenerateDocumentNodeTest.php::testExecuteGeneratesOneDocumentPerItemAgainstItsObject (phpunit)
 
 #### Scenario: The rendered text is written into one field
 
@@ -23,14 +23,14 @@ Filinq SHALL contribute a flow node with id `filinq.generate-document`. For each
 - WHEN the step runs for an item whose object is known
 - THEN only the `besluit` field of the stored object is patched with the rendered text, no file is stored
 - AND the outgoing item carries the text under `besluit`
-- @e2e exclude Flow-engine step with no UI of its own; covered by GenerateDocumentNodeTest and DocumentGenerationRequestServiceTest.
+- @e2e exclude covered by tests/unit/Flow/GenerateDocumentNodeTest.php::testTargetFieldIsStampedOntoTheOutgoingItem and tests/unit/Service/DocumentGenerationRequestServiceTest.php::testFieldOnlyRequestPatchesOnlyThatField (phpunit)
 
 #### Scenario: A failure reaches the engine
 
 - GIVEN a step naming a template that does not exist
 - WHEN the step runs
 - THEN the node throws, so the step's `onError` policy decides what happens
-- @e2e exclude Engine error policy path; covered by GenerateDocumentNodeTest.
+- @e2e exclude covered by tests/unit/Flow/GenerateDocumentNodeTest.php::testAFailureThrowsToTheEngine (phpunit)
 
 ### Requirement: A configuration that cannot run is refused when the flow is saved
 
@@ -41,7 +41,7 @@ Filinq SHALL contribute a flow node with id `filinq.generate-document`. For each
 - GIVEN a step configuration with only `format: pdf`
 - WHEN the flow is saved
 - THEN validation fails with a message asking for exactly one template
-- @e2e exclude Save-time validation of a backend contract; covered by DocumentGenerationRequestServiceTest.
+- @e2e exclude covered by tests/unit/Flow/GenerateDocumentNodeTest.php::testValidateConfigRefusesAConfigurationWithoutATemplate and tests/unit/Service/DocumentGenerationRequestServiceTest.php::testInvalidRequestsAreRefused (phpunit)
 
 ### Requirement: Other apps request a document through a command event
 
@@ -52,14 +52,14 @@ Filinq SHALL publish `OCA\Filinq\Event\DocumentGenerationRequestedEvent`, constr
 - GIVEN dossiq dispatches the event with an inline template, case data, the case object and metadata
 - WHEN dispatch returns
 - THEN `isHandled()` is true and `getResult()` carries the file id and the metadata unchanged
-- @e2e exclude In-process event contract; covered by DocumentGenerationRequestedListenerTest.
+- @e2e exclude covered by tests/unit/EventListener/DocumentGenerationRequestedListenerTest.php::testRoundTripWritesTheResultAndAnnouncesTheDocument (phpunit)
 
 #### Scenario: A refused request comes back with its reason
 
 - GIVEN a request that names no template
 - WHEN dispatch returns
 - THEN `isHandled()` is false, `getError()` names the problem, and no document was generated
-- @e2e exclude In-process event contract; covered by DocumentGenerationRequestedListenerTest.
+- @e2e exclude covered by tests/unit/EventListener/DocumentGenerationRequestedListenerTest.php::testARefusalIsWrittenToTheErrorSlotAndLogged (phpunit)
 
 ### Requirement: Every generation on this path announces itself
 
@@ -70,7 +70,7 @@ After every successful generation through the node or the command event, Filinq 
 - GIVEN a document generated for object `case-1` with metadata naming an informatieobjecttype
 - WHEN a listener reads the `DocumentGeneratedEvent`
 - THEN `getObject()`, `getFileId()` and `getMetadata()` give it everything it needs without asking Filinq again
-- @e2e exclude In-process event contract; covered by DocumentGenerationRequestedListenerTest and DocumentGenerationRequestServiceTest.
+- @e2e exclude covered by tests/unit/EventListener/DocumentGenerationRequestedListenerTest.php::testRoundTripWritesTheResultAndAnnouncesTheDocument and tests/unit/Service/DocumentGenerationRequestServiceTest.php::testAFailedGenerationThrowsAndAnnouncesNothing (phpunit)
 
 ### Requirement: One generation path for the flow node, the command event and the API
 
@@ -92,14 +92,14 @@ Filinq SHALL register its node listener for `OCA\OpenRegister\Service\Flow\Regis
 - GIVEN OpenRegister dispatches `RegisterFlowNodesEvent`
 - WHEN Filinq's listener handles it
 - THEN the catalogue contains `filinq.generate-document`
-- @e2e exclude Registration seam; covered by FilinqFlowNodeListenerTest and DocumentGenerationWiringTest.
+- @e2e exclude covered by tests/unit/Flow/FilinqFlowNodeListenerTest.php::testRegistersTheGenerateDocumentNode and tests/unit/AppInfo/DocumentGenerationWiringTest.php::testTheFlowNodeListenerIsRegisteredByTheBootstrap (phpunit)
 
 #### Scenario: Filinq boots without OpenRegister
 
 - GIVEN a process in which OpenRegister's flow contract does not resolve
 - WHEN Filinq's document-generation registrar runs
 - THEN it links and registers both listeners without error
-- @e2e exclude Boot proof; covered by tests/scripts/boot-without-openregister.php via RetiredApprovalSurfaceTest.
+- @e2e exclude covered by tests/unit/AppInfo/RetiredApprovalSurfaceTest.php::testSigningWiringBootsWithoutOpenRegister (phpunit), which runs tests/scripts/boot-without-openregister.php
 
 ### Requirement: The generate-document step can be run directly on one object
 
@@ -110,11 +110,11 @@ On an OpenRegister that offers direct node invocation (`IFlowDirectlyInvokable`)
 - GIVEN a published flow whose step `generate` is `filinq.generate-document` with `objectId: someone-elses` in its configuration
 - WHEN an app runs that step directly against case `subject-1`
 - THEN the document is filed on `subject-1`
-- @e2e exclude Flow-engine step with no UI of its own; covered by GenerateDocumentNodeTest; the button is dossiq's case-documents suite.
+- @e2e exclude covered by tests/unit/Flow/GenerateDocumentNodeTest.php::testADirectRunFilesOnTheSubjectWhateverTheConfigNames (phpunit); the button is dossiq's case-documents suite
 
 #### Scenario: An older OpenRegister still gets the step
 
 - GIVEN an OpenRegister without `IFlowDirectlyInvokable`
 - WHEN filinq registers its flow nodes
 - THEN `filinq.generate-document` is registered as the plain node
-- @e2e exclude Registration seam; covered by FilinqFlowNodeListenerTest.
+- @e2e exclude covered by tests/unit/Flow/FilinqFlowNodeListenerTest.php::testRegistersTheGenerateDocumentNode (phpunit)
