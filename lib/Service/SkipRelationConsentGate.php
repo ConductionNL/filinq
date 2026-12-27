@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use DateTimeImmutable;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -76,6 +77,36 @@ class SkipRelationConsentGate {
 		return $verdict['blocking'];
 
 	}//end blockingConsents()
+
+	/**
+	 * The 422 answer for a file that is blocked, or null when the call may go on.
+	 *
+	 * @param int               $fileId The Nextcloud file id.
+	 * @param DateTimeImmutable $now    The moment deadlines are judged at.
+	 * @param IL10N             $l10n   Translates the error text.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null The payload with `blockingConsents`, or null.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#requirement-the-anonymise-endpoint-must-reject-calls-when-any-skip-marked-relation-has-a-blocking-consent-record
+	 */
+	public function refusal(int $fileId, DateTimeImmutable $now, IL10N $l10n): ?array {
+		$blocking = $this->blockingConsents(fileId: $fileId, now: $now);
+		if ($blocking === []) {
+			return null;
+		}
+
+		return [
+			'status' => 422,
+			'body' => [
+				'error' => $l10n->t(
+					'A relation marked to skip still has an open consent request. '
+					. 'Wait for the objection window to close or for the objection to be decided.'
+				),
+				'blockingConsents' => $blocking,
+			],
+		];
+
+	}//end refusal()
 
 	/**
 	 * The entity text of every relation of the file that is marked skip.

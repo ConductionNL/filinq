@@ -233,25 +233,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 * @spec openspec/specs/anonymization/spec.md#requirement-the-anonymise-endpoint-must-reject-calls-when-any-skip-marked-relation-has-a-blocking-consent-record
 	 */
 	public function checkSkipRelationConsents(int $fileId): ?array {
-		if ($this->skipConsents === null) {
-			return null;
-		}
-
-		$blocking = $this->skipConsents->blockingConsents(fileId: $fileId, now: new DateTimeImmutable());
-		if ($blocking === []) {
-			return null;
-		}
-
-		return [
-			'status' => 422,
-			'body' => [
-				'error' => $this->l10n->t(
-					'A relation marked to skip still has an open consent request. '
-					. 'Wait for the objection window to close or for the objection to be decided.'
-				),
-				'blockingConsents' => $blocking,
-			],
-		];
+		return $this->skipConsents?->refusal(fileId: $fileId, now: new DateTimeImmutable(), l10n: $this->l10n);
 
 	}//end checkSkipRelationConsents()
 

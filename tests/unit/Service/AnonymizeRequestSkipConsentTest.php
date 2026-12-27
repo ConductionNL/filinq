@@ -64,9 +64,9 @@ class AnonymizeRequestSkipConsentTest extends TestCase {
 	public function testABlockingConsentIsA422WithItsList(): void {
 		$entry = ['consentId' => 'c-1', 'entityText' => 'Anneke Jansen', 'consentStatus' => 'pending', 'objectionDeadline' => '2027-01-06T12:00:00+00:00', 'reason' => 'objection_window_open'];
 		$blocking = $this->createMock(SkipRelationConsentGate::class);
-		$blocking->method('blockingConsents')->willReturn([$entry]);
+		$blocking->method('refusal')->willReturn(['status' => 422, 'body' => ['error' => 'x', 'blockingConsents' => [$entry]]]);
 		$clear = $this->createMock(SkipRelationConsentGate::class);
-		$clear->method('blockingConsents')->willReturn([]);
+		$clear->method('refusal')->willReturn(null);
 
 		$refusal = $this->service(gate: $blocking)->checkSkipRelationConsents(fileId: 7);
 

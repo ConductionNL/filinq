@@ -25,6 +25,7 @@ use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\SkipRelationConsentClassifier;
 use OCA\Filinq\Service\SkipRelationConsentGate;
+use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -106,6 +107,26 @@ class SkipRelationConsentGateTest extends TestCase {
 
 		$this->assertSame(['c-1'], array_column($blocking, 'consentId'));
 		$this->assertSame(SkipRelationConsentClassifier::WINDOW_OPEN, $blocking[0]['reason']);
+	}
+
+	/**
+	 * A blocked file is a 422 with the translated error and the blocking list; a clear file is null.
+	 *
+	 * @return void
+	 */
+	public function testARefusalIsA422WithTheBlockingList(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$now = new DateTimeImmutable('2026-12-27T12:00:00+00:00');
+		$consents = [['id' => 'c-1', 'entityText' => 'Anneke Jansen', 'consentStatus' => 'pending', 'objectionDeadline' => '2027-01-06T12:00:00+00:00']];
+		$detected = [['relation_id' => 1, 'entity_value' => 'Anneke Jansen']];
+
+		$blocked = $this->gate(detected: $detected, redacted: [], consents: $consents)->refusal(fileId: 7, now: $now, l10n: $l10n);
+		$clear = $this->gate(detected: $detected, redacted: [['relation_id' => 1]], consents: $consents)->refusal(fileId: 7, now: $now, l10n: $l10n);
+
+		$this->assertSame(422, $blocked['status']);
+		$this->assertSame(['c-1'], array_column($blocked['body']['blockingConsents'], 'consentId'));
+		$this->assertNull($clear);
 	}
 
 	/**
