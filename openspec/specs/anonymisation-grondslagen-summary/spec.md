@@ -24,7 +24,7 @@ The service MUST resolve base UUIDs to human-readable names by querying Filinq's
 - **GIVEN** an `EntityRelation` row with `bases: ["uuid-persoonsgegevens"]` where that UUID resolves to a `base` object with `name: "persoonsgegevens"`
 - **WHEN** the per-document summary is rendered for that file
 - **THEN** the summary template displays the literal string "persoonsgegevens" for that entity's grondslag
-- @e2e exclude service logic; covered by PHPUnit `LegalBasesSummaryServiceTest::testResolveBaseLabelsFallsBackToRawRef` (a known base resolves to its name "persoonsgegevens")
+- @e2e exclude service logic; partly covered by PHPUnit `LegalBasesSummaryServiceTest::testResolveBaseLabelsFallsBackToRawRef` (without the object service a base reference is shown as its own name; a UUID resolving to a base object's name is not asserted here)
 
 #### Scenario: Unresolvable UUID degrades to a labelled placeholder
 
@@ -189,7 +189,7 @@ The per-dossier summary template MUST display two tables:
 - **WHEN** the summary is rendered
 - **THEN** the per-document table has exactly two rows
 - **AND** each row shows the filename, entity count, and bases-with-counts
-- @e2e exclude PDF rendering, asserted on the data handed to the template; covered by PHPUnit `LegalBasesSummaryServiceTest::testDossierSummaryUsesTheRankingAndEveryFilesBases` (one row per file, a.pdf and b.pdf)
+- @e2e exclude PDF rendering, asserted on the data handed to the template; partly covered by PHPUnit `LegalBasesSummaryServiceTest::testDossierSummaryUsesTheRankingAndEveryFilesBases` (one row per file, a.pdf and b.pdf, and the two bases handed to the template; the entity count in each row is not asserted)
 
 #### Scenario: Per-grondslag table aggregates correctly across files
 
