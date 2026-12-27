@@ -25,6 +25,7 @@ use InvalidArgumentException;
 use OCA\Filinq\Exception\PortalConsentRefused;
 use OCA\Filinq\Kernel\Contracts\ConsentCrudServiceInterface;
 use OCA\Filinq\Kernel\Contracts\ConsentServiceInterface;
+use OCA\Filinq\Kernel\PortalConsentTarget;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\PortalConsentActs;
 use OCP\AppFramework\Http;
@@ -110,7 +111,7 @@ class PortalConsentActsTest extends TestCase {
 			'portal'
 		)->willReturn(['consentStatus' => 'objection_received']);
 
-		$record = $this->acts()->object(contactId: 'contact-1', consentId: 'consent-1', reason: '  Wrong person ');
+		$record = $this->acts()->object(target: new PortalConsentTarget(contactId: 'contact-1', consentId: 'consent-1'), reason: '  Wrong person ');
 
 		$this->assertSame('objection_received', $record['consentStatus']);
 		$this->assertCount(1, $this->reasons, 'The act runs through the logged cross-organisation seam');
@@ -133,7 +134,7 @@ class PortalConsentActsTest extends TestCase {
 			'portal'
 		)->willReturn(['consentStatus' => 'consent_given']);
 
-		$record = $this->acts()->consent(contactId: 'contact-1', consentId: 'consent-1');
+		$record = $this->acts()->consent(target: new PortalConsentTarget(contactId: 'contact-1', consentId: 'consent-1'));
 
 		$this->assertSame('consent_given', $record['consentStatus']);
 	}//end testConsentMovesTheConsentToConsentGiven()
@@ -149,7 +150,7 @@ class PortalConsentActsTest extends TestCase {
 		$this->consents->expects($this->never())->method('updateConsentStatus');
 
 		try {
-			$this->acts()->object(contactId: 'contact-1', consentId: 'consent-1', reason: 'Too late');
+			$this->acts()->object(target: new PortalConsentTarget(contactId: 'contact-1', consentId: 'consent-1'), reason: 'Too late');
 			$this->fail('The objection after the deadline must be refused');
 		} catch (PortalConsentRefused $refused) {
 			$this->assertSame(Http::STATUS_CONFLICT, $refused->getCode());
@@ -169,8 +170,8 @@ class PortalConsentActsTest extends TestCase {
 		foreach (['consent', 'object'] as $act) {
 			try {
 				($act === 'consent')
-					? $this->acts()->consent(contactId: 'contact-1', consentId: 'consent-1')
-					: $this->acts()->object(contactId: 'contact-1', consentId: 'consent-1', reason: 'No');
+					? $this->acts()->consent(target: new PortalConsentTarget(contactId: 'contact-1', consentId: 'consent-1'))
+					: $this->acts()->object(target: new PortalConsentTarget(contactId: 'contact-1', consentId: 'consent-1'), reason: 'No');
 				$this->fail("The {$act} on a foreign consent must be refused");
 			} catch (PortalConsentRefused $refused) {
 				$this->assertSame(Http::STATUS_FORBIDDEN, $refused->getCode());
@@ -189,7 +190,7 @@ class PortalConsentActsTest extends TestCase {
 		$this->expectException(PortalConsentRefused::class);
 		$this->expectExceptionCode(Http::STATUS_FORBIDDEN);
 
-		$this->acts()->consent(contactId: 'contact-1', consentId: 'consent-1');
+		$this->acts()->consent(target: new PortalConsentTarget(contactId: 'contact-1', consentId: 'consent-1'));
 	}//end testAMissingConsentIsForbidden()
 
 	/**
@@ -203,7 +204,7 @@ class PortalConsentActsTest extends TestCase {
 		$this->expectException(PortalConsentRefused::class);
 		$this->expectExceptionCode(Http::STATUS_UNPROCESSABLE_ENTITY);
 
-		$this->acts()->object(contactId: 'contact-1', consentId: 'consent-1', reason: '   ');
+		$this->acts()->object(target: new PortalConsentTarget(contactId: 'contact-1', consentId: 'consent-1'), reason: '   ');
 	}//end testAnObjectionNeedsAReason()
 
 	/**
@@ -216,7 +217,7 @@ class PortalConsentActsTest extends TestCase {
 		$this->consents->method('updateConsentStatus')->willThrowException(new InvalidArgumentException('consentStatus cannot move from consent_given to objection_received.', 400));
 
 		try {
-			$this->acts()->consent(contactId: 'contact-1', consentId: 'consent-1');
+			$this->acts()->consent(target: new PortalConsentTarget(contactId: 'contact-1', consentId: 'consent-1'));
 			$this->fail('A disallowed move must be refused');
 		} catch (PortalConsentRefused $refused) {
 			$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $refused->getCode());

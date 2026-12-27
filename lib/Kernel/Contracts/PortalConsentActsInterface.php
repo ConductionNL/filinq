@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Kernel\Contracts;
 
+use OCA\Filinq\Kernel\PortalConsentTarget;
+
 /**
  * Contract of PortalConsentActs.
  *
@@ -37,8 +39,7 @@ interface PortalConsentActsInterface {
 	/**
 	 * Record the data subject's consent on their own consent.
 	 *
-	 * @param string $contactId The verified `contactId` claim.
-	 * @param string $consentId The consent the subject answers.
+	 * @param PortalConsentTarget $target The verified subject and the consent they answer.
 	 *
 	 * @return array<string, mixed> The consent after the act.
 	 *
@@ -46,14 +47,13 @@ interface PortalConsentActsInterface {
 	 *
 	 * @spec openspec/changes/portal-consent-actions/specs/portal-consent-actions/spec.md
 	 */
-	public function consent(string $contactId, string $consentId): array;
+	public function consent(PortalConsentTarget $target): array;
 
 	/**
 	 * Record the data subject's objection, with its reason, on their own consent.
 	 *
-	 * @param string $contactId The verified `contactId` claim.
-	 * @param string $consentId The consent the subject objects to.
-	 * @param string $reason    The reason for the objection.
+	 * @param PortalConsentTarget $target The verified subject and the consent they object to.
+	 * @param string              $reason The reason for the objection.
 	 *
 	 * @return array<string, mixed> The consent after the act.
 	 *
@@ -61,5 +61,5 @@ interface PortalConsentActsInterface {
 	 *
 	 * @spec openspec/changes/portal-consent-actions/specs/portal-consent-actions/spec.md
 	 */
-	public function object(string $contactId, string $consentId, string $reason): array;
+	public function object(PortalConsentTarget $target, string $reason): array;
 }//end interface

@@ -24,6 +24,7 @@ use OCA\Filinq\Exception\PortalConsentRefused;
 use OCA\Filinq\Kernel\Contracts\ConsentCrudServiceInterface;
 use OCA\Filinq\Kernel\Contracts\ConsentServiceInterface;
 use OCA\Filinq\Kernel\Contracts\PortalConsentActsInterface;
+use OCA\Filinq\Kernel\PortalConsentTarget;
 use OCP\AppFramework\Http;
 use Throwable;
 
@@ -73,8 +74,7 @@ class PortalConsentActs implements PortalConsentActsInterface {
 	/**
 	 * Record the data subject's consent on their own consent.
 	 *
-	 * @param string $contactId The verified `contactId` claim.
-	 * @param string $consentId The consent the subject answers.
+	 * @param PortalConsentTarget $target The verified subject and the consent they answer.
 	 *
 	 * @return array<string, mixed> The consent after the act.
 	 *
@@ -82,26 +82,16 @@ class PortalConsentActs implements PortalConsentActsInterface {
 	 *
 	 * @spec openspec/changes/portal-consent-actions/specs/portal-consent-actions/spec.md
 	 */
-	public function consent(string $contactId, string $consentId): array {
-		return $this->asSystem(
-			act: fn (): array => $this->answer(
-				contactId: $contactId,
-				consentId: $consentId,
-				change: [
-					'consentStatus' => 'consent_given',
-					'evidence'      => 'Consent given by the data subject on the portal.',
-				],
-				closesAtDeadline: false
-			)
-		);
+	public function consent(PortalConsentTarget $target): array {
+		$change = ['consentStatus' => 'consent_given', 'evidence' => 'Consent given by the data subject on the portal.'];
+		return $this->asSystem(act: fn (): array => $this->answer(target: $target, change: $change));
 	}//end consent()
 
 	/**
 	 * Record the data subject's objection, with its reason, on their own consent.
 	 *
-	 * @param string $contactId The verified `contactId` claim.
-	 * @param string $consentId The consent the subject objects to.
-	 * @param string $reason    The reason for the objection.
+	 * @param PortalConsentTarget $target The verified subject and the consent they object to.
+	 * @param string              $reason The reason for the objection.
 	 *
 	 * @return array<string, mixed> The consent after the act.
 	 *
@@ -109,95 +99,108 @@ class PortalConsentActs implements PortalConsentActsInterface {
 	 *
 	 * @spec openspec/changes/portal-consent-actions/specs/portal-consent-actions/spec.md
 	 */
-	public function object(string $contactId, string $consentId, string $reason): array {
+	public function object(PortalConsentTarget $target, string $reason): array {
 		$reason = trim($reason);
 		if ($reason === '') {
 			throw new PortalConsentRefused(message: 'An objection needs a reason.', code: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
-		return $this->asSystem(
-			act: fn (): array => $this->answer(
-				contactId: $contactId,
-				consentId: $consentId,
-				change: [
-					'consentStatus'   => 'objection_received',
-					'objectionReason' => $reason,
-					'evidence'        => 'Objection made by the data subject on the portal.',
-				],
-				closesAtDeadline: true
-			)
-		);
+		$change = [
+			'consentStatus'   => 'objection_received',
+			'objectionReason' => $reason,
+			'evidence'        => 'Objection made by the data subject on the portal.',
+		];
+		return $this->asSystem(act: fn (): array => $this->answer(target: $target, change: $change));
 	}//end object()
 
 	/**
-	 * Bind the subject to the consent, check the deadline when it applies, and record the change.
+	 * Bind the subject to the consent, check the deadline for an objection, and record the change.
 	 *
-	 * @param string               $contactId        The verified `contactId` claim.
-	 * @param string               $consentId        The consent id.
-	 * @param array<string, mixed> $change           The consent fields the answer sets.
-	 * @param boolean              $closesAtDeadline Whether the objection deadline refuses this act.
+	 * @param PortalConsentTarget  $target The verified subject and the consent.
+	 * @param array<string, mixed> $change The consent fields the answer sets.
 	 *
 	 * @return array<string, mixed> The consent after the act.
 	 *
 	 * @throws PortalConsentRefused With the HTTP status as its code.
 	 */
-	private function answer(string $contactId, string $consentId, array $change, bool $closesAtDeadline): array {
-		$config = $this->crud->getConsentConfig();
-		if ($config === null || $contactId === '') {
-			throw $this->forbidden();
+	private function answer(PortalConsentTarget $target, array $change): array {
+		$this->bind(target: $target);
+		if (($change['consentStatus'] ?? '') === 'objection_received') {
+			$this->requireOpenPeriod(target: $target);
 		}
 
-		$existing = $this->crud->getConsent(consentId: $consentId, register: $config['register'], schema: $config['schema']);
-		if ($existing === null || (string)($existing['contactRef'] ?? '') !== $contactId) {
-			throw $this->forbidden();
-		}
-
-		if ($closesAtDeadline === true && $this->deadlinePassed(consentId: $consentId, config: $config) === true) {
-			throw new PortalConsentRefused(
-				message: 'The objection period of this consent has ended.',
-				code: Http::STATUS_CONFLICT
-			);
-		}
-
-		return $this->record(consentId: $consentId, config: $config, change: $change, contactId: $contactId);
+		return $this->record(target: $target, change: $change);
 	}//end answer()
 
 	/**
-	 * Whether the consent's objection deadline has passed.
+	 * The consent register and schema, or the uniform refusal when they are not configured.
 	 *
-	 * @param string                                $consentId The consent id.
-	 * @param array{register: string, schema: string} $config    The consent register and schema.
+	 * @return array{register: string, schema: string} The register and schema.
 	 *
-	 * @return boolean True when the deadline has passed.
+	 * @throws PortalConsentRefused 403 when the consent register is not configured.
 	 */
-	private function deadlinePassed(string $consentId, array $config): bool {
+	private function config(): array {
+		return ($this->crud->getConsentConfig() ?? throw $this->forbidden());
+	}//end config()
+
+	/**
+	 * Require the consent to exist and to be the subject's own, else the uniform 403.
+	 *
+	 * @param PortalConsentTarget $target The verified subject and the consent.
+	 *
+	 * @return void
+	 *
+	 * @throws PortalConsentRefused 403 for a foreign or missing consent.
+	 */
+	private function bind(PortalConsentTarget $target): void {
+		$config   = $this->config();
+		$existing = $this->crud->getConsent(consentId: $target->consentId, register: $config['register'], schema: $config['schema']);
+		if ($target->contactId === '' || (string)($existing['contactRef'] ?? '') !== $target->contactId) {
+			throw $this->forbidden();
+		}
+	}//end bind()
+
+	/**
+	 * Refuse with 409 when the consent's objection deadline has passed.
+	 *
+	 * @param PortalConsentTarget $target The verified subject and the consent.
+	 *
+	 * @return void
+	 *
+	 * @throws PortalConsentRefused 409 after the deadline, 502 when it cannot be checked.
+	 */
+	private function requireOpenPeriod(PortalConsentTarget $target): void {
+		$config = $this->config();
 		try {
-			return $this->consents->checkObjectionDeadline(consentId: $consentId, register: $config['register'], schema: $config['schema']);
+			$passed = $this->consents->checkObjectionDeadline(consentId: $target->consentId, register: $config['register'], schema: $config['schema']);
 		} catch (Throwable $e) {
 			throw new PortalConsentRefused(message: 'The consent could not be checked.', code: Http::STATUS_BAD_GATEWAY, previous: $e);
 		}
-	}//end deadlinePassed()
+
+		if ($passed === true) {
+			throw new PortalConsentRefused(message: 'The objection period of this consent has ended.', code: Http::STATUS_CONFLICT);
+		}
+	}//end requireOpenPeriod()
 
 	/**
 	 * Save the change through the consent update path.
 	 *
-	 * @param string                                $consentId The consent id.
-	 * @param array{register: string, schema: string} $config    The consent register and schema.
-	 * @param array<string, mixed>                  $change    The change.
-	 * @param string                                $contactId The verified contact, recorded as the actor.
+	 * @param PortalConsentTarget  $target The verified subject, recorded as the actor, and the consent.
+	 * @param array<string, mixed> $change The change.
 	 *
 	 * @return array<string, mixed> The saved consent.
 	 *
 	 * @throws PortalConsentRefused 422 for a move the consent does not allow, 502 for a failed write.
 	 */
-	private function record(string $consentId, array $config, array $change, string $contactId): array {
+	private function record(PortalConsentTarget $target, array $change): array {
+		$config = $this->config();
 		try {
 			return $this->consents->updateConsentStatus(
-				consentId: $consentId,
+				consentId: $target->consentId,
 				register: $config['register'],
 				schema: $config['schema'],
 				data: $change,
-				actor: self::ACTOR_PREFIX . $contactId,
+				actor: self::ACTOR_PREFIX . $target->contactId,
 				via: self::VIA
 			);
 		} catch (InvalidArgumentException $e) {

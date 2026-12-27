@@ -207,6 +207,16 @@ class PortalContributionProvider {
 	private const ANSWERABLE_CONSENT_STATUSES = ['pending', 'no_response'];
 
 	/**
+	 * The data subject's actions: id, English label, endpoint and the fields each posts.
+	 *
+	 * @var list<array{id: string, label: string, endpoint: string, fields: list<string>}>
+	 */
+	private const SUBJECT_ACTS = [
+		['id' => 'consent', 'label' => 'Give consent', 'endpoint' => self::CONSENT_ENDPOINT, 'fields' => []],
+		['id' => 'object', 'label' => 'Object', 'endpoint' => self::OBJECT_ENDPOINT, 'fields' => ['reason']],
+	];
+
+	/**
 	 * Minimum eIDAS-aligned portal trust required to sign or decline.
 	 *
 	 * An advanced-electronic-signature-grade act requires a
@@ -851,27 +861,33 @@ class PortalContributionProvider {
 	 * @spec openspec/changes/portal-consent-actions/specs/portal-consent-actions/spec.md
 	 */
 	private function subjectActions(): array {
-		$acts = [
-			['id' => 'consent', 'label' => 'Give consent', 'endpoint' => self::CONSENT_ENDPOINT, 'fields' => []],
-			['id' => 'object', 'label' => 'Object', 'endpoint' => self::OBJECT_ENDPOINT, 'fields' => ['reason']],
-		];
-
-		return array_map(
-			fn (array $act): array => [
-				'id' => $act['id'],
-				'label' => $this->translate(text: $act['label']),
-				'endpoint' => $act['endpoint'],
-				'method' => 'POST',
-				'minTrust' => 'substantial',
-				'fields' => $act['fields'],
-				'rowField' => 'consentId',
-				'scopeClaim' => 'contactId',
-				'rowWhen' => ['field' => 'consentStatus', 'in' => self::ANSWERABLE_CONSENT_STATUSES],
-			],
-			$acts
-		);
+		return array_map(fn (array $act): array => $this->subjectAct(act: $act), self::SUBJECT_ACTS);
 
 	}//end subjectActions()
+
+	/**
+	 * One data-subject endpoint row action.
+	 *
+	 * @param array{id: string, label: string, endpoint: string, fields: list<string>} $act The action id, English label, endpoint and posted fields.
+	 *
+	 * @return array<string, mixed> The action.
+	 *
+	 * @spec openspec/changes/portal-consent-actions/specs/portal-consent-actions/spec.md
+	 */
+	private function subjectAct(array $act): array {
+		return [
+			'id' => $act['id'],
+			'label' => $this->translate(text: $act['label']),
+			'endpoint' => $act['endpoint'],
+			'method' => 'POST',
+			'minTrust' => 'substantial',
+			'fields' => $act['fields'],
+			'rowField' => 'consentId',
+			'scopeClaim' => 'contactId',
+			'rowWhen' => ['field' => 'consentStatus', 'in' => self::ANSWERABLE_CONSENT_STATUSES],
+		];
+
+	}//end subjectAct()
 
 	/**
 	 * A label in the language of the current call, or as written without a translator.

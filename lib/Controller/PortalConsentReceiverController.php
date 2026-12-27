@@ -35,9 +35,9 @@ namespace OCA\Filinq\Controller;
 
 use OCA\Filinq\Exception\PortalConsentRefused;
 use OCA\Filinq\Kernel\Contracts\PortalConsentActsInterface;
+use OCA\Filinq\Kernel\PortalConsentTarget;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -63,6 +63,13 @@ class PortalConsentReceiverController extends Controller {
 	 * @var string
 	 */
 	private const THROTTLE_ACTION = 'filinq_portal_consent_assertion';
+
+	/**
+	 * The HTTP statuses this receiver answers itself.
+	 */
+	private const UNAUTHORIZED = 401;
+	private const FORBIDDEN    = 403;
+	private const BAD_GATEWAY  = 502;
 
 	/**
 	 * The trust levels that may act: `substantial` and above on the ordered scale.
@@ -104,22 +111,7 @@ class PortalConsentReceiverController extends Controller {
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function consent(): JSONResponse {
-		$context = $this->authoriseAct();
-		if ($context instanceof JSONResponse) {
-			return $context;
-		}
-
-		[$contactId, $consentId] = $context;
-
-		try {
-			$record = $this->acts->consent(contactId: $contactId, consentId: $consentId);
-		} catch (PortalConsentRefused $refused) {
-			return $this->refusal(refused: $refused);
-		} catch (Throwable $e) {
-			return $this->failure(exception: $e);
-		}
-
-		return new JSONResponse(['status' => ($record['consentStatus'] ?? 'consent_given')]);
+		return $this->act(run: fn (PortalConsentTarget $target): array => $this->acts->consent(target: $target));
 	}//end consent()
 
 	/**
@@ -134,56 +126,99 @@ class PortalConsentReceiverController extends Controller {
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function object(): JSONResponse {
-		$context = $this->authoriseAct();
-		if ($context instanceof JSONResponse) {
-			return $context;
+		$reason = (string)$this->request->getParam('reason', '');
+		return $this->act(run: fn (PortalConsentTarget $target): array => $this->acts->object(target: $target, reason: $reason));
+	}//end object()
+
+	/**
+	 * Authorise the act, run it, and answer the consent's new status.
+	 *
+	 * @param callable(PortalConsentTarget): array<string, mixed> $run The act, given the verified target.
+	 *
+	 * @return JSONResponse The answer, or the refusal.
+	 *
+	 * @spec openspec/changes/portal-consent-actions/specs/portal-consent-actions/spec.md
+	 */
+	private function act(callable $run): JSONResponse {
+		$target = $this->authoriseAct();
+		if ($target instanceof JSONResponse) {
+			return $target;
 		}
 
-		[$contactId, $consentId] = $context;
-
 		try {
-			$record = $this->acts->object(
-				contactId: $contactId,
-				consentId: $consentId,
-				reason: (string)$this->request->getParam('reason', '')
-			);
+			$record = $run($target);
 		} catch (PortalConsentRefused $refused) {
 			return $this->refusal(refused: $refused);
 		} catch (Throwable $e) {
 			return $this->failure(exception: $e);
 		}
 
-		return new JSONResponse(['status' => ($record['consentStatus'] ?? 'objection_received')]);
-	}//end object()
+		return new JSONResponse(['status' => (string)($record['consentStatus'] ?? '')]);
+	}//end act()
 
 	/**
 	 * Verify the assertion and read the subject and the target consent.
 	 *
-	 * @return array{0: string, 1: string}|JSONResponse The `contactId` claim and the consent id, or the refusal.
+	 * @return PortalConsentTarget|JSONResponse The verified target, or the refusal.
 	 */
-	private function authoriseAct(): array|JSONResponse {
+	private function authoriseAct(): PortalConsentTarget|JSONResponse {
 		$claims = $this->verifier->verify((string)$this->request->getHeader(PortalAssertionVerifier::HEADER));
 		if ($claims === null) {
 			// The assertion is the only credential, so a failed verify is a
 			// presented-secret failure: exactly what the counter is for.
-			$this->registerRejectedAssertion();
-			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			$this->throttle();
+			return new JSONResponse(['error' => 'unauthorized'], self::UNAUTHORIZED);
 		}
 
-		// Audience and trust are re-checked here, whatever portaliq gated.
-		$trusted = in_array((string)($claims['trust'] ?? ''), self::ADMITTED_TRUST, true);
-		$contactId = $claims['contactId'] ?? null;
-		if (($claims['audience'] ?? '') !== 'data-subject' || $trusted === false || is_string($contactId) === false || $contactId === '') {
+		$contactId = $this->contactOf(claims: $claims);
+		$consentId = $this->consentIdParam();
+		if ($contactId === null || $consentId === null) {
 			return $this->forbidden();
 		}
 
-		$consentId = $this->request->getParam('consentId');
-		if (is_string($consentId) === false || preg_match('/^[A-Za-z0-9_-]+$/', $consentId) !== 1) {
-			return $this->forbidden();
-		}
-
-		return [$contactId, $consentId];
+		return new PortalConsentTarget(contactId: $contactId, consentId: $consentId);
 	}//end authoriseAct()
+
+	/**
+	 * Whether the claims are for the data-subject audience at `substantial` trust or above.
+	 *
+	 * @param array<string, mixed> $claims The verified claims.
+	 *
+	 * @return boolean True when the audience and the trust admit the subject.
+	 */
+	private function admitted(array $claims): bool {
+		return ($claims['audience'] ?? '') === 'data-subject' && in_array((string)($claims['trust'] ?? ''), self::ADMITTED_TRUST, true);
+	}//end admitted()
+
+	/**
+	 * The `contactId` claim, or null when it is missing or empty.
+	 *
+	 * @param array<string, mixed> $claims The verified claims.
+	 *
+	 * @return string|null The contact.
+	 */
+	private function contactOf(array $claims): ?string {
+		$contact = ($claims['contactId'] ?? null);
+		if ($this->admitted(claims: $claims) === true && is_string($contact) === true && $contact !== '') {
+			return $contact;
+		}
+
+		return null;
+	}//end contactOf()
+
+	/**
+	 * The consent id of the request when it is an opaque id, never a URL or path.
+	 *
+	 * @return string|null The consent id.
+	 */
+	private function consentIdParam(): ?string {
+		$consentId = $this->request->getParam('consentId');
+		if (is_string($consentId) === true && preg_match('/^[A-Za-z0-9_-]+$/', $consentId) === 1) {
+			return $consentId;
+		}
+
+		return null;
+	}//end consentIdParam()
 
 	/**
 	 * The response for a refused act: the refusal's own status and message.
@@ -193,7 +228,7 @@ class PortalConsentReceiverController extends Controller {
 	 * @return JSONResponse The response.
 	 */
 	private function refusal(PortalConsentRefused $refused): JSONResponse {
-		if ($refused->getCode() === Http::STATUS_FORBIDDEN) {
+		if ($refused->getCode() === self::FORBIDDEN) {
 			return $this->forbidden();
 		}
 
@@ -209,34 +244,33 @@ class PortalConsentReceiverController extends Controller {
 	 */
 	private function failure(Throwable $exception): JSONResponse {
 		$this->logger->error('Filinq: portal consent act failed: ' . $exception->getMessage());
-		return new JSONResponse(['error' => 'consent_failed'], Http::STATUS_BAD_GATEWAY);
+		return new JSONResponse(['error' => 'consent_failed'], self::BAD_GATEWAY);
 	}//end failure()
 
 	/**
-	 * The uniform not-authorised response: identical for a wrong audience, low
-	 * trust, a missing `contactId` claim, a malformed target and a consent that
-	 * is not the subject's.
+	 * The uniform not-authorised response, counted against the throttle: identical for
+	 * a wrong audience, low trust, a missing `contactId` claim, a malformed target
+	 * and a consent that is not the subject's.
 	 *
 	 * @return JSONResponse
 	 */
 	private function forbidden(): JSONResponse {
-		$this->registerRejectedAssertion();
-		return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		$this->throttle();
+		return new JSONResponse(['error' => 'forbidden'], self::FORBIDDEN);
 	}//end forbidden()
 
 	/**
-	 * Record a rejected assertion with the brute-force throttler.
-	 *
-	 * Counting is this half; the `#[BruteForceProtection]` attribute on each
-	 * act is the half that enforces it (ADR-082).
+	 * Count a rejected assertion against the brute-force throttle. This is the
+	 * counting half; `#[BruteForceProtection]` on each act enforces it (ADR-082).
 	 *
 	 * @return void
 	 */
-	private function registerRejectedAssertion(): void {
+	private function throttle(): void {
+		$address = $this->request->getRemoteAddress();
 		try {
-			$this->throttler->registerAttempt(action: self::THROTTLE_ACTION, ip: $this->request->getRemoteAddress());
-		} catch (Throwable $throttlerFailure) {
-			$this->logger->warning('Filinq: portal consent throttler failed: ' . $throttlerFailure->getMessage());
+			$this->throttler->registerAttempt(self::THROTTLE_ACTION, $address);
+		} catch (Throwable $failure) {
+			$this->logger->warning('Filinq: portal consent throttler failed: ' . $failure->getMessage());
 		}
-	}//end registerRejectedAssertion()
+	}//end throttle()
 }//end class

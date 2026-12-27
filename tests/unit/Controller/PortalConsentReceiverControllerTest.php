@@ -24,6 +24,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\PortalConsentReceiverController;
 use OCA\Filinq\Exception\PortalConsentRefused;
 use OCA\Filinq\Kernel\Contracts\PortalConsentActsInterface;
+use OCA\Filinq\Kernel\PortalConsentTarget;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -68,6 +69,18 @@ class PortalConsentReceiverControllerTest extends TestCase {
 		$this->acts = $this->createMock(PortalConsentActsInterface::class);
 		$this->throttler = $this->createMock(IThrottler::class);
 	}//end setUp()
+
+	/**
+	 * The target the acts are expected to receive.
+	 *
+	 * @param string $contactId The contact.
+	 * @param string $consentId The consent.
+	 *
+	 * @return \PHPUnit\Framework\Constraint\Constraint The matcher.
+	 */
+	private function targetOf(string $contactId, string $consentId): \PHPUnit\Framework\Constraint\Constraint {
+		return $this->equalTo(new PortalConsentTarget(contactId: $contactId, consentId: $consentId));
+	}//end targetOf()
 
 	/**
 	 * The controller under test, over a real verifier.
@@ -143,7 +156,7 @@ class PortalConsentReceiverControllerTest extends TestCase {
 	public function testObjectionUsesTheContactFromTheAssertion(): void {
 		$this->withRequest(assertion: $this->assertion(), params: ['consentId' => 'consent-1', 'reason' => 'Wrong person', 'contactId' => 'attacker']);
 		$this->acts->expects($this->once())->method('object')
-			->with('contact-1', 'consent-1', 'Wrong person')
+			->with($this->targetOf('contact-1', 'consent-1'), 'Wrong person')
 			->willReturn(['consentStatus' => 'objection_received']);
 
 		$response = $this->controller()->object();
@@ -159,7 +172,7 @@ class PortalConsentReceiverControllerTest extends TestCase {
 	 */
 	public function testConsentReachesTheActs(): void {
 		$this->withRequest(assertion: $this->assertion());
-		$this->acts->expects($this->once())->method('consent')->with('contact-1', 'consent-1')->willReturn(['consentStatus' => 'consent_given']);
+		$this->acts->expects($this->once())->method('consent')->with($this->targetOf('contact-1', 'consent-1'))->willReturn(['consentStatus' => 'consent_given']);
 
 		$response = $this->controller()->consent();
 
