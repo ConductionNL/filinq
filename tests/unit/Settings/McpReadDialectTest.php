@@ -121,6 +121,10 @@ class McpReadDialectTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/filinq-mcp-surface/spec.md#a-non-allowlisted-schema-exposes-no-tool
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-signature-material-is-unreadable
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-the-prohibition-list-cannot-be-enumerated
 	 */
 	public function testANonAllowlistedSchemaExposesNoTool(): void {
 		$dialects = self::dialects();
@@ -136,6 +140,10 @@ class McpReadDialectTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/filinq-mcp-surface/spec.md#an-agent-cannot-create-update-or-delete-a-filinq-object
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-a-template-cannot-be-rewritten-by-an-agent
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-no-batch-tool
 	 */
 	public function testNoDerivedToolWrites(): void {
 		$this->assertNotSame([], self::toolNames());

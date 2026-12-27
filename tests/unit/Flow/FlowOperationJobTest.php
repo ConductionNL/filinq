@@ -269,6 +269,8 @@ class FlowOperationJobTest extends TestCase {
 	 * An owner who no longer exists fails the run without touching the session.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-job-runs-as-the-file-owner
 	 */
 	public function testAMissingOwnerFailsTheRun(): void {
 		$this->session->expects($this->never())->method('setVolatileActiveUser');
@@ -283,6 +285,8 @@ class FlowOperationJobTest extends TestCase {
 	 * A file no longer in the owner's tree fails the run, and the session is restored.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-job-runs-as-the-file-owner
 	 */
 	public function testAMissingFileFailsTheRun(): void {
 		$this->home->method('getFirstNodeById')->willReturn(null);
