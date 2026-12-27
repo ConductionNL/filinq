@@ -196,6 +196,27 @@ class BaseLabelResolverTest extends TestCase {
 	}//end testADeletedBaseUuidReadsAsDeleted()
 
 	/**
+	 * A UUID that no longer resolves is logged once at warning level with the full UUID and nothing else; an unknown slug is not logged.
+	 *
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#scenario-unresolvable-uuid-degrades-to-a-labelled-placeholder
+	 *
+	 * @return void
+	 */
+	public function testADeletedBaseUuidIsLoggedWithItsFullUuid(): void {
+		$objectService = $this->objectServiceReturning(result: ['results' => []]);
+
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with(
+				$this->stringContains('no longer resolves'),
+				['baseUuid' => '3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f']
+			);
+
+		$this->resolverOver($objectService)->resolve(['3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f', 'unknown']);
+
+	}//end testADeletedBaseUuidIsLoggedWithItsFullUuid()
+
+	/**
 	 * A uuid resolves to its description too, and the `id` wins over `uuid`.
 	 *
 	 * @return void
