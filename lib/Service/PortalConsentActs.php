@@ -203,12 +203,25 @@ class PortalConsentActs implements PortalConsentActsInterface {
 				actor: self::ACTOR_PREFIX . $target->contactId,
 				via: self::VIA
 			);
-		} catch (InvalidArgumentException $e) {
-			throw new PortalConsentRefused(message: $e->getMessage(), code: Http::STATUS_UNPROCESSABLE_ENTITY, previous: $e);
 		} catch (Throwable $e) {
-			throw new PortalConsentRefused(message: 'The consent could not be saved.', code: Http::STATUS_BAD_GATEWAY, previous: $e);
+			throw $this->saveRefusal(failure: $e);
 		}
 	}//end record()
+
+	/**
+	 * The refusal for a failed save: 422 with the message for a move the consent does not allow, else 502.
+	 *
+	 * @param Throwable $failure What the update threw.
+	 *
+	 * @return PortalConsentRefused The refusal.
+	 */
+	private function saveRefusal(Throwable $failure): PortalConsentRefused {
+		if ($failure instanceof InvalidArgumentException) {
+			return new PortalConsentRefused(message: $failure->getMessage(), code: Http::STATUS_UNPROCESSABLE_ENTITY, previous: $failure);
+		}
+
+		return new PortalConsentRefused(message: 'The consent could not be saved.', code: Http::STATUS_BAD_GATEWAY, previous: $failure);
+	}//end saveRefusal()
 
 	/**
 	 * The uniform refusal for a consent that is not the subject's or does not exist.
