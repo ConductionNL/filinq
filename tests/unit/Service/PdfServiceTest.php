@@ -526,4 +526,19 @@ class PdfServiceTest extends TestCase {
 		}
 
 	}//end testAnExistingTempDirectoryGetsItsPermissionsBack()
+
+	/**
+	 * The Letter format gives a US Letter page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-letter-format
+	 */
+	public function testTheLetterFormatGivesAUsLetterPage(): void {
+		$mpdf = $this->service->createMpdfInstance(['format' => 'Letter']);
+
+		$this->assertEqualsWithDelta(215.9, (float)$mpdf->w, 0.1);
+		$this->assertEqualsWithDelta(279.4, (float)$mpdf->h, 0.1);
+
+	}//end testTheLetterFormatGivesAUsLetterPage()
 }//end class

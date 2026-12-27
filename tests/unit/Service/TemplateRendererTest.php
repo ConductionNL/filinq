@@ -574,4 +574,70 @@ class TemplateRendererTest extends TestCase {
 		$this->assertSame('Beste heer', $result);
 
 	}//end testAnUndefinedVariableRendersEmpty()
+
+	/**
+	 * A template with broken Twig syntax fails as a template error that names the cause, and is logged once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-invalid-twig-syntax
+	 */
+	public function testBrokenTwigSyntaxIsReportedAsATemplateError(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with($this->stringStartsWith('Twig template rendering failed: '));
+		$renderer = new TemplateRenderer($logger, new ChartSvgRenderer(), new TableHtmlRenderer());
+
+		try {
+			$renderer->renderTemplate(templateContent: '<h1>{{ unclosed', data: []);
+			$this->fail('A template with an unclosed expression must be refused.');
+		} catch (\Exception $e) {
+			$this->assertSame(400, $e->getCode());
+			$this->assertStringStartsWith('Template rendering failed: ', $e->getMessage());
+			$this->assertGreaterThan(strlen('Template rendering failed: '), strlen($e->getMessage()));
+			$this->assertInstanceOf(\Twig\Error\SyntaxError::class, $e->getPrevious());
+		}
+
+	}//end testBrokenTwigSyntaxIsReportedAsATemplateError()
+
+	/**
+	 * A template with no variables renders unchanged for an empty data context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-static-html-template-without-data
+	 */
+	public function testAStaticTemplateRendersUnchangedWithoutData(): void {
+		$result = $this->renderer->renderTemplate(templateContent: '<h1>Static Report</h1>', data: []);
+
+		$this->assertSame('<h1>Static Report</h1>', $result);
+
+	}//end testAStaticTemplateRendersUnchangedWithoutData()
+
+	/**
+	 * The sandbox allows exactly the filters the spec lists, and each one runs inside a template.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-complete-allowed-filter-list
+	 */
+	public function testTheSandboxAllowsExactlyTheListedFilters(): void {
+		$listed = [
+			'escape', 'e', 'upper', 'lower', 'trim', 'nl2br', 'date', 'number_format', 'join', 'split', 'first', 'last',
+			'length', 'default', 'raw', 'sort', 'reverse', 'keys', 'values', 'merge', 'slice', 'batch', 'column', 'round', 'abs',
+		];
+		$this->assertSame(
+			$listed,
+			(new \ReflectionClassConstant(TemplateRenderer::class, 'ALLOWED_FILTERS'))->getValue()
+		);
+
+		$this->assertSame('ABC', $this->renderer->renderTemplate(templateContent: '{{ "abc" | upper }}', data: []));
+		$this->assertSame('1.235', $this->renderer->renderTemplate(templateContent: '{{ 1.2345 | number_format(3) }}', data: []));
+		$this->assertSame('a-b', $this->renderer->renderTemplate(templateContent: '{{ ["a", "b"] | join("-") }}', data: []));
+		$this->assertSame('3', $this->renderer->renderTemplate(templateContent: '{{ [1, 2, 3] | length }}', data: []));
+
+		$this->expectException(\Exception::class);
+		$this->renderer->renderTemplate(templateContent: '{{ "abc" | striptags }}', data: []);
+
+	}//end testTheSandboxAllowsExactlyTheListedFilters()
 }//end class
