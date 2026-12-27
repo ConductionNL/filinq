@@ -86,6 +86,8 @@ class SubjectErasureJobTest extends TestCase {
 	 * document is free — and skipping one is not.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-a-run-that-stops-says-where
 	 */
 	public function testItResumesAtTheLastDocumentRatherThanAfterIt(): void {
 		$remaining = $this->job->resumeFrom(
@@ -130,6 +132,8 @@ class SubjectErasureJobTest extends TestCase {
 	 * removed from.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-a-run-that-stops-says-where
 	 */
 	public function testAStoppedRunRollsNothingBackAndSaysWhatItLeft(): void {
 		$account = $this->job->accountOf(
