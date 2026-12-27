@@ -283,7 +283,11 @@ class SigningService implements SigningServiceInterface {
 		$createdRequest = $this->records()->toArray(object: $savedRequest);
 
 		$requestId = (string)($createdRequest['id'] ?? $createdRequest['uuid'] ?? '');
-		$createdRequest['signerIds'] = $this->signerWriter()->persistSigners(requestId: $requestId, entries: $toStore['entries']);
+		$createdRequest['signerIds'] = $this->signerWriter()->persistSigners(
+			requestId: $requestId,
+			entries: $toStore['entries'],
+			request: (array) $toStore['request']
+		);
 		$objectService->saveObject(
 			object: $createdRequest,
 			options: new ObjectSaveOptions(target: $target),

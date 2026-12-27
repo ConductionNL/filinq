@@ -89,4 +89,61 @@ class SigningNotificationRulesTest extends TestCase {
 		$this->assertSame(expected: 'A document is waiting for you', actual: $waiting['subject']['en']);
 
 	}//end testANewSignerRecordTellsItsSignerADocumentWaits()
+
+	/**
+	 * The signer record schema as shipped.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function signerRecordSchema(): array {
+		$register = json_decode((string) file_get_contents(__DIR__.'/../../../lib/Settings/filinq_register.json'), true);
+
+		return $register['components']['schemas']['signerRecord'];
+
+	}//end signerRecordSchema()
+
+	/**
+	 * The reminder names the document and the deadline, in both languages, and the
+	 * signer record carries both fields the reminder renders from.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#requirement-a-pending-signer-is-reminded-until-they-sign-req-scr-001
+	 */
+	public function testTheReminderNamesTheDocumentAndTheDeadline(): void {
+		$reminder = self::rules()['signingDeadline'];
+
+		$this->assertStringContainsString('{{documentName}}', $reminder['subject']['en']);
+		$this->assertStringContainsString('{{documentName}}', $reminder['subject']['nl']);
+		$this->assertStringContainsString('{{deadline}}', $reminder['message']['en']);
+		$this->assertStringContainsString('{{deadline}}', $reminder['message']['nl']);
+
+		$properties = self::signerRecordSchema()['properties'];
+		$this->assertSame('string', $properties['documentName']['type']);
+		$this->assertSame('date-time', $properties['deadline']['format']);
+
+	}//end testTheReminderNamesTheDocumentAndTheDeadline()
+
+	/**
+	 * The initiator is told the moment the request becomes COMPLETED, not on a
+	 * daily scan, and the notice opens the request, which holds the signed document.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#requirement-a-pending-signer-is-reminded-until-they-sign-req-scr-001
+	 */
+	public function testTheInitiatorHearsAtOnceThatTheRequestIsComplete(): void {
+		$register = json_decode((string) file_get_contents(__DIR__.'/../../../lib/Settings/filinq_register.json'), true);
+		$done     = $register['components']['schemas']['signingRequest']['x-openregister-notifications']['signingCompleted'];
+
+		$this->assertSame('updated', $done['trigger']['type']);
+		$this->assertSame(
+			expected: ['field' => 'status', 'operator' => 'equals', 'value' => 'COMPLETED'],
+			actual: $done['trigger']['condition']
+		);
+		$this->assertSame(expected: [['kind' => 'field', 'field' => 'initiatorUserId']], actual: $done['recipients']);
+		$this->assertStringContainsString('{{documentName}}', $done['subject']['en']);
+		$this->assertSame(expected: 'object-detail', actual: $done['actions'][0]['target']['kind']);
+
+	}//end testTheInitiatorHearsAtOnceThatTheRequestIsComplete()
 }//end class

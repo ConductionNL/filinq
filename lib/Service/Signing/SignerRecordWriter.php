@@ -65,6 +65,7 @@ class SignerRecordWriter {
 	 *
 	 * @param string $requestId The id of the saved signing request.
 	 * @param SignerEntries $entries The signer entries, their guardian fields and guardian-to-signer links.
+	 * @param array<string, mixed> $request The request being stored; its document name and deadline are copied onto each record.
 	 *
 	 * @return list<string> The signer record ids, in entry order.
 	 *
@@ -73,7 +74,7 @@ class SignerRecordWriter {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
 	 */
-	public function persistSigners(string $requestId, SignerEntries $entries): array {
+	public function persistSigners(string $requestId, SignerEntries $entries, array $request = []): array {
 		$store = ['objects' => $this->settingsService->getObjectService()] + $this->records()->signerBinding();
 
 		$signers       = $entries->entries;
@@ -82,7 +83,8 @@ class SignerRecordWriter {
 		$guardiansLast = array_diff_key($signers, $links) + array_intersect_key($signers, $links);
 
 		foreach ($guardiansLast as $index => $signerData) {
-			$signerRecord = $this->recordOf(entry: ['index' => $index, 'data' => (array)$signerData, 'requestId' => $requestId], entries: $entries);
+			$entry        = ['index' => $index, 'data' => (array)$signerData, 'requestId' => $requestId, 'request' => $request];
+			$signerRecord = $this->recordOf(entry: $entry, entries: $entries);
 			if (isset($links[$index]) === true) {
 				$signerRecord['guardianForSignerId'] = $ids[$links[$index]];
 			}
@@ -112,7 +114,8 @@ class SignerRecordWriter {
 		$signerData = $entry['data'];
 		$identity   = ['userId' => $signerData['userId'] ?? '', 'displayName' => $signerData['displayName'] ?? ''];
 		$base       = ['signingRequestId' => $entry['requestId']] + $identity + ['order' => $signerData['order'] ?? $entry['index'], 'status' => 'PENDING'];
-		$record     = array_merge($base, ($entries->fields[$entry['index']] ?? []), $this->contactOf(signerData: $signerData));
+		$reminder   = $this->reminderFieldsOf(request: ($entry['request'] ?? []));
+		$record     = array_merge($base, $reminder, ($entries->fields[$entry['index']] ?? []), $this->contactOf(signerData: $signerData));
 
 		// An accept-only recipient (signing-accept-only-recipient D1).
 		if (RecipientRole::accepts(recipient: $signerData) === true) {
@@ -121,6 +124,27 @@ class SignerRecordWriter {
 
 		return $record;
 	}//end recordOf()
+
+	/**
+	 * The request's document name and deadline, as far as they are set.
+	 *
+	 * The signer reminder is rendered from the signer record alone, so it carries
+	 * the two things the reminder names.
+	 *
+	 * @param array<string, mixed> $request The request being stored.
+	 *
+	 * @return array<string, string> The documentName and deadline that are not empty.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#requirement-a-pending-signer-is-reminded-until-they-sign-req-scr-001
+	 */
+	private function reminderFieldsOf(array $request): array {
+		return array_filter(
+			[
+				'documentName' => trim((string) ($request['documentName'] ?? '')),
+				'deadline'     => trim((string) ($request['deadline'] ?? '')),
+			]
+		);
+	}//end reminderFieldsOf()
 
 	/**
 	 * The contact fields of one signer entry that are set.
