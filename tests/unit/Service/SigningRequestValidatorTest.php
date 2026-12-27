@@ -48,4 +48,28 @@ class SigningRequestValidatorTest extends TestCase {
 			self::assertSame(400, $e->getCode());
 		}
 	}//end testADocumentNameIsRequired()
+
+	/**
+	 * A request with no reachable signer is a 400, so it is never stored as PENDING with nobody to sign it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/signing-accept-only/spec.md#scenario-nobody-to-sign
+	 */
+	public function testARequestWithoutAReachableSignerIsRefused(): void {
+		$validator = new SigningRequestValidator(providerFactory: $this->createMock(SigningProviderFactory::class));
+
+		$validator->validateSigners(signers: [['displayName' => 'Bea', 'email' => 'bea@example.org']]);
+		$validator->validateSigners(signers: [['userId' => 'carl']]);
+
+		foreach ([[], [['displayName' => 'Bea']], [['userId' => 'carl'], ['userId' => ' ', 'email' => '']]] as $signers) {
+			try {
+				$validator->validateSigners(signers: $signers);
+				self::fail('A request without a reachable signer must be refused.');
+			} catch (RuntimeException $e) {
+				self::assertSame(400, $e->getCode());
+				self::assertStringContainsString('signer', $e->getMessage());
+			}
+		}
+	}//end testARequestWithoutAReachableSignerIsRefused()
 }//end class
