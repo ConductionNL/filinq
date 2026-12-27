@@ -74,6 +74,8 @@ class PortalReleasedDocumentsTest extends TestCase {
 	 * The data-subject manifest declares the requester's documents, scoped by their contact.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-citizen-downloads-their-decision
 	 */
 	public function testTheRequesterDocumentsCollectionIsScopedToTheirContact(): void {
 		$manifest = (new PortalContributionProvider())->getContribution(subject: ['audience' => 'data-subject']);
@@ -96,6 +98,8 @@ class PortalReleasedDocumentsTest extends TestCase {
 	 * The documents call answers the release's document, and nothing without the service.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-citizen-downloads-their-decision
 	 */
 	public function testTheDocumentsCallListsOnlyTheReleasedDocument(): void {
 		$provider = new PortalContributionProvider(releases: $this->releases());
@@ -110,6 +114,8 @@ class PortalReleasedDocumentsTest extends TestCase {
 	 * A download is allowed only once this subject accepted the conditions the file carries.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-citizen-downloads-their-decision
 	 */
 	public function testADownloadWaitsForTheAcceptedAgreement(): void {
 		$asked = [];

@@ -82,6 +82,8 @@ class PublicationListComposerTest extends TestCase {
 	 * A list composes itself over a view whose records are all redacted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#scenario-a-woo-publicatielijst-composes-itself
 	 */
 	public function testAPublicationListComposesItself(): void {
 		$this->views->method('records')->willReturn(

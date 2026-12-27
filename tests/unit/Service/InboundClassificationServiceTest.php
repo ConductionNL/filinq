@@ -91,6 +91,8 @@ class InboundClassificationServiceTest extends TestCase {
 	 * and a subject.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-where-classification-runs-and-what-it-skips
 	 */
 	public function testOnlyInboundDocumentsAreClassified(): void {
 		$report = ['fileId' => 812010, 'subject' => self::INVOICE, 'flavour' => 'pdfa-2b', 'compliant' => true];
@@ -133,6 +135,8 @@ class InboundClassificationServiceTest extends TestCase {
 	 * A document without text is skipped with the reason, not silently.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-where-classification-runs-and-what-it-skips
 	 */
 	public function testADocumentWithoutTextIsSkippedWithItsReason(): void {
 		$outcome = $this->service()->classify(objectData: ['file' => 812020, 'channel' => 'scan', 'status' => 'received'], objectRef: $this->ref());
@@ -198,6 +202,8 @@ class InboundClassificationServiceTest extends TestCase {
 	 * A suggestion, however confident, is never applied by a re-run.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-the-triggers-and-the-classifier-boundary
 	 */
 	public function testNoSuggestionEverAutoApplies(): void {
 		$this->entities[812010] = [['entity_type' => 'ORGANIZATION', 'entity_value' => 'Heijmans B.V.', 'position_start' => 0]];

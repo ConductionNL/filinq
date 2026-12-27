@@ -103,6 +103,8 @@ final class PortalContributionProviderTest extends TestCase {
 	 * The provider is discoverable at its FQCN and inert without portaliq.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-provider-constructs-standalone
 	 */
 	public function testProviderIsPlainAndDependencyFree(): void {
 		$reflection = new ReflectionClass(PortalContributionProvider::class);

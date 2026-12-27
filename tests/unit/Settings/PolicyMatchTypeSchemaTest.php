@@ -47,6 +47,8 @@ class PolicyMatchTypeSchemaTest extends TestCase {
 	 * Prohibitions and standing consents accept exact, normalized, bsn and kvk, and nothing else, regex included.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-unknown-match-types-are-rejected
 	 */
 	public function testOnlyTheFourDocumentedMatchTypesAreAllowed(): void {
 		foreach (['publicationProhibition', 'publicationConsent'] as $schema) {
