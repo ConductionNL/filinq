@@ -102,6 +102,7 @@ class EmployerStatementTemplateTest extends TestCase {
 	/**
 	 * Exactly one template in namespace hrmq with category werkgeversverklaring, versioned for in-place edits.
 	 *
+	 * @spec openspec/specs/hr-document-templates/spec.md#scenario-humaniq-finds-the-template-on-a-fresh-install
 	 * @return void
 	 */
 	public function testHumaniqFindsExactlyOneTemplate(): void {
@@ -142,6 +143,33 @@ class EmployerStatementTemplateTest extends TestCase {
 		$this->assertStringNotContainsString('123456782', $html, 'the statement never carries a BSN');
 
 	}//end testAPermanentContractMergesEverything()
+
+	/**
+	 * A permanent contract rendered without a statement block merges what humaniq holds and says "niet opgegeven" for the rest.
+	 *
+	 * @spec openspec/specs/hr-document-templates/spec.md#scenario-a-statement-for-a-permanent-contract
+	 *
+	 * @return void
+	 */
+	public function testAPermanentContractWithoutAStatementBlock(): void {
+		$employee = self::employee();
+		$employee['grossMonthlySalary'] = 3800;
+
+		$html = $this->render(
+			[
+				'employer' => ['name' => 'Gemeente Zuiddrecht', 'kvkNumber' => '12345678'],
+				'Employee' => $employee,
+				'EmploymentContract' => ['type' => 'permanent', 'startDate' => '2024-03-01', 'endDate' => null, 'hoursPerWeek' => 36],
+			]
+		);
+
+		foreach (['Gemeente Zuiddrecht', 'KvK-nummer: 12345678', 'Sanne de Vries', '12-04-1990', 'onbepaalde tijd', 'Uren per week: 36', '3.800,00', 'Vakantietoeslag: niet opgegeven'] as $expected) {
+			$this->assertStringContainsString($expected, $html);
+		}
+
+		$this->assertStringNotContainsString('123456782', $html, 'the statement never carries a BSN');
+
+	}//end testAPermanentContractWithoutAStatementBlock()
 
 	/**
 	 * A fixed-term contract shows its end date, and every item humaniq does not hold reads "niet opgegeven".

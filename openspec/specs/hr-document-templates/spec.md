@@ -23,7 +23,7 @@ Rows: `fil-employer-statement` (humaniq matrix)
 - GIVEN a fresh install with filinq and humaniq and no template id configured in humaniq
 - WHEN an HR officer runs `occ humaniq:documents:generate --type werkgeversverklaring` for employee Jansen
 - THEN the generated document record in humaniq has status `generated` and a PDF file, not the "Geen docudesk-sjabloon gevonden" refusal
-- @e2e exclude started from occ today; the page action is humaniq's half, covered by PHPUnit on the seed plus a humaniq integration test
+- @e2e exclude started from occ today; the page action is humaniq's half, filinq's half is covered by PHPUnit `EmployerStatementTemplateTest::testHumaniqFindsExactlyOneTemplate` (exactly one `hrmq` / `werkgeversverklaring` template, seeded at 1.0.0); the generate command is humaniq's
 
 ### Requirement: The statement renders from what humaniq sends (REQ-TES-002)
 
@@ -41,7 +41,7 @@ Rows: `fil-employer-statement` (humaniq matrix)
 - WHEN the template is rendered with humaniq's data and no `statement` block
 - THEN the PDF shows the employer's name and KvK number, Jansen's name and date of birth, "vast" as contract type, 36 hours, 3.800,00 per month, and "niet opgegeven" for holiday allowance
 - AND the PDF contains no BSN
-- @e2e exclude a rendering contract between two apps; covered by PHPUnit rendering the seeded content with fixture data in `TemplateRenderer`
+- @e2e exclude a rendering contract between two apps; covered by PHPUnit `EmployerStatementTemplateTest::testAPermanentContractWithoutAStatementBlock` (the seeded content rendered through `TemplateRenderer` without a `statement` block: employer and KvK, name and date of birth, "onbepaalde tijd", 36 hours, 3.800,00, "niet opgegeven" for holiday allowance, no BSN)
 
 #### Scenario: A fixed-term contract with an intention to extend
 
