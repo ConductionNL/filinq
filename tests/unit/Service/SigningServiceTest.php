@@ -336,6 +336,8 @@ class SigningServiceTest extends TestCase {
 	 * createRequest() with valid data creates and persists a signing request.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-create-a-signing-request-for-a-single-signer
 	 */
 	public function testCreateRequestHappyPath(): void {
 		$savedRequest = [
@@ -1342,6 +1344,8 @@ class SigningServiceTest extends TestCase {
 	 * signedDocumentRef to that artifact (native-ses-signature-embedding).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-all-signers-complete
 	 */
 	public function testCompletingSignatureStoresArtifactAndSetsRef(): void {
 		$request = [
@@ -1406,6 +1410,8 @@ class SigningServiceTest extends TestCase {
 	 * A partial signature saves the request IN_PROGRESS and stops reading signers at the first unsigned one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-sequential-signing-progresses-through-signers
 	 */
 	public function testAPartialSignatureMovesTheRequestInProgressAndStopsAtTheFirstUnsigned(): void {
 		$request = [
