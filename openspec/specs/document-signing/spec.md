@@ -74,7 +74,6 @@ The system SHALL enforce a strict status machine for signing requests: DRAFT -> 
 - **THEN** the SigningRequest status changes to "CANCELLED"
 - **AND** all pending SignerRecords are marked "CANCELLED"
 - **AND** a SigningAuditEntry records the cancellation
-- @e2e exclude covered by tests/unit/Service/SigningServiceTest.php::testCancelRequestMarksPendingSignerRecordsCancelled (phpunit); the request becomes CANCELLED and every pending signer record is cancelled, a signer who already responded is left alone; the cancellation audit entry and the DELETE route are not asserted there
 
 ### Requirement: Signature levels
 
