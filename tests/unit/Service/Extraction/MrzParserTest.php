@@ -55,6 +55,8 @@ class MrzParserTest extends TestCase {
 	 * A passport zone with valid check digits.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/employee-document-extraction/spec.md#scenario-a-passport-zone-with-valid-check-digits
 	 */
 	public function testAPassportZoneIsRead(): void {
 		$fields = $this->read(text: self::PASSPORT);
@@ -66,7 +68,7 @@ class MrzParserTest extends TestCase {
 		$this->assertSame(expected: '2012-04-15', actual: $fields['expiryDate']['value']);
 		$this->assertSame(expected: 'UTO', actual: $fields['nationality']['value']);
 		$this->assertSame(expected: 'ZE184226B', actual: $fields['personalNumber']['value']);
-		$this->assertSame(expected: [MrzParser::CHECKED], actual: array_values(array_unique(array_column($fields, 'confidence'))));
+		$this->assertSame(expected: [0.95], actual: array_values(array_unique(array_column($fields, 'confidence'))));
 	}//end testAPassportZoneIsRead()
 
 	/**
@@ -88,12 +90,14 @@ class MrzParserTest extends TestCase {
 	 * A misread digit lowers the confidence of every value.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/employee-document-extraction/spec.md#scenario-a-misread-check-digit-lowers-the-confidence
 	 */
 	public function testAMisreadDigitLowersTheConfidence(): void {
 		$fields = $this->read(text: str_replace('L898902C36', 'L898902C46', self::PASSPORT));
 
 		$this->assertSame(expected: 'L898902C4', actual: $fields['documentNumber']['value']);
-		$this->assertSame(expected: [MrzParser::UNCHECKED], actual: array_values(array_unique(array_column($fields, 'confidence'))));
+		$this->assertSame(expected: [0.5], actual: array_values(array_unique(array_column($fields, 'confidence'))));
 	}//end testAMisreadDigitLowersTheConfidence()
 
 	/**
