@@ -253,6 +253,8 @@ class TemplateVersionProvenanceTest extends TestCase {
 	 * REQ-DDTVP-001: the version a caller reads is the one the chain holds.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-the-version-a-caller-reads-is-the-version-openregister-holds
 	 */
 	public function testTheTemplateCarriesTheVersionItIsOn(): void {
 		$template = $this->services()['templates']->getTemplate('tmpl-1');
@@ -265,6 +267,8 @@ class TemplateVersionProvenanceTest extends TestCase {
 	 * REQ-DDTVP-001: an unversioned template says so.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-an-unversioned-template-says-so
 	 */
 	public function testAnUnversionedTemplateSaysSo(): void {
 		$template = $this->services(chainReadable: false)['templates']->getTemplate('tmpl-1');
@@ -289,6 +293,8 @@ class TemplateVersionProvenanceTest extends TestCase {
 	 * REQ-DDTVP-002: the audit record and the result name the rendered version.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-the-audit-record-names-the-rendered-version
 	 */
 	public function testTheRecordNamesTheRenderedVersion(): void {
 		$result = $this->services()['documents']->generateDocument('tmpl-1', [], ['userId' => 'clerk']);
@@ -303,6 +309,8 @@ class TemplateVersionProvenanceTest extends TestCase {
 	 * REQ-DDTVP-002: an unknown version is not reported as 1.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-an-unknown-version-is-not-reported-as-1
 	 */
 	public function testAnUnknownVersionIsNotRecordedAsOne(): void {
 		$result = $this->services(chainReadable: false)['documents']->generateDocument('tmpl-1', [], ['userId' => 'clerk']);
@@ -316,6 +324,8 @@ class TemplateVersionProvenanceTest extends TestCase {
 	 * REQ-DDTVP-003: a pinned version renders its stored content and leaves the head alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-a-beschikking-is-regenerated-from-the-version-that-made-it
 	 */
 	public function testAPinnedVersionRendersItsStoredContent(): void {
 		$result = $this->services()['documents']->generateDocument('tmpl-1', [], ['userId' => 'clerk', 'templateVersion' => 2]);
@@ -342,6 +352,8 @@ class TemplateVersionProvenanceTest extends TestCase {
 	 * REQ-DDTVP-003: a version that does not exist fails and nothing is produced.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-a-version-that-does-not-exist-fails-rather-than-falling-back
 	 */
 	public function testAMissingVersionFailsRatherThanFallingBack(): void {
 		try {
@@ -362,6 +374,8 @@ class TemplateVersionProvenanceTest extends TestCase {
 	 * REQ-DDTVP-004: the version in force at a moment, from the chain's timestamps.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-a-date-inside-the-chain-selects-the-version-in-force
 	 */
 	public function testTheVersionInForceOnADate(): void {
 		$versions = $this->services()['versions'];
@@ -376,6 +390,8 @@ class TemplateVersionProvenanceTest extends TestCase {
 	 * REQ-DDTVP-004: a moment before the template existed has no version in force.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-a-date-before-the-chain-begins-is-refused
 	 */
 	public function testADateBeforeTheChainHasNoVersion(): void {
 		$versions = $this->services()['versions'];
@@ -387,6 +403,8 @@ class TemplateVersionProvenanceTest extends TestCase {
 	 * REQ-DDTVP-005: a PDF result carries the checksum and the page count.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-a-caller-reads-the-checksum-instead-of-hashing-the-file-again
 	 */
 	public function testAPdfResultReportsItsBytes(): void {
 		$result = $this->services()['documents']->generateDocument('tmpl-1', [], ['userId' => 'clerk', 'format' => 'pdf']);
@@ -399,6 +417,8 @@ class TemplateVersionProvenanceTest extends TestCase {
 	 * REQ-DDTVP-005: a format with no pages reports no page count.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-a-format-with-no-pages-reports-no-page-count
 	 */
 	public function testAnHtmlResultReportsNoPageCount(): void {
 		$result = $this->services()['documents']->generateDocument('tmpl-1', [], ['userId' => 'clerk', 'format' => 'html']);
