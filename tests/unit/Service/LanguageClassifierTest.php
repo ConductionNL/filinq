@@ -58,6 +58,8 @@ class LanguageClassifierTest extends TestCase {
 	 * Test Dutch language detection
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-detect-dutch-document
 	 */
 	public function testDetectDutchLanguage(): void {
 		$text = 'Dit is de tekst van het document en het bevat de woorden van de Nederlandse taal met een paar van de meest voorkomende woorden';
@@ -70,6 +72,8 @@ class LanguageClassifierTest extends TestCase {
 	 * Test English language detection
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-detect-english-document
 	 */
 	public function testDetectEnglishLanguage(): void {
 		$text = 'The document is a report that have been written in the English language and it is a document of the company';
@@ -82,6 +86,8 @@ class LanguageClassifierTest extends TestCase {
 	 * Test null returned for insufficient text
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-insufficient-text-for-detection
 	 */
 	public function testDetectNullForInsufficientText(): void {
 		$text = 'Hello world';
@@ -94,6 +100,8 @@ class LanguageClassifierTest extends TestCase {
 	 * Test topic classification for legal content
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-classify-a-legal-document
 	 */
 	public function testClassifyLegalTopic(): void {
 		$text = 'This contract is a legal agreement between the parties and the court shall judge any disputes under the law';
@@ -106,6 +114,8 @@ class LanguageClassifierTest extends TestCase {
 	 * Test topic classification for financial content
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-classify-a-financial-document
 	 */
 	public function testClassifyFinancialTopic(): void {
 		$text = 'The invoice for the payment was sent and the budget shows the financial account balance with money';
@@ -118,6 +128,8 @@ class LanguageClassifierTest extends TestCase {
 	 * Test topic classification returns null for unclassifiable content
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-no-matching-topic
 	 */
 	public function testClassifyTopicReturnsNullForUnknown(): void {
 		$text = 'Lorem ipsum dolor sit amet';

@@ -66,6 +66,8 @@ class ClassificationControllerTest extends TestCase {
 	 * The pending list is the caller's.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-the-confirmation-api-reaches-files-through-the-callers-access
 	 */
 	public function testPendingListsTheCallersSuggestions(): void {
 		$this->suggestion(fileId: 1);
@@ -165,6 +167,8 @@ class ClassificationControllerTest extends TestCase {
 	 * Without a session no file is reachable.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-the-confirmation-api-reaches-files-through-the-callers-access
 	 */
 	public function testWithoutASessionNothingIsReachable(): void {
 		$this->suggestion(fileId: 1);

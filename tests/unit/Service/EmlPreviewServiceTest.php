@@ -135,6 +135,8 @@ class EmlPreviewServiceTest extends TestCase {
 	 * renders that structure unredacted via the assembly service.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/eml-preview/spec.md#scenario-preview-returns-the-rendered-original-message
 	 */
 	public function testRendersTheParsedOriginal(): void {
 		$node = $this->createMock(File::class);

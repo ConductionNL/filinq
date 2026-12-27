@@ -301,6 +301,8 @@ class SigningDelegationTest extends TestCase {
 	 * During the delegation the colleague signs as the wethouder's signer record.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-delegate-signs-during-the-holiday
 	 */
 	public function testTheDelegateSignsTheSignersRecordDuringTheDelegation(): void {
 		$delegations = $this->delegations();
@@ -322,6 +324,8 @@ class SigningDelegationTest extends TestCase {
 	 * After the delegation ended the signature is refused before any record is read.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-the-delegation-has-ended
 	 */
 	public function testAnEndedDelegationIsRefusedBeforeTheRecordIsRead(): void {
 		$delegations = $this->delegations();
@@ -370,6 +374,8 @@ class SigningDelegationTest extends TestCase {
 	 * On 5 July the colleague sees and signs the besluit, which records both names.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-delegate-signs-during-the-holiday
 	 */
 	public function testTheDelegateSeesAndSignsTheBesluitDuringTheHoliday(): void {
 		$delegations = $this->delegations();
@@ -394,6 +400,8 @@ class SigningDelegationTest extends TestCase {
 	 * On 15 July the besluit is gone from the folder and the signature is refused, naming the ended delegation.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-the-delegation-has-ended
 	 */
 	public function testTheEndedDelegationRefusesTheDelegate(): void {
 		$delegations = $this->delegations();
