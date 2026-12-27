@@ -138,4 +138,16 @@ class LanguageClassifierTest extends TestCase {
 
 	}//end testClassifyTopicReturnsNullForUnknown()
 
+	/**
+	 * The topic with the highest score wins.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-highest-score-wins
+	 */
+	public function testTheHighestScoringTopicWins(): void {
+		$text = 'The contract and the agreement and the court and the law and the legal clause, plus one invoice and a payment and the budget';
+		$this->assertSame('legal', $this->classifier->classifyTopic($text));
+
+	}//end testTheHighestScoringTopicWins()
 }//end class
