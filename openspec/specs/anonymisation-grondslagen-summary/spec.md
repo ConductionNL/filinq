@@ -123,6 +123,7 @@ The destination path MUST be `<dossier-folder>/anonymised/grondslagen.pdf` once 
 - **AND** the file exists at the destination path
 - **AND** `dossier.configuration.grondslagen.fileId` references this file
 - **AND** `dossier.configuration.grondslagen.lastGeneratedAt` is set to a timestamp within the last few seconds
+- @e2e exclude backend endpoint; covered by PHPUnit `DossierControllerTest::testGenerateGrondslagenSummaryReturnsFileMetadataOnSuccess`
 
 #### Scenario: Regen overwrites existing summary in place
 
@@ -153,6 +154,7 @@ The auto-regen behaviour MUST honour `dossier.configuration.grondslagen.autoRege
 - **THEN** the listener invokes `renderDossierSummary`
 - **AND** the new summary is at the destination path
 - **AND** `lastGeneratedAt` updates
+- @e2e exclude listener wiring, no browser surface; covered by PHPUnit `DossierCheckedOnListenerTraceTest::testChangedCheckedOnRegenerates` and `::testNoOldObjectRegenerates`
 
 #### Scenario: autoRegenOnReview false skips auto-regen
 
@@ -160,6 +162,7 @@ The auto-regen behaviour MUST honour `dossier.configuration.grondslagen.autoRege
 - **WHEN** an admin updates `checkedOn`
 - **THEN** the listener does NOT invoke `renderDossierSummary`
 - **AND** the existing summary on disk (if any) is left as-is
+- @e2e exclude listener wiring, no browser surface; covered by PHPUnit `DossierCheckedOnListenerTraceTest::testCasesThatDoNotRegenerate` (the opted-out dossier is one of its cases)
 
 #### Scenario: Regen failure does not block the review
 
@@ -170,6 +173,7 @@ The auto-regen behaviour MUST honour `dossier.configuration.grondslagen.autoRege
 - **AND** an error is logged
 - **AND** the existing summary on disk (if any) is unchanged
 - **AND** the operator can use the on-demand endpoint to retry
+- @e2e exclude listener wiring, no browser surface; covered by PHPUnit `DossierCheckedOnListenerTraceTest::testRenderFailureIsLogged` (the failure is logged and the update goes on)
 
 ### Requirement: The per-dossier summary MUST aggregate per-document and per-grondslag
 
