@@ -128,6 +128,7 @@ The system SHALL process folder-batch extraction in background work units under 
 - **THEN** file 2's status is set to "error" with the error message
 - **AND** file 3 is still processed normally: processing continues with the remaining files
 - **AND** the batch status still transitions to "review" when all files have been attempted
+- @e2e exclude covered in part by tests/unit/Service/BatchExtractionServiceTest.php::testExtractNextRecordsErrorOnExtractionFailure (phpunit); file 2 is set to "error" with its message and the next file stays "uploaded" and can still be extracted; the move to "review" after the last file is asserted by the extraction tests that finish a batch, not here
 
 #### Scenario: Batch state reflects progress during extraction
 - **WHEN** the background processing has completed 2 of 5 files
@@ -148,14 +149,17 @@ The system SHALL allow polling `GET /api/anonymization/batch/{batchId}/entities`
 - **WHEN** a user calls `GET /api/anonymization/batch/{batchId}/entities` while extraction is in progress (2 of 5 files done)
 - **THEN** the response includes entities consolidated from the 2 extracted files
 - **AND** `complete: false` and `filesProcessed: 2`
+- @e2e exclude covered in part by tests/unit/Controller/BatchEntitiesPollTest.php::testPollingDuringExtractionIsPartial (phpunit); the response has `complete: false`, `filesProcessed` and the consolidated entity count; the test uses 3 files, not 2 of 5
 
 #### Scenario: Same entity found in multiple files
 - **WHEN** "Jan Jansen" is detected in file 1 (confidence 0.85) and file 2 (confidence 0.92)
 - **THEN** the consolidated entity list shows one entry for "Jan Jansen" with `fileCount: 2` and `highestConfidence: 0.92`
+- @e2e exclude covered in part by tests/unit/Service/EntityConsolidationServiceTest.php::testConsolidateEntitiesMergesAndSurvivesFailingHints (phpunit); one entry per entity with the file count added up and the highest confidence kept; the numbers differ from the scenario
 
 #### Scenario: Poll entities after all files extracted
 - **WHEN** all files have been extracted and batch status is "review"
 - **THEN** the response includes the full consolidated entity list with `complete: true`
+- @e2e exclude covered by tests/unit/Controller/BatchEntitiesPollTest.php::testPollingInReviewIsComplete (phpunit); a batch in "review" returns `complete: true` with the entity list
 
 ### Requirement: Anonymized output in source folder
 A file anonymized on its own SHALL get its anonymized copy in the same folder as the source file, with the filename suffix `_anonymized` before the file extension (e.g., `report.docx` → `report_anonymized.docx`); this is OpenRegister's `DocumentProcessingHandler::anonymizeDocument()` placement. A folder anonymized from the Folder Analysis view SHALL put its copies where a batch run puts them: in the output subfolder of the source folder, as `batch-anonymization` requires (`<source-folder>/<subfolder>/`, default `anonymised`, with any trailing `_anonymized` dropped from the name). The folder flow anonymises file by file through the single-file endpoint and asks for this with `outputLayout: 'subfolder'`; the originals are never modified.
