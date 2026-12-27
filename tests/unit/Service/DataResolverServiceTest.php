@@ -113,6 +113,8 @@ class DataResolverServiceTest extends TestCase {
 	 * Test resolving a single object reference
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-resolve-data-from-a-single-zaak-object
 	 */
 	public function testResolveSingleReference(): void {
 		$objectData = ['id' => 'abc-123', 'naam' => 'Test Persoon'];
@@ -173,6 +175,8 @@ class DataResolverServiceTest extends TestCase {
 	 * Test that resolution failures produce descriptive errors
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-data-resolution-failure
 	 */
 	public function testResolutionFailureProducesError(): void {
 		$this->objectService->method('find')
@@ -218,6 +222,8 @@ class DataResolverServiceTest extends TestCase {
 	 * Test that individual failures do not abort other resolutions
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-data-resolution-failure
 	 */
 	public function testPartialResolutionOnFailure(): void {
 		$goodEntity = $this->createMock(ObjectEntity::class);
@@ -291,6 +297,8 @@ class DataResolverServiceTest extends TestCase {
 	 * Ad-hoc data overrides a listRef's resolved key.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-adhocdata-overrides-a-listrefs-key
 	 */
 	public function testAdHocDataOverridesListRef(): void {
 		$this->objectService->method('searchObjectsPaginated')
@@ -313,6 +321,8 @@ class DataResolverServiceTest extends TestCase {
 	 * dataRef schema key aborts the whole request with a 400.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-as-colliding-with-a-datarefs-key-is-rejected
 	 */
 	public function testListRefAsKeyCollidesWithDataRefKey(): void {
 		$entity = $this->createMock(ObjectEntity::class);
