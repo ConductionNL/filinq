@@ -148,6 +148,8 @@ class TextAnalysisServiceTest extends TestCase {
 	 * Test language detection delegates to LanguageClassifier
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-classifier-owns-the-word-lists
 	 */
 	public function testDetectLanguageDelegatesToClassifier(): void {
 		$text = 'Dit is de tekst van het document en het bevat de woorden van de Nederlandse taal';
@@ -160,6 +162,8 @@ class TextAnalysisServiceTest extends TestCase {
 	 * Test topic classification delegates to LanguageClassifier
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-classifier-owns-the-word-lists
 	 */
 	public function testClassifyTopicDelegatesToClassifier(): void {
 		$text = 'The patient needs a diagnosis and medical treatment from the doctor for health';
