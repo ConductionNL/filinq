@@ -25,6 +25,7 @@ Compares two documents or two versions of the same document and returns a struct
 - **GIVEN** two files with ids 42 and 77, both readable by the requesting user
 - **WHEN** the endpoint is called with `left: {fileId: 42}`, `right: {fileId: 77}`
 - **THEN** the response is HTTP 200 with a structured diff of file 42's content against file 77's content
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testCompareTwoDistinctFiles` (hunks with type and left/right offsets, changes found)
 
 #### Scenario: Inaccessible subject yields 404
 
@@ -32,12 +33,14 @@ Compares two documents or two versions of the same document and returns a struct
 - **WHEN** the endpoint is called with `left: {fileId: 42}`, `right: {fileId: 99}`
 - **THEN** the response is HTTP 404
 - **AND** the body does not reveal whether file 99 exists
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testInaccessibleSubjectYields404` and `::testAFolderYields404`
 
 #### Scenario: Unknown version yields 404
 
 - **GIVEN** file 42 has no version at timestamp T9
 - **WHEN** the endpoint is called with a subject `{fileId: 42, versionTimestamp: T9}`
 - **THEN** the response is HTTP 404
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testUnknownOrUnreadableVersionYields404`
 
 #### Scenario: files_versions disabled
 
@@ -45,6 +48,7 @@ Compares two documents or two versions of the same document and returns a struct
 - **WHEN** the endpoint is called with a subject carrying `versionTimestamp`
 - **THEN** the response is HTTP 422 with a machine-readable reason `versions-unavailable`
 - **AND** comparisons of current contents (no `versionTimestamp`) remain unaffected
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testVersionsDisabledYields422` (422 with reason `versions-unavailable`)
 
 ### Requirement: The diff MUST be a server-computed word-level structured diff
 
@@ -58,6 +62,7 @@ The service MUST extract text from both subjects via the existing `DocumentTextE
 - **WHEN** the comparison runs
 - **THEN** the response contains `hunks[]` with at least one `changed`/`added`/`removed` hunk covering that sentence
 - **AND** every hunk carries left/right offsets per the contract shape
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testCompareTwoDistinctFiles` and `WordHunksGoldenTest::testHunksMatchTheRecordedOnes` (hunk shape against recorded output)
 
 #### Scenario: Identical documents produce no change hunks
 
@@ -66,6 +71,7 @@ The service MUST extract text from both subjects via the existing `DocumentTextE
 - **THEN** the response is HTTP 200
 - **AND** `hunks[]` contains only `unchanged` hunks
 - **AND** the response's `summary.changedHunks` equals 0
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testIdenticalDocumentsProduceNoChangeHunks`
 
 #### Scenario: Unsupported format yields 415
 
@@ -73,18 +79,21 @@ The service MUST extract text from both subjects via the existing `DocumentTextE
 - **WHEN** the endpoint is called
 - **THEN** the response is HTTP 415
 - **AND** the body names which subject (`right`) is unsupported
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testUnsupportedFormatYields415`
 
 #### Scenario: Oversize subject yields 413
 
 - **GIVEN** a subject whose extracted text exceeds `filinq.comparison.max_text_bytes`
 - **WHEN** the endpoint is called
 - **THEN** the response is HTTP 413
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testOversizeSubjectYields413`
 
 #### Scenario: Cross-format pair is flagged
 
 - **GIVEN** a DOCX left subject and a PDF right subject
 - **WHEN** the comparison runs
 - **THEN** the response sets `crossFormat: true`
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testCrossFormatPairIsFlagged`
 
 ### Requirement: Original-vs-anonymised pairs MUST be annotated with redaction metadata
 
@@ -97,6 +106,7 @@ When the right subject is the anonymised output of the left subject (linked via 
 - **GIVEN** file 42 was anonymised producing output file 88, with `EntityRelation` rows and a replacement-key mapping recorded for file 42
 - **WHEN** the endpoint compares `left: {fileId: 42}` against `right: {fileId: 88}`
 - **THEN** each change hunk corresponding to a redacted entity carries `redaction.entityId`, `redaction.entityType`, and `matchedBy: "key"`
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testAnnotatedPairWithCompletenessSignal` (`matchedBy: "key"` with the entity id) and `RedactionAnnotatorTest::testHunksAreMatchedByKeyThenByValue`
 
 #### Scenario: Legacy output without key mapping falls back to value matching
 
@@ -104,6 +114,7 @@ When the right subject is the anonymised output of the left subject (linked via 
 - **AND** `Entity` rows with canonical values exist for the source file
 - **WHEN** the pair is compared
 - **THEN** hunks whose removed text matches an entity canonical value carry `redaction` with `matchedBy: "value"`
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testValueBasedFallbackAnnotation` and `RedactionMatchSetTest::testRemovedValueMatchesByValue`
 
 #### Scenario: Unrelated pair carries no redaction annotations
 
@@ -111,6 +122,7 @@ When the right subject is the anonymised output of the left subject (linked via 
 - **WHEN** the pair is compared
 - **THEN** the response contains hunks but no `redaction` annotations
 - **AND** the response is HTTP 200
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testUnrelatedPairCarriesNoRedactionAnnotations`
 
 #### Scenario: OpenRegister unavailable degrades to plain diff
 
@@ -118,6 +130,7 @@ When the right subject is the anonymised output of the left subject (linked via 
 - **WHEN** an original/anonymised pair is compared
 - **THEN** the comparison succeeds as a plain structured diff
 - **AND** the response sets `redactionAnnotation: "unavailable"`
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testOpenRegisterUnavailableDegradesToPlainDiff`
 
 ### Requirement: Original-vs-anonymised responses MUST carry a redaction-completeness signal
 
@@ -132,6 +145,7 @@ For an annotated original/anonymised pair, the response MUST include `unredacted
 - **WHEN** the pair is compared
 - **THEN** `unredactedEntities[]` contains exactly the third relation's `{entityId, entityName}`
 - **AND** the response status remains HTTP 200
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testAnnotatedPairWithCompletenessSignal` and `RedactionAnnotatorTest::testUnmatchedEntitiesCarryTheirName`
 
 #### Scenario: Skip-flagged relations are excluded from the signal
 
@@ -139,6 +153,7 @@ For an annotated original/anonymised pair, the response MUST include `unredacted
 - **AND** the anonymised output unsurprisingly contains no hunk for it
 - **WHEN** the pair is compared
 - **THEN** that relation does NOT appear in `unredactedEntities[]`
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testSkipFlaggedRelationsExcludedFromSignal`
 
 #### Scenario: Signal reports canonical names, not document text
 
@@ -146,6 +161,7 @@ For an annotated original/anonymised pair, the response MUST include `unredacted
 - **WHEN** the signal is computed
 - **THEN** the entry's `entityName` is "Pieter Jansen"
 - **AND** the literal text "P. Jansen" appears nowhere in `unredactedEntities[]`
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testAnnotatedPairWithCompletenessSignal` (the canonical name is listed, the document's spelling is not)
 
 ### Requirement: Comparison MUST be ephemeral
 
