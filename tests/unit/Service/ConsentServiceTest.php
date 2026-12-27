@@ -690,6 +690,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
 	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 * @spec openspec/specs/consent-management/spec.md#scenario-standing-consent-match-resolves-to-existing-consent-given-status
 	 */
 	public function testStandingConsentMatchPreEmptsTheWooWorkflowOnCreate(): void {
 		$standingConsentResult = [
@@ -732,6 +733,7 @@ class ConsentServiceTest extends TestCase {
 			array: $capturedSaveArg,
 			message: 'A pre-empted record must carry no objection deadline.'
 		);
+		$this->assertNull(actual: $capturedSaveArg['notificationSentAt'] ?? null, message: 'A pre-empted record was never notified.');
 		$this->assertSame(
 			expected: 'standing-uuid-7',
 			actual: $capturedSaveArg['policyMatch'] ?? null,
