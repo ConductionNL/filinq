@@ -73,6 +73,7 @@ class PhotoNormaliserTest extends TestCase {
 	/**
 	 * A photo taken with the phone held upright (orientation 6) comes back turned: 20 by 40.
 	 *
+	 * @spec openspec/specs/receipt-photo-capture/spec.md#scenario-a-sideways-photo-is-read-correctly
 	 * @return void
 	 */
 	public function testARotatedPhotoIsTurnedUpright(): void {
