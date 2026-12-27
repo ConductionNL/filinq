@@ -137,6 +137,8 @@ class MultiTenantGuardrailsTest extends TestCase {
 	 * The cleared services pass neither `_rbac: false` nor `_multitenancy: false`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/multi-tenant-hardening/spec.md#scenario-the-cleared-services-pass-no-bypass-flag
 	 */
 	public function testTheClearedServicesPassNoBypassFlag(): void {
 		$checked = 0;
@@ -212,6 +214,8 @@ class MultiTenantGuardrailsTest extends TestCase {
 	 * No app-local tenant class, service or middleware exists.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/multi-tenant-hardening/spec.md#scenario-no-app-local-tenant-construct-exists
 	 */
 	public function testNoAppLocalTenantClassExists(): void {
 		$tenantFiles = [];
@@ -234,6 +238,8 @@ class MultiTenantGuardrailsTest extends TestCase {
 	 * No schema declares an organisation or tenant property.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/multi-tenant-hardening/spec.md#scenario-no-app-local-tenant-construct-exists
 	 */
 	public function testNoSchemaDeclaresAnOrganisationProperty(): void {
 		$register = json_decode((string)file_get_contents($this->root . '/lib/Settings/filinq_register.json'), true);
