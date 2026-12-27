@@ -353,6 +353,11 @@ class BaseLabelResolver {
 	 */
 	private function unresolvedLabel(string $refString): array {
 		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $refString) === 1) {
+			$this->logger->warning(
+				'BaseLabelResolver: a base UUID no longer resolves to a `base` object',
+				['baseUuid' => $refString]
+			);
+
 			return ['name' => '⟨grondslag verwijderd: '.substr($refString, 0, 8).'⟩', 'description' => ''];
 		}
 
