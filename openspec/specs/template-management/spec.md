@@ -74,6 +74,7 @@ Templates are stored as OpenRegister objects with defined properties for name, c
 
 #### Scenario: Required fields validation
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testCreateTemplateThrowsWhenNameMissing + ::testCreateTemplateThrowsWhenContentMissing + ::testCreateTemplateThrowsWhenNamespaceMissing (phpunit) — each test asserts the 400 code and the message naming the missing field -->
 - GIVEN a request to create a template
 - WHEN `name`, `content`, or `namespace` is missing
 - THEN a 400 error is returned with the missing field name
@@ -107,6 +108,7 @@ Full CRUD operations for templates via REST API with pagination and filtering su
 
 #### Scenario: List templates with namespace filter
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testGetTemplatesByNamespaceFiltersOnTheNamespaceAndAsksForAHundred + ::testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal (phpunit) — the tests assert the namespace filter reaches the search and that the results and the total come back -->
 - GIVEN templates exist with namespaces "larpingapp" and "opencatalogi"
 - WHEN GET /api/templates?namespace=larpingapp is called
 - THEN only templates with namespace=larpingapp are returned
@@ -120,12 +122,14 @@ Full CRUD operations for templates via REST API with pagination and filtering su
 
 #### Scenario: Get single template
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testGetTemplateAnswersEveryFieldOfTheStoredObject (phpunit) — the test asserts every field of the stored object is answered -->
 - GIVEN a template with UUID "abc-123" exists
 - WHEN GET /api/templates/abc-123 is called
 - THEN the template object is returned with all fields
 
 #### Scenario: Update a template
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testAnUpdateKeepsTheNamespaceAndTheFieldsNotSent (phpunit) — the test asserts the new name is saved, the namespace stays and the fields not sent are kept -->
 - GIVEN a template with UUID "abc-123" exists
 - WHEN PUT /api/templates/abc-123 is called with updated content
 - THEN the template content is updated
@@ -133,6 +137,7 @@ Full CRUD operations for templates via REST API with pagination and filtering su
 
 #### Scenario: Delete a template
 
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testDeleteTemplateReturnsTrue + ::testGetTemplateThrowsWhenNotFound (phpunit) — the tests assert the object is deleted and that a read of a missing template answers 404 -->
 - GIVEN a template with UUID "abc-123" exists
 - WHEN DELETE /api/templates/abc-123 is called
 - THEN the template is deleted from OpenRegister

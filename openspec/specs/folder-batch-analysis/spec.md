@@ -26,6 +26,7 @@ The system SHALL accept either a folder ID (`folderId`, integer) or a folder pat
 - **AND** creates a batch with each file's fileId, fileName, and status "uploaded"
 - **AND** stores both `folderId` (from the resolved node) and `folderPath: "/Documents/WOB-2024"` on the batch
 - **AND** returns `{ batchId, folderId, folderPath: "/Documents/WOB-2024", fileCount: 5, files: [...] }`
+- @e2e exclude covered in part by tests/unit/Service/FolderBatchServiceTest.php::testCreateFolderBatchByPathHappyPath (phpunit); the batch comes back with its id, source type, folder id and path; the per-file entries and the HTTP route are not asserted there
 
 #### Scenario: Initiate folder analysis by folder ID
 - **WHEN** an authenticated user calls `POST /api/anonymization/batch/folder` with `{ "folderId": 12345 }`
@@ -69,6 +70,7 @@ The system SHALL accept either a folder ID (`folderId`, integer) or a folder pat
 #### Scenario: Folder path does not exist
 - **WHEN** a user provides a `folderPath` that does not exist in their Nextcloud files
 - **THEN** the system returns HTTP 404 with error "Folder not found"
+- @e2e exclude covered in part by tests/unit/Service/FolderBatchServiceTest.php::testFolderPathNotFoundThrows404 (phpunit); code 404 is asserted, the message is not
 
 #### Scenario: ID points to a file, not a folder
 - **WHEN** a user provides a `folderId` that resolves to a file node instead of a folder

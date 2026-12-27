@@ -19,6 +19,7 @@ is disabled on the instance the tab SHALL render an informative notice (the loca
 - WHEN the user opens the `Document detail` `Versies` tab
 - THEN the three versions are listed newest-first with timestamp, author, and size
 - AND the current version is distinguished from the prior versions
+- @e2e exclude covered in part by tests/unit/Service/DocumentVersionServiceTest.php::testListVersionsNewestFirstWithCurrentMarked (phpunit); the current file plus two prior versions come back newest first with the current one marked; the author and size and the tab itself are not asserted there
 
 #### Scenario: files_versions disabled shows a notice, not an error
 - GIVEN the `files_versions` app is disabled on the instance
@@ -49,6 +50,7 @@ restore a version.
 - WHEN they choose "restore" on a prior version and confirm
 - THEN the current state is first saved as a new version
 - AND the selected prior version becomes the current file content
+- @e2e exclude covered in part by tests/unit/Service/DocumentVersionServiceTest.php::testRestoreRollsBackForWriter (phpunit); a writer's restore calls the version manager's rollback and writes one audit entry naming the restored version; that the current state is kept as a new version is the version manager's own behaviour and is not asserted
 
 #### Scenario: Restore requires write access
 @e2e exclude authorization guard, not a UI path; covered by PHPUnit `DocumentVersionServiceTest::testRestoreRejectedForReadOnlyCaller` (a read-only caller is refused and nothing is restored)
@@ -111,6 +113,7 @@ OpenRegister always admits `admin`). It is the declared form of REQ-FDF-05
 - GIVEN a draft besluit
 - WHEN it is declared final
 - THEN its version is `final`, naming the person, the moment, the reason and the file's checksum
+- @e2e exclude covered in part by tests/unit/Service/DocumentFinalityRuleServiceTest.php::testTheDeclaredStatusFreezesTheBesluit (phpunit) and tests/unit/Service/FinalDocumentRepositorySaveTest.php::testANewFinalVersionIsCreatedAsDraftThenMadeFinal (phpunit); the version becomes final naming who made it final and the reason; the moment and the checksum are not asserted there
 
 #### Scenario: There is no way back
 
@@ -169,12 +172,14 @@ state changes. Filinq MUST NOT define the record type vocabulary itself.
 - GIVEN a case type declaring that the "besluit genomen" status makes its besluit final
 - WHEN the case reaches that status
 - THEN the besluit's current version becomes final, naming the transition as the reason
+- @e2e exclude covered by tests/unit/Service/DocumentFinalityRuleServiceTest.php::testTheDeclaredStatusFreezesTheBesluit (phpunit); a declared status freezes the besluit and the reason names the transition
 
 #### Scenario: No declaration, no automatic freeze
 
 - GIVEN a record type with no declaration
 - WHEN its state changes
 - THEN no document is frozen automatically
+- @e2e exclude covered by tests/unit/Service/DocumentFinalityRuleServiceTest.php::testNoDeclarationMeansNoAutomaticFreeze (phpunit); a record type without a declaration freezes nothing
 
 ### Requirement: An administrator may unfreeze, and it is recorded forever (REQ-FDF-05)
 
@@ -188,6 +193,7 @@ NOT be removable.
 - GIVEN a final document an administrator unfreezes with a reason
 - WHEN anybody opens it afterwards
 - THEN the document shows that it was unfrozen, by whom, when and why
+- @e2e exclude covered in part by tests/unit/Service/FinalDocumentUnfreezeServiceTest.php::testAnUnfreezeIsRecordedWithPersonMomentAndReason (phpunit); the stored document carries the unfrozen mark with who, when and why; showing it when someone opens the document is not asserted
 
 #### Scenario: The mark cannot be cleared
 
