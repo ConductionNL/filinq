@@ -49,6 +49,8 @@ class TemplateMergeFieldServiceTest extends TestCase {
 	 * Printed paths are fields, in order; filters, functions and loop names are not.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-only-printed-variables-are-fields
 	 */
 	public function testOnlyPrintedVariablesAreFields(): void {
 		$content = '<p>{{ aanhef }}</p><p>{{ client.address }}, {{ title|upper }}</p>'
@@ -111,6 +113,8 @@ class TemplateMergeFieldServiceTest extends TestCase {
 	 * Every field filled: each has its value and the preview is complete.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-every-field-is-filled
 	 */
 	public function testEveryFieldFilled(): void {
 		$result = $this->service->resolve(
@@ -129,6 +133,8 @@ class TemplateMergeFieldServiceTest extends TestCase {
 	 * A field the data does not hold at all is not filled and the preview is not complete.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-field-stays-empty
 	 */
 	public function testAMissingFieldIsNotFilled(): void {
 		$result = $this->service->resolve(
@@ -146,6 +152,8 @@ class TemplateMergeFieldServiceTest extends TestCase {
 	 * An empty field is named and the preview is not complete.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-field-stays-empty
 	 */
 	public function testAnEmptyFieldIsNamed(): void {
 		$result = $this->service->resolve(
@@ -162,6 +170,8 @@ class TemplateMergeFieldServiceTest extends TestCase {
 	 * Declared fields come first with their labels and sources; the rest follow by path.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-template-names-its-fields
 	 */
 	public function testDeclaredFieldsCarryTheirLabels(): void {
 		$result = $this->service->resolve(

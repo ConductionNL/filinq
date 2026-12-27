@@ -99,6 +99,8 @@ class MultiFormatOfficeOutputTest extends TestCase {
 	 * Twig template's matrix is the instance's.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-the-converter-command
 	 */
 	public function testTheMatrixGatesOfficeHtmlOnLibreOffice(): void {
 		$libreOffice = $this->createMock(LibreOfficeHeadlessBackend::class);
