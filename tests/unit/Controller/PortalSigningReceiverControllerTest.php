@@ -354,7 +354,7 @@ class PortalSigningReceiverControllerTest extends TestCase {
 	 */
 	public function testWrongAudienceReturns403(): void {
 		$this->withRequest(
-			assertion: $this->mintAssertion(['audience' => 'client']),
+			assertion: $this->mintAssertion(['audience' => 'data-subject']),
 			params: ['signingRequestId' => 'request-uuid-1']
 		);
 		$this->mockSigningService->expects($this->never())->method('sign');
@@ -364,6 +364,60 @@ class PortalSigningReceiverControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
 
 	}//end testWrongAudienceReturns403()
+
+	/**
+	 * A client portal's contact signs through the same receiver as an invited
+	 * signer: the `client` audience is accepted, and the act is still bound to
+	 * the verified `signerEmail` claim and the invited signer record.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-audience-signing/specs/portal-signing-actions/spec.md
+	 */
+	public function testAClientContactSignsAsTheInvitedSigner(): void {
+		$this->withInvitedSigner();
+		$this->withRequest(
+			assertion: $this->mintAssertion(['audience' => 'client']),
+			params: ['signingRequestId' => 'request-uuid-1', 'consent' => true]
+		);
+		$this->mockSigningService->expects($this->once())
+			->method('sign')
+			->with(
+				'request-uuid-1',
+				'signer-uuid-1',
+				$this->callback(static fn (array $actor): bool => ($actor['email'] ?? null) === 'alice@example.com'),
+				$this->anything()
+			)
+			->willReturn(['status' => 'SIGNED']);
+
+		$result = $this->controller()->signDocument();
+
+		$this->assertSame(Http::STATUS_OK, $result->getStatus());
+		$this->assertSame('SIGNED', $result->getData()['status']);
+
+	}//end testAClientContactSignsAsTheInvitedSigner()
+
+	/**
+	 * A client account without an admitted `signerEmail` claim cannot forward
+	 * a sign act: 403, and the signing service is never reached.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-audience-signing/specs/portal-signing-actions/spec.md
+	 */
+	public function testAClientWithoutASignerEmailClaimReturns403(): void {
+		$this->withRequest(
+			assertion: $this->mintAssertion(['audience' => 'client', 'signerEmail' => null]),
+			params: ['signingRequestId' => 'request-uuid-1', 'consent' => true]
+		);
+		$this->mockSigningService->expects($this->never())->method('sign');
+
+		$result = $this->controller()->signDocument();
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
+		$this->assertSame(expected: [], actual: $this->acrossOrganisationsReasons);
+
+	}//end testAClientWithoutASignerEmailClaimReturns403()
 
 	/**
 	 * Insufficient trust (below `substantial`) -> 403.

@@ -1,0 +1,13 @@
+{
+  "change": "client-audience-signing",
+  "project": "filinq",
+  "repo": "ConductionNL/filinq",
+  "created": "2026-12-27",
+  "tracking_issue": 3303,
+  "feature_branch": "feature/3303/client-audience-signing",
+  "tasks": [
+    {"id": "1", "title": "Add client to getAudiences() and route it to the signer contribution", "status": "done", "spec_ref": "portal-signing-surface"},
+    {"id": "2", "title": "Unit tests for the scenarios", "status": "done", "spec_ref": "portal-signing-actions"},
+    {"id": "3", "title": "Spec delta for the client audience", "status": "done", "spec_ref": "portal-signing-surface"}
+  ]
+}

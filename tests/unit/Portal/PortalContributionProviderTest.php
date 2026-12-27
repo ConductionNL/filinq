@@ -132,7 +132,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAudiencesOnBothContractVersions(): void {
-		$this->assertSame(['data-subject', 'signer'], $this->provider->getAudiences());
+		$this->assertSame(['data-subject', 'signer', 'client'], $this->provider->getAudiences());
 		$this->assertSame('data-subject', $this->provider->getAudience(), 'v1 fallback must return the primary audience');
 		$this->assertContains($this->provider->getAudience(), $this->provider->getAudiences());
 
@@ -150,6 +150,35 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertNull($this->provider->getContribution(['audience' => '']));
 
 	}//end testUnknownAudienceYieldsNull()
+
+	/**
+	 * A client portal's contact gets the signer manifest: the awaiting-signature
+	 * collection, scoped by the signerEmail claim, with its sign, decline and
+	 * viewDocument actions, and nothing scoped by the organisation alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-audience-signing/specs/portal-signing-surface/spec.md
+	 */
+	public function testClientAudienceGetsTheSignerManifest(): void {
+		$client = $this->provider->getContribution(array_replace(self::SIGNER_SUBJECT, ['audience' => 'client']));
+		$signer = $this->provider->getContribution(self::SIGNER_SUBJECT);
+
+		$this->assertNotNull($client);
+		$this->assertSame($signer, $client);
+
+		$ids = array_column($client['collections'], 'id');
+		$this->assertContains('signerSigningRequests', $ids);
+		foreach ($client['collections'] as $collection) {
+			$this->assertSame('signerEmail', $collection['scopeClaim'], $collection['id'].' must be scoped by the signer email');
+		}
+
+		$actions = array_column($client['actions'], 'id');
+		foreach (['sign', 'decline', 'viewDocument'] as $id) {
+			$this->assertContains($id, $actions);
+		}
+
+	}//end testClientAudienceGetsTheSignerManifest()
 
 	/**
 	 * The data subject sees only their own consent record, projected to the
