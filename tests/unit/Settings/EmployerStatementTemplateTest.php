@@ -183,7 +183,7 @@ class EmployerStatementTemplateTest extends TestCase {
 	/**
 	 * A fixed-term contract with an intention to extend shows its end date and a sentence, never "1".
 	 *
-	 * @spec openspec/changes/employer-statement-extension-line/specs/hr-document-templates/spec.md#scenario-a-fixed-term-contract-with-an-intention-to-extend
+	 * @spec openspec/specs/hr-document-templates/spec.md#scenario-a-fixed-term-contract-with-an-intention-to-extend
 	 *
 	 * @return void
 	 */
@@ -198,7 +198,7 @@ class EmployerStatementTemplateTest extends TestCase {
 	/**
 	 * No intention to extend reads as a sentence, never an empty value.
 	 *
-	 * @spec openspec/changes/employer-statement-extension-line/specs/hr-document-templates/spec.md#scenario-no-intention-to-extend
+	 * @spec openspec/specs/hr-document-templates/spec.md#scenario-no-intention-to-extend
 	 *
 	 * @return void
 	 */
@@ -212,7 +212,7 @@ class EmployerStatementTemplateTest extends TestCase {
 	/**
 	 * A text value is printed as it is, and a missing one reads "niet opgegeven".
 	 *
-	 * @spec openspec/changes/employer-statement-extension-line/specs/hr-document-templates/spec.md#scenario-a-text-value-is-printed-as-it-is
+	 * @spec openspec/specs/hr-document-templates/spec.md#scenario-a-text-value-is-printed-as-it-is
 	 *
 	 * @return void
 	 */
