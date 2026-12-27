@@ -176,4 +176,71 @@ class TextAnalysisServiceTest extends TestCase {
 
 	}//end testCountWordOccurrences()
 
+	/**
+	 * Keywords come back ordered by how often they occur.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-keywords-ranked-by-frequency
+	 */
+	public function testKeywordsAreRankedByFrequency(): void {
+		$text = str_repeat('budget ', 15) . str_repeat('plan ', 8) . 'agenda';
+		$result = $this->service->extractKeywords($text);
+
+		$this->assertSame(['budget', 'plan', 'agenda'], $result);
+
+	}//end testKeywordsAreRankedByFrequency()
+
+	/**
+	 * A legal text yields its frequent terms and none of the stop words.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-extract-keywords-from-a-legal-document
+	 */
+	public function testKeywordsOfALegalDocumentSkipStopWords(): void {
+		$text = 'the contract binds the party to the obligation and de party krijgt het contract en de obligation contract contract party';
+		$result = $this->service->extractKeywords($text);
+
+		$this->assertSame('contract', $result[0]);
+		$this->assertContains('party', $result);
+		$this->assertContains('obligation', $result);
+		$this->assertSame([], array_intersect($result, ['the', 'to', 'and', 'de', 'het', 'en']));
+
+	}//end testKeywordsOfALegalDocumentSkipStopWords()
+
+	/**
+	 * Fifty distinct words give exactly ten keywords, the most frequent first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-maximum-10-keywords
+	 */
+	public function testFiftyDistinctWordsGiveExactlyTenKeywords(): void {
+		$words = [];
+		for ($i = 1; $i <= 50; $i++) {
+			$words[] = 'term' . chr(97 + intdiv($i - 1, 26)) . chr(97 + (($i - 1) % 26));
+		}
+
+		// The first word occurs three times so it must lead the ten.
+		$result = $this->service->extractKeywords(implode(' ', $words) . ' ' . $words[0] . ' ' . $words[0]);
+
+		$this->assertCount(10, $result);
+		$this->assertSame($words[0], $result[0]);
+
+	}//end testFiftyDistinctWordsGiveExactlyTenKeywords()
+
+	/**
+	 * Every spreadsheet extension and name maps to "spreadsheet".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-map-spreadsheet-extensions
+	 */
+	public function testSpreadsheetExtensionsMapToSpreadsheet(): void {
+		foreach (['xls', 'xlsx', 'excel'] as $type) {
+			$this->assertSame('spreadsheet', $this->service->standardizeDocumentType($type), $type);
+		}
+
+	}//end testSpreadsheetExtensionsMapToSpreadsheet()
 }//end class
