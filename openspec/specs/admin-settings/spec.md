@@ -518,14 +518,12 @@ The Anonymisation section of filinq's admin page SHALL offer the setting "Vier o
 - **GIVEN** an install where `redaction_four_eyes` was never set
 - **WHEN** an administrator opens the Anonymisation section
 - **THEN** "Alleen bij Woo-zaken" is selected
-- @e2e exclude covered in part by tests/unit/Service/SettingsServiceTest.php::testTheFourEyesChoiceDefaultsToWoo (phpunit); the stored choice reads as `woo` when it was never set, and `always` and `off` read back as stored; that "Alleen bij Woo-zaken" is the selected option in the page is not asserted
 
 #### Scenario: The administrator switches it off
 
 - **GIVEN** the setting is `woo`
 - **WHEN** an administrator picks "Uit" and saves
 - **THEN** `redaction_four_eyes` is `off` and one officer may check and anonymise a Woo document
-- @e2e exclude covered in part by tests/unit/Service/SettingsServiceTest.php::testTheFourEyesChoiceIsWritable (phpunit); saving `off` writes `redaction_four_eyes` as `off` once and the answer carries it; the officer's behaviour with the setting off belongs to the review-gate tests, not this one
 
 #### Scenario: An unknown value is refused
 
