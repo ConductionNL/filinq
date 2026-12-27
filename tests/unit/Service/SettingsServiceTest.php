@@ -1141,4 +1141,79 @@ class SettingsServiceTest extends TestCase {
 		$this->assertSame('400', $result['ocr_dpi']);
 
 	}//end testTheOcrDpiIsStoredUnderItsKey()
+
+	/**
+	 * With nothing stored, the three enrichment toggles are on and the signing
+	 * settings read as their documented defaults.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-all-enrichment-features-enabled-by-default
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-signing-configuration-keys
+	 */
+	public function testNothingStoredReadsAsTheDocumentedDefaults(): void {
+		$this->mockConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default
+		);
+		$this->mockConfig->method('getValueBool')->willReturnCallback(
+			static fn (string $app, string $key, bool $default = false): bool => $default
+		);
+		$this->mockConfig->method('getValueInt')->willReturnCallback(
+			static fn (string $app, string $key, int $default = 0): int => $default
+		);
+
+		$toggles = $this->settingsService->getFeatureToggles();
+
+		$this->assertTrue($toggles['enable_language_detection']);
+		$this->assertTrue($toggles['enable_keyword_extraction']);
+		$this->assertTrue($toggles['enable_topic_classification']);
+		$this->assertSame('native', $toggles['signing_provider']);
+		$this->assertSame('SES', $toggles['signing_default_level']);
+		$this->assertSame(30, $toggles['signing_request_expiry_days']);
+		$this->assertFalse($toggles['signing_enabled']);
+
+	}//end testNothingStoredReadsAsTheDocumentedDefaults()
+
+	/**
+	 * The objection period is stored as the number of days the administrator chose.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-adjust-objection-period-to-42-days
+	 */
+	public function testTheObjectionPeriodIsStoredInDays(): void {
+		$this->mockConfig->expects($this->once())
+			->method('setValueString')
+			->with('filinq', 'publication_objection_period_days', '42');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('42');
+
+		$result = $this->settingsService->updateSettings(['publication_objection_period_days' => '42']);
+
+		$this->assertSame('42', $result['publication_objection_period_days']);
+
+	}//end testTheObjectionPeriodIsStoredInDays()
+
+	/**
+	 * Switching keyword extraction off stores "0" under its key.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-disable-keyword-extraction
+	 */
+	public function testDisablingKeywordExtractionStoresZero(): void {
+		$this->mockConfig->expects($this->once())
+			->method('setValueString')
+			->with('filinq', 'enable_keyword_extraction', '0');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('0');
+
+		$result = $this->settingsService->updateSettings(['enable_keyword_extraction' => '0']);
+
+		$this->assertSame('0', $result['enable_keyword_extraction']);
+
+	}//end testDisablingKeywordExtractionStoresZero()
 }//end class
