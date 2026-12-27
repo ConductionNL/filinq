@@ -618,6 +618,8 @@ class EditSessionServiceTest extends TestCase {
 	 * Sibling output writes a new file and leaves the source alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-caller-may-narrow-to-a-sibling-write
 	 */
 	public function testSiblingOutputLeavesTheSourceUntouched(): void {
 		$sibling = $this->file(bytes: '', etag: 'v9', name: 'letter (agent edit).docx', id: 5150);
