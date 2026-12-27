@@ -82,4 +82,26 @@ class RecipientRoleSplitTest extends TestCase {
 		$this->assertSame([], $empty->signers());
 		$this->assertSame([], $empty->accepted());
 	}//end testTheSplitObjectAnswersSignersAndAccepters()
+
+	/**
+	 * A request whose recipients are all accept-only is refused with a 400; one signer is enough.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/signing-accept-only/spec.md#scenario-nobody-to-sign
+	 */
+	public function testARequestOfOnlyAcceptOnlyRecipientsIsRefused(): void {
+		RecipientRole::assertSomeoneSigns(entries: [['userId' => 'tenant', 'role' => 'sign'], ['userId' => 'officer', 'role' => 'accept']]);
+		RecipientRole::assertSomeoneSigns(entries: [['userId' => 'officer', 'role' => 'accept'], ['userId' => 'landlord']]);
+
+		foreach ([[['userId' => 'officer', 'role' => 'accept']], [['userId' => 'officer', 'role' => ' Accept '], ['email' => 'clerk@example.org', 'role' => 'accept']], []] as $entries) {
+			try {
+				RecipientRole::assertSomeoneSigns(entries: $entries);
+				self::fail('A request without a signer must be refused.');
+			} catch (\InvalidArgumentException $e) {
+				self::assertSame(400, $e->getCode());
+				self::assertStringContainsString('at least one recipient who signs', $e->getMessage());
+			}
+		}
+	}//end testARequestOfOnlyAcceptOnlyRecipientsIsRefused()
 }//end class
