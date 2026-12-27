@@ -339,13 +339,25 @@ class BaseLabelResolver {
 			];
 		}
 
-		// A UUID that no longer resolves names a base that was deleted: say so, never show the bare UUID.
+		return $this->unresolvedLabel(refString: $refString);
+	}//end labelFor()
+
+	/**
+	 * The label of a reference that matched no base: a UUID names a deleted base, anything else stays as it is.
+	 *
+	 * @param string $refString The reference.
+	 *
+	 * @return array{name: string, description: string} The label.
+	 *
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#scenario-unresolvable-uuid-degrades-to-a-labelled-placeholder
+	 */
+	private function unresolvedLabel(string $refString): array {
 		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $refString) === 1) {
 			return ['name' => '⟨grondslag verwijderd: '.substr($refString, 0, 8).'⟩', 'description' => ''];
 		}
 
 		return ['name' => $refString, 'description' => ''];
-	}//end labelFor()
+	}//end unresolvedLabel()
 
 	/**
 	 * Coerce an ObjectService search result into a plain array of object payloads.
