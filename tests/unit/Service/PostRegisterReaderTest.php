@@ -213,6 +213,8 @@ class PostRegisterReaderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-register/spec.md#scenario-the-series-reads-end-to-end
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-a-failed-registration-leaves-an-explanation-not-a-hole
 	 */
 	public function testTheSeriesIsOrderedAndCarriesEveryWithdrawal(): void {
 		$series = $this->readerReturning([])->series(
@@ -234,6 +236,7 @@ class PostRegisterReaderTest extends TestCase {
 		);
 		$this->assertTrue($series[1]['withdrawal']['withdrawn']);
 		$this->assertSame('verkeerd geadresseerd', $series[1]['withdrawal']['reason']);
+		$this->assertSame('2026-09-18T10:00:00+00:00', $series[1]['withdrawal']['at']);
 	}//end testTheSeriesIsOrderedAndCarriesEveryWithdrawal()
 
 	/**
