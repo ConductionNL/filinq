@@ -119,7 +119,8 @@ The system SHALL support multiple output formats for correspondence: PDF (defaul
 #### Scenario: DOCX output
 - **WHEN** `generate()` is called with `options.format = "docx"`
 - **THEN** the HTML is first rendered via Twig, then converted to DOCX using LibreOffice headless (`soffice --headless --convert-to docx`)
-- **AND** if LibreOffice is not available, a 503 error is returned with message "DOCX conversion service unavailable"
+- **AND** if LibreOffice is not available, a 503 error is returned with message "LibreOffice is not available on this server"
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testDocxGoesThroughTheSharedConverter (phpunit) — the test asserts the rendered HTML goes to the shared converter's toDocx and its bytes are returned, and that without LibreOffice the call fails with code 503 and the message "LibreOffice is not available on this server"; the real conversion needs a LibreOffice binary that no page drives -->
 
 #### Scenario: HTML preview output
 
