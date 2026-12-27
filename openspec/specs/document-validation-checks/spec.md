@@ -159,12 +159,14 @@ config changes propagate without restart.
 - **WHEN** the endpoint is called
 - **THEN** the response is HTTP 200 with the verdict and findings
 - **AND** no OR object or stored field changes
+- @e2e exclude controller contract; covered by PHPUnit `ValidationControllerTraceTest::testOwnFileIsValidated` (200 with the verdict and findings for the caller's own file)
 
 #### Scenario: Inaccessible file yields 404
 
 - **GIVEN** a file ID the requesting user cannot read
 - **WHEN** the endpoint is called
 - **THEN** the response is HTTP 404
+- @e2e exclude controller contract; covered by PHPUnit `ValidationControllerTraceTest::testFileOutsideTheSessionUsersFolderIsNotFound` (another user's file id answers 404 and nothing is validated)
 
 ### Requirement: Blocking findings MUST gate intake with a structured 422; warnings MUST never block
 
