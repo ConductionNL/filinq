@@ -117,6 +117,8 @@ class SigningControllerCancelTraceTest extends TestCase {
 	 * Another user is refused even when the body names the initiator, and the refusal names no one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-not-yours-and-not-there-read-the-same
 	 */
 	public function testAForgedBodyDoesNotMakeAnotherUserTheInitiator(): void {
 		$this->requests->method('getRequest')->with('r-1', 'mallory')->willReturn(self::request());

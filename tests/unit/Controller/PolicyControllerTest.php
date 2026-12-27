@@ -164,6 +164,8 @@ class PolicyControllerTest extends TestCase {
 	 * An anonymous caller is refused with 401 before any permission check runs.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-unauthenticated-request-is-rejected-before-the-service-is-called
 	 */
 	public function testIndexProhibitionsRejectsAnonymousCaller(): void {
 		$this->crudService->expects($this->never())->method('requirePolicyPermission');
@@ -181,6 +183,8 @@ class PolicyControllerTest extends TestCase {
 	 * leaking the raw exception — and the list is never read.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-service-level-runtimeexception-maps-to-a-rejection-response
 	 */
 	public function testIndexProhibitionsSurfacesPermissionFailureAsError(): void {
 		$this->crudService->method('requirePolicyPermission')
@@ -233,6 +237,8 @@ class PolicyControllerTest extends TestCase {
 	 * An anonymous caller cannot read a single prohibition either.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-unauthenticated-request-is-rejected-before-the-service-is-called
 	 */
 	public function testShowProhibitionRejectsAnonymousCaller(): void {
 		$this->crudService->expects($this->never())->method('getProhibition');
@@ -274,6 +280,8 @@ class PolicyControllerTest extends TestCase {
 	 * not the generic 500 envelope.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-invalid-input-on-create-returns-400
 	 */
 	public function testCreateProhibitionRejectsInvalidBody(): void {
 		$this->request->method('getParams')->willReturn(['name' => '']);
@@ -291,6 +299,8 @@ class PolicyControllerTest extends TestCase {
 	 * An anonymous caller cannot create a prohibition.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-unauthenticated-request-is-rejected-before-the-service-is-called
 	 */
 	public function testCreateProhibitionRejectsAnonymousCaller(): void {
 		$this->crudService->expects($this->never())->method('createProhibition');
@@ -348,6 +358,8 @@ class PolicyControllerTest extends TestCase {
 	 * An anonymous caller cannot update a prohibition.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-unauthenticated-request-is-rejected-before-the-service-is-called
 	 */
 	public function testUpdateProhibitionRejectsAnonymousCaller(): void {
 		$this->crudService->expects($this->never())->method('updateProhibition');
@@ -400,6 +412,8 @@ class PolicyControllerTest extends TestCase {
 	 * An anonymous caller cannot delete a prohibition.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-unauthenticated-request-is-rejected-before-the-service-is-called
 	 */
 	public function testDeleteProhibitionRejectsAnonymousCaller(): void {
 		$this->crudService->expects($this->never())->method('deleteProhibition');
@@ -414,6 +428,8 @@ class PolicyControllerTest extends TestCase {
 	 * A refused permission answers 403 with the refusal's own message on every verb.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-service-level-runtimeexception-maps-to-a-rejection-response
 	 */
 	public function testEveryVerbAnswersARefusedPermissionWith403(): void {
 		$this->crudService->method('requirePolicyPermission')

@@ -89,6 +89,8 @@ class IntakeDefaultRuleServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-nothing-arrives-unclassified
 	 */
 	public function testNothingArrivesUnclassified(): void {
 		$service = $this->service(rules: [$this->scanRule()]);
@@ -107,6 +109,8 @@ class IntakeDefaultRuleServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-no-rule-matches
 	 */
 	public function testADocumentNoRuleMatchesIsStampedWithNothingAndSaysSo(): void {
 		$service = $this->service(rules: [$this->scanRule()]);
