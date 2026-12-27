@@ -186,29 +186,24 @@ class SigningCompletion {
 	/**
 	 * Produce the signed artifact with the signing lock released, and take the lock again when that fails.
 	 *
-	 * @param SigningAct           $act      The signing act, for its verified actor.
-	 * @param array<string, mixed> $produce  The request, the evidence, the signers and the verification token.
+	 * @param array<string, mixed> $request The request whose document is locked.
+	 * @param array<string, mixed> $args    The named arguments of the producer's produce().
 	 *
 	 * @return mixed The reference of the signed artifact.
 	 *
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
-	private function produceUnlocked(SigningAct $act, array $produce): mixed {
+	private function produceUnlocked(array $request, array $args): mixed {
 		// The signed file is written over the document, so the signing lock goes first and comes back if that fails.
-		$this->outputs->documentLock?->release(request: $produce['request']);
+		$this->outputs->documentLock?->release(request: $request);
 		$produced = false;
 		try {
-			$ref = $this->outputs->artifactProducer->produce(
-				request: $produce['evidence'],
-				verifiedActor: $act->verifiedActor,
-				signers: $produce['signers'],
-				verificationToken: $produce['token']
-			);
+			$ref = $this->outputs->artifactProducer->produce(...$args);
 			$produced = true;
 			return $ref;
 		} finally {
 			if ($produced === false) {
-				$this->outputs->documentLock?->lock(request: $produce['request']);
+				$this->outputs->documentLock?->lock(request: $request);
 			}
 		}
 	}//end produceUnlocked()
@@ -230,8 +225,8 @@ class SigningCompletion {
 		$producer = $this->outputs->artifactProducer;
 		$token    = $producer->newVerificationToken();
 		$evidence = ($draft['request'] + ['accepterIds' => $draft['accepterIds']]);
-		$parts    = ['request' => $draft['request'], 'evidence' => $evidence, 'signers' => $draft['signers'], 'token' => $token];
-		$ref      = $this->produceUnlocked(act: $act, produce: $parts);
+		$args     = ['request' => $evidence, 'verifiedActor' => $act->verifiedActor, 'signers' => $draft['signers'], 'verificationToken' => $token];
+		$ref      = $this->produceUnlocked(request: $draft['request'], args: $args);
 
 		$request = array_merge($draft['request'], ['status' => 'COMPLETED', 'signedDocumentRef' => $ref]);
 		$token   = $producer->recordVerification(request: $request, signedDocumentRef: $ref, token: $token);
