@@ -86,6 +86,8 @@ class LocaleCatalogueScenariosTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-dutch-as-primary-language
 	 */
 	public function testEveryUiStringIsAvailableInDutch(): void {
 		$english = self::catalogue('en');
@@ -110,6 +112,8 @@ class LocaleCatalogueScenariosTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-english-as-secondary-language
 	 */
 	public function testEveryUiStringIsAvailableInEnglish(): void {
 		$english = self::catalogue('en');

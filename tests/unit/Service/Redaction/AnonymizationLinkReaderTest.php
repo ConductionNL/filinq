@@ -132,6 +132,8 @@ class AnonymizationLinkReaderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/anonymization-link/spec.md
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-lookup-returns-empty-when-no-link-exists
 	 */
 	public function testALookupWithoutALinkIsEmptyAndQuiet(): void {
 		$asked = [];

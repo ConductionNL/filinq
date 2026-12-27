@@ -287,6 +287,8 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/anonymization-entity-review/spec.md
+	 *
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-highest-confidence-reading-is-used-across-the-batch
 	 */
 	public function testTheHighestConfidenceAcrossTheFilesDecidesHighConfidence(): void {
 		$this->appConfig = $this->createMock(IAppConfig::class);
@@ -400,6 +402,8 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+	 *
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-dossier-bound-files-inherit-the-dossiers-bases
 	 */
 	public function testSuggestedBasesAttachedToEachEntity(): void {
 		$policyMatch = $this->createMock(PolicyMatchService::class);

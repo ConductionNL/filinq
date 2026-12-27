@@ -184,6 +184,10 @@ class ValidSignProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-a-stub-implementation-cannot-satisfy-the-contract
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-a-provider-that-does-not-support-cancellation-says-so
 	 */
 	public function testCancelSigningRefusesRatherThanClaimingSuccess(): void {
 		$this->expectException(SigningCancellationNotSupportedException::class);
