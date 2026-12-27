@@ -197,16 +197,20 @@ class SigningCompletion {
 	private function produceUnlocked(object $producer, SigningAct $act, array $produce): mixed {
 		// The signed file is written over the document, so the signing lock goes first and comes back if that fails.
 		$this->outputs->documentLock?->release(request: $produce['request']);
+		$produced = false;
 		try {
-			return $producer->produce(
+			$ref = $producer->produce(
 				request: $produce['evidence'],
 				verifiedActor: $act->verifiedActor,
 				signers: $produce['signers'],
 				verificationToken: $produce['token']
 			);
-		} catch (\Throwable $exception) {
-			$this->outputs->documentLock?->lock(request: $produce['request']);
-			throw $exception;
+			$produced = true;
+			return $ref;
+		} finally {
+			if ($produced === false) {
+				$this->outputs->documentLock?->lock(request: $produce['request']);
+			}
 		}
 	}//end produceUnlocked()
 
