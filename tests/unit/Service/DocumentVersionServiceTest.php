@@ -192,6 +192,8 @@ class DocumentVersionServiceTest extends TestCase {
 	 * Versions are listed newest-first with the current version distinguished.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-versions-are-listed-newest-first-on-the-detail-tab
 	 */
 	public function testListVersionsNewestFirstWithCurrentMarked(): void {
 		$this->appManager->method('isEnabledForUser')->willReturn(true);
@@ -236,6 +238,8 @@ class DocumentVersionServiceTest extends TestCase {
 	 * Listing a document the caller cannot read is rejected (404) — no disclosure.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-listing-is-scoped-to-the-callers-file-permissions
 	 */
 	public function testListVersionsRejectsUnreadableDocument(): void {
 		$this->appManager->method('isEnabledForUser')->willReturn(true);
@@ -257,6 +261,8 @@ class DocumentVersionServiceTest extends TestCase {
 	 * files_versions disabled yields the graceful versions-unavailable notice (422).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-files-versions-disabled-shows-a-notice-not-an-error
 	 */
 	public function testListVersionsGracefulWhenFilesVersionsDisabled(): void {
 		$this->appManager->method('isEnabledForUser')->willReturn(false);
@@ -333,6 +339,8 @@ class DocumentVersionServiceTest extends TestCase {
 	 * Restore delegates to IVersionManager::rollback for a writer.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-restore-a-prior-version-preserves-the-current-state
 	 */
 	public function testRestoreRollsBackForWriter(): void {
 		$this->appManager->method('isEnabledForUser')->willReturn(true);
