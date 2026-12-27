@@ -205,6 +205,8 @@ class CorrespondenceServiceRegisterTest extends TestCase {
 	 * A generated letter logs one entry with every request field it carries.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-successful-generation-creates-register-entry
 	 */
 	public function testGeneratedLetterLogsTheFullEntry(): void {
 		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'x']);
@@ -262,6 +264,12 @@ class CorrespondenceServiceRegisterTest extends TestCase {
 	 * A synchronous batch reports per recipient and logs a failed entry for the recipient that fails.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-synchronous-batch-for-small-recipient-list
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-individual-failure-does-not-abort-batch
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-failed-generation-creates-register-entry-with-error
 	 */
 	public function testSyncBatchReportsPerRecipientAndLogsFailures(): void {
 		$calls = 0;

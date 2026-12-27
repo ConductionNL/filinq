@@ -286,6 +286,8 @@ class CaseArchiveServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-one-bundle-for-the-bezwaarcommissie
 	 */
 	public function testOneBundleForTheBezwaarcommissie(): void {
 		$rows = [];
