@@ -308,6 +308,8 @@ class StandingConsentControllerTest extends TestCase {
 	 * A refused create answers 403 with the refusal and creates nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-standing-consent-write-requires-standing-consent-permission
 	 */
 	public function testCreateRefusalIsForbidden(): void {
 		$this->refusePermission(message: 'Standing-consent create requires membership.');

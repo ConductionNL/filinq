@@ -91,6 +91,8 @@ class McpRegisterImportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/filinq-mcp-surface/spec.md
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-the-register-imports-cleanly
 	 */
 	public function testTheRegisterImportsCleanly(): void {
 		$schemas = self::annotatedSchemas();
@@ -115,6 +117,8 @@ class McpRegisterImportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/filinq-mcp-surface/spec.md
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-the-register-imports-cleanly
 	 */
 	public function testTheValidatorRefusesWhatTheScenarioNames(): void {
 		$schemas = self::annotatedSchemas();

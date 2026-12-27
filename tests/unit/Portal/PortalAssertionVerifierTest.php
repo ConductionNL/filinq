@@ -332,6 +332,8 @@ class PortalAssertionVerifierTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-portal-assertion-is-verified-with-portaliqs-dedicated-secret-only-req-pvs-001
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-portaliqs-secret-is-missing
 	 */
 	public function testNoFallbackToTheInstanceSecret(): void {
 		foreach (['', 'short'] as $appValue) {

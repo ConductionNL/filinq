@@ -197,6 +197,8 @@ class LibreSignCompletionTest extends TestCase {
 	 * Completed LibreSign signature is stored and audited.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/libresign-signing-provider/spec.md#scenario-completed-libresign-signature-is-stored-and-audited
 	 */
 	public function testACompletedLibreSignSignatureIsStoredAndAudited(): void {
 		$concluded = $this->completion(3, [$this->request(), $this->request(provider: 'native')])->syncAll();
@@ -235,6 +237,8 @@ class LibreSignCompletionTest extends TestCase {
 	 * A request withdrawn in LibreSign is cancelled here too.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/libresign-signing-provider/spec.md#scenario-a-request-withdrawn-in-libresign-is-cancelled
 	 */
 	public function testARequestCancelledInLibreSignIsCancelled(): void {
 		$this->assertSame(1, $this->completion(6, [$this->request()])->syncAll());
