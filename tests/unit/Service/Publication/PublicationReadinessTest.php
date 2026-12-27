@@ -217,6 +217,13 @@ class PublicationReadinessTest extends TestCase {
 
 	}//end testADocumentNotWithheldIsMarkedSo()
 
+	/**
+	 * A failed PDF/UA verdict is a reason not to hand off.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-a-failing-pdf-warns-before-hand-off
+	 */
 	public function testAFailedPdfUaVerdictIsAReason(): void {
 		$this->checked(fileId: 701, report: 'pdfua1-conformant.json');
 		$this->checked(fileId: 702, report: 'pdfua1-not-conformant.json');

@@ -209,6 +209,10 @@ class DocumentAnonymizeRunnerRunTest extends TestCase {
 	 * the standard path, which would write a native EML copy, never runs.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-preserve-for-an-eml-input-is-overridden-to-pdf
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-pdf-only-and-pdf-both-produce-the-assembled-pdf-for-eml
 	 */
 	public function testAnEmlInputNeverTakesTheNativeStandardPathWhateverTheOutputFormat(): void {
 		// The standard path calls OpenRegister's anonymise, which this double makes fail loudly.

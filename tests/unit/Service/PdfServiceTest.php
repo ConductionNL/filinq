@@ -482,4 +482,49 @@ class PdfServiceTest extends TestCase {
 		$this->assertSame([30, 15, 15, 15], [$custom['margin_top'], $custom['margin_right'], $custom['margin_bottom'], $custom['margin_left']]);
 
 	}//end testPageMarginsDefaultToFifteenMillimetres()
+	/**
+	 * A missing temp directory is created, opened to everyone, and handed to mPDF as its tempDir.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-temp-directory-creation
+	 */
+	public function testAMissingTempDirectoryIsCreated(): void {
+		$dir = sys_get_temp_dir() . '/filinq-mpdf-new-' . bin2hex(random_bytes(4)) . '/mpdf';
+		$this->assertDirectoryDoesNotExist($dir);
+
+		try {
+			$config = $this->service->mpdfConfig($dir, []);
+			clearstatcache();
+			$this->assertDirectoryExists($dir);
+			$this->assertSame('0777', substr(sprintf('%o', fileperms($dir)), -4));
+			$this->assertSame($dir, $config['tempDir']);
+		} finally {
+			@rmdir($dir);
+			@rmdir(dirname($dir));
+		}
+
+	}//end testAMissingTempDirectoryIsCreated()
+
+	/**
+	 * An existing temp directory with tighter permissions is opened to 0777 again, and generation proceeds.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-temp-directory-already-exists
+	 */
+	public function testAnExistingTempDirectoryGetsItsPermissionsBack(): void {
+		$dir = sys_get_temp_dir() . '/filinq-mpdf-old-' . bin2hex(random_bytes(4));
+		mkdir($dir, 0700);
+
+		try {
+			$config = $this->service->mpdfConfig($dir, []);
+			clearstatcache();
+			$this->assertSame('0777', substr(sprintf('%o', fileperms($dir)), -4));
+			$this->assertSame($dir, $config['tempDir']);
+		} finally {
+			@rmdir($dir);
+		}
+
+	}//end testAnExistingTempDirectoryGetsItsPermissionsBack()
 }//end class

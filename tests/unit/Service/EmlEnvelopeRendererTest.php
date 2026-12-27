@@ -141,6 +141,8 @@ class EmlEnvelopeRendererTest extends TestCase {
 	 * replaced by a data URI of the sniffed MIME type and unresolved refs kept.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-broken-cid-reference-renders-mpdf-placeholder
 	 */
 	public function testRenderResolvesInlineImagesInAnHtmlBody(): void {
 		$png = "\x89PNG-bytes";

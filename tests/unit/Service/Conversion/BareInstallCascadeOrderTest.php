@@ -96,6 +96,8 @@ class BareInstallCascadeOrderTest extends TestCase {
 	 * An ODT on a bare install is converted by PhpWord and mPDF.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-phpword-wins-for-odt-on-bare-install
 	 */
 	public function testAnOdtOnABareInstallGoesToPhpWord(): void {
 		$this->assertSame(
@@ -108,6 +110,8 @@ class BareInstallCascadeOrderTest extends TestCase {
 	 * HTML on a bare install is taken by PhpWord (earlier in the order), which can also read it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-mpdf-handles-html-directly
 	 */
 	public function testHtmlOnABareInstallIsTakenByTheEarliestCapableBackend(): void {
 		$this->assertContains(

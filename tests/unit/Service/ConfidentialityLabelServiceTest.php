@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
+ * @spec openspec/specs/files-confidential-labels/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -120,8 +120,6 @@ class ConfidentialityLabelServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-absent-app-yields-no-signal-no-crash
-	 *
 	 * @spec openspec/specs/files-confidential-labels/spec.md#scenario-absent-app-yields-no-signal-no-crash
 	 */
 	public function testAbsentAppReturnsNull(): void {
@@ -150,8 +148,6 @@ class ConfidentialityLabelServiceTest extends TestCase {
 	 * A file tagged with a name matching the vocabulary returns its label + level.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-labelled-file-returns-its-label-and-level
 	 *
 	 * @spec openspec/specs/files-confidential-labels/spec.md#scenario-labelled-file-returns-its-label-and-level
 	 */
@@ -191,7 +187,7 @@ class ConfidentialityLabelServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
+	 * @spec openspec/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
 	 */
 	public function testHighestLevelWinsOnMultipleMatches(): void {
 		$this->mockAppManager->method('getInstalledApps')->willReturn(['files_confidential']);
@@ -234,8 +230,6 @@ class ConfidentialityLabelServiceTest extends TestCase {
 	 * propagating into the anonymisation path.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-tag-api-failure-degrades-to-no-label
 	 *
 	 * @spec openspec/specs/files-confidential-labels/spec.md#scenario-tag-api-failure-degrades-to-no-label
 	 */

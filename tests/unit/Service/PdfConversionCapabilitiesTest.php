@@ -52,6 +52,13 @@ class PdfConversionCapabilitiesTest extends TestCase {
 		return $backend;
 	}
 
+	/**
+	 * The capability report lists every backend in cascade order, in the shape of a conversion failure's attempts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-capability-report-matches-the-exception-report-shape
+	 */
 	public function testGetCapabilitiesShape(): void {
 		$service = new PdfConversionService(
 			[
@@ -88,6 +95,13 @@ class PdfConversionCapabilitiesTest extends TestCase {
 		$this->assertSame([], array_diff(array_keys($failure), array_keys($report[0])));
 	}
 
+	/**
+	 * A backend whose availability probe throws is reported unavailable with a reason, and the report still returns.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-a-failing-backend-probe-degrades-to-unavailable-not-an-exception
+	 */
 	public function testProbeFailureDegrades(): void {
 		$broken = $this->createMock(ConversionBackendInterface::class);
 		$broken->method('name')->willReturn('libreoffice_headless');
