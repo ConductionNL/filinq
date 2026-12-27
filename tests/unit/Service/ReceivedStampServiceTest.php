@@ -106,6 +106,8 @@ class ReceivedStampServiceTest extends TestCase {
 	 * and the number is drawn once.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-acknowledgement/spec.md#scenario-a-registrar-prints-a-stamped-scan
 	 */
 	public function testThePagesStayAndTheStampCarriesDateAndNumber(): void {
 		$arrived = self::arrived();
@@ -148,6 +150,8 @@ class ReceivedStampServiceTest extends TestCase {
 	 * the arrived file is read and never written, so its checksum stays.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-acknowledgement/spec.md#scenario-a-registrar-prints-a-stamped-scan
 	 */
 	public function testTheCopyIsWrittenBesideAndTheArrivedFileIsUntouched(): void {
 		$bytes    = self::arrived();
