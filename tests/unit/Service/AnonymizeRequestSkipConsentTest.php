@@ -32,6 +32,8 @@ use Psr\Log\LoggerInterface;
  * The anonymise call answers 422 with `blockingConsents` while a skipped relation's consent window is open.
  *
  * @covers \OCA\Filinq\Service\AnonymizeRequestService
+ * @uses \OCA\Filinq\Service\AnonymizeRequestValidator
+ * @uses \OCA\Filinq\Service\UnredactedEntitiesValidator
  */
 class AnonymizeRequestSkipConsentTest extends TestCase {
 
