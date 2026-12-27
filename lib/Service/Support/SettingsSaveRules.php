@@ -204,18 +204,28 @@ class SettingsSaveRules {
 			return;
 		}
 
-		$value = $data[self::SIGNING_PROVIDER_CONFIG_KEY];
-		if (is_array($value) === true || is_object($value) === true) {
-			return;
-		}
-
-		if (is_string($value) === true && $this->isJson(value: $value) === true) {
+		if ($this->isJsonValue(value: $data[self::SIGNING_PROVIDER_CONFIG_KEY]) === true) {
 			return;
 		}
 
 		throw new RuntimeException(self::SIGNING_PROVIDER_CONFIG_KEY . ' must be valid JSON.', 400);
 
 	}//end assertValidSigningProviderConfig()
+
+	/**
+	 * Whether a value is already structured, or a string that decodes as JSON.
+	 *
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return bool True when it can be stored as JSON.
+	 */
+	private function isJsonValue(mixed $value): bool {
+		if (is_array($value) === true || is_object($value) === true) {
+			return true;
+		}
+
+		return is_string($value) === true && $this->isJson(value: $value) === true;
+	}//end isJsonValue()
 
 	/**
 	 * Whether a string decodes as JSON.
