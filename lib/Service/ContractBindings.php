@@ -161,6 +161,7 @@ use OCA\Filinq\Kernel\Contracts\PeriodicDocumentServiceInterface;
 use OCA\Filinq\Kernel\Contracts\PersonalDataReportInterface;
 use OCA\Filinq\Kernel\Contracts\PolicyCrudServiceInterface;
 use OCA\Filinq\Kernel\Contracts\PolicyRetroactiveServiceInterface;
+use OCA\Filinq\Kernel\Contracts\PortalConsentActsInterface;
 use OCA\Filinq\Kernel\Contracts\PortalSignerActsInterface;
 use OCA\Filinq\Kernel\Contracts\PortalSigningDocumentResolverInterface;
 use OCA\Filinq\Kernel\Contracts\PostRegisterReaderInterface;
@@ -460,6 +461,7 @@ final class ContractBindings {
 		PersonalDataReportInterface::class             => PersonalDataReport::class,
 		PolicyCrudServiceInterface::class              => PolicyCrudService::class,
 		PolicyRetroactiveServiceInterface::class       => PolicyRetroactiveService::class,
+		PortalConsentActsInterface::class              => PortalConsentActs::class,
 		PortalSignerActsInterface::class               => PortalSignerActs::class,
 		PortalSigningDocumentResolverInterface::class  => PortalSigningDocumentResolver::class,
 		PostRegisterReaderInterface::class             => PostRegisterReader::class,

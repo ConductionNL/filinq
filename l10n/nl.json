@@ -183,6 +183,8 @@
         "Documents awaiting my signature": "Documenten die op mijn handtekening wachten",
         "Sign": "Ondertekenen",
         "Decline to sign": "Ondertekenen weigeren",
+        "Give consent": "Toestemming geven",
+        "Object": "Bezwaar maken",
         "View document": "Document bekijken",
         "Check the detected data first": "Controleer eerst de gevonden gegevens",
         "The detected data changed after the check. Check them again before anonymising.": "De gevonden gegevens zijn na de controle gewijzigd. Controleer ze opnieuw voordat u anonimiseert.",
