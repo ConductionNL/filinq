@@ -28,7 +28,7 @@ Rows: `exp-receipt-photo` (shillinq matrix)
 - GIVEN an employee on a phone who takes a photo of a parking receipt through shillinq's receipt screen
 - WHEN shillinq posts the photo to `api/extraction/capture` with `docType` `receipt` and `callbackEvent` true
 - THEN the photo is in the employee's Files under `Receipts/2026/09/`, the answer carries the total and the date read from it, and the completed event reaches shillinq
-- @e2e exclude the camera control is shillinq's screen; covered here by a Newman multipart request and PHPUnit on `ReceiptCaptureService`, and in shillinq by its own Playwright test
+- @e2e exclude the camera control is shillinq's screen; covered here by PHPUnit `ReceiptCaptureServiceTest::testAPhotoIsStoredUprightAndRead` (stored under `Receipts/<yyyy>/<mm>/`, read with its `capturedFileId` and the callback event asked for) and `ExtractionControllerTest::testACapturedPhotoAnswersCreated` (201 with the extraction), and in shillinq by its own Playwright test
 
 ### Requirement: The photo is checked and turned upright before it is read (REQ-ERP-002)
 
@@ -47,11 +47,11 @@ Rows: `exp-receipt-photo` (shillinq matrix)
 - GIVEN a JPEG receipt photo taken with the phone held sideways, EXIF orientation 6
 - WHEN it is posted to the capture route
 - THEN the stored image is upright and the extracted total matches the receipt
-- @e2e exclude image handling on bytes; covered by PHPUnit with a rotated fixture photo
+- @e2e exclude image handling on bytes; covered by PHPUnit `PhotoNormaliserTest::testARotatedPhotoIsTurnedUpright` (orientation 6, 8 and 3 photos come back upright) and `ReceiptCaptureServiceTest::testAPhotoIsStoredUprightAndRead` (the upright bytes are what is stored and read)
 
 #### Scenario: A file that is not a photo or a PDF is refused
 
 - GIVEN a file named `bon.jpg` whose bytes are a ZIP archive
 - WHEN it is posted to the capture route
 - THEN the answer is 415 and nothing is stored in the user's Files
-- @e2e exclude API contract; covered by a Newman request and PHPUnit
+- @e2e exclude API contract; covered by PHPUnit `ReceiptCaptureServiceTest::testAZipNamedJpgAndAnOversizePhotoAreRefused` (a ZIP named `bon.jpg` answers 415 and nothing is written) and `::testARefusalFromTheNormaliserOrThePolicyStoresNothing` (a policy refusal answers 415 and stores nothing)
