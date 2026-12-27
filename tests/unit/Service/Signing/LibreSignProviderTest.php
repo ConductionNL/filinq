@@ -94,6 +94,8 @@ class LibreSignProviderTest extends TestCase {
 	 * An unsupported level is refused, not laundered, and LibreSign is not asked.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/libresign-signing-provider/spec.md#scenario-an-unsupported-level-is-refused-not-laundered
 	 */
 	public function testUnsupportedLevelThrows(): void {
 		$this->client->status = 3;
@@ -171,6 +173,8 @@ class LibreSignProviderTest extends TestCase {
 	 * Signer flow status is read from LibreSign, mapped to the request states.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/libresign-signing-provider/spec.md#scenario-signer-flow-status-is-read-from-libresign
 	 */
 	public function testSignerFlowStatusIsReadFromLibreSign(): void {
 		$expected = [
@@ -199,6 +203,8 @@ class LibreSignProviderTest extends TestCase {
 	 * Incomplete LibreSign result never yields the unsigned original.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/libresign-signing-provider/spec.md#scenario-incomplete-libresign-result-never-yields-the-unsigned-original
 	 */
 	public function testHonestCompletionGate(): void {
 		foreach ([0, 1, 2, 5] as $status) {
@@ -257,6 +263,8 @@ class LibreSignProviderTest extends TestCase {
 	 * Cancelling deletes the request in LibreSign by the file it was made for.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-a-stub-implementation-cannot-satisfy-the-contract
 	 */
 	public function testCancelDeletesTheLibreSignRequest(): void {
 		$this->client->status = 1;

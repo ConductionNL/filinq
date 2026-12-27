@@ -161,6 +161,8 @@ class PolicyCrudServiceTest extends TestCase {
 	 * @dataProvider surfaceActionProvider
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-authorized-prohibition-admin-succeeds
 	 */
 	public function testMemberOfTheSurfaceGroupPasses(
 		string $surface,
@@ -192,6 +194,8 @@ class PolicyCrudServiceTest extends TestCase {
 	 * @dataProvider surfaceActionProvider
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-unauthorized-user-is-rejected
 	 */
 	public function testOutsiderIsRefused(
 		string $surface,
@@ -221,6 +225,8 @@ class PolicyCrudServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @dataProvider surfaceActionProvider
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-standing-consent-guard-checks-its-own-group
 	 */
 	public function testTheOtherSurfacesGroupDoesNotCount(
 		string $surface,
