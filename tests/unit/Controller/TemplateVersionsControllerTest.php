@@ -120,6 +120,8 @@ class TemplateVersionsControllerTest extends TestCase {
 	 * `from` and `to`, resolved purely from the query params.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-diff-returns-paired-version-payloads
 	 */
 	public function testDiffVersionsReturnsBothVersions(): void {
 		$this->request->method('getParam')->willReturnMap(
@@ -170,6 +172,8 @@ class TemplateVersionsControllerTest extends TestCase {
 	 * and the service is never called with a half-empty pair.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-diff-requires-both-endpoints
 	 */
 	public function testDiffVersionsRequiresBothVersionIds(): void {
 		$this->request->method('getParam')->willReturnMap(
@@ -193,6 +197,8 @@ class TemplateVersionsControllerTest extends TestCase {
 	 * exception as that status, not a blanket 500.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-diff-propagates-not-found
 	 */
 	public function testDiffVersionsSurfacesServiceStatusCode(): void {
 		$this->request->method('getParam')->willReturnMap(
