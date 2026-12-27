@@ -114,6 +114,8 @@ class PostRegisterReaderTest extends TestCase {
 	 * An outbound entry naming the inbound one is the discharge.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-a-reply-discharges-the-request
 	 */
 	public function testTheDischargeIsTheOutboundEntryThatNamesIt(): void {
 		$answers = $this->readerReturning([['registrationNumber' => '2026-00043', 'direction' => 'outbound']])
@@ -122,6 +124,26 @@ class PostRegisterReaderTest extends TestCase {
 		$this->assertCount(1, $answers);
 		$this->assertSame('2026-00043', $answers[0]['registrationNumber']);
 	}//end testTheDischargeIsTheOutboundEntryThatNamesIt()
+
+	/**
+	 * Two outbound entries naming the same inbound one are both listed against it, in the order read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-two-replies-to-one-request
+	 */
+	public function testTwoRepliesAreBothListedAgainstTheRequest(): void {
+		$answers = $this->readerReturning(
+			[
+				['registrationNumber' => '2026-00043', 'direction' => 'outbound', 'registeredAt' => '2026-03-02'],
+				['registrationNumber' => '2026-00051', 'direction' => 'outbound', 'registeredAt' => '2026-04-20'],
+			]
+		)->answersFor('inbound-1');
+
+		$this->assertSame(['2026-00043', '2026-00051'], array_column($answers, 'registrationNumber'));
+		$this->assertSame('2026-03-02', $answers[0]['registeredAt']);
+
+	}//end testTwoRepliesAreBothListedAgainstTheRequest()
 
 	/**
 	 * 🔑 THE QUERY USES BARE PROPERTY KEYS BESIDE `@self`.
