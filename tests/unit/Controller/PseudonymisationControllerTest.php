@@ -92,6 +92,8 @@ class PseudonymisationControllerTest extends TestCase {
 	 * A failed audit write refuses the restore with 503 and writes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reversible-pseudonymization/spec.md#scenario-a-failed-audit-write-blocks-the-restore
 	 */
 	public function testFailedAuditRefusesRestore(): void {
 		$this->failingAuditActions = [PseudonymRestoreAudit::ACTION_GRANTED];

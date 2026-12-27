@@ -211,6 +211,8 @@ class PostRegisterReaderTest extends TestCase {
 	 * neither can the register.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-the-series-reads-end-to-end
 	 */
 	public function testTheSeriesIsOrderedAndCarriesEveryWithdrawal(): void {
 		$series = $this->readerReturning([])->series(
@@ -292,6 +294,8 @@ class PostRegisterReaderTest extends TestCase {
 	 * The open post list holds exactly the undischarged entries, oldest first.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-what-is-still-open
 	 */
 	public function testTheOpenPostListHoldsTheUndischargedEntriesOldestFirst(): void {
 		$reader = $this->readerWithPost(
