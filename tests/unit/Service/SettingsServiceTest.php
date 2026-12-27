@@ -593,6 +593,45 @@ class SettingsServiceTest extends TestCase {
 	}//end testInvalidOutputSubfolderNameIsRefusedAndNothingIsWritten()
 
 	/**
+	 * The ValidSign source reference is stored as JSON and read back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-configure-validsign-provider
+	 */
+	public function testTheValidSignSourceReferenceIsSavedAsJson(): void {
+		$json = '{"sourceId":"12"}';
+		$this->mockConfig->expects($this->once())
+			->method('setValueString')
+			->with('filinq', 'signing_provider_config', $json);
+		$this->mockConfig->method('getValueString')->willReturn($json);
+
+		$result = $this->settingsService->updateSettings(['signing_provider_config' => ['sourceId' => '12']]);
+
+		$this->assertSame($json, $result['signing_provider_config']);
+
+	}//end testTheValidSignSourceReferenceIsSavedAsJson()
+
+	/**
+	 * A malformed provider configuration is refused with 400 and nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-configure-validsign-provider
+	 */
+	public function testAMalformedValidSignSourceReferenceIsRefused(): void {
+		$this->mockConfig->expects($this->never())->method('setValueString');
+
+		try {
+			$this->settingsService->updateSettings(['signing_provider' => 'validsign', 'signing_provider_config' => '{not json']);
+			$this->fail('A malformed value was accepted.');
+		} catch (\RuntimeException $e) {
+			$this->assertSame(400, $e->getCode());
+		}
+
+	}//end testAMalformedValidSignSourceReferenceIsRefused()
+
+	/**
 	 * The unattended threshold is saved from 0.6 to 1.0 (REQ-ERP-005).
 	 *
 	 * @return void

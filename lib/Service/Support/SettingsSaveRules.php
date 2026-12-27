@@ -68,6 +68,13 @@ class SettingsSaveRules {
 	public const FOUR_EYES_DEFAULT = 'woo';
 
 	/**
+	 * Config key of the signing provider's source reference, kept as JSON.
+	 *
+	 * @var string
+	 */
+	public const SIGNING_PROVIDER_CONFIG_KEY = 'signing_provider_config';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReviewSettingsRules|null $review The review workbench's save rules; null uses the defaults.
@@ -96,6 +103,7 @@ class SettingsSaveRules {
 		($this->review ?? new ReviewSettingsRules())->assertValid(data: $data);
 		(new UnattendedThresholdSetting())->assertValid(data: $data);
 		$this->assertValidFourEyesMode(data: $data);
+		$this->assertValidSigningProviderConfig(data: $data);
 
 	}//end assertValid()
 
@@ -176,4 +184,39 @@ class SettingsSaveRules {
 		);
 
 	}//end assertValidFourEyesMode()
+
+	/**
+	 * Refuse a signing provider configuration that is not valid JSON.
+	 *
+	 * An array or object arrives already decoded and is stored as JSON; a string
+	 * must decode. Checked before anything is written, so a refused save changes nothing.
+	 *
+	 * @param array<string, mixed> $data The settings data to update.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException With code 400 when the value is a string that is not valid JSON.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function assertValidSigningProviderConfig(array $data): void {
+		if (array_key_exists(self::SIGNING_PROVIDER_CONFIG_KEY, $data) === false) {
+			return;
+		}
+
+		$value = $data[self::SIGNING_PROVIDER_CONFIG_KEY];
+		if (is_array($value) === true || is_object($value) === true) {
+			return;
+		}
+
+		if (is_string($value) === true) {
+			json_decode($value);
+			if (json_last_error() === JSON_ERROR_NONE) {
+				return;
+			}
+		}
+
+		throw new RuntimeException(self::SIGNING_PROVIDER_CONFIG_KEY . ' must be valid JSON.', 400);
+
+	}//end assertValidSigningProviderConfig()
 }//end class
