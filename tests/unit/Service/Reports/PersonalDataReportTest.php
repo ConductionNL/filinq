@@ -58,6 +58,8 @@ class PersonalDataReportTest extends TestCase {
 	 * without an anonymised copy says so, and no value is in the report.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/management-reports/spec.md#scenario-two-documents-hold-personal-data
 	 */
 	public function testTwoDocumentsWithPersonalDataAreListed(): void {
 		$mapper = $this->mapper(pages: [[11, 12, 13]]);

@@ -146,6 +146,8 @@ class Pdfa3ConversionServiceTest extends TestCase {
 	 * import path end to end.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdfa3-conversion/spec.md#scenario-an-existing-non-archival-pdf-is-converted-to-pdfa-3
 	 */
 	public function testConvertExistingPdfImportsPagesAndProducesPdfa3(): void {
 		$sourceBytes = $this->pdfService->generatePdfFromHtml(
@@ -207,6 +209,8 @@ class Pdfa3ConversionServiceTest extends TestCase {
 	 * that actually distinguishes PDF/A-3 from PDF/A-1/A-2).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdfa3-conversion/spec.md#scenario-a-caller-supplied-attachment-is-embedded
 	 */
 	public function testConvertHtmlEmbedsAttachment(): void {
 		$result = $this->service->convertHtml(
@@ -237,6 +241,8 @@ class Pdfa3ConversionServiceTest extends TestCase {
 	 * auto-generated metadata.xml sidecar attachment.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdfa3-conversion/spec.md#scenario-mdto-metadata-without-an-explicit-attachment-gets-an-auto-generated-sidecar
 	 */
 	public function testConvertHtmlMapsMdtoMetadataIntoXmpAndSidecar(): void {
 		$result = $this->service->convertHtml(
@@ -272,6 +278,8 @@ class Pdfa3ConversionServiceTest extends TestCase {
 	 * generic exception or a 500.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdfa3-conversion/spec.md#scenario-a-disabled-converter-fails-gracefully-with-an-admin-hint
 	 */
 	public function testConvertHtmlFailsGracefullyWhenConverterDisabled(): void {
 		$this->configOverrides['filinq.pdfa3.enabled'] = 'false';
@@ -294,6 +302,8 @@ class Pdfa3ConversionServiceTest extends TestCase {
 	 * configured cap is rejected before its content is even read.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdfa3-conversion/spec.md#scenario-an-oversized-source-is-rejected-before-its-content-is-read
 	 */
 	public function testConvertExistingPdfRejectsOversizedSource(): void {
 		$this->configOverrides['filinq.pdfa3.max_input_bytes'] = '100';
@@ -380,6 +390,8 @@ class Pdfa3ConversionServiceTest extends TestCase {
 	 * sleeping, no flakiness.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdfa3-conversion/spec.md#scenario-an-exceeded-time-budget-aborts-the-conversion
 	 */
 	public function testConvertHtmlEnforcesTimeBudget(): void {
 		$timedOutService = new class($this->pdfService, $this->mockAppConfig, $this->mockLogger) extends Pdfa3ConversionService {
@@ -440,6 +452,8 @@ class Pdfa3ConversionServiceTest extends TestCase {
 	 * emitting 200/binary.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdfa3-conversion/spec.md#scenario-output-missing-the-pdfa-xmp-markers-is-rejected-not-returned
 	 */
 	public function testValidateOutputRejectsPdfWithoutPdfaMarkers(): void {
 		$this->expectException(Pdfa3ConversionException::class);
