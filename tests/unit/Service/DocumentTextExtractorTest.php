@@ -64,6 +64,8 @@ class DocumentTextExtractorTest extends TestCase {
 	 * Test extractTextContent returns content field
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-extract-from-content-field
 	 */
 	public function testExtractTextContentFromContentField(): void {
 		$result = $this->extractor->extractTextContent(['content' => 'Hello world']);
@@ -75,6 +77,8 @@ class DocumentTextExtractorTest extends TestCase {
 	 * Test extractTextContent returns text field
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-fallback-to-text-field
 	 */
 	public function testExtractTextContentFromTextField(): void {
 		$result = $this->extractor->extractTextContent(['text' => 'Some text']);
@@ -86,6 +90,8 @@ class DocumentTextExtractorTest extends TestCase {
 	 * Test extractTextContent returns description field
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-fallback-to-description-field
 	 */
 	public function testExtractTextContentFromDescriptionField(): void {
 		$result = $this->extractor->extractTextContent(['description' => 'A description']);
@@ -97,6 +103,8 @@ class DocumentTextExtractorTest extends TestCase {
 	 * Test extractTextContent returns empty string for no text
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-no-text-content-available
 	 */
 	public function testExtractTextContentReturnsEmptyForNoText(): void {
 		$result = $this->extractor->extractTextContent(['other' => 'data']);
@@ -161,4 +169,53 @@ class DocumentTextExtractorTest extends TestCase {
 
 	}//end testNormalizeDateFieldsHandlesInvalidDates()
 
+	/**
+	 * A written-out date is normalized to ISO 8601.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-normalize-created-date
+	 */
+	public function testACreatedDateIsNormalizedToIso8601(): void {
+		$result = $this->extractor->normalizeDateFields(['created' => 'March 15, 2024']);
+
+		$this->assertSame('2024-03-15T00:00:00+00:00', $result['created']);
+
+	}//end testACreatedDateIsNormalizedToIso8601()
+
+	/**
+	 * An unparseable date is skipped and the other date fields are still processed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-unparseable-date-skipped
+	 */
+	public function testAnUnparseableDateIsSkippedAndTheOthersStillProcessed(): void {
+		$result = $this->extractor->normalizeDateFields([
+			'date' => 'not a real date',
+			'created' => '2024-03-15',
+		]);
+
+		$this->assertArrayNotHasKey('date', $result);
+		$this->assertSame('2024-03-15T00:00:00+00:00', $result['created']);
+
+	}//end testAnUnparseableDateIsSkippedAndTheOthersStillProcessed()
+
+	/**
+	 * Created and modified are normalized independently of each other.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-multiple-date-fields-normalized
+	 */
+	public function testCreatedAndModifiedAreNormalizedIndependently(): void {
+		$result = $this->extractor->normalizeDateFields([
+			'created' => '2024-01-15',
+			'modified' => '2024-06-20T10:30:00+00:00',
+		]);
+
+		$this->assertSame('2024-01-15T00:00:00+00:00', $result['created']);
+		$this->assertSame('2024-06-20T10:30:00+00:00', $result['modified']);
+
+	}//end testCreatedAndModifiedAreNormalizedIndependently()
 }//end class
