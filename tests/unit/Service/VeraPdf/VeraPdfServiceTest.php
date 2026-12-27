@@ -214,6 +214,8 @@ class VeraPdfServiceTest extends TestCase {
 	 * A run past the budget is stopped and is an error, not a pass.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-one-validator-and-an-honest-machine-readable-result
 	 */
 	public function testARunPastTheBudgetIsAnErrorNotAPass(): void {
 		$this->config[VeraPdfService::CFG_MAX_SECONDS] = '1';
