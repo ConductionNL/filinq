@@ -35,12 +35,14 @@ The service is a pure computation backend: it MUST NOT write fields, create obje
 - **AND** an uploaded password-protected PDF
 - **WHEN** validation runs
 - **THEN** the findings contain `{checkId: "pdf-encrypted", severity: "warning"}`
+- @e2e exclude server-side check, no browser surface; covered by PHPUnit `DocumentValidationServiceTest::testEncryptedPdfDetected`
 
 #### Scenario: Scan-only PDF triggers the text-layer check with OCR suggestion
 
 - **GIVEN** a 10-page scanned PDF whose extraction yields 40 characters total
 - **WHEN** validation runs
 - **THEN** the findings contain `checkId: "text-layer-missing"` with `suggestedAction: "ocr"`
+- @e2e exclude server-side check, no browser surface; covered by PHPUnit `DocumentValidationServiceTest::testScanOnlyPdfTriggersTextLayerCheck`
 
 #### Scenario: Missing required metadata names the field
 
@@ -48,12 +50,14 @@ The service is a pure computation backend: it MUST NOT write fields, create obje
 - **AND** a document record with `language` empty
 - **WHEN** validation runs
 - **THEN** the findings contain `{checkId: "metadata-incomplete", field: "language"}`
+- @e2e exclude server-side check, no browser surface; covered by PHPUnit `DocumentValidationServiceTest::testMetadataIncompleteNamesField`
 
 #### Scenario: Clean document passes all checks
 
 - **GIVEN** a parseable, unencrypted PDF with a text layer, an allowed mime type, and complete metadata
 - **WHEN** validation runs
 - **THEN** the findings list is empty
+- @e2e exclude server-side check, no browser surface; covered by PHPUnit `DocumentValidationServiceTest::testCleanDocumentPasses`
 
 #### Scenario: Findings never embed content
 
@@ -61,6 +65,7 @@ The service is a pure computation backend: it MUST NOT write fields, create obje
 - **WHEN** the finding is inspected
 - **THEN** it contains only `checkId`, `severity`, a localised `message`, optional `field`, and optional `suggestedAction`
 - **AND** it contains no extracted document text and no entity values
+- @e2e exclude server-side check, no browser surface; covered by PHPUnit `DocumentValidationServiceTest::testFindingsNeverEmbedContent`
 
 ### Requirement: Validation profiles MUST be configurable per document type with per-check severity
 
@@ -82,6 +87,7 @@ config changes propagate without restart.
 - **WHEN** any file is uploaded, however broken
 - **THEN** intake proceeds (no 422 from validation)
 - **AND** findings are recorded with severity `warning` at most
+- @e2e exclude server-side check, no browser surface; covered by PHPUnit `DocumentValidationServiceTest::testDefaultDeploymentNeverBlocks`
 
 #### Scenario: Per-type profile resolution
 
@@ -90,12 +96,14 @@ config changes propagate without restart.
 - **WHEN** validation runs
 - **THEN** `metadata-incomplete` fires for `invoiceNumber`
 - **AND** records of other types are not checked against `invoiceNumber`
+- @e2e exclude server-side check, no browser surface; covered by PHPUnit `DocumentValidationServiceTest::testPerTypeProfileResolution`
 
 #### Scenario: Unknown type falls back to the default profile
 
 - **GIVEN** a record whose document type matches no configured profile
 - **WHEN** validation runs
 - **THEN** the `default` profile's checks apply
+- @e2e exclude server-side check, no browser surface; covered by PHPUnit `DocumentValidationServiceTest::testUnknownTypeFallsBackToDefault`
 
 #### Scenario: A check set to off is skipped
 
@@ -103,6 +111,7 @@ config changes propagate without restart.
 - **AND** a file with a mismatching extension
 - **WHEN** validation runs
 - **THEN** no `extension-mime-mismatch` finding is produced
+- @e2e exclude server-side check, no browser surface; covered by PHPUnit `DocumentValidationServiceTest::testCheckOffIsSkipped`
 
 #### Scenario: Shipped defaults leave archival checks off
 
@@ -123,6 +132,7 @@ config changes propagate without restart.
 - **WHEN** the verdict is computed
 - **THEN** `validationStatus` is `warnings`
 - **AND** `validationFindings` contains the finding
+- @e2e exclude server-side check, no browser surface; covered by PHPUnit `DocumentValidationServiceTest::testVerdictAggregationWarnings`
 
 #### Scenario: Verdict stored via calculation, not listener write
 
