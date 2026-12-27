@@ -204,6 +204,8 @@ class DigitisationWorklistTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-intake-paper-archive-digitisation/specs/paper-archive-digitisation/spec.md#requirement-an-archivist-runs-a-digitisation-project-req-pad-001
+	 *
+	 * @spec openspec/specs/paper-archive-digitisation/spec.md#scenario-a-checker-sends-a-scan-back
 	 */
 	public function testBoxesAreCountedPerState(): void {
 		$this->found = [
@@ -254,6 +256,8 @@ class DigitisationWorklistTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-intake-paper-archive-digitisation/specs/paper-archive-digitisation/spec.md#requirement-a-sampled-share-is-checked-by-a-person-req-pad-004
+	 *
+	 * @spec openspec/specs/paper-archive-digitisation/spec.md#scenario-a-checker-sends-a-scan-back
 	 */
 	public function testARejectedScanGoesBackToRegistered(): void {
 		$this->objects['paperOriginal/po-1'] = ['project' => 'prj-1', 'box' => '117', 'status' => 'scanned'];
