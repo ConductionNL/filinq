@@ -58,6 +58,8 @@ class WaarmerkKeyResolverTest extends TestCase {
 	 * Broker custody resolves the key through the credential reference.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-key-custody-goes-through-one-resolver
 	 */
 	public function testBrokerCustody(): void {
 		$pair = WaarmerkKeyPair::make();
@@ -72,6 +74,8 @@ class WaarmerkKeyResolverTest extends TestCase {
 	 * Local custody reads the decrypted local key and never calls the broker.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-key-custody-goes-through-one-resolver
 	 */
 	public function testLocalCustody(): void {
 		$pair = WaarmerkKeyPair::make();
@@ -86,6 +90,8 @@ class WaarmerkKeyResolverTest extends TestCase {
 	 * A broker failure is a 503 naming key resolution, and the log carries no key.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-key-custody-goes-through-one-resolver
 	 */
 	public function testUnresolvableKeyFailsClosedWithoutLoggingIt(): void {
 		$pair = WaarmerkKeyPair::make();

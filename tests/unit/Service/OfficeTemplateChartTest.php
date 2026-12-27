@@ -63,6 +63,8 @@ class OfficeTemplateChartTest extends TestCase {
 	 * The shipped PhpWord has setChart() taking a Chart element, for every type we map to.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-phpword-chart-capability-is-pinned
 	 */
 	public function testSetChartCapabilityPinned(): void {
 		$this->assertTrue(method_exists(TemplateProcessor::class, 'setChart'));

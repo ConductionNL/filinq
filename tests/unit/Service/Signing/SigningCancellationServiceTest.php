@@ -133,6 +133,8 @@ class SigningCancellationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-the-creator-may-cancel
 	 */
 	public function testTheCreatorMayCancel(): void {
 		$provider = $this->provider();
@@ -157,6 +159,8 @@ class SigningCancellationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-no-administrative-override-exists
 	 */
 	public function testNoConfigurationOptionCanPermitAnAdministrativeOverride(): void {
 		$constructor = (new \ReflectionClass(SigningCancellationService::class))->getConstructor();
@@ -199,6 +203,10 @@ class SigningCancellationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-an-app-administrator-is-refused
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-not-yours-and-not-there-read-the-same
 	 */
 	public function testAnAdministratorIsRefused(): void {
 		$provider = $this->provider();
@@ -238,6 +246,8 @@ class SigningCancellationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-an-unauthorised-actor-is-refused-before-the-provider-is-contacted
 	 */
 	public function testTheProviderIsNotContactedOnRefusal(): void {
 		$provider = $this->provider();
@@ -260,6 +270,8 @@ class SigningCancellationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-the-authorisation-check-runs-before-the-request-is-resolved
 	 */
 	public function testUnknownAndUnauthorisedAreIndistinguishable(): void {
 		$unknown = null;
@@ -285,6 +297,8 @@ class SigningCancellationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-a-provider-that-does-not-support-cancellation-says-so
 	 */
 	public function testAnUnsupportedProviderSurfacesAsUnsupported(): void {
 		$this->expectException(SigningCancellationNotSupportedException::class);
@@ -300,6 +314,8 @@ class SigningCancellationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-a-provider-that-cannot-reach-its-backend-fails-loudly
 	 */
 	public function testAProviderFailureSaysTheRequestIsStillLive(): void {
 		$provider = $this->createMock(SigningProviderInterface::class);
@@ -351,6 +367,8 @@ class SigningCancellationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-write-access-to-the-document-does-not-confer-cancellation
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-not-yours-and-not-there-read-the-same
 	 */
 	public function testWriteAccessToTheDocumentDoesNotConferCancellation(): void {
 		$provider = $this->provider();
@@ -373,6 +391,8 @@ class SigningCancellationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-cancelling-an-already-cancelled-request-is-not-an-error
 	 */
 	public function testAlreadyCancelledIsIdempotent(): void {
 		$provider = $this->provider();
@@ -391,6 +411,8 @@ class SigningCancellationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-a-completed-request-cannot-be-cancelled
 	 */
 	public function testACompletedRequestIsRefusedWithoutContactingTheProvider(): void {
 		$provider = $this->provider();

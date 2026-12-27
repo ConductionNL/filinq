@@ -223,6 +223,8 @@ class ListReferenceResolverTest extends TestCase {
 	 * Test that more than MAX_LIST_REFS (10) listRefs is rejected with a 400.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-more-than-10-listrefs-is-rejected
 	 */
 	public function testTooManyListRefsRejected(): void {
 		$listRefs = [];
@@ -241,6 +243,8 @@ class ListReferenceResolverTest extends TestCase {
 	 * Test that a non-scalar filter value is rejected with a 400.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-non-scalar-filter-value-is-rejected
 	 */
 	public function testNonScalarFilterValueRejected(): void {
 		$this->expectException(Exception::class);
@@ -318,6 +322,8 @@ class ListReferenceResolverTest extends TestCase {
 	 * rejected with a 400.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-as-colliding-with-a-datarefs-key-is-rejected
 	 */
 	public function testAsKeyCollisionWithReservedKeyRejected(): void {
 		$this->expectException(Exception::class);
@@ -340,6 +346,8 @@ class ListReferenceResolverTest extends TestCase {
 	 * Test that two listRefs resolving to the same default 'as' key collide.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-as-colliding-with-a-datarefs-key-is-rejected
 	 */
 	public function testAsKeyCollisionBetweenTwoListRefsRejected(): void {
 		$this->expectException(Exception::class);
@@ -376,6 +384,8 @@ class ListReferenceResolverTest extends TestCase {
 	 * request — no OpenRegister search runs for any listRef.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-more-than-10-listrefs-is-rejected
 	 */
 	public function testGuardrailViolationAbortsBeforeAnySearch(): void {
 		$this->objectService->expects($this->never())
@@ -400,6 +410,8 @@ class ListReferenceResolverTest extends TestCase {
 	 * as a soft error and does not abort other listRefs (mirrors dataRefs).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-listref-search-failure-is-a-soft-per-item-error
 	 */
 	public function testSearchFailureIsSoftError(): void {
 		$this->objectService->method('setSchema')

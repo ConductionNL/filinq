@@ -68,6 +68,8 @@ class PseudonymMapServiceTest extends TestCase {
 	 * carries the payload, even when the register would return it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reversible-pseudonymization/spec.md#scenario-the-mapping-payload-is-never-returned-in-a-read
 	 */
 	public function testMappingsNeverRendered(): void {
 		$container = $this->container();
@@ -102,6 +104,8 @@ class PseudonymMapServiceTest extends TestCase {
 	 * Deleting the link deletes the key; deleting something else leaves it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/reversible-pseudonymization/spec.md#scenario-deleting-the-link-deletes-the-key
 	 */
 	public function testMapDeletedWithLink(): void {
 		$container = $this->container();

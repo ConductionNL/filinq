@@ -157,6 +157,8 @@ class PrintControllerTraceTest extends TestCase {
 	 * Neither a template id nor content answers 400 on both endpoints, logged per endpoint.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/print-preview/spec.md#scenario-missing-template-reference
 	 */
 	public function testNoTemplateAnswers400(): void {
 		$messages = [];
@@ -185,6 +187,8 @@ class PrintControllerTraceTest extends TestCase {
 	 * The PDF/A download forces pdfa on, sets the title and names the file.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/print-preview/spec.md#scenario-pdfa-download-from-print-controller
 	 */
 	public function testDownloadPdfAOfAStoredTemplate(): void {
 		$this->templates->method('getTemplate')->with('t1')->willReturn(self::RECORD);
@@ -205,6 +209,8 @@ class PrintControllerTraceTest extends TestCase {
 	 * An inline download overrides any pdfa option and defaults the filename.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/print-preview/spec.md#scenario-pdfa-flag-forced
 	 */
 	public function testDownloadPdfAOfAnInlineTemplate(): void {
 		$this->pdf->expects($this->once())->method('renderPdf')
