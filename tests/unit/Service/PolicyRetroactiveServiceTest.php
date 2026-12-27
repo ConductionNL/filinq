@@ -175,6 +175,8 @@ class PolicyRetroactiveServiceTest extends TestCase {
 	 * Rule removal MUST invalidate the matcher cache and do nothing else.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-prohibition-deletion-does-not-retroactively-unmask-past-records
 	 */
 	public function testRuleRemovalOnlyInvalidatesCache(): void {
 		$this->mockPolicyMatcher->expects($this->once())->method('invalidateCache');

@@ -209,6 +209,10 @@ class SchemaAuthorizationCoverageTest extends TestCase {
 	 * Every schema declares a cascade covering all four CRUD actions.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consumer-schema-authorization-audit/spec.md#scenario-a-new-schema-without-an-authorisation-decision-fails
+	 *
+	 * @spec openspec/specs/consumer-schema-authorization-audit/spec.md#scenario-a-justified-open-schema-passes
 	 */
 	public function testEverySchemaDeclaresACascade(): void {
 		$undecided = [];
@@ -277,6 +281,10 @@ class SchemaAuthorizationCoverageTest extends TestCase {
 	 * until someone writes down what its data is and who should reach it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consumer-schema-authorization-audit/spec.md#scenario-a-new-schema-without-an-authorisation-decision-fails
+	 *
+	 * @spec openspec/specs/consumer-schema-authorization-audit/spec.md#scenario-a-justified-open-schema-passes
 	 */
 	public function testEverySchemaHasARecordedJustification(): void {
 		$unrecorded = [];
