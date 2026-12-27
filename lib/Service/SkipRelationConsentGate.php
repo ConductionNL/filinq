@@ -1,0 +1,108 @@
+<?php
+
+/**
+ * Skip-marked relation consent gate
+ *
+ * @category  Service
+ * @package   OCA\Filinq\Service
+ * @author    Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @version   GIT: <git_id>
+ * @link      https://www.filinq.app
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Filinq\Service;
+
+use DateTimeImmutable;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Finds the consent records that keep a file's skip-marked relations from being anonymised yet.
+ *
+ * Reads the file's relations from OpenRegister and its consent records from
+ * the consent register, then lets SkipRelationConsentClassifier judge them.
+ * A skipped value with no record is logged and let through (the operator's
+ * skip stands; the missing record is a bug to look into separately).
+ *
+ * @spec openspec/specs/anonymization/spec.md#requirement-the-anonymise-endpoint-must-reject-calls-when-any-skip-marked-relation-has-a-blocking-consent-record
+ */
+class SkipRelationConsentGate {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param OpenRegisterServiceLocator $locator       Resolves OpenRegister's EntityRelationMapper.
+	 * @param ConsentCrudService         $consentConfig Where consent records are kept.
+	 * @param ConsentService             $consents      Reads a document's consent records.
+	 * @param LoggerInterface            $logger        Logs a skipped value with no consent record.
+	 */
+	public function __construct(
+		private readonly OpenRegisterServiceLocator $locator,
+		private readonly ConsentCrudService $consentConfig,
+		private readonly ConsentService $consents,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * The consent records that block anonymising the file now.
+	 *
+	 * @param int               $fileId The Nextcloud file id.
+	 * @param DateTimeImmutable $now    The moment deadlines are judged at.
+	 *
+	 * @return list<array<string, mixed>> The blocking records, empty when the call may go on.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#requirement-the-anonymise-endpoint-must-reject-calls-when-any-skip-marked-relation-has-a-blocking-consent-record
+	 */
+	public function blockingConsents(int $fileId, DateTimeImmutable $now): array {
+		$skipped = $this->skippedValues(fileId: $fileId);
+		$config = $this->consentConfig->getConsentConfig();
+		if ($skipped === [] || $config === null) {
+			return [];
+		}
+
+		$records = $this->consents->getConsentsByDocument(documentId: (string) $fileId, register: $config['register'], schema: $config['schema']);
+		$verdict = (new SkipRelationConsentClassifier())->classify(skippedValues: $skipped, consents: $records, now: $now);
+		if ($verdict['missing'] !== []) {
+			$this->logger->warning('Skip-marked relations have no consent record', ['fileId' => $fileId, 'count' => count($verdict['missing'])]);
+		}
+
+		return $verdict['blocking'];
+
+	}//end blockingConsents()
+
+	/**
+	 * The entity text of every relation of the file that is marked skip.
+	 *
+	 * A relation that is detected for the file but absent from the anonymise
+	 * set is skipped (the same reading the prohibition backstop uses).
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return list<string> The entity texts.
+	 */
+	private function skippedValues(int $fileId): array {
+		$mapper = $this->locator->get(className: 'OCA\OpenRegister\Db\EntityRelationMapper');
+		$redacted = [];
+		foreach ($mapper->findEntitiesForAnonymization($fileId) as $row) {
+			$redacted[(int) ($row['relation_id'] ?? 0)] = true;
+		}
+
+		$values = [];
+		foreach ($mapper->findEntitiesForFile($fileId) as $row) {
+			$value = trim((string) ($row['entity_value'] ?? ''));
+			if ($value !== '' && isset($redacted[(int) ($row['relation_id'] ?? 0)]) === false) {
+				$values[] = $value;
+			}
+		}
+
+		return $values;
+
+	}//end skippedValues()
+}//end class

@@ -878,6 +878,8 @@ The 422 body shape MUST be:
 - **AND** `blockingConsents[]` lists only relation B's consent
 - **AND** no file mutation occurs
 
+@e2e exclude a pre-flight check of the anonymise endpoint with no screen of its own; proven by tests/unit/Service/SkipRelationConsentClassifierTest.php (every state of the table and the mixed case), tests/unit/Service/SkipRelationConsentGateTest.php (reads the file's relations and records, a missing record proceeds with a warning) and tests/unit/Service/AnonymizeRequestSkipConsentTest.php (the 422 body) (phpunit)
+
 ### Requirement: The anonymise endpoint's success-path shape MUST be unchanged
 
 This delta MUST NOT modify the anonymise endpoint's request payload or its successful (HTTP 200) response shape. Existing callers that pass the same payload they pass today MUST receive the same response they receive today.
