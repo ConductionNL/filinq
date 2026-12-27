@@ -47,7 +47,7 @@ MUST exist that every provider (shipped or future plugin) passes.
 - GIVEN the abstract SignerAuthProvider contract test suite
 - WHEN it is run against `nextcloud-session` and `oidc-broker`
 - THEN both providers pass every contract case (identifier, means, assurance bounds, fail-closed completeAuthentication on invalid input)
-- @e2e exclude backend seam contract — covered by PHPUnit (tests/unit/Service/SignerAuth/SignerAuthProviderContractTestCase.php)
+- @e2e exclude backend seam contract — covered by PHPUnit (tests/unit/Service/SignerAuth/SignerAuthProviderContractTestCase.php, run for the session provider by NextcloudSessionProviderContractTest and for the broker by OidcBrokerProviderContractTest; cases testTheIdentifierIsALowercaseSlug, testTheAssuranceLevelsStayOnTheEidasScale, testCompletionYieldsMinimisedEvidenceWithinTheDeclaredBounds, testEmptyCallbackDataFailsClosed, testGarbageCallbackDataFailsClosed, testACallbackForAnotherActFailsClosed)
 
 #### Scenario: Unknown provider configuration fails loudly
 
@@ -55,7 +55,7 @@ MUST exist that every provider (shipped or future plugin) passes.
 - WHEN a signing act requiring authentication resolves the provider
 - THEN resolution throws an error naming the missing provider
 - AND no fallback provider is silently substituted
-- @e2e exclude configuration fault injection — covered by PHPUnit (tests/unit/Service/SignerAuth/SignerAuthProviderFactoryTest.php)
+- @e2e exclude configuration fault injection — covered by PHPUnit (tests/unit/Service/SignerAuth/SignerAuthProviderFactoryTest.php::testAnUnknownConfiguredProviderFailsLoudly and ::testAnUnknownIdentifierFailsLoudly)
 
 ### Requirement: Assurance levels map means to signature levels (REQ-DDSIR-002)
 
@@ -75,7 +75,7 @@ MUST NOT be settable below it.
 - WHEN the identity evidence is derived
 - THEN its assurance is `low`
 - AND a subsequent sign attempt on a `substantial` request is refused
-- @e2e exclude mapping-table unit behaviour — covered by PHPUnit (tests/unit/Service/SignerAuth/OidcBrokerProviderTest.php)
+- @e2e exclude mapping-table unit behaviour — covered by PHPUnit (tests/unit/Service/SignerAuth/OidcBrokerProviderTest.php::testAnUnknownAcrDegradesToLow and ::testAMissingAcrDegradesToLow; the refused sign attempt is SigningAssuranceGateTest::testLowBrokerEvidenceDoesNotSignASubstantialRequest)
 
 #### Scenario: Request cannot undercut its level floor
 
@@ -106,7 +106,7 @@ refused too.
 - GIVEN a signer who stepped up to `high` for signer record A
 - WHEN the same session attempts to sign as signer record B on the same request, which needs `substantial`
 - THEN the act is refused with the step-up indication
-- @e2e exclude session binding of evidence, covered by PHPUnit (tests/unit/Service/SignerAuth/SigningAssuranceGateTest.php)
+- @e2e exclude session binding of evidence, covered by PHPUnit (tests/unit/Service/SignerAuth/SigningAssuranceGateTest.php::testEvidenceIsBoundToItsAct and ::testConsumedEvidenceIsGone)
 
 #### Scenario: Substantial request refuses a session-only signer
 
@@ -128,7 +128,7 @@ refused too.
 - GIVEN identity evidence older than the configured maximum age
 - WHEN the signer attempts to sign a `substantial` request
 - THEN the attempt is refused with the step-up indication
-- @e2e exclude clock-dependent expiry — covered by PHPUnit (tests/unit/Service/SigningServiceTest.php)
+- @e2e exclude clock-dependent expiry — covered by PHPUnit (tests/unit/Service/SignerAuth/SigningAssuranceGateTest.php::testStaleEvidenceIsRefused and ::testTheWindowIsASetting, tests/unit/Service/SigningServiceTest.php::testStaleEvidenceDoesNotCarryOver)
 
 ### Requirement: Identity evidence is recorded with data minimisation (REQ-DDSIR-004)
 
