@@ -398,6 +398,89 @@ class ConsentServiceTest extends TestCase {
 	}//end testCreateConsentRequestCreatesNewRecordWhenNoneExists()
 
 	/**
+	 * A new consent for a detected person is stored pending, with an objection deadline.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-create-consent-for-a-detected-person
+	 */
+	public function testANewConsentForADetectedPersonIsStoredPending(): void {
+		$bag = $this->buildService(searchResults: []);
+
+		$bag['service']->createConsentRequest(
+			documentId: 'doc-1',
+			entityType: 'PERSON',
+			entityText: 'Jan de Vries',
+			register: 'reg-1',
+			schema: 'sch-1'
+		);
+
+		$saved = $bag['capturedSaveArg'];
+		$this->assertSame(expected: 'doc-1', actual: $saved['documentId']);
+		$this->assertSame(expected: 'PERSON', actual: $saved['entityType']);
+		$this->assertSame(expected: 'Jan de Vries', actual: $saved['entityText']);
+		$this->assertSame(expected: 'pending', actual: $saved['consentStatus']);
+		$this->assertSame(expected: 'pending', actual: $saved['notificationStatus']);
+		$this->assertSame(expected: 'pending', actual: $saved['publicationDecision']);
+		$this->assertArrayHasKey(key: 'objectionDeadline', array: $saved);
+
+	}//end testANewConsentForADetectedPersonIsStoredPending()
+
+	/**
+	 * Contact fields in the extra data are merged in and the base consent data is kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-create-consent-with-extra-data
+	 */
+	public function testExtraContactDataIsMergedIntoTheNewConsent(): void {
+		$bag = $this->buildService(searchResults: []);
+
+		$bag['service']->createConsentRequest(
+			documentId: 'doc-1',
+			entityType: 'PERSON',
+			entityText: 'Jan de Vries',
+			register: 'reg-1',
+			schema: 'sch-1',
+			extra: ['contactEmail' => 'jan@example.org', 'contactAddress' => 'Dorpsstraat 1, Utrecht']
+		);
+
+		$saved = $bag['capturedSaveArg'];
+		$this->assertSame(expected: 'jan@example.org', actual: $saved['contactEmail']);
+		$this->assertSame(expected: 'Dorpsstraat 1, Utrecht', actual: $saved['contactAddress']);
+		$this->assertSame(expected: 'pending', actual: $saved['consentStatus']);
+		$this->assertSame(expected: 'pending', actual: $saved['notificationStatus']);
+		$this->assertArrayHasKey(key: 'objectionDeadline', array: $saved);
+
+	}//end testExtraContactDataIsMergedIntoTheNewConsent()
+
+	/**
+	 * The stored deadline is the one the checker calculates, in ISO 8601 form.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-custom-objection-period
+	 */
+	public function testTheStoredDeadlineIsTheCalculatedOneInIso8601(): void {
+		$deadline = new \DateTime('2027-02-08T10:30:00+00:00');
+		$checker = $this->createMock(originalClassName: ObjectionDeadlineChecker::class);
+		$checker->expects($this->once())->method('calculateDeadline')->willReturn($deadline);
+		$this->mockDeadlineChecker = $checker;
+		$bag = $this->buildService(searchResults: []);
+
+		$bag['service']->createConsentRequest(
+			documentId: 'doc-1',
+			entityType: 'PERSON',
+			entityText: 'Jan de Vries',
+			register: 'reg-1',
+			schema: 'sch-1'
+		);
+
+		$this->assertSame(expected: '2027-02-08T10:30:00+00:00', actual: $bag['capturedSaveArg']['objectionDeadline']);
+
+	}//end testTheStoredDeadlineIsTheCalculatedOneInIso8601()
+
+	/**
 	 * Existing (documentId, entityKey) → updates the record, wasUpdated=true.
 	 *
 	 * @return void
