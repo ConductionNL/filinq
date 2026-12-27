@@ -313,7 +313,8 @@ class BaseLabelResolver {
 	}//end withBase()
 
 	/**
-	 * Resolve one reference against the lookups, falling back to the raw ref.
+	 * Resolve one reference against the lookups. A UUID that resolves to nothing
+	 * reads as a deleted base; any other reference falls back to itself.
 	 *
 	 * @param string $refString The reference.
 	 * @param array<string, array<string,string>> $lookups The lookups.
@@ -321,6 +322,7 @@ class BaseLabelResolver {
 	 * @return array{name: string, description: string} The label.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-grondslagen-read-from-dossiq/specs/refusal-grounds-source/spec.md#requirement-every-grounds-reader-in-filinq-goes-through-the-resolver-req-grd-002
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#scenario-unresolvable-uuid-degrades-to-a-labelled-placeholder
 	 */
 	private function labelFor(string $refString, array $lookups): array {
 		if (isset($lookups['slugToName'][$refString]) === true) {
@@ -335,6 +337,11 @@ class BaseLabelResolver {
 				'name' => $lookups['uuidToName'][$refString],
 				'description' => ($lookups['uuidToDesc'][$refString] ?? ''),
 			];
+		}
+
+		// A UUID that no longer resolves names a base that was deleted: say so, never show the bare UUID.
+		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $refString) === 1) {
+			return ['name' => '⟨grondslag verwijderd: '.substr($refString, 0, 8).'⟩', 'description' => ''];
 		}
 
 		return ['name' => $refString, 'description' => ''];
