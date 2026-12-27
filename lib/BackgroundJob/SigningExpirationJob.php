@@ -73,6 +73,7 @@ class SigningExpirationJob extends TimedJob {
 	 * @param IAppConfig $config App config
 	 * @param LoggerInterface $logger Logger
 	 * @param SigningServiceInterface $signingService Signing service (emits the cross-app conclusion event)
+	 * @param SigningDocumentLock|null $documentLock Releases the document lock of an expired request
 	 *
 	 * @return void
 	 */
