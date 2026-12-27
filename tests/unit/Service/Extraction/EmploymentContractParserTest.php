@@ -54,6 +54,8 @@ class EmploymentContractParserTest extends TestCase {
 	 * The spec's Dutch contract.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/employee-document-extraction/spec.md#scenario-a-dutch-contract
 	 */
 	public function testADutchContract(): void {
 		$text = implode(
