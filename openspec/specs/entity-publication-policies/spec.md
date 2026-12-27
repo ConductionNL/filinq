@@ -116,6 +116,7 @@ When a detected entity matches BOTH a `publicationProhibition` rule and an activ
 - **WHEN** the entity is detected during publication preparation
 - **THEN** the resulting per-document `publicationConsent.policyMatch` references the rule with the lower UUID (lexicographic ordering) for deterministic test outcomes
 - **AND** the audit log records both `R-PROHIBIT-3` and `R-PROHIBIT-4`
+- @e2e exclude covered in part by tests/unit/Service/PolicyMatchServiceTest.php::testLowerUuidWinsOnMultiMatch (phpunit); the rule with the lexicographically lowest UUID is the match; the audit log naming both rules is not asserted
 
 ### Requirement: Detector MUST consult an in-memory rule cache
 
@@ -188,6 +189,7 @@ When a `publicationProhibition` record is created (or an existing one is updated
 - **THEN** the existing in-flight record is updated: `consentStatus: "anonymized"`, `notificationStatus: "skipped"`, `publicationDecision: "anonymize"`, `policyMatch` references the new rule
 - **AND** any pending notification for that record is canceled
 - **AND** the audit log records the retroactive update with timestamp and triggering rule UUID
+- @e2e exclude covered in part by tests/unit/Service/PolicyRetroactiveServiceCoverageTest.php::testSweepForceResolvesOnlyMatchingInFlightRecords (phpunit); a new prohibition anonymises only the matching in-flight document records, leaves the entity-scope and other records alone, keeps the notification timestamp and logs the sweep; the scenario's notification cancelling is not asserted separately
 
 #### Scenario: New prohibition retroactively resolves a record in objection_received state
 
@@ -196,6 +198,7 @@ When a `publicationProhibition` record is created (or an existing one is updated
 - **THEN** the existing record transitions to `consentStatus: "anonymized"`, `policyMatch` populated
 - **AND** the existing `notificationSentAt` and `objectionReceivedAt` timestamps are preserved for audit
 - **AND** `objectionDeadline` is cleared
+- @e2e exclude covered by tests/unit/Service/PolicyRetroactiveServiceCoverageTest.php::testARecordInObjectionReceivedIsAnonymisedAndKeepsItsTimestamps (phpunit); the record becomes "anonymized" with `policyMatch` set, `notificationSentAt` and `objectionReceivedAt` are kept and `objectionDeadline` is cleared
 
 ### Requirement: Adding a standing consent MUST NOT alter in-flight records
 
@@ -207,6 +210,7 @@ When a `scope: "entity"` `publicationConsent` record is created (or updated to `
 - **WHEN** an admin creates a new `scope: "entity"` `publicationConsent` matching "M. Jansen"
 - **THEN** the existing per-document record is unchanged
 - **AND** the standing consent applies to future detections of "M. Jansen" only
+- @e2e exclude covered by tests/unit/Service/PolicyRetroactiveServiceCoverageTest.php::testStandingConsentAndRemovalOnlyInvalidateCache (phpunit); a standing-consent mutation only invalidates the rule cache and never reads or saves a consent record
 
 ### Requirement: Rule removal or expiry MUST NOT alter past records
 
