@@ -170,6 +170,10 @@ class TemplateServiceLockTest extends TestCase {
 	 * A live lock of someone else refuses with a 409 naming the holder.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-acquire-when-another-user-holds-a-fresh-lock
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-lock-expiry-helper
 	 */
 	public function testALiveForeignLockRefusesAcquiring(): void {
 		$lockedAt = $this->minutesAgo(5);
@@ -192,6 +196,10 @@ class TemplateServiceLockTest extends TestCase {
 	 * An expired foreign lock is taken over by the caller.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-acquire-steals-an-expired-lock
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-lock-expiry-helper
 	 */
 	public function testAnExpiredLockIsTakenOver(): void {
 		$result = $this->service(['id' => 'tpl-1', 'name' => 'Brief', 'lockedBy' => 'bob', 'lockedAt' => $this->minutesAgo(30)])
@@ -209,6 +217,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * Releasing someone else's live lock is a 403.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-release-rejected-for-non-holder-of-an-active-lock
 	 */
 	public function testReleasingAForeignLiveLockIsForbidden(): void {
 		$this->expectException(Exception::class);
@@ -252,6 +262,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * A lock time that cannot be read counts as expired.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-lock-expiry-helper
 	 */
 	public function testAnUnreadableLockTimeCountsAsExpired(): void {
 		$garbled = $this->service(['id' => 'tpl-2', 'lockedBy' => 'bob', 'lockedAt' => 'not a time'])->releaseLock('tpl-2', 'alice');
@@ -265,6 +277,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * A lock without a lock time is not a live lock, so another user may take it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-lock-expiry-helper
 	 */
 	public function testALockWithoutATimeIsTakenOver(): void {
 		$result = $this->service(['id' => 'tpl-3', 'lockedBy' => 'bob', 'lockedAt' => ''])->acquireLock('tpl-3', 'alice');
@@ -278,6 +292,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * Duplicating an unknown template propagates the 404 and saves nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-duplicate-of-missing-template-returns-404
 	 */
 	public function testDuplicatingAnUnknownTemplateIsNotFound(): void {
 		$service = $this->service(null);
@@ -298,6 +314,10 @@ class TemplateServiceLockTest extends TestCase {
 	 * A duplicate carries the content under a "(kopie)" name, with defaults, and no id or lock.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-duplicate-creates-a-new-template-with-copied-content
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-preview-and-duplication
 	 */
 	public function testDuplicateSavesAFreshCopy(): void {
 		$copy = $this->service([
@@ -328,6 +348,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * A copy of a locked, versioned template starts unlocked and with no version snapshot of its own.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-duplicate-does-not-copy-lock-or-version-history
 	 */
 	public function testADuplicateStartsWithoutLockOrVersionHistory(): void {
 		$versions = $this->createMock(TemplateVersionService::class);

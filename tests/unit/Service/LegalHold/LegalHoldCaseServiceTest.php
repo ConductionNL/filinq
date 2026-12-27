@@ -121,6 +121,8 @@ class LegalHoldCaseServiceTest extends TestCase {
 	 * Released is final: no more scope, no second release.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/e-discovery-legal-hold/spec.md#scenario-released-is-terminal
 	 */
 	public function testAReleasedCaseIsFinal(): void {
 		$this->record(uuid: 'doc-1');
@@ -398,6 +400,8 @@ class LegalHoldCaseServiceTest extends TestCase {
 	 * After release the record's hold history has the whole entry, and the case is still in the register.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/e-discovery-legal-hold/spec.md#scenario-history-survives-release
 	 */
 	public function testTheHistorySurvivesRelease(): void {
 		$this->record(uuid: 'doc-1', owner: 'bob');
