@@ -186,7 +186,6 @@ class SigningCompletion {
 	/**
 	 * Produce the signed artifact with the signing lock released, and take the lock again when that fails.
 	 *
-	 * @param object               $producer The signed artifact producer.
 	 * @param SigningAct           $act      The signing act, for its verified actor.
 	 * @param array<string, mixed> $produce  The request, the evidence, the signers and the verification token.
 	 *
@@ -194,12 +193,12 @@ class SigningCompletion {
 	 *
 	 * @spec openspec/specs/document-signing/spec.md
 	 */
-	private function produceUnlocked(object $producer, SigningAct $act, array $produce): mixed {
+	private function produceUnlocked(SigningAct $act, array $produce): mixed {
 		// The signed file is written over the document, so the signing lock goes first and comes back if that fails.
 		$this->outputs->documentLock?->release(request: $produce['request']);
 		$produced = false;
 		try {
-			$ref = $producer->produce(
+			$ref = $this->outputs->artifactProducer->produce(
 				request: $produce['evidence'],
 				verifiedActor: $act->verifiedActor,
 				signers: $produce['signers'],
@@ -232,7 +231,7 @@ class SigningCompletion {
 		$token    = $producer->newVerificationToken();
 		$evidence = ($draft['request'] + ['accepterIds' => $draft['accepterIds']]);
 		$parts    = ['request' => $draft['request'], 'evidence' => $evidence, 'signers' => $draft['signers'], 'token' => $token];
-		$ref      = $this->produceUnlocked(producer: $producer, act: $act, produce: $parts);
+		$ref      = $this->produceUnlocked(act: $act, produce: $parts);
 
 		$request = array_merge($draft['request'], ['status' => 'COMPLETED', 'signedDocumentRef' => $ref]);
 		$token   = $producer->recordVerification(request: $request, signedDocumentRef: $ref, token: $token);
