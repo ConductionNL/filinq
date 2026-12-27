@@ -59,6 +59,7 @@ fields with per-field confidence. When `callbackEvent` is `true`, it SHALL also 
 - **AND** the extraction pipeline SHALL populate the `fields` object (REQ-FIN-03)
 - **AND** a `financialExtraction` object SHALL be persisted in the `filinq` register
 - **AND** the response SHALL include `fields`, `fieldConfidence`, and `overallConfidence`
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testExtractFinancialHappyPathPersistsWithoutEvent` (persisted in the `filinq` register with its fields) and `::testRunExtractionShapesFullFieldSetWithBoundedConfidence` (fields, field confidence and overall confidence)
 
 #### Scenario: Extract a receipt photo
 
@@ -66,18 +67,21 @@ fields with per-field confidence. When `callbackEvent` is `true`, it SHALL also 
 - **THEN** the image SHALL be OCR'd via `OcrService` before extraction
 - **AND** the result SHALL be persisted and returned
 - **AND** no `nl.conduction.filinq.extraction.completed` event SHALL be published (callbackEvent false)
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testImageIsOcrdFromAStagedCopy` (the image goes through `OcrService`) and `::testExtractFinancialHappyPathPersistsWithoutEvent` (persisted, no event without a callback)
 
 #### Scenario: Neither fileId nor documentUri supplied
 
 - **WHEN** the request body contains neither `fileId` nor `documentUri`
 - **THEN** the endpoint SHALL return HTTP 400 with a validation error
 - **AND** no extraction object SHALL be persisted
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testExtractFinancialRejectsMissingFileReference` (400, nothing saved)
 
 #### Scenario: Invalid docType
 
 - **WHEN** `docType` is a value other than `receipt` or `supplier-invoice`
 - **THEN** the endpoint SHALL return HTTP 400
 - **AND** no extraction SHALL run
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testExtractFinancialRejectsInvalidDocType`
 
 ### Requirement: Deterministic Heuristic Extractors (REQ-FIN-02)
 
@@ -96,29 +100,34 @@ assigns a deterministic confidence.
 - **WHEN** the text contains `NL91ABNA0417164300` (a checksum-valid IBAN)
 - **THEN** `supplierIban` SHALL be extracted as `NL91ABNA0417164300`
 - **AND** its field confidence SHALL be high (checksum-validated)
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `IbanExtractorTest::testValidIbanAcceptedHighConfidence`
 
 #### Scenario: IBAN fails mod-97 check is rejected
 
 - **WHEN** the text contains a 18-character `NL..` string that fails the mod-97 checksum
 - **THEN** it SHALL NOT be returned as `supplierIban`
 - **AND** the extractor SHALL prefer no value over an invalid one
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `IbanExtractorTest::testInvalidIbanRejected` and `::testSkipsInvalidCandidateAndFindsValidOne`
 
 #### Scenario: BTW-nummer format recognised
 
 - **WHEN** the text contains `NL001234567B01`
 - **THEN** `supplierVatId` SHALL be `NL001234567B01`
 - **AND** an 8-digit `KvK: 12345678` token SHALL populate `supplierKvk`
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `VatIdExtractorTest::testBtwNummerRecognised` and `KvkExtractorTest::testLabelledKvkExtracted`
 
 #### Scenario: Dutch amount grouping parsed
 
 - **WHEN** the text contains `Totaal € 1.234,56`
 - **THEN** the parsed amount SHALL be the numeric `1234.56`
 - **AND** the same value SHALL be produced from the Anglo form `1,234.56`
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `AmountExtractorTest::testDutchGroupingParsed` and `::testAngloGroupingParsesToSameValue`
 
 #### Scenario: Dutch date normalised to ISO 8601
 
 - **WHEN** the text contains `Factuurdatum: 15-03-2024`
 - **THEN** `issueDate` SHALL be normalised to `2024-03-15`
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `DateExtractorTest::testDutchDateNormalisedToIso`
 
 ### Requirement: Extracted Field Set and Totals Reconciliation (REQ-FIN-03)
 
@@ -137,6 +146,7 @@ confidence of the amount fields when they reconcile.
 - **WHEN** an extraction completes on a receipt lacking a KvK number
 - **THEN** the result `fields` object SHALL contain every declared key
 - **AND** `supplierKvk` SHALL be `null` rather than absent
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testRunExtractionShapesFullFieldSetWithBoundedConfidence` (every declared key) and `::testRunExtractionMissingFieldIsNullNotOmitted` (`supplierKvk` null, not absent)
 
 #### Scenario: Totals reconcile and boost confidence
 
@@ -144,6 +154,7 @@ confidence of the amount fields when they reconcile.
 - **WHEN** the totals reconciler runs
 - **THEN** the sum SHALL reconcile within tolerance
 - **AND** the confidence of `totalExcl`, `totalVat`, and `totalIncl` SHALL be boosted
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testReconcilingTotalsRaiseTheAmountConfidence` and `TotalsReconcilerTest::testWithinToleranceReconciles`
 
 #### Scenario: Totals do not reconcile
 
@@ -151,12 +162,14 @@ confidence of the amount fields when they reconcile.
 - **WHEN** the reconciler runs
 - **THEN** the amount fields SHALL NOT receive a reconciliation boost
 - **AND** their confidence SHALL reflect the heuristic-only signal
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testReconcilingTotalsRaiseTheAmountConfidence` (no raise when the totals do not add up) and `::testNonReconcilingTotalsGetNoBoost`
 
 #### Scenario: VAT breakdown captured per rate
 
 - **WHEN** an invoice lists a 21% line and a 9% line
 - **THEN** `vatBreakdown` SHALL contain two entries with distinct `rate` values
 - **AND** each entry SHALL carry its `base` and `amount`
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testVatBreakdownCapturedPerRate`
 
 ### Requirement: Per-Field and Overall Confidence (REQ-FIN-04)
 
@@ -173,6 +186,7 @@ the populated field confidences.
 - **WHEN** any extraction result is produced
 - **THEN** every value in `fieldConfidence` SHALL be within `[0..1]`
 - **AND** `overallConfidence` SHALL be within `[0..1]`
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testRunExtractionShapesFullFieldSetWithBoundedConfidence`
 
 #### Scenario: Null field has no confidence contribution
 
@@ -180,6 +194,7 @@ the populated field confidences.
 - **WHEN** `overallConfidence` is aggregated
 - **THEN** `dueDate` SHALL NOT contribute to the aggregate
 - **AND** `fieldConfidence.dueDate` SHALL be `0` or absent
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testRunExtractionMissingFieldIsNullNotOmitted` (a null field has no confidence entry)
 
 ### Requirement: Extraction Completed Event — Canonical Contract (REQ-FIN-05)
 
@@ -227,6 +242,7 @@ the API so a consumer can act on either the synchronous response or the async ev
 - **THEN** `nl.conduction.filinq.extraction.completed` SHALL be dispatched on the NC event bus
 - **AND** its payload SHALL carry `documentUri`, `requestedBy`, `sourceApp`, `docType`, `fields`, `fieldConfidence`, and `overallConfidence`
 - **AND** the `fields` shape SHALL match the field set of REQ-FIN-03
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testCompletionEventCarriesRequestAndPipeline` and `::testExtractFinancialDispatchesEventWhenRequested`
 
 #### Scenario: No event when callback not requested
 
@@ -234,6 +250,7 @@ the API so a consumer can act on either the synchronous response or the async ev
 - **WHEN** the extraction completes
 - **THEN** the result SHALL still be persisted on the `financialExtraction` object
 - **AND** no `nl.conduction.filinq.extraction.completed` event SHALL be dispatched
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testExtractFinancialHappyPathPersistsWithoutEvent`
 
 #### Scenario: Provenance carried to the consumer
 
@@ -241,6 +258,7 @@ the API so a consumer can act on either the synchronous response or the async ev
 - **THEN** `sourceApp` SHALL equal the requesting app id
 - **AND** `requestedBy` SHALL equal the Nextcloud user id that initiated the request
 - **AND** a consumer SHALL be able to correlate the result back to its originating request via `documentUri`
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testCompletionEventCarriesRequestAndPipeline` (`sourceApp`, `requestedBy` and `documentUri` on the event)
 
 ### Requirement: Optional AI-Backend Enhancement with Graceful Degradation (REQ-FIN-06)
 
@@ -260,6 +278,7 @@ NC Assistant provider.
 - **WHEN** the AI enhancement step runs
 - **THEN** it MAY populate `supplierName` with a provider-signalled confidence
 - **AND** it SHALL NOT overwrite a checksum-validated field (e.g. a mod-97-valid `supplierIban`)
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testApplyAiEnhancementFillsNullFieldWithoutOverwritingLockedField`
 
 #### Scenario: No AI provider — graceful degradation
 
@@ -268,6 +287,7 @@ NC Assistant provider.
 - **THEN** the heuristic-only result SHALL be returned
 - **AND** no error SHALL be raised
 - **AND** `overallConfidence` SHALL reflect the heuristic-only signal
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testApplyAiEnhancementNoProviderReturnsUnchanged`
 
 #### Scenario: Local processing guarantee
 
@@ -290,12 +310,14 @@ corpus. This change SHALL NOT auto-retrain any model — it only captures the co
 - **WHEN** `POST /api/extraction/<id>/corrections` is called with `{fields: {supplierName: "ACME B.V."}}`
 - **THEN** the corrected value SHALL be stored paired with the original extracted value for `supplierName`
 - **AND** the original extraction result SHALL remain intact (correction is additive, not destructive)
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testAddCorrectionStoredAdditively` and `::testAddCorrectionKeepsTheReplacedValueAndEarlierCorrections`
 
 #### Scenario: Correction for an unknown extraction id
 
 - **WHEN** corrections are posted for an id with no `financialExtraction` object
 - **THEN** the endpoint SHALL return HTTP 404
 - **AND** no correction SHALL be stored
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testAddCorrectionUnknownIdThrows404`
 
 #### Scenario: Corrections are captured, not applied to a model
 
