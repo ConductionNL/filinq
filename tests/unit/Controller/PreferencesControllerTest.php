@@ -232,6 +232,8 @@ class PreferencesControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/preferences-api/spec.md#REQ-PREF-002
+	 *
+	 * @spec openspec/specs/preferences-api/spec.md#scenario-empty-value-clears-the-preference
 	 */
 	public function testSetPreferenceWithEmptyValueDeletesIt(): void {
 		$this->config->expects($this->once())
