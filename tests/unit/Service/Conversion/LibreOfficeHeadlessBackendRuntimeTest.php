@@ -166,6 +166,8 @@ class LibreOfficeHeadlessBackendRuntimeTest extends TestCase {
 	 * A binary that is on the PATH but not executable, or not on it at all, is unavailable.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-backend-reports-unavailable-when-binary-missing
 	 */
 	public function testAMissingOrNonExecutableBinaryOnThePathIsUnavailable(): void {
 		$this->binary(name: 'lowriter', executable: false);

@@ -126,6 +126,8 @@ class LibreOfficeHeadlessBackendTest extends TestCase {
 	 * Test that isAvailable() returns false when tenant flag is 'false'
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-backend-reports-unavailable-when-disabled-by-tenant-config
 	 */
 	public function testIsUnavailableWhenFlagFalse(): void {
 		$backend = $this->makeBackend(configMap: ['filinq.conversion.backends.libreoffice_enabled' => 'false']);

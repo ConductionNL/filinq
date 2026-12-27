@@ -145,6 +145,13 @@ class BatchAnonymizationControllerUpdateProfilesTest extends TestCase {
 
 	}//end testANonListIsRefusedWith400()
 
+	/**
+	 * Saving profiles stores only the two lists and confirms.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-admin-updates-entity-profile
+	 */
 	public function testSavesOnlyTheTwoListsAndConfirms(): void {
 		$controller = $this->controller(
 			[

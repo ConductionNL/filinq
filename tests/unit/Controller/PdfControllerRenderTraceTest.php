@@ -99,6 +99,8 @@ class PdfControllerRenderTraceTest extends TestCase {
 	 * The template, data and options reach the service and the PDF comes back as a download.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-api-render-with-template-and-data
 	 */
 	public function testRequestReachesTheServiceAndDownloads(): void {
 		$this->pdf->expects($this->once())->method('renderPdf')
@@ -121,6 +123,8 @@ class PdfControllerRenderTraceTest extends TestCase {
 	 * Non-array data and options become empty arrays; the filename defaults.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-default-filename
 	 */
 	public function testNonArrayDataAndOptionsAreEmptiedAndFilenameDefaults(): void {
 		$this->pdf->expects($this->once())->method('renderPdf')

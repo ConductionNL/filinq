@@ -256,6 +256,13 @@ class AccessibilityConformanceControllerTest extends TestCase {
 
 	}//end testThePdfAReportIsLeftAlone()
 
+	/**
+	 * A file the caller cannot open is a 404, and nothing is checked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-the-reports-fields-and-why-it-stands-apart
+	 */
 	public function testAFileTheCallerCannotOpenIs404AndNothingIsChecked(): void {
 		foreach ([99, 0] as $id) {
 			$response = $this->controller()->check(fileId: $id);

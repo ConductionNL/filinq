@@ -225,6 +225,15 @@ class DocumentAnonymizeRunnerAccessibilityTest extends TestCase {
 		return ['appendBasisSummary' => false, 'outputFormat' => 'preserve', 'unredactedEntities' => [], 'scope' => 'document', 'dossierKey' => null, 'userId' => 'alice'];
 	}
 
+	/**
+	 * The redaction run records its accessibility outcome.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/accessible-redaction-output/spec.md#scenario-pdf-redaction-requests-preservation-by-default
+	 *
+	 * @spec openspec/specs/accessible-redaction-output/spec.md#scenario-the-redaction-run-records-its-accessibility-outcome
+	 */
 	public function testTheRedactionRunRecordsItsAccessibilityOutcome(): void {
 		$this->entityRows = ['Jan Jansen' => ['id' => 41, 'type' => 'PERSON']];
 		$result = $this->runner(report: ['requested' => true, 'preserved' => false, 'tagCountBefore' => 96, 'tagCountAfter' => 0, 'lossReasons' => ['structtreeroot-dropped-on-rebuild']])
@@ -241,6 +250,13 @@ class DocumentAnonymizeRunnerAccessibilityTest extends TestCase {
 		$this->assertValidLink($link);
 	}
 
+	/**
+	 * An OpenRegister that reports nothing gives an unknown outcome, and the admin switch is honoured.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/accessible-redaction-output/spec.md#scenario-the-default-can-be-disabled-by-an-administrator
+	 */
 	public function testAnOpenRegisterThatReportsNothingIsUnknownAndTheSwitchIsHonoured(): void {
 		$this->entityRows = ['Jan Jansen' => ['id' => 41, 'type' => 'PERSON']];
 		$result = $this->runner(report: null, preserveDefault: 'false')

@@ -120,6 +120,13 @@ class TemplateImageResolverTest extends TestCase {
 		$this->assertSame('not found or no access', $result['reason']);
 	}
 
+	/**
+	 * An SVG file is rejected, even when named .png.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-an-svg-renamed-to-png-is-refused
+	 */
 	public function testAnSvgFileIsRejectedEvenWhenNamedPng(): void {
 		$svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
 		$this->rootFolder->method('getUserFolder')->willReturn($this->userFolder);

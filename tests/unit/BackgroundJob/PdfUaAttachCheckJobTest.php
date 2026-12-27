@@ -253,6 +253,13 @@ class PdfUaAttachCheckJobTest extends TestCase {
 
 	}//end testANonCompliantFileIsTaggedNietConform()
 
+	/**
+	 * Without a validator the file is tagged as not checked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-exactly-one-pdfua-tag-per-checked-file
+	 */
 	public function testNoValidatorTagsNotChecked(): void {
 		$this->config[VeraPdfService::CFG_BINARY_PATH] = '/nonexistent/verapdf';
 
@@ -273,6 +280,13 @@ class PdfUaAttachCheckJobTest extends TestCase {
 
 	}//end testOutputItCannotReadTagsNotChecked()
 
+	/**
+	 * The tags are exclusive.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-exactly-one-pdfua-tag-per-checked-file
+	 */
 	public function testTheTagsAreExclusive(): void {
 		putenv('FAKE_VERAPDF_REPORT=pdfua1-not-conformant.json');
 		$this->runJob(fileId: 812);
