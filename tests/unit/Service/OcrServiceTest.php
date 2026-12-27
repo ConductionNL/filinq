@@ -268,6 +268,8 @@ class OcrServiceTest extends TestCase {
 	 * Test isOcrEnabled returns true by default
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-ocr-enabled-by-default
 	 */
 	public function testIsOcrEnabledDefaultsToTrue(): void {
 		$this->mockConfig->method('getValueString')
@@ -283,6 +285,8 @@ class OcrServiceTest extends TestCase {
 	 * Test isOcrEnabled returns false when disabled
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-ocr-disabled-via-toggle
 	 */
 	public function testIsOcrEnabledReturnsFalseWhenDisabled(): void {
 		$this->mockConfig->method('getValueString')
@@ -298,6 +302,8 @@ class OcrServiceTest extends TestCase {
 	 * Test getOcrLanguages returns default
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-default-language-selection
 	 */
 	public function testGetOcrLanguagesReturnsDefault(): void {
 		// Canonical key returns '' (unset) -> falls back to the legacy key, which
