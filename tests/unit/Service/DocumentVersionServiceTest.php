@@ -261,8 +261,6 @@ class DocumentVersionServiceTest extends TestCase {
 	 * files_versions disabled yields the graceful versions-unavailable notice (422).
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/document-versions/spec.md#scenario-files-versions-disabled-shows-a-notice-not-an-error
 	 */
 	public function testListVersionsGracefulWhenFilesVersionsDisabled(): void {
 		$this->appManager->method('isEnabledForUser')->willReturn(false);
