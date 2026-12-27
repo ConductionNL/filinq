@@ -91,6 +91,8 @@ final class OutputLayoutResolverTest extends TestCase {
 	 * Trailing `_anonymized` is stripped from the base name (no `_anonymized_anonymized`).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-legacy-_anonymized-suffixed-source-filename-strips-the-suffix
 	 */
 	public function testTrailingAnonymizedIsStripped(): void {
 		$resolver = $this->buildResolver();

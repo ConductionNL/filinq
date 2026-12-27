@@ -89,6 +89,9 @@ class TemplateSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#scenario-resolve-a-tenant-specific-template
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-render-with-a-tenant-specific-template
+	 * @spec openspec/specs/template-management/spec.md#scenario-resolve-a-tenant-specific-template
 	 */
 	public function testResolveReturnsTenantSpecificMatch(): void {
 		$mockObjectService = $this->createMock(ObjectService::class);
@@ -117,6 +120,9 @@ class TemplateSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#scenario-fall-back-to-the-namespace-wide-default
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-render-falls-back-to-the-namespace-wide-default
+	 * @spec openspec/specs/template-management/spec.md#scenario-fall-back-to-the-namespace-wide-default
 	 */
 	public function testResolveFallsBackToNamespaceDefault(): void {
 		$mockObjectService = $this->createMock(ObjectService::class);
@@ -146,6 +152,9 @@ class TemplateSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#scenario-no-match-at-all
+	 *
+	 * @spec openspec/specs/report-render-api/spec.md#scenario-unknown-slug-returns-404
+	 * @spec openspec/specs/template-management/spec.md#scenario-no-match-at-all
 	 */
 	public function testResolveThrows404WhenNothingMatches(): void {
 		$mockObjectService = $this->createMock(ObjectService::class);
@@ -304,6 +313,8 @@ class TemplateSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#scenario-duplicate-slug-within-the-same-namespace-and-tenant-is-rejected
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-duplicate-slug-within-the-same-namespace-and-tenant-is-rejected
 	 */
 	public function testAssertAvailableRejectsDuplicateSlugForSameTenant(): void {
 		$mockObjectService = $this->createMock(ObjectService::class);
@@ -332,6 +343,8 @@ class TemplateSlugResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#scenario-slug-is-optional-and-namespace-scoped
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-slug-is-optional-and-namespace-scoped
 	 */
 	public function testAssertAvailableAllowsSameSlugForDifferentTenant(): void {
 		$mockObjectService = $this->createMock(ObjectService::class);

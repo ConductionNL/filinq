@@ -692,6 +692,8 @@ class EditSessionServiceTest extends TestCase {
 	 * taken, so a refusal never disturbs the file it declines to touch.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-an-agent-asks-to-edit-a-document-awaiting-signature
 	 */
 	public function testADocumentUnderSignatureIsRefusedBeforeAnythingIsTouched(): void {
 		$this->guard->method('signatureRefusal')->willReturn('This document is part of a signing request.');
