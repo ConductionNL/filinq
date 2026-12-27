@@ -36,6 +36,7 @@ renderer.
   `clearError`, `resolveReferences`, `registerObjectType`,
   `unregisterObjectType`, `configure`, `createObjectTypeSlug`
   (the lib's documented base API).
+- @e2e exclude store wiring with no rendered surface; covered by Vitest `tests/vitest/storeInitialize.spec.js` (the barrel calls `createObjectStore('filinq-objects')` and exports the result) and `tests/vitest/storeMigrationScenarios.spec.js` (the store it builds has the id `filinq-objects`); the lib's base API is the lib's own to test, and the lib cannot be loaded in the node environment
 
 ### Requirement: REQ-DSM-2 Live updates plugin enablement deferred
 
@@ -51,6 +52,7 @@ file-level comment in `src/store/store.js`.
   the lib-version follow-up)
 - **AND** the file-level comment in `src/store/store.js` SHALL
   reference this gap and the exact line to update on bump.
+- @e2e exclude superseded: `@conduction/nextcloud-vue` 2.x installs the live-updates plugin by default and the comment in `src/store/store.js` says so, so there is no gap left to prove; the scenario text predates that and needs a spec change, not a test
 
 #### Scenario: Subscribe is a real method (post-bump)
 
@@ -62,6 +64,7 @@ file-level comment in `src/store/store.js`.
 - **THEN** the call SHALL NOT throw `TypeError: ... is not a function`
 - **AND** the returned handle SHALL be acceptable to
   `store.unsubscribe(handle)`.
+- @e2e exclude `subscribe` and `unsubscribe` belong to the lib store, which the node environment cannot load (it imports `.vue` components); the lib tests them, and no filinq view subscribes yet (see the comment in `src/store/store.js`)
 
 ### Requirement: REQ-DSM-3 OR-backed object types registered at boot
 
@@ -87,6 +90,7 @@ The required minimum set is seven types:
 - **GIVEN** `initializeStores()` has resolved
 - **WHEN** `objectStore.objectTypes` is read
 - **THEN** the array SHALL contain all seven slugs above.
+- @e2e exclude store wiring with no rendered surface; covered by Vitest `tests/vitest/storeInitialize.spec.js` ('fetches the settings, then configures OpenRegister and registers the seven object types' asserts the seven slug, schema and register triples)
 
 #### Scenario: Configure call uses canonical OR base URL
 
@@ -94,6 +98,7 @@ The required minimum set is seven types:
 - **WHEN** the lib store's internal `baseUrl` is inspected
 - **THEN** it SHALL equal
   `generateUrl('/apps/openregister/api/objects')`.
+- @e2e exclude store wiring with no rendered surface; covered by Vitest `tests/vitest/storeInitialize.spec.js` (`configure` is called with the `/apps/openregister/api/objects` URL from `generateUrl`)
 
 #### Scenario: Idempotent
 
@@ -102,6 +107,7 @@ The required minimum set is seven types:
 - **THEN** it SHALL short-circuit without throwing
 - **AND** SHALL NOT re-register the seven object types
 - **AND** SHALL NOT re-fetch settings.
+- @e2e exclude store wiring with no rendered surface; covered by Vitest `tests/vitest/storeInitialize.spec.js` ('does the setup once': one settings fetch, one `configure`, seven registrations after two calls)
 
 ### Requirement: REQ-DSM-4 Settings store preserved
 
@@ -116,6 +122,7 @@ The filinq-specific `useSettingsStore` (`src/store/modules/settings.js`) SHALL r
   `{ useSettingsStore } from '../store/store.js'`
 - **THEN** the import SHALL resolve and return the same Pinia store
   as `import { useSettingsStore } from '../store/modules/settings.js'`.
+- @e2e exclude store wiring with no rendered surface; covered by Vitest `tests/vitest/storeMigrationScenarios.spec.js` ('exports the settings store the module defines': the barrel's `useSettingsStore` is the module's own function and gives the same store)
 
 #### Scenario: Settings fetch still happens at boot
 
@@ -124,6 +131,7 @@ The filinq-specific `useSettingsStore` (`src/store/modules/settings.js`) SHALL r
 - **THEN** `useSettingsStore().initialized` SHALL be `true`
 - **AND** `useSettingsStore().config` SHALL contain the filinq
   settings response payload.
+- @e2e exclude store wiring with no rendered surface; covered by Vitest `tests/vitest/storeInitialize.spec.js` (`initializeStores` fetches the settings before it configures the lib store, or adopts the page's initial state instead) and `tests/vitest/settingsStore.spec.js` (`fetchSettings` sets `config` and `initialized`)
 
 ### Requirement: REQ-DSM-5 Legacy stores preserved side-by-side
 
@@ -143,6 +151,7 @@ function identically.
   consumer received before this change
 - **AND** the legacy stores' actions and state SHALL remain
   unchanged.
+- @e2e exclude store wiring with no rendered surface; covered by Vitest `tests/vitest/storeMigrationScenarios.spec.js` ('still exports every legacy store') and `tests/vitest/storeInitialize.spec.js` (each is built on the app's Pinia); the spec's list of legacy stores predates the current ten, which the test names
 
 #### Scenario: No Pinia store-id collision
 
@@ -154,6 +163,7 @@ function identically.
   `'anonymization'`, `'batchAnonymization'`, `'consent'`,
   `'folderAnonymization'`, `'navigation'`, `'settings'`,
   `'signing'`, `'template'`).
+- @e2e exclude store wiring with no rendered surface; covered by Vitest `tests/vitest/storeMigrationScenarios.spec.js` ('gives every store on the Pinia its own id': the lib store and the real settings and navigation stores share one Pinia without an id clash)
 
 ### Requirement: REQ-DSM-6 Boot order preserved
 
@@ -169,6 +179,7 @@ without blocking the mount.
 - **THEN** `new Vue(...).$mount(...)` SHALL still execute
 - **AND** the failure SHALL be logged to the browser console as a
   warning.
+- @e2e exclude boot order has no rendered surface of its own; covered by Vitest `tests/vitest/mainBootstrap.spec.js` ('logs each boot failure and still mounts': a rejected `initializeStores` is warned about and the app still mounts on `#filinq-app`)
 
 ### Requirement: REQ-DSM-7 Phase 2 cutover triggers documented
 
@@ -191,3 +202,4 @@ follow-up that retires individual legacy stores per-feature). Phase
   binds to the lib store
 - **AND** matching any one trigger SHALL be sufficient grounds to
   schedule Phase 2 for that feature.
+- @e2e exclude a documentation requirement for a future agent; the `design.md` of the change is no longer in the repository (the only copy is the docudesk predecessor under `openspec/changes/archive/`), so there is nothing to execute
