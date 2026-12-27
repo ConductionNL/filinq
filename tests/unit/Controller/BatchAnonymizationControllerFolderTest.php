@@ -427,6 +427,8 @@ class BatchAnonymizationControllerFolderTest extends TestCase {
 	 * A recursive request includes every subfolder.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-recursive-dossier-folder-becomes-one-batch
 	 */
 	public function testFolderBatchRecursiveIncludesSubfolders(): void {
 		$this->mockRequest->method('getParam')->willReturnCallback(
