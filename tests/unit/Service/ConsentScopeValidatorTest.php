@@ -119,6 +119,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Entity-scope rows missing matchRules are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scopeentity-write-without-matchrules-is-rejected
 	 */
 	public function testEntityScopeRejectsMissingMatchRules(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -133,6 +135,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Entity-scope rows with an empty matchRules array are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scopeentity-write-without-matchrules-is-rejected
 	 */
 	public function testEntityScopeRejectsEmptyMatchRules(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -163,6 +167,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Entity-scope rows missing consentMethod are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scopeentity-write-without-consentmethod-is-rejected
 	 */
 	public function testEntityScopeRejectsMissingConsentMethod(): void {
 		$this->expectException(InvalidArgumentException::class);

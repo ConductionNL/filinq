@@ -219,6 +219,8 @@ class OfficeTemplatesControllerTest extends TestCase {
 	 * A locked template answers the service's 409.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-versioning-diff-and-locking
 	 */
 	public function testALockedTemplateRefusesANewSource(): void {
 		$this->withUpload();
@@ -268,6 +270,8 @@ class OfficeTemplatesControllerTest extends TestCase {
 	 * resolved data, with the warnings in a header.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-preview-and-duplication
 	 */
 	public function testThePreviewIsTheFilledPdf(): void {
 		$template = ['id' => 't-1', 'templateType' => 'office', 'sourceFileId' => 8];
