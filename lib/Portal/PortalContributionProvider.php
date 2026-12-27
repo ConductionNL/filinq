@@ -403,14 +403,16 @@ class PortalContributionProvider {
 	 * The audiences this provider contributes to (contract v2, preferred).
 	 *
 	 * The registry probes for this method first. Filinq serves WOO-affected
-	 * data subjects (`data-subject`) and external document signers (`signer`).
+	 * data subjects (`data-subject`), external document signers (`signer`) and
+	 * a client portal's contact who is asked to sign (`client`), the last two
+	 * scoped by the same admitted `signerEmail` claim.
 	 *
 	 * @return array<int, string> The audience identifiers.
 	 *
 	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
 	 */
 	public function getAudiences(): array {
-		return ['data-subject', 'signer'];
+		return ['data-subject', 'signer', 'client'];
 	}//end getAudiences()
 
 	/**
@@ -449,7 +451,9 @@ class PortalContributionProvider {
 			return $this->dataSubjectContribution();
 		}
 
-		if ($audience === 'signer') {
+		// A client's contact signs the same way an invited signer does: the
+		// rows stay scoped by the admitted signerEmail claim, never the organisation.
+		if ($audience === 'signer' || $audience === 'client') {
 			return $this->signerContribution();
 		}
 
