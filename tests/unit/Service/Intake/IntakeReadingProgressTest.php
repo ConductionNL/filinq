@@ -109,6 +109,8 @@ class IntakeReadingProgressTest extends TestCase {
 	 * empty while work sits in a queue.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-a-batch-that-is-still-being-read
 	 */
 	public function testEveryDocumentStaysInTheInboxWhateverItsReadingState(): void {
 		foreach (IntakeReadingProgress::STATES as $state) {
@@ -124,6 +126,8 @@ class IntakeReadingProgressTest extends TestCase {
 	 * produces "3 being read" over one queue and two breakages.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-a-batch-that-is-still-being-read
 	 */
 	public function testStillReadingAndCouldNotBeReadAreCountedApart(): void {
 		$summary = $this->progress->summarise(
