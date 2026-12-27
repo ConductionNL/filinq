@@ -50,7 +50,7 @@ restore a version.
 - AND the selected prior version becomes the current file content
 
 #### Scenario: Restore requires write access
-@e2e exclude authorization guard — per-object write check is covered by PHPUnit/API tests, not a UI path
+@e2e exclude authorization guard, not a UI path; covered by PHPUnit `DocumentVersionServiceTest::testRestoreRejectedForReadOnlyCaller` (a read-only caller is refused and nothing is restored)
 - GIVEN a user with only read access to the document
 - WHEN a restore is attempted for a version
 - THEN the operation is rejected and the file content is unchanged
@@ -83,7 +83,7 @@ version storage, and SHALL paginate large histories (limit/offset) consistent wi
 other list endpoints.
 
 #### Scenario: Listing is scoped to the caller's file permissions
-@e2e exclude authorization guard — per-object read check verified by PHPUnit/API tests, no distinct UI surface
+@e2e exclude authorization guard, no distinct UI surface; covered by PHPUnit `DocumentVersionServiceTest::testListVersionsRejectsUnreadableDocument`
 - GIVEN a document whose underlying file the caller cannot read
 - WHEN the caller requests that document's version list
 - THEN the request is rejected (no versions are disclosed)
@@ -116,7 +116,7 @@ OpenRegister always admits `admin`). It is the declared form of REQ-FDF-05
 - GIVEN a final version
 - WHEN a caller without the unfreeze right attempts a transition to `draft` through the objects API
 - THEN it is refused
-- @e2e exclude lifecycle enforcement; covered by PHPUnit against the objects API
+- @e2e exclude lifecycle enforcement; covered by PHPUnit `FinalDocumentSchemaTest::testTheOnlyWayOutOfFinalIsTheGuardedUnfreeze` (the lifecycle's only transition out of `final` is the guarded unfreeze) and `FinalDocumentUnfreezeServiceTest::testUnfreezingNeedsTheNamedRight`
 
 ### Requirement: Every write path refuses a final version (REQ-FDF-02)
 
@@ -137,7 +137,7 @@ the batch correspondence path, the merge and the anonymisation output.
 - GIVEN the same document
 - WHEN a caller replaces the file through the API
 - THEN the request is refused with the same reason
-- @e2e exclude multi-path enforcement; covered by PHPUnit across every named write path
+- @e2e exclude multi-path enforcement; covered by PHPUnit `FinalDocumentWritePathsTest::testTheApiRefusesARestoreOfAFinalDocument`, `::testTheMergeAndTheBatchPathRefuseToStoreOverAFinalDocument`, `::testTheAnonymisationOutputRefusesToAppendToAFinalDocument`, `::testTheSigningPathRefusesToWriteOverAFinalDocument` and `FinalDocumentServiceTest::testAFinalVersionRefusesAWriteAndSaysWhoFrozeIt` (the shared reason names who froze it and when)
 
 #### Scenario: A file changed outside the product is reported
 
@@ -193,7 +193,7 @@ NOT be removable.
 - GIVEN an unfrozen document
 - WHEN an administrator attempts to remove the mark
 - THEN the attempt is refused
-- @e2e exclude immutability of the mark; covered by PHPUnit on the service
+- @e2e exclude immutability of the mark; covered by PHPUnit `FinalDocumentUnfreezeServiceTest::testTheMarkCannotBeCleared`
 
 <!-- Added by whole-collection-integrity-scan (openspec/changes/archive/2026-11-20-whole-collection-integrity-scan). -->
 
