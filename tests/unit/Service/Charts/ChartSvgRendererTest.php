@@ -84,6 +84,8 @@ class ChartSvgRendererTest extends TestCase {
 	 * never emitted as an SVG element.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-data-derived-labels-cannot-inject-markup
 	 */
 	public function testLabelsEscaped(): void {
 		$data = [

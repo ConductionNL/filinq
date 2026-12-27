@@ -50,6 +50,10 @@ class BatchAnonymizationControllerProfileAuthTest extends TestCase {
 	 * The WRITE endpoint must declare admin-only authorization explicitly.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-non-admin-cannot-update-profiles
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-the-method-declares-an-explicit-attribute
 	 */
 	public function testUpdateProfilesIsAdminOnly(): void {
 		$method = new ReflectionMethod(BatchAnonymizationController::class, 'updateProfiles');
@@ -80,6 +84,8 @@ class BatchAnonymizationControllerProfileAuthTest extends TestCase {
 	 * policy to every logged-in account.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-non-admin-cannot-update-profiles
 	 */
 	public function testUpdateProfilesIsNotUserAccessible(): void {
 		$method = new ReflectionMethod(BatchAnonymizationController::class, 'updateProfiles');
@@ -111,6 +117,8 @@ class BatchAnonymizationControllerProfileAuthTest extends TestCase {
 	 * endpoint down too, which would break the UI while still looking green.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-the-method-declares-an-explicit-attribute
 	 */
 	public function testGetProfilesRemainsUserAccessible(): void {
 		$method = new ReflectionMethod(BatchAnonymizationController::class, 'getProfiles');

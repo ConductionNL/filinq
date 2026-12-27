@@ -106,6 +106,10 @@ class ProhibitionOverrideCommitterTest extends TestCase {
 	 * Each released override writes an audit entry, then patches its relation.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-valid-override-releases-a-low-confidence-match
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-override-acknowledgement-writes-both-audit-and-skip-flag
 	 */
 	public function testCommitAuditsAndPatchesEachOverride(): void {
 		$this->locatorServes();
@@ -198,6 +202,8 @@ class ProhibitionOverrideCommitterTest extends TestCase {
 	 * A failed patch stops processing the remaining overrides.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-or-patch-fails-during-override-processing
 	 */
 	public function testAFailedPatchStopsTheRun(): void {
 		$this->locatorServes();

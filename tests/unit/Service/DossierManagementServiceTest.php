@@ -603,6 +603,10 @@ final class DossierManagementServiceTest extends TestCase {
 	 * Linking a document appends a reference and moves nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-management-ui/spec.md#scenario-the-membership-api-adds-by-upload-or-by-reference
+	 *
+	 * @spec openspec/specs/dossier-management-ui/spec.md#scenario-files-land-in-the-home-folder-existing-files-are-linked
 	 */
 	public function testLinkingAppendsAReferenceWithoutMoving(): void {
 		$this->seedDossier([
@@ -631,6 +635,8 @@ final class DossierManagementServiceTest extends TestCase {
 	 * Linking the same document twice does not duplicate the reference.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-management-ui/spec.md#scenario-files-land-in-the-home-folder-existing-files-are-linked
 	 */
 	public function testLinkingIsIdempotent(): void {
 		$this->seedDossier([
@@ -835,6 +841,8 @@ final class DossierManagementServiceTest extends TestCase {
 	 * scope a question to it; a dossier without one names none.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/companion-page-context/spec.md#scenario-a-dossier-with-and-without-a-folder
 	 */
 	public function testDetailNamesTheHomeFolder(): void {
 		$this->seedDossier([
@@ -854,6 +862,8 @@ final class DossierManagementServiceTest extends TestCase {
 	 * A dossier without a home folder names none.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/companion-page-context/spec.md#scenario-a-dossier-with-and-without-a-folder
 	 */
 	public function testDetailWithoutAHomeFolderNamesNone(): void {
 		$this->seedDossier([
@@ -1019,6 +1029,8 @@ final class DossierManagementServiceTest extends TestCase {
 	 * this branch. That is why it is here.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-management-ui/spec.md#scenario-removal-trashes-an-owned-file-and-unlinks-a-referenced-one
 	 */
 	public function testAFileOnlyThisDossierHoldsIsTrashed(): void {
 		$this->seedDossier([
@@ -1055,6 +1067,8 @@ final class DossierManagementServiceTest extends TestCase {
 	 * answers the same way.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-management-ui/spec.md#scenario-removal-trashes-an-owned-file-and-unlinks-a-referenced-one
 	 */
 	public function testAFileAnotherDossierAlsoHoldsIsUnlinkedEvenFromItsOwnFolder(): void {
 		$this->seedDossier([
@@ -1090,6 +1104,8 @@ final class DossierManagementServiceTest extends TestCase {
 	 * it never held.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-management-ui/spec.md#scenario-removal-trashes-an-owned-file-and-unlinks-a-referenced-one
 	 */
 	public function testAFileOutsideTheDossierFolderIsUnlinked(): void {
 		$this->seedDossier([
