@@ -19,6 +19,7 @@ Compares two documents or two versions of the same document and returns a struct
 - **AND** the requesting user can read the file
 - **WHEN** the endpoint is called with `left: {fileId: 42, versionTimestamp: T1}`, `right: {fileId: 42}`
 - **THEN** the response is HTTP 200 with a structured diff of version T1 against the current content
+- @e2e exclude server-side comparison, no browser surface; covered by PHPUnit `DocumentComparisonServiceTest::testAVersionIsComparedWithTheCurrentContentOfTheSameFile` (the stored version against the current content, one changed hunk)
 
 #### Scenario: Compare two distinct files
 
