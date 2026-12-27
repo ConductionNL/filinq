@@ -619,6 +619,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/anonymisation-folder-output-folder-layout/tasks.md#task-3
+	 *
+	 * @spec openspec/specs/folder-analysis-anonymization/spec.md#scenario-legacy-_anonymized-suffixed-files-in-source-are-not-re-anonymised
 	 */
 	public function testEnumerateFilesExcludesLegacyAnonymizedOutputs(): void {
 		$clean = $this->buildFile(701, 'report.pdf');

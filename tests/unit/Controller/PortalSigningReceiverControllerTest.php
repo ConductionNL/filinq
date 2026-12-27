@@ -621,6 +621,8 @@ class PortalSigningReceiverControllerTest extends TestCase {
 	 * signer sees AES or SES and never QES (portal-signing-surface REQ-DDPSS-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-signing-surface/spec.md#scenario-a-substantial-trust-portal-signature-is-aes-never-qes
 	 */
 	public function testSignDocumentExposesTheRecordedAssurance(): void {
 		$this->withInvitedSigner();
