@@ -4,181 +4,132 @@ status: done
 
 # Capability — filinq-or-adoption
 
-@e2e exclude Backend OR-abstraction adoption: lifecycle/archival/calculation/notification schema annotations, OR object persistence, manifest version pin, OCR admin-config, Accept-Language and tenant-scope composable wiring — no navigable UI assertion. Covered by PHPUnit (schema validation, lifecycle/retention) and Vitest (composable wiring).
+@e2e exclude Backend OR-abstraction adoption: lifecycle/archival/calculation/notification schema annotations, OR object persistence, manifest version pin, OCR admin-config and Accept-Language wiring have no navigable UI assertion. Covered by PHPUnit: tests/unit/Architecture/SigningAuditStorageTest.php (retention declared on the signing schemas), tests/unit/Service/Signing/NativeSigningProviderSessionTest.php and tests/unit/Service/SigningServiceTest.php (signing states), tests/unit/Service/OpenRegisterAvailabilityServiceTest.php (the manifest version pin) and tests/unit/Service/OcrServiceTest.php (OCR languages).
 
 ## Purpose
 
-Filinq adopts OpenRegister's shared abstractions instead of bespoke per-app plumbing: lifecycle/archival/calculation/notification schema annotations, OR object persistence and Background Jobs, manifest version pinning, admin-config for tenant-tunable values, and Accept-Language / tenant-scope composable wiring. Custom code that duplicates these OR primitives is removed; filinq-specific value-add (NLP/PII detection algorithms) is retained.
+Filinq adopts OpenRegister's shared abstractions instead of bespoke per-app plumbing: lifecycle, archival, calculation and notification annotations on its schemas, OR object persistence and background jobs, a manifest version pin, admin-config for tenant-tunable values, and Accept-Language negotiation. Filinq-specific value-add (NLP and PII detection) is retained.
+
+This spec was rewritten on 27 Dec 2026 to describe what ships. The scenarios it dropped, and why, are listed under "Not shipped" at the end.
 
 ## Requirements
 
-### Requirement: Lifecycle annotation backs all filinq status fields
+### Requirement: Lifecycle annotation backs filinq status fields
 
-Every filinq schema that today carries a `status` string field SHALL declare an
-`x-openregister-lifecycle` annotation defining its state set, transition graph, and
-per-transition authorization. Inline `'status' => '<literal>'` writes in service classes
-SHALL be replaced by lifecycle transition API calls. The on-wire status value SHALL remain
-identical to the current value to preserve API compatibility.
+Filinq schemas that carry a `status` field SHALL declare an `x-openregister-lifecycle` annotation with the field, its initial state, its states and its transitions. OpenRegister enforces the graph on save, so a transition the graph does not allow is refused. A transition MAY declare `requiresRole`. The on-wire status value is the state name.
 
-#### Scenario: BatchCorrespondenceJob lifecycle transition
+#### Scenario: Batch correspondence job declares its states
 
-- **GIVEN** the batch-correspondence schema declares states
-  `pending`, `processing`, `success`, `error`, `completed` in
-  `x-openregister-lifecycle.states`
-- **WHEN** `BatchCorrespondenceJob::run()` reaches a previously-inline
-  `'status' => 'processing'` write at line 111
-- **THEN** the job SHALL invoke `lifecycleService->transitionTo($object, 'processing')`
-- **AND** the resulting object on the wire SHALL still serialize `"status": "processing"`
-- **AND** the transition SHALL be recorded in the OR audit trail.
+- **GIVEN** the `batchCorrespondenceJob` schema in `lib/Settings/filinq_register.json`
+- **WHEN** its `x-openregister-lifecycle` is read
+- **THEN** it SHALL declare the field `status`, the initial state `pending` and the states `pending`, `processing`, `success`, `error` and `completed`
+- **AND** `BatchCorrespondenceJob` SHALL write `processing` and `completed` as the run's progress and `success` or `error` per recipient, as the same state names.
 
-#### Scenario: Signing-request pending state
+#### Scenario: Signing request declares its states
 
-- **GIVEN** the signing-request schema declares states
-  `pending`, `signed`, `rejected`, `expired`
-- **WHEN** `NativeSigningProvider::initiate()` (line 105) or
-  `ValidSignProvider::initiate()` (line 114) creates a signing request
-- **THEN** the provider SHALL invoke `lifecycleService->transitionTo($req, 'pending')`
-  rather than `setStatus('pending')`.
+- **GIVEN** the `signingRequest` schema
+- **WHEN** its `x-openregister-lifecycle` is read
+- **THEN** it SHALL declare the states `DRAFT`, `PENDING`, `IN_PROGRESS`, `COMPLETED`, `DECLINED`, `EXPIRED` and `CANCELLED`
+- **AND** `signingSession` SHALL declare `pending`, `in_progress`, `completed`, `cancelled` and `expired`
+- **AND** `NativeSigningProvider::initiate()` and `ValidSignProvider::initiate()` SHALL create the signing session with the status `pending`.
 
-#### Scenario: Lifecycle authorization is enforced
+#### Scenario: A transition may require a role
 
-- **GIVEN** a transition is declared as `requiresRole: admin` in the lifecycle annotation
-- **WHEN** a non-admin user attempts the transition via the API
-- **THEN** the request SHALL be rejected with HTTP 403
-- **AND** no `'status'` write SHALL reach the database.
+- **GIVEN** a transition declares `requiresRole` in the lifecycle annotation (today `batchCorrespondenceJob` and `caseSystemDelivery`)
+- **WHEN** a user without that role attempts the transition
+- **THEN** OpenRegister SHALL refuse the save
+- **AND** no status change SHALL reach the database.
 
-### Requirement: Archival annotation declares Archiefwet retention per schema
+### Requirement: Archival annotation declares retention per schema
 
-Every filinq schema that stores records subject to the Archiefwet 1995 SHALL declare
-`x-openregister-archival.retention` as an ISO-8601 duration. The current
-`// Archiefwet 1995 minimum 10-year retention` comment in `SigningAuditService.php`
-SHALL be removed in favour of the annotation.
+Filinq schemas that store records with a legal retention period SHALL declare `x-openregister-archival` with an ISO-8601 duration under `default`. The signing schemas (`signingRequest`, `signerRecord` and `signingAuditEntry`) keep their records for ten years under the Archiefwet 1995.
 
-#### Scenario: Signing-audit retention is machine-readable
+#### Scenario: Signing retention is machine-readable
 
-- **GIVEN** the signing-audit schema declares `x-openregister-archival.retention: P10Y`
-- **WHEN** OR's archival background job runs
-- **THEN** signing-audit rows older than 10 years SHALL be eligible for archival
-- **AND** the comment at `lib/Service/SigningAuditService.php:7` SHALL no longer exist.
+- **GIVEN** the signing schemas
+- **WHEN** their `x-openregister-archival` is read
+- **THEN** `signingRequest`, `signerRecord` and `signingAuditEntry` SHALL each declare `P10Y`
+- **AND** `SigningAuditService` SHALL route signing audit events through OpenRegister's audit trail and name the ten-year rule in its class docblock.
 
-#### Scenario: Per-schema retention varies by category
+#### Scenario: Retention varies by category
 
-- **GIVEN** the report, template, entity, batch-correspondence, and
-  anonymization-result schemas each declare their own retention duration
-- **WHEN** an auditor inspects the manifest
-- **THEN** each retention value SHALL trace to a specific Archiefwet selectielijst category
-  cited in the schema's description.
+- **GIVEN** the schemas that declare `x-openregister-archival`
+- **WHEN** an auditor reads their durations
+- **THEN** the durations SHALL differ by record category, for example `P1Y` for `batchCorrespondenceJob`, `P5Y` for `subjectErasureRequest`, `P7Y` for `anonymizationLink` and `P10Y` for the signing schemas.
 
 ### Requirement: Calculation annotation backs computed fields
 
-Anonymization-confidence, OCR-confidence, redaction-coverage, entity-density, classification, language-detection, and summarization outputs SHALL be declared as `x-openregister-calculations` annotations on their respective schemas. They SHALL NOT be populated by ad-hoc writes in service classes.
+Computed values SHALL be declared as `x-openregister-calculations` expressions on their schema, not written by service classes. Today these are `errorRate` and `successRate` on `batchCorrespondenceJob`, `validationStatus` and `validationFindings` on `generatedDocument` and `diwooMissing` on `publicationRecord`.
 
-#### Scenario: Anonymization confidence is a calculation
+#### Scenario: Batch rates are calculations
 
-- **GIVEN** the anonymization-result schema declares
-  `x-openregister-calculations.anonymization_confidence`
-- **WHEN** the anonymization pipeline finishes a run
-- **THEN** the confidence value SHALL be derived from the calculation expression, not
-  written directly by `AnonymizationService`.
+- **GIVEN** the `batchCorrespondenceJob` schema
+- **WHEN** its `x-openregister-calculations` is read
+- **THEN** `errorRate` SHALL be the error count over the recipient count, and 0 when there are no recipients
+- **AND** `successRate` SHALL be declared the same way.
 
-### Requirement: Notification annotation backs lifecycle-driven alerts
+### Requirement: Notification annotation backs signing alerts
 
-Sign-request issued, sign-request completed, batch-correspondence finished, and anonymization-failed notifications SHALL be declared as `x-openregister-notifications` triggers keyed on lifecycle transitions. Direct `notificationManager->notify()` calls in filinq service classes SHALL be removed.
+Signing and batch notifications SHALL be declared as `x-openregister-notifications` entries on their schema. The `signingRequest` schema declares `signingCompleted`, a scheduled trigger that filters on the status `COMPLETED` and notifies the initiator through the Nextcloud notification channel. Other notifications (legal hold and the integrity scan) are sent by their own service classes.
 
-#### Scenario: Sign-request notification fires on lifecycle transition
+#### Scenario: Signing completion is announced from the schema
 
-- **GIVEN** the signing-request schema declares
-  `x-openregister-notifications` keyed on the `pending → signed` transition
-- **WHEN** a signing provider transitions a request to `signed`
-- **THEN** the notification SHALL fire automatically
-- **AND** no direct `notificationManager->notify()` call SHALL exist in
-  `lib/Service/Signing/`.
+- **GIVEN** the `signingRequest` schema declares `signingCompleted` with the filter `status: COMPLETED`
+- **WHEN** the trigger runs
+- **THEN** the initiator named by `initiatorUserId` SHALL be notified
+- **AND** no notification call SHALL exist in `lib/Service/Signing/`.
 
-### Requirement: Document-register schemas use full JSON-schema validation
+### Requirement: Anonymization batches keep no state in a cache
 
-The report, template, and entity schemas in `openspec/specs/document-register/spec.md` SHALL declare full JSON-schema with `required`, `properties`, and `additionalProperties: false`. The current `properties: []` declarations SHALL be removed.
+The anonymization batch SHALL be stored as an `anonymizationBatch` object in OpenRegister, with its status, totals and documents as properties.
 
-#### Scenario: Report schema validates strictly
+#### Scenario: Batch state is an object, not a cache entry
 
-- **GIVEN** the rewritten report schema declares `additionalProperties: false`
-- **WHEN** a controller writes a row with an unknown field
-- **THEN** OR's validator SHALL reject the write
-- **AND** the controller SHALL NOT bypass validation by writing through a raw mapper.
+- **GIVEN** a batch anonymization run
+- **WHEN** its progress is stored
+- **THEN** it SHALL be written to the `anonymizationBatch` object
+- **AND** no batch state SHALL be stored through `ICache`.
 
-### Requirement: Anonymization consumes OR primitives
+### Requirement: Tenant-tunable values are admin-config
 
-`openspec/specs/anonymization/spec.md` SHALL declare consumption of OR File Attachments
-and OR `TextExtractionService` for input handling. The custom file-upload + entity-extraction
-pipeline SHALL be removed.
+Tenant-tunable values SHALL be read from admin-config with the hardcoded default as fallback.
 
-#### Scenario: Anonymization input via OR File Attachments
+#### Scenario: OCR languages come from settings
 
-- **GIVEN** the anonymization spec declares OR File Attachments as the input source
-- **WHEN** a user uploads a file for anonymization
-- **THEN** the file SHALL be persisted as an OR file attachment, not by filinq-specific
-  storage code
-- **AND** virus-scan and mime-validation hooks SHALL be inherited from OR.
+- **GIVEN** an admin has set the OCR languages in the settings
+- **WHEN** `OcrService` runs Tesseract
+- **THEN** Tesseract SHALL be invoked with the configured languages
+- **AND** without a setting it SHALL use the default `nld+eng`, held in `OcrService::DEFAULT_LANGUAGES`.
 
-### Requirement: Batch-anonymization delegates to OR Background Jobs
+### Requirement: filinq declares its manifest and OpenRegister version pin
 
-`openspec/specs/batch-anonymization/spec.md` SHALL declare per-file state as a child object
-with its own lifecycle annotation. The current `ICache`-backed status tracking SHALL be
-removed.
+Filinq SHALL ship `openspec/manifest.yaml` declaring `dependencies.openregister.minVersion`. `OpenRegisterAvailabilityService` reads it and falls back to `FALLBACK_MIN_OPENREGISTER_VERSION` when the manifest cannot be read.
 
-#### Scenario: Batch run creates per-file child objects
-
-- **GIVEN** a batch-anonymization run is initiated
-- **WHEN** the batch processor enumerates input files
-- **THEN** each file SHALL produce a per-file child object with lifecycle states
-  `pending → processing → success | error`
-- **AND** no batch state SHALL be stored in `ICache`.
-
-### Requirement: Tenant-tunable values move to admin-config
-
-Hardcoded constants flagged in `.claude/audit-2026-05-03/04-hardcoded.md` SHALL be migrated
-to admin-config keys. Default values SHALL equal the current hardcoded values.
-
-#### Scenario: OCR languages are admin-config
-
-- **GIVEN** an admin sets `filinq.ocr.default_languages = 'nld+eng+fra'`
-- **WHEN** `OcrService::run()` invokes Tesseract
-- **THEN** Tesseract SHALL be invoked with `nld+eng+fra`
-- **AND** the constant `DEFAULT_LANGUAGES` SHALL no longer exist in
-  `lib/Service/OcrService.php`.
-
-#### Scenario: Defaults preserve current behavior
-
-- **GIVEN** a fresh filinq install with no admin-config overrides
-- **WHEN** any service reads a value migrated under Phase 7
-- **THEN** the value SHALL equal the constant value listed in the audit report.
-
-### Requirement: filinq declares its manifest
-
-filinq SHALL ship `openspec/manifest.yaml` declaring `tier: 2`, `dependencies:
-["openregister"]`, the consumed shared specs, and the minimum OR version. The
-`MIN_OPENREGISTER_VERSION` constant in `SettingsService.php:61` SHALL be removed.
-
-#### Scenario: Manifest version pin replaces source constant
+#### Scenario: The manifest pin is the source of the minimum version
 
 - **GIVEN** `openspec/manifest.yaml` declares `dependencies.openregister.minVersion`
-- **WHEN** a developer searches the filinq codebase for `MIN_OPENREGISTER_VERSION`
-- **THEN** no matches SHALL exist in `lib/`.
+- **WHEN** `OpenRegisterAvailabilityService` resolves the minimum version
+- **THEN** it SHALL use the manifest value
+- **AND** it SHALL use `FALLBACK_MIN_OPENREGISTER_VERSION` only when the manifest gives none.
 
-### Requirement: filinq consumes shared multi-tenancy + i18n specs
+### Requirement: The API respects Accept-Language
 
-filinq SHALL consume the nc-vue `multi-tenancy-context` spec and the OR
-`i18n-source-of-truth` and `i18n-api-language-negotiation` specs. It SHALL NOT
-re-implement tenant scoping or translation infrastructure.
-
-#### Scenario: Tenant scope is read from nc-vue composable
-
-- **GIVEN** the nc-vue `multi-tenancy-context` composable is available
-- **WHEN** a filinq frontend store needs the current tenant
-- **THEN** it SHALL read from `useTenantContext()` rather than computing tenant from
-  user/route state.
+Filinq SHALL negotiate the response language with `LanguageNegotiationMiddleware`, which replays OpenRegister's rules: query override, then the `Accept-Language` header.
 
 #### Scenario: API respects Accept-Language
 
 - **GIVEN** a client sends `Accept-Language: nl-NL` to a filinq read endpoint
-- **WHEN** the response includes a translatable field declared in i18n-source-of-truth
+- **WHEN** the response includes a translatable field
 - **THEN** the field SHALL return the Dutch translation.
+
+## Not shipped
+
+These scenarios of the earlier version describe behaviour filinq does not have. They are removed, not proven:
+
+- **Lifecycle transition calls.** No service calls a lifecycle `transitionTo`; services write the status and OpenRegister enforces the graph on save. The old "BatchCorrespondenceJob lifecycle transition" and "Signing-request pending state" scenarios said otherwise, and the signing request states are the seven listed above, not `pending, signed, rejected, expired`.
+- **Strict schemas.** No filinq schema declares `additionalProperties: false`, so "Report schema validates strictly" is dropped.
+- **Anonymization confidence.** No `anonymization_confidence` calculation exists on any schema.
+- **Sign-request notification on a transition.** The notification is a scheduled trigger, not keyed on a `pending → signed` transition.
+- **OR File Attachments for anonymization input** and **per-file child objects for batches.** `AnonymizationService` and `anonymizationBatch` do not use OR file attachments or per-file child lifecycles.
+- **Tenant scope from a composable.** The frontend reads no `useTenantContext()`.
+- **Constants removed.** `OcrService::DEFAULT_LANGUAGES` and the minimum version constants still exist, as scenarios above now say.
