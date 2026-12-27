@@ -333,7 +333,7 @@ class FolderBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-folder-id-resolves-to-multiple-mounts-prefer-writable
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-folder-id-resolves-to-multiple-mounts--prefer-writable
 	 */
 	public function testCreateFolderBatchByIdPrefersWritableMount(): void {
 		$file1 = $this->buildFile(301, 'x.pdf');
