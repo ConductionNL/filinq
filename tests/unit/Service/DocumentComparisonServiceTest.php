@@ -795,6 +795,27 @@ class DocumentComparisonServiceTest extends TestCase {
 	}//end versionManager()
 
 	/**
+	 * A stored version of a file is diffed against that file's current content.
+	 *
+	 * @return void
+	 */
+	public function testAVersionIsComparedWithTheCurrentContentOfTheSameFile(): void {
+		$this->appManager->method('getInstalledApps')->willReturn([]);
+		$this->appManager->method('isEnabledForUser')->with('files_versions')->willReturn(true);
+		$this->container->method('get')->with('OCA\Files_Versions\Versions\IVersionManager')
+			->willReturn($this->versionManager(versions: [100 => 'the old wording']));
+		$this->wireFiles(map: [42 => $this->file(id: 42, content: 'the new wording')]);
+
+		$result = $this->service()->compare(['fileId' => 42, 'versionTimestamp' => 100], ['fileId' => 42]);
+
+		$this->assertSame(expected: 1, actual: $result['summary']['changedHunks']);
+		$changed = array_values(array_filter($result['hunks'], static fn (array $hunk): bool => $hunk['type'] !== 'unchanged'));
+		$this->assertSame(expected: ['offset' => 4, 'length' => 3], actual: $changed[0]['left']);
+		$this->assertSame(expected: ['offset' => 4, 'length' => 3], actual: $changed[0]['right']);
+
+	}//end testAVersionIsComparedWithTheCurrentContentOfTheSameFile()
+
+	/**
 	 * A prior version is read through the version manager, string or stream.
 	 *
 	 * @return void
