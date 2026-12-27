@@ -70,6 +70,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Document-scope rows missing documentId are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scope-document-write-missing-documentid-is-rejected
 	 */
 	public function testDocumentScopeRejectsMissingDocumentId(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -81,6 +83,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Document-scope rows with documentId pass.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-new-scope-document-records-behave-as-today
 	 */
 	public function testDocumentScopeAcceptsValidPayload(): void {
 		$this->makeValidator()->assertValid([
@@ -97,6 +101,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Entity-scope rows carrying documentId are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scope-entity-write-with-documentid-is-rejected
 	 */
 	public function testEntityScopeRejectsDocumentId(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -171,6 +177,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Entity-scope rows carrying policyMatch are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-policymatch-on-scope-entity-records-is-rejected
 	 */
 	public function testEntityScopeRejectsPolicyMatch(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -187,6 +195,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Valid entity-scope rows pass.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scope-entity-records-accept-the-new-field-set
 	 */
 	public function testEntityScopeAcceptsValidPayload(): void {
 		$this->makeValidator()->assertValid([
