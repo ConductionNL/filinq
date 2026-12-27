@@ -462,6 +462,7 @@ class PdfServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-no-huisstijl-configured
 	 * @spec openspec/specs/pdf-generation/spec.md#scenario-a4-portrait-with-default-margins
 	 */
 	public function testPageMarginsDefaultToFifteenMillimetres(): void {

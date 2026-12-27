@@ -155,6 +155,8 @@ class ClassificationDecisionServiceTest extends TestCase {
 	 * A dossier folder the reviewer cannot reach, or a dossier that is gone, is recorded, not moved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-a-dossier-without-a-reachable-folder-is-recorded-with-a-notice
 	 */
 	public function testAnUnreachableDossierIsRecordedNotMoved(): void {
 		$this->suggestion(fileId: 1, fields: ['suggestedDossier' => 'dossier-1']);
