@@ -214,6 +214,10 @@ class AnonymizationServiceProhibitionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-8
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-high-confidence-prohibition-match-is-flagged
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-high-confidence-prohibition-match-is-flagged-extract-response-must-include-a-read-only-prohibitionmatch-per-detected
 	 */
 	public function testProhibitionMatchHighConfidenceWhenAboveThreshold(): void {
 		$matcher = $this->makeMatcher(
@@ -249,6 +253,10 @@ class AnonymizationServiceProhibitionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-8
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-low-confidence-prohibition-match-is-flagged-with-highconfidence-false
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-sub-threshold-prohibition-match-sets-highconfidence-false
 	 */
 	public function testProhibitionMatchLowConfidenceWhenBelowThreshold(): void {
 		$matcher = $this->makeMatcher(
@@ -282,6 +290,8 @@ class AnonymizationServiceProhibitionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-8
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-same-threshold-is-applied-at-extract-and-at-the-gate
 	 */
 	public function testProhibitionMatchThresholdIsInclusive(): void {
 		$matcher = $this->makeMatcher(
@@ -315,6 +325,10 @@ class AnonymizationServiceProhibitionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-8
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-no-prohibition-matches
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-no-prohibition-match
 	 */
 	public function testProhibitionMatchNullWhenNoRuleMatches(): void {
 		$matcher = $this->makeMatcher(matchResult: null, threshold: 0.85);

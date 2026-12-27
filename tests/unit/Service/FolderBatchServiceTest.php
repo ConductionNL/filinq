@@ -619,6 +619,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/anonymisation-folder-output-folder-layout/tasks.md#task-3
+	 *
+	 * @spec openspec/specs/folder-analysis-anonymization/spec.md#scenario-legacy-_anonymized-suffixed-files-in-source-are-not-re-anonymised
 	 */
 	public function testEnumerateFilesExcludesLegacyAnonymizedOutputs(): void {
 		$clean = $this->buildFile(701, 'report.pdf');
@@ -710,7 +712,7 @@ class FolderBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-flag-off-leaves-ordering-unchanged
+	 * @spec openspec/specs/files-confidential-labels/spec.md#scenario-flag-off-leaves-ordering-unchanged
 	 */
 	public function testPriorityOffLeavesOrderingUnchanged(): void {
 		$secret = $this->buildFile(901, 'secret.pdf');
@@ -764,7 +766,7 @@ class FolderBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-flag-on-prioritises-higher-confidentiality
+	 * @spec openspec/specs/files-confidential-labels/spec.md#scenario-flag-on-prioritises-higher-confidentiality
 	 */
 	public function testPriorityOnOrdersSecretAheadOfUnlabelled(): void {
 		// Directory-listing order deliberately puts the unlabelled file first.

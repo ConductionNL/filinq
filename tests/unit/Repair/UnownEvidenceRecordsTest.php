@@ -67,6 +67,8 @@ class UnownEvidenceRecordsTest extends TestCase {
 	 * Every existing server-only table is handed to the system identity.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consumer-schema-authorization-audit/spec.md#scenario-a-certificate-written-before-the-change
 	 */
 	public function testEvidenceTablesAreHandedToTheSystem(): void {
 		$updates = [];
@@ -90,6 +92,10 @@ class UnownEvidenceRecordsTest extends TestCase {
 	 * Only server-only schemas are named in the lookup, so a user-written schema keeps its owners.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consumer-schema-authorization-audit/spec.md#scenario-a-certificate-written-before-the-change
+	 *
+	 * @spec openspec/specs/consumer-schema-authorization-audit/spec.md#scenario-a-schema-users-still-write
 	 */
 	public function testOnlyServerOnlySchemasAreTouched(): void {
 		$this->assertNotContains(needle: 'template', haystack: UnownEvidenceRecords::SCHEMAS);
@@ -102,6 +108,8 @@ class UnownEvidenceRecordsTest extends TestCase {
 	 * Without OpenRegister's tables nothing is written and the upgrade goes on.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consumer-schema-authorization-audit/spec.md#scenario-openregister-is-not-installed
 	 */
 	public function testWithoutOpenRegisterNothingChanges(): void {
 		$updates = [];

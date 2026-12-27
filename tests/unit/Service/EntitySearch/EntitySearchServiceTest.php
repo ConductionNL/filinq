@@ -609,6 +609,8 @@ class EntitySearchServiceTest extends TestCase {
 	 * When the log does not take the entry, no entity data leaves.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-search/spec.md#scenario-failed-log-write-blocks-the-lookup
 	 */
 	public function testLogWriteFailureBlocksLookup(): void {
 		$this->current = 'petra';
@@ -654,6 +656,8 @@ class EntitySearchServiceTest extends TestCase {
 	 * An unreadable file is only counted: no name, no path, and its redacted copy is not named either.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-search/spec.md#scenario-unreadable-files-never-leak-names
 	 */
 	public function testUnreadableFilesAreOpaque(): void {
 		$this->current = 'petra';
