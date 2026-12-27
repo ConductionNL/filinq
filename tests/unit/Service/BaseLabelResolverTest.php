@@ -174,6 +174,28 @@ class BaseLabelResolverTest extends TestCase {
 	}//end testResolvesBySlugAndByUuidFromAResultsEnvelope()
 
 	/**
+	 * A UUID that no longer resolves reads as a deleted base with its first eight characters; an unknown slug stays raw.
+	 *
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#scenario-unresolvable-uuid-degrades-to-a-labelled-placeholder
+	 *
+	 * @return void
+	 */
+	public function testADeletedBaseUuidReadsAsDeleted(): void {
+		$objectService = $this->objectServiceReturning(result: ['results' => []]);
+
+		$labels = $this->resolverOver($objectService)->resolve(['3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f', 'unknown']);
+
+		$this->assertSame(
+			expected: [
+				'3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f' => ['name' => '⟨grondslag verwijderd: 3f2a9c1e⟩', 'description' => ''],
+				'unknown'                              => ['name' => 'unknown', 'description' => ''],
+			],
+			actual: $labels
+		);
+
+	}//end testADeletedBaseUuidReadsAsDeleted()
+
+	/**
 	 * A uuid resolves to its description too, and the `id` wins over `uuid`.
 	 *
 	 * @return void
