@@ -479,6 +479,8 @@ class PublicationPipelineServiceTest extends TestCase {
 	 * Readiness is checked again at hand-off: a new objection sends it back to draft.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/woo-publicatie-pipeline/spec.md#scenario-direct-status-write-cannot-skip-the-gate
 	 */
 	public function testAHandoffChecksAgainAndDemotes(): void {
 		$pipeline = $this->pipeline();
@@ -525,6 +527,8 @@ class PublicationPipelineServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-accessible-redaction-output/tasks.md#task-4.1
+	 *
+	 * @spec openspec/specs/accessible-redaction-output/spec.md#scenario-block-mode-stops-clearance-until-a-reasoned-override
 	 */
 	public function testBlockModeWaitsForAReasonedOverride(): void {
 		$this->accessibilityGate = 'block';
@@ -823,6 +827,8 @@ class PublicationPipelineServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-woo-hand-off-files-its-category/tasks.md#task-1.3
+	 *
+	 * @spec openspec/specs/woo-publicatie-pipeline/spec.md#scenario-changing-the-category-moves-the-publication
 	 */
 	public function testChangingTheCategoryMovesThePublication(): void {
 		$pipeline = $this->pipeline();
@@ -872,6 +878,10 @@ class PublicationPipelineServiceTest extends TestCase {
 	 * A destruction date reaches the platform with the note OpenCatalogi requires.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-opencatalogi-propagation-keeps-the-ret-003-retentionnote
+	 *
+	 * @spec openspec/specs/woo-publicatie-pipeline/spec.md#scenario-destruction-date-reaches-the-endpoint
 	 */
 	public function testADestructionDateReachesThePlatform(): void {
 		$pipeline = $this->pipeline();
@@ -891,6 +901,10 @@ class PublicationPipelineServiceTest extends TestCase {
 	 * into, and every status change is a declared lifecycle edge.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/woo-publicatie-pipeline/spec.md#scenario-register-import-creates-the-pipeline-schemas
+	 *
+	 * @spec openspec/specs/woo-publicatie-pipeline/spec.md#scenario-direct-status-write-cannot-skip-the-gate
 	 */
 	public function testEveryPayloadValidatesAndEveryMoveIsDeclared(): void {
 		$pipeline = $this->pipeline();

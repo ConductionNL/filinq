@@ -233,6 +233,8 @@ class StandingConsentMatchTest extends TestCase {
 	 * When both kinds match, the prohibition wins and no standing-consent hint is set.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-prohibition-precedence-over-standing-consent
 	 */
 	public function testTheProhibitionWinsWhenBothKindsMatch(): void {
 		$consent = array_merge(self::CONSENT, ['entityType' => 'PERSON', 'matchRules' => self::PROHIBITION['matchRules']]);

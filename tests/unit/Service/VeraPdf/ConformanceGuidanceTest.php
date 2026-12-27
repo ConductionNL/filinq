@@ -35,6 +35,8 @@ class ConformanceGuidanceTest extends TestCase {
 	 * @spec openspec/specs/verapdf-validation/spec.md#requirement-font-embedding-is-verified-and-remediation-guidance-is-attached-req-ddvpv-003
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/verapdf-validation/spec.md#scenario-filinq-rendered-artifact-advises-regeneration
 	 */
 	public function testAFontFailureOnARenderedDocumentAdvisesRegeneration(): void {
 		$guidance = new ConformanceGuidance();
