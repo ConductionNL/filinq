@@ -209,14 +209,29 @@ class SettingsSaveRules {
 			return;
 		}
 
-		if (is_string($value) === true) {
-			json_decode($value);
-			if (json_last_error() === JSON_ERROR_NONE) {
-				return;
-			}
+		if (is_string($value) === true && $this->isJson(value: $value) === true) {
+			return;
 		}
 
 		throw new RuntimeException(self::SIGNING_PROVIDER_CONFIG_KEY . ' must be valid JSON.', 400);
 
 	}//end assertValidSigningProviderConfig()
+
+	/**
+	 * Whether a string decodes as JSON.
+	 *
+	 * @param string $value The string to decode.
+	 *
+	 * @return bool True when it is valid JSON.
+	 */
+	private function isJson(string $value): bool {
+		try {
+			json_decode($value, associative: true, flags: JSON_THROW_ON_ERROR);
+		} catch (\JsonException $e) {
+			unset($e);
+			return false;
+		}
+
+		return true;
+	}//end isJson()
 }//end class
