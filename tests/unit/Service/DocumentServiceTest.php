@@ -184,6 +184,10 @@ class DocumentServiceTest extends TestCase {
 	 * Test single PDF document generation (DCS-010, DCS-020).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-pdf-output-default
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-single-document-generation
 	 */
 	public function testGenerateDocumentPdf(): void {
 		$template = [
@@ -232,6 +236,10 @@ class DocumentServiceTest extends TestCase {
 	 * Test HTML preview generation (DCS-022).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-html-preview
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-html-preview-document-generation-api
 	 */
 	public function testGeneratePreviewReturnsHtml(): void {
 		$template = [
@@ -411,6 +419,8 @@ class DocumentServiceTest extends TestCase {
 	 * Test synchronous bulk generation for small batch (DCS-040).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-small-batch-synchronous-processing
 	 */
 	public function testGenerateBulkSyncForSmallBatch(): void {
 		$template = [
@@ -455,6 +465,8 @@ class DocumentServiceTest extends TestCase {
 	 * Test async bulk dispatch for large batch (DCS-041).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-bulk-document-generation
 	 */
 	public function testGenerateBulkAsyncForLargeBatch(): void {
 		$this->jobList->expects($this->once())
@@ -498,6 +510,8 @@ class DocumentServiceTest extends TestCase {
 	 * there is no HTTP response left to attach a binary to once queued.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-large-bulk-request-with-outputmodeboth-is-rejected
 	 */
 	public function testAsyncBulkRejectsBothMode(): void {
 		$this->jobList->expects($this->never())->method('add');
@@ -679,6 +693,8 @@ class DocumentServiceTest extends TestCase {
 	 * Test that document metadata includes template version (DCS-051).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-document-references-template-version
 	 */
 	public function testDocumentMetadataIncludesTemplateVersion(): void {
 		$template = [
@@ -731,6 +747,8 @@ class DocumentServiceTest extends TestCase {
 	 * A generation without options.wizardContext never reaches the wizard gate and logs no wizardContext.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-non-wizard-generations-are-unaffected
 	 */
 	public function testGenerationWithoutWizardContextUnchanged(): void {
 		$this->templateSvc->method($this->matchesRegularExpression('/^get(Published)?Template$/'))->willReturn(['name' => 'Brief', 'content' => '<p>x</p>', 'version' => 1]);
@@ -773,6 +791,8 @@ class DocumentServiceTest extends TestCase {
 	 * Test partial failure does not abort bulk batch (DCS-043).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-partial-failure-in-bulk-generation
 	 */
 	public function testBulkPartialFailureDoesNotAbort(): void {
 		$template = [
@@ -1072,6 +1092,8 @@ class DocumentServiceTest extends TestCase {
 	 * hard failure (REQ-DDOB-003).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-storage-execution-failure-in-files-mode-fails-the-request
 	 */
 	public function testFilesModeStorageFailureIsHardFailure(): void {
 		$this->stubHappyPathGeneration();
@@ -1095,6 +1117,8 @@ class DocumentServiceTest extends TestCase {
 	 * storage fails, with a warning attached and no fileId (REQ-DDOB-003).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-storage-execution-failure-in-both-mode-still-returns-the-binary
 	 */
 	public function testBothModeStorageFailureFailsOpenToReturn(): void {
 		$this->stubHappyPathGeneration();
@@ -1149,6 +1173,8 @@ class DocumentServiceTest extends TestCase {
 	 * (REQ-DDOB-004).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-stored-documents-audit-row-references-the-file
 	 */
 	public function testLogsFileIdAndPathWhenStored(): void {
 		$this->stubHappyPathGeneration();
@@ -1214,6 +1240,8 @@ class DocumentServiceTest extends TestCase {
 	 * instead of content (REQ-DDOB-007).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-5-object-sync-bulk-request-with-mode-files-returns-refs-not-content
 	 */
 	public function testSyncBulkFilesModeReturnsRefsNotContent(): void {
 		$this->stubHappyPathGeneration();
@@ -1380,6 +1408,8 @@ class DocumentServiceTest extends TestCase {
 	 * object that could not be generated.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-partial-failure-in-bulk-generation
 	 */
 	public function testSyncBulkItemsAndFailedEntryGolden(): void {
 		$this->templateSvc->method($this->matchesRegularExpression('/^get(Published)?Template$/'))->willReturn(
@@ -1586,6 +1616,8 @@ class DocumentServiceTest extends TestCase {
 	 * A job status round-trips through the job store's app config key.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-bulk-document-generation
 	 */
 	public function testJobStatusIsStoredAndReadBack(): void {
 		$stored = [];
@@ -1626,6 +1658,8 @@ class DocumentServiceTest extends TestCase {
 	 * or from the current version 4: the caller chooses (DCS-052).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-re-generate-with-previous-version
 	 */
 	public function testReGenerationCanChooseTheOriginalVersionOrTheCurrentOne(): void {
 		$this->templateSvc->method($this->matchesRegularExpression('/^get(Published)?Template$/'))

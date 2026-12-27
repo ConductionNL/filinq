@@ -109,6 +109,8 @@ class AnonymizeRequestSubfolderTest extends TestCase {
 	 * Without outputLayout the copy stays where OpenRegister wrote it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-single-file-anonymise-stays-in-source-folder-with-suffix
 	 */
 	public function testASingleFileCallLeavesTheCopyBesideTheSource(): void {
 		$body = $this->anonymise(
@@ -125,6 +127,10 @@ class AnonymizeRequestSubfolderTest extends TestCase {
 	 * With outputLayout subfolder the copy and its sanitized derivative are moved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-analysis-anonymization/spec.md#scenario-folder-analysis-flow-uses-the-same-layout-as-batch
+	 *
+	 * @spec openspec/specs/folder-analysis-anonymization/spec.md#scenario-legacy-_anonymized-suffixed-files-in-source-are-not-re-anonymised
 	 */
 	public function testTheFolderFlowMovesTheCopyAndItsDerivative(): void {
 		$body = $this->anonymise(

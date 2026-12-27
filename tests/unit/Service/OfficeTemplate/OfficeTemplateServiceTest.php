@@ -274,6 +274,8 @@ class OfficeTemplateServiceTest extends TestCase {
 	 * An ODT is converted to DOCX, the DOCX is the source, the ODT is kept beside it, and the result says so.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-template-authoring/spec.md#scenario-an-odt-is-converted-by-the-libreoffice-backend
 	 */
 	public function testAnOdtIsConvertedAndKept(): void {
 		$odt = OfficeFixtures::bareOdt();

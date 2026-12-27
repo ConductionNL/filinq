@@ -225,6 +225,8 @@ class ReadableFileResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-register/spec.md
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-an-object-the-reader-may-not-read
 	 */
 	public function testAnObjectsFileTheReaderMayNotReadIsNeverOpened(): void {
 		$node = $this->resolver(
@@ -244,6 +246,8 @@ class ReadableFileResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-register/spec.md
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-without-openregister
 	 */
 	public function testWithoutOpenRegisterOnlyTheReadersOwnFilesCount(): void {
 		$node = $this->resolver(
@@ -263,6 +267,8 @@ class ReadableFileResolverTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-register/spec.md
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-without-openregister
 	 */
 	public function testWithoutOpenRegisterTheReadersOwnFileIsStillListed(): void {
 		$resolver = $this->resolver(

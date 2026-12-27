@@ -266,6 +266,8 @@ class VendorRenderServiceTest extends TestCase {
 	 * integriq's refusal refuses the call naming the source; nothing is recorded.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-integriq-refuses
 	 */
 	public function testARefusalRefusesTheCallNamingTheSource(): void {
 		$service = $this->service(answer: static function (RenderRequestedEventDouble $command): void {

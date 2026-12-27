@@ -227,6 +227,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * A snapshot stores the captured fields, the editor and the changelog, numbered one above the existing total.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-snapshotting-creates-a-numbered-version
 	 */
 	public function testASnapshotIsNumberedAboveTheExistingTotalAndStoresEditorAndChangelog(): void {
 		$saved = [];
@@ -271,6 +273,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * The history is asked newest first, with a limit of 20 and an offset of 0 unless the caller says otherwise.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-paginated-version-history
 	 */
 	public function testTheHistoryIsOrderedNewestFirstAndPaginatedWithDefaults(): void {
 		$asked = [];
@@ -304,6 +308,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * Test getVersion throws when version not found
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-single-version-lookup
 	 */
 	public function testGetVersionThrowsWhenNotFound(): void {
 		$this->expectException(Exception::class);
@@ -326,6 +332,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * Test getVersion returns array when found
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-template-version-on-update
 	 */
 	public function testGetVersionReturnsArrayWhenFound(): void {
 		$mockEntity = $this->createMock(ObjectEntity::class);
@@ -356,6 +364,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * Test getNextVersionNumber returns count + 1
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-template-version-on-update
 	 */
 	public function testGetNextVersionNumberReturnsCountPlusOne(): void {
 		$mockObjectService = $this->createMock(ObjectService::class);
@@ -378,6 +388,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * Test getDiff returns both versions
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-versioning-diff-and-locking
 	 */
 	public function testGetDiffReturnsBothVersions(): void {
 		$entityFrom = $this->createMock(ObjectEntity::class);
@@ -520,6 +532,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * (office-template-authoring REQ-DDOTA-006).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-versioning-diff-and-locking
 	 */
 	public function testAnOfficeVersionKeepsAndRestoresItsSource(): void {
 		$saved = [];

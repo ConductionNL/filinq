@@ -243,6 +243,8 @@ class FlowOperationTriggerTest extends TestCase {
 	 * A folder is ignored, and so is an event no rule matched.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-matching-goes-through-the-rule-matcher-and-folders-are-ignored
 	 */
 	public function testFoldersAndUnmatchedEventsAreIgnored(): void {
 		$this->runs->expects($this->never())->method('save');
