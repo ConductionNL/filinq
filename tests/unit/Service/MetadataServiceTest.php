@@ -167,6 +167,8 @@ class MetadataServiceTest extends TestCase {
 	 * Test enhanceMetadata does not override existing fields
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-skip-detection-for-pre-populated-field
 	 */
 	public function testEnhanceMetadataDoesNotOverrideExisting(): void {
 		$this->mockTextExtractor->method('extractTextContent')
