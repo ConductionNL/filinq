@@ -228,6 +228,8 @@ class ConsentUpdateGuardsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-override-up-on-a-standing-consent-match-is-allowed
 	 */
 	public function testOverrideUpKeepsTheGivenConsentAndTheMatch(): void {
 		$stored = array_merge(self::STANDING_CONSENT, ['scope' => 'document', 'consentStatus' => 'consent_given']);
@@ -264,6 +266,8 @@ class ConsentUpdateGuardsTest extends TestCase {
 	 * An unmatched record records the move as an event by the actor, with the evidence, at the time of the update.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-standing-consent-write-requires-standing-consent-permission
 	 */
 	public function testAStatusMoveIsRecordedByTheActor(): void {
 		$before = new DateTimeImmutable('-1 second');
