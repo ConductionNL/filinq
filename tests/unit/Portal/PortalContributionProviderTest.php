@@ -157,6 +157,8 @@ final class PortalContributionProviderTest extends TestCase {
 	 * viewDocument actions, and nothing scoped by the organisation alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/client-audience-signing/specs/portal-signing-surface/spec.md
 	 */
 	public function testClientAudienceGetsTheSignerManifest(): void {
 		$client = $this->provider->getContribution(array_replace(self::SIGNER_SUBJECT, ['audience' => 'client']));

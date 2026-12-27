@@ -59,7 +59,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Receives portaliq's forwarded signing actions on the `signer` audience.
+ * Receives portaliq's forwarded signing actions on the `signer` and `client` audiences.
  *
  * @spec openspec/specs/portal-signing-actions/spec.md
  *
@@ -98,9 +98,13 @@ class PortalSigningReceiverController extends Controller {
 	private const TRUST_ORDER = ['low', 'substantial', 'high'];
 
 	/**
-	 * The only audience this receiver serves.
+	 * The audiences this receiver serves: an invited signer, and a client
+	 * portal's contact asked to sign. Both are scoped by the same verified
+	 * `signerEmail` claim, never by the organisation alone.
+	 *
+	 * @var list<string>
 	 */
-	private const AUDIENCE_SIGNER = 'signer';
+	private const SIGNING_AUDIENCES = ['signer', 'client'];
 
 	/**
 	 * Constructor.
@@ -547,16 +551,17 @@ class PortalSigningReceiverController extends Controller {
 	}//end verifiedAssertion()
 
 	/**
-	 * Whether the verified claims are for a signer at the minimum trust level.
+	 * Whether the verified claims are for a signing audience at the minimum trust level.
 	 *
 	 * @param array<string, mixed> $claims The verified claims.
 	 *
 	 * @return boolean True when both the audience and the trust level pass.
 	 *
 	 * @spec openspec/specs/portal-signing-actions/spec.md
+	 * @spec openspec/changes/client-audience-signing/specs/portal-signing-actions/spec.md
 	 */
 	private function scopeAllowed(array $claims): bool {
-		if ((string)($claims['audience'] ?? '') !== self::AUDIENCE_SIGNER) {
+		if (in_array((string)($claims['audience'] ?? ''), self::SIGNING_AUDIENCES, true) === false) {
 			return false;
 		}
 

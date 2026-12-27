@@ -410,6 +410,7 @@ class PortalContributionProvider {
 	 * @return array<int, string> The audience identifiers.
 	 *
 	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/client-audience-signing/specs/portal-signing-surface/spec.md
 	 */
 	public function getAudiences(): array {
 		return ['data-subject', 'signer', 'client'];
