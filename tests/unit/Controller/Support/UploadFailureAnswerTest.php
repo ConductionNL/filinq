@@ -53,7 +53,7 @@ class UploadFailureAnswerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
-		$response = (new UploadFailureAnswer())->answer(new ValidationBlockedException('blocked', $findings), $this->l10n(), $logger);
+		$response = (new UploadFailureAnswer($this->l10n(), $logger))->answer(new ValidationBlockedException('blocked', $findings));
 
 		$this->assertSame(422, $response->getStatus());
 		$this->assertSame($findings, $response->getData()['validationFindings']);
@@ -67,10 +67,10 @@ class UploadFailureAnswerTest extends TestCase {
 	public function testOtherFailuresKeepTheirCodeOrAnswer500(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(2))->method('error');
-		$answer = new UploadFailureAnswer();
+		$answer = new UploadFailureAnswer($this->l10n(), $logger);
 
-		$quota = $answer->answer(new RuntimeException('Quota exceeded', 507), $this->l10n(), $logger);
-		$plain = $answer->answer(new RuntimeException('boom'), $this->l10n(), $logger);
+		$quota = $answer->answer(new RuntimeException('Quota exceeded', 507));
+		$plain = $answer->answer(new RuntimeException('boom'));
 
 		$this->assertSame(507, $quota->getStatus());
 		$this->assertSame('Failed to upload file: Quota exceeded', $quota->getData()['error']);

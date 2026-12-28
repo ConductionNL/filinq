@@ -26,6 +26,7 @@ use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\BatchUploadService;
 use OCA\Filinq\Service\DocumentValidationService;
 use OCA\Filinq\Service\FileUploadService;
+use OCA\Filinq\Service\UploadChecks;
 use OCA\Filinq\Service\UploadPolicyService;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -90,8 +91,7 @@ class UploadValidationGateTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			rootFolder: $rootFolder,
 			userSession: $session,
-			uploadPolicy: $this->createMock(UploadPolicyService::class),
-			validation: $this->validation,
+			checks: new UploadChecks(policy: $this->createMock(UploadPolicyService::class), validation: $this->validation),
 		);
 	}//end setUp()
 

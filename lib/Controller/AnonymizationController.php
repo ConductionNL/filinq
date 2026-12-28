@@ -243,7 +243,7 @@ class AnonymizationController extends Controller {
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
 	private function uploadFailed(\Throwable $exception): JSONResponse {
-		return (new UploadFailureAnswer())->answer(exception: $exception, l10n: $this->l10n, logger: $this->logger);
+		return (new UploadFailureAnswer(l10n: $this->l10n, logger: $this->logger))->answer(exception: $exception);
 
 	}//end uploadFailed()
 

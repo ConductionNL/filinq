@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
-use OCA\Filinq\Exception\ValidationBlockedException;
 use OCA\Filinq\Kernel\Contracts\FileUploadServiceInterface;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
@@ -48,8 +47,7 @@ class FileUploadService implements FileUploadServiceInterface {
 	 * @param LoggerInterface $logger Logger for error reporting
 	 * @param IRootFolder $rootFolder Root folder for file operations
 	 * @param IUserSession $userSession User session for getting current user
-	 * @param UploadPolicyService $uploadPolicy The policy an upload is checked against
-	 * @param DocumentValidationService|null $validation The validation checks a stored upload runs; a blocking finding refuses it
+	 * @param UploadChecks $checks The policy before an upload is stored and the validation checks after
 	 *
 	 * @return void
 	 */
@@ -57,8 +55,7 @@ class FileUploadService implements FileUploadServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly IRootFolder $rootFolder,
 		private readonly IUserSession $userSession,
-		private readonly UploadPolicyService $uploadPolicy,
-		private readonly ?DocumentValidationService $validation=null,
+		private readonly UploadChecks $checks,
 	) {
 
 	}//end __construct()
@@ -162,62 +159,42 @@ class FileUploadService implements FileUploadServiceInterface {
 		// put the file on the instance, which is the thing the policy exists
 		// to prevent. The refusal travels as UploadRefusedException so every
 		// write path answers it the same way.
-		$this->uploadPolicy->check(fileName: $fileName, contents: $fileContent);
+		$this->checks->beforeStore(fileName: $fileName, contents: $fileContent);
 
+		[$file, $targetName] = $this->store(fileName: $fileName, fileContent: $fileContent);
+
+		return array_merge(
+			[
+				'fileId' => $file->getId(),
+				'filePath' => $file->getPath(),
+				'fileName' => $targetName,
+				'fileSize' => $file->getSize(),
+			],
+			$this->checks->afterStore(file: $file)
+		);
+	}//end uploadFile()
+	/**
+	 * Store the bytes in the Filinq folder under a free name.
+	 *
+	 * @param string $fileName    The desired file name.
+	 * @param string $fileContent The raw file content.
+	 *
+	 * @return array{0: \OCP\Files\File, 1: string} The stored file and the free name it was stored under.
+	 *
+	 * @throws Exception If storing fails; the cause is kept.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function store(string $fileName, string $fileContent): array {
 		try {
 			$filinqFolder = $this->getFilinqFolder();
 			$targetName = $this->resolveUniqueFileName(folder: $filinqFolder, fileName: $fileName);
 			$file = $filinqFolder->newFile($targetName, $fileContent);
-
-			$this->logger->info(
-				'File uploaded to DocuDesk folder',
-				['fileName' => $targetName, 'fileId' => $file->getId()]
-			);
-
-			return array_merge(
-				[
-					'fileId' => $file->getId(),
-					'filePath' => $file->getPath(),
-					'fileName' => $targetName,
-					'fileSize' => $file->getSize(),
-				],
-				$this->validateStored(file: $file)
-			);
-		} catch (ValidationBlockedException $e) {
-			throw $e;
+			$this->logger->info('File uploaded to DocuDesk folder', ['fileName' => $targetName, 'fileId' => $file->getId()]);
+			return [$file, $targetName];
 		} catch (Exception $e) {
-			$this->logger->error('Failed to upload file: ' . $e->getMessage(), ['exception' => $e]);
-			throw new Exception('Failed to upload file: ' . $e->getMessage(), $e->getCode(), $e);
-		}//end try
-
-	}//end uploadFile()
-	/**
-	 * Run the validation checks on a stored file and refuse it on a blocking finding.
-	 *
-	 * @param \OCP\Files\File $file The file just stored.
-	 *
-	 * @return array<string, mixed> The verdict and findings, empty when no validator is wired.
-	 *
-	 * @throws ValidationBlockedException When a finding is blocking; the file is deleted first.
-	 *
-	 * @spec openspec/specs/document-validation-checks/spec.md
-	 */
-	private function validateStored(\OCP\Files\File $file): array {
-		if ($this->validation === null) {
-			return [];
+			$this->logger->error('Failed to upload file: '.$e->getMessage(), ['exception' => $e]);
+			throw new Exception('Failed to upload file: '.$e->getMessage(), $e->getCode(), $e);
 		}
-
-		$result = $this->validation->validate(file: $file);
-		if ($result['validationStatus'] !== DocumentValidationService::STATUS_FAILED) {
-			return $result;
-		}
-
-		// The file never enters the pipeline: remove the stored bytes before refusing.
-		$file->delete();
-		$this->logger->info('Upload refused by a blocking validation check', ['fileName' => $file->getName()]);
-		throw new ValidationBlockedException(
-			message: 'The document failed a blocking validation check.',
-			findings: $result['validationFindings']
-		);
-	}//end validateStored()
+	}//end store()
 }//end class

@@ -167,14 +167,7 @@ class BatchUploadService implements BatchUploadServiceInterface {
 			return $entry;
 		}
 
-		try {
-			return array_merge($entry, $this->storedFields(fileName: $uploaded['name'], content: $content));
-		} catch (ValidationBlockedException $e) {
-			// Only this file is skipped; its findings go on the batch report.
-			$entry['error'] = $e->getMessage();
-			$entry['validationFindings'] = $e->getFindings();
-			return $entry;
-		}
+		return array_merge($entry, $this->storedFields(fileName: $uploaded['name'], content: $content));
 
 	}//end batchFileOf()
 
@@ -203,10 +196,15 @@ class BatchUploadService implements BatchUploadServiceInterface {
 	 * @param string $fileName The uploaded file's name.
 	 * @param string $content  The uploaded file's content.
 	 *
-	 * @return array<string, mixed> fileId, fileName and status `uploaded`.
+	 * @return array<string, mixed> fileId, fileName and status `uploaded`; or the error and findings of a blocked file.
 	 */
 	private function storedFields(string $fileName, string $content): array {
-		$result = $this->uploadService->uploadFile($fileName, $content);
+		try {
+			$result = $this->uploadService->uploadFile($fileName, $content);
+		} catch (ValidationBlockedException $e) {
+			// Only this file is skipped; it stays an error entry with its findings for the batch report.
+			return ['error' => $e->getMessage(), 'validationFindings' => $e->getFindings()];
+		}
 
 		return ['fileId' => $result['fileId'], 'fileName' => $result['fileName'], 'status' => 'uploaded'];
 

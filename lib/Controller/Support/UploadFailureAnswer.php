@@ -39,38 +39,58 @@ use Throwable;
  */
 class UploadFailureAnswer {
 	/**
+	 * Hold the translator and the logger.
+	 *
+	 * @param IL10N           $l10n   The translator.
+	 * @param LoggerInterface $logger The logger for an unexpected failure.
+	 */
+	public function __construct(
+		private readonly IL10N $l10n,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
 	 * Answer a failed upload.
 	 *
-	 * @param Throwable       $exception Why the upload failed.
-	 * @param IL10N           $l10n      The translator.
-	 * @param LoggerInterface $logger    The logger for an unexpected failure.
+	 * @param Throwable $exception Why the upload failed.
 	 *
 	 * @return JSONResponse 422 with the findings for a blocking validation finding; the exception's 4xx/5xx code, else 500.
 	 *
 	 * @spec openspec/specs/document-validation-checks/spec.md
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
-	public function answer(Throwable $exception, IL10N $l10n, LoggerInterface $logger): JSONResponse {
+	public function answer(Throwable $exception): JSONResponse {
 		if ($exception instanceof ValidationBlockedException) {
 			// A blocking validation finding: the file is not kept, every finding is answered.
 			return new JSONResponse(
 				[
-					'error' => $l10n->t('The document failed a blocking validation check.'),
+					'error' => $this->l10n->t('The document failed a blocking validation check.'),
 					'validationFindings' => $exception->getFindings(),
 				],
 				Http::STATUS_UNPROCESSABLE_ENTITY
 			);
 		}
 
+		return $this->failed(exception: $exception);
+	}//end answer()
+
+	/**
+	 * Answer any other failure with its own 4xx/5xx code, else 500, and log it.
+	 *
+	 * @param Throwable $exception Why the upload failed.
+	 *
+	 * @return JSONResponse The refusal.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function failed(Throwable $exception): JSONResponse {
 		$statusCode = 500;
 		if ($exception->getCode() >= 400 && $exception->getCode() < 600) {
 			$statusCode = $exception->getCode();
 		}
 
-		$logger->error('Failed to upload file: '.$exception->getMessage(), ['exception' => $exception]);
-		return new JSONResponse(
-			['error' => $l10n->t('Failed to upload file: %s', [$exception->getMessage()])],
-			$statusCode
-		);
-	}//end answer()
+		$this->logger->error('Failed to upload file: '.$exception->getMessage(), ['exception' => $exception]);
+		return new JSONResponse(['error' => $this->l10n->t('Failed to upload file: %s', [$exception->getMessage()])], $statusCode);
+	}//end failed()
 }//end class
