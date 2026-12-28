@@ -43,6 +43,8 @@ exclusively via `l10n/nl.json`.
 
 #### Scenario: A Dutch-language literal is used as a key
 
+<!-- @e2e exclude covered by tests/vitest/l10nDutchKeyCheck.spec.js::exits non-zero and names the call site when a key is a Dutch word (vitest) — a command-line check without a page; the test runs the real check script over a temporary app that uses t('filinq', 'Grondslagen') and asserts a non-zero exit naming the Dutch key and its call site -->
+
 - GIVEN a `.vue` file contains `t('filinq', 'Grondslagen')`
 - WHEN the i18n-key sweep is run
 - THEN this SHALL be flagged as a violation and the call site SHALL be

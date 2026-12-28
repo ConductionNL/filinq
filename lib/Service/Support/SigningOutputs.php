@@ -27,6 +27,7 @@ namespace OCA\Filinq\Service\Support;
 use OCA\Filinq\Service\SignedArtifactProducer;
 use OCA\Filinq\Service\SigningAuditService;
 use OCA\Filinq\Service\SigningConclusionEmitter;
+use OCA\Filinq\Service\Signing\SigningDocumentLock;
 use OCA\Filinq\Service\Signing\SigningMail;
 
 /**
@@ -49,6 +50,7 @@ final class SigningOutputs {
 	 * @param SignedArtifactProducer   $artifactProducer Produces the signed document and the initiator's source document
 	 * @param SigningConclusionEmitter $emitter          Emits the conclusion event for a delegated request
 	 * @param SigningMail|null         $mail             Mails a signer whose turn it is and the initiator on a decline; null mails nobody
+	 * @param SigningDocumentLock|null $documentLock     Locks the document while a request is open; null locks nothing
 	 *
 	 * @return void
 	 *
@@ -60,6 +62,7 @@ final class SigningOutputs {
 		public readonly SignedArtifactProducer $artifactProducer,
 		public readonly SigningConclusionEmitter $emitter,
 		public readonly ?SigningMail $mail = null,
+		public readonly ?SigningDocumentLock $documentLock = null,
 	) {
 
 	}//end __construct()
