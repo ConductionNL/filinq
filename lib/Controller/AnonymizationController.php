@@ -33,14 +33,13 @@ namespace OCA\Filinq\Controller;
 use OCA\Filinq\Controller\Support\AnonymizationServices;
 use OCA\Filinq\Controller\Support\OutputFormatChoice;
 use OCA\Filinq\Controller\Support\SanitizeChoice;
+use OCA\Filinq\Controller\Support\UploadFailureAnswer;
 use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Exception\RedactionNotReviewedException;
-use OCA\Filinq\Exception\ValidationBlockedException;
 use OCA\Filinq\Kernel\AnonymizeCall;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCA\Filinq\Kernel\Contracts\AnonymizeRequestServiceInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -175,15 +174,6 @@ class AnonymizationController extends Controller {
 			}
 
 			return $this->storeUpload();
-		} catch (ValidationBlockedException $e) {
-			// A blocking validation finding: 422 with every finding, the file is not kept.
-			return new JSONResponse(
-				[
-					'error' => $this->l10n->t('The document failed a blocking validation check.'),
-					'validationFindings' => $e->getFindings(),
-				],
-				Http::STATUS_UNPROCESSABLE_ENTITY
-			);
 		} catch (\Throwable $e) {
 			return $this->uploadFailed(exception: $e);
 		}
@@ -253,19 +243,7 @@ class AnonymizationController extends Controller {
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
 	private function uploadFailed(\Throwable $exception): JSONResponse {
-		$statusCode = 500;
-		if ($exception->getCode() >= 400 && $exception->getCode() < 600) {
-			$statusCode = $exception->getCode();
-		}
-
-		$this->logger->error(
-			'Failed to upload file: ' . $exception->getMessage(),
-			['exception' => $exception]
-		);
-		return new JSONResponse(
-			['error' => $this->l10n->t('Failed to upload file: %s', [$exception->getMessage()])],
-			$statusCode
-		);
+		return (new UploadFailureAnswer())->answer(exception: $exception, l10n: $this->l10n, logger: $this->logger);
 
 	}//end uploadFailed()
 
