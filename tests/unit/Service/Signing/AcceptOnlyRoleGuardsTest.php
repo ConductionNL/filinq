@@ -29,7 +29,9 @@ use OCA\Filinq\Service\Signing\GuardianConsentGuard;
 use OCA\Filinq\Service\SignerAuth\SigningAssuranceGate;
 use OCA\Filinq\Service\SigningRequestValidator;
 use OCA\Filinq\Service\Support\SigningGuards;
+use OCA\Filinq\Service\Signing\RecipientRole;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -38,6 +40,8 @@ use RuntimeException;
  */
 #[CoversClass(SigningRecordSteps::class)]
 #[CoversClass(SigningRecordReader::class)]
+#[UsesClass(RecipientRole::class)]
+#[UsesClass(SigningGuards::class)]
 class AcceptOnlyRoleGuardsTest extends TestCase {
 
 	/**

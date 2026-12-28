@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for ObjectBoundMessage
  *
  * @covers \OCA\Filinq\Service\ObjectBoundMessage
+ * @uses \OCA\Filinq\Service\ObjectBoundMailTarget
  */
 class ObjectBoundMessageTest extends TestCase {
 
