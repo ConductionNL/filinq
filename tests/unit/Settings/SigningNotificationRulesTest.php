@@ -126,7 +126,9 @@ class SigningNotificationRulesTest extends TestCase {
 
 	/**
 	 * The initiator is told the moment the request becomes COMPLETED, not on a
-	 * daily scan, and the notice opens the request, which holds the signed document.
+	 * daily scan, and only on that step: a later save of a completed request
+	 * does not tell them again. The notice opens the request, which holds the
+	 * signed document.
 	 *
 	 * @return void
 	 *
@@ -138,7 +140,7 @@ class SigningNotificationRulesTest extends TestCase {
 
 		$this->assertSame('updated', $done['trigger']['type']);
 		$this->assertSame(
-			expected: ['field' => 'status', 'operator' => 'equals', 'value' => 'COMPLETED'],
+			expected: ['field' => 'status', 'operator' => 'equals', 'value' => 'COMPLETED', 'from' => 'IN_PROGRESS'],
 			actual: $done['trigger']['condition']
 		);
 		$this->assertSame(expected: [['kind' => 'field', 'field' => 'initiatorUserId']], actual: $done['recipients']);

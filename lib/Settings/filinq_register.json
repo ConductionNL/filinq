@@ -3253,7 +3253,8 @@
                             "condition": {
                                 "field": "status",
                                 "operator": "equals",
-                                "value": "COMPLETED"
+                                "value": "COMPLETED",
+                                "from": "IN_PROGRESS"
                             }
                         },
                         "enabled": true,
