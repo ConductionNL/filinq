@@ -116,6 +116,7 @@ When a detected entity matches BOTH a `publicationProhibition` rule and an activ
 - **WHEN** the entity is detected during publication preparation
 - **THEN** the resulting per-document `publicationConsent.policyMatch` references the rule with the lower UUID (lexicographic ordering) for deterministic test outcomes
 - **AND** the audit log records both `R-PROHIBIT-3` and `R-PROHIBIT-4`
+- @e2e exclude covered in part by tests/unit/Service/PolicyMatchServiceTest.php::testLowerUuidWinsOnMultiMatch (phpunit); the rule with the lexicographically lowest UUID is the match; the audit log naming both rules is not asserted
 
 ### Requirement: Detector MUST consult an in-memory rule cache
 
