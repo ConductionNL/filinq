@@ -144,6 +144,28 @@ class MetadataServiceTest extends TestCase {
 	}//end testEnhanceMetadataWithEmptyText()
 
 	/**
+	 * Without any text the text-based enrichment (language, keywords, topic) is not run at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-no-text-content-available
+	 */
+	public function testWithoutTextNoTextBasedEnrichmentRuns(): void {
+		$this->mockTextExtractor->method('extractTextContent')->willReturn('');
+		$this->mockTextExtractor->method('normalizeDateFields')->willReturn([]);
+		$this->mockTextAnalysis->expects($this->never())->method('detectLanguage');
+		$this->mockTextAnalysis->expects($this->never())->method('extractKeywords');
+		$this->mockTextAnalysis->expects($this->never())->method('classifyTopic');
+
+		$result = $this->service->enhanceMetadata(objectData: ['title' => 'Only a title']);
+
+		$this->assertArrayNotHasKey(key: 'language', array: $result);
+		$this->assertArrayNotHasKey(key: 'keywords', array: $result);
+		$this->assertArrayNotHasKey(key: 'topic', array: $result);
+
+	}//end testWithoutTextNoTextBasedEnrichmentRuns()
+
+	/**
 	 * Test enhanceMetadata with documentType
 	 *
 	 * @return void

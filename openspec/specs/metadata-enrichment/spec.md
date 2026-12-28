@@ -99,6 +99,7 @@ Detect document language from text content using word frequency analysis for Dut
 - WHEN metadata enrichment runs
 - THEN language detection is skipped
 - AND the existing value is preserved
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/MetadataServiceTest.php::testEnhanceMetadataDoesNotOverrideExisting)
 
 #### Scenario: Feature toggle disabled
 - GIVEN `enable_language_detection` is set to "0" in admin settings
@@ -126,22 +127,26 @@ Extract top keywords from document text using word frequency analysis with stop 
 - WHEN keyword extraction runs
 - THEN the top 10 most frequent non-stop words are returned
 - AND common stop words (the, de, het, and, en, etc.) are filtered out
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/TextAnalysisServiceTest.php::testKeywordsOfALegalDocumentSkipStopWords and ::testExtractKeywordsRemovesStopWords)
 
 #### Scenario: Keywords ranked by frequency
 - GIVEN a document where "budget" appears 15 times and "plan" appears 8 times
 - WHEN keywords are extracted
 - THEN "budget" ranks higher than "plan" in the results
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/TextAnalysisServiceTest.php::testKeywordsAreRankedByFrequency)
 
 #### Scenario: Maximum 10 keywords
 - GIVEN a document with 50 unique non-stop words
 - WHEN keywords are extracted
 - THEN exactly 10 keywords are returned (the top 10 by frequency)
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/TextAnalysisServiceTest.php::testFiftyDistinctWordsGiveExactlyTenKeywords)
 
 #### Scenario: Skip extraction for pre-populated field
 - GIVEN a document object already has a `keywords` field with values
 - WHEN metadata enrichment runs
 - THEN keyword extraction is skipped
 - AND the existing keywords are preserved
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/MetadataServiceTest.php::testExistingKeywordsAreNotExtractedAgain)
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -183,6 +188,7 @@ Classify documents into topic categories using keyword matching against predefin
 - GIVEN a document with 5 legal keywords and 3 financial keywords
 - WHEN topic scores are calculated
 - THEN "legal" wins because it has the highest score
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/LanguageClassifierTest.php::testTheHighestScoringTopicWins)
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -211,6 +217,7 @@ Standardize document type strings to canonical categories by mapping file extens
 - GIVEN documents with types "xls", "xlsx", "excel"
 - WHEN type standardization runs
 - THEN all are normalized to "spreadsheet"
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/TextAnalysisServiceTest.php::testSpreadsheetExtensionsMapToSpreadsheet)
 
 #### Scenario: Unknown type passed through
 
@@ -236,17 +243,20 @@ Normalize date fields to ISO 8601 format across standard field names.
 - GIVEN an object with `created: "March 15, 2024"`
 - WHEN date normalization runs
 - THEN the field is normalized to ISO 8601 format: "2024-03-15T00:00:00+00:00"
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/DocumentTextExtractorTest.php::testACreatedDateIsNormalizedToIso8601)
 
 #### Scenario: Unparseable date skipped
 - GIVEN an object with `date: "not a real date"`
 - WHEN date normalization runs
 - THEN the field is skipped gracefully (debug log, no exception)
 - AND other date fields continue to be processed
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/DocumentTextExtractorTest.php::testAnUnparseableDateIsSkippedAndTheOthersStillProcessed)
 
 #### Scenario: Multiple date fields normalized
 - GIVEN an object with both `created` and `modified` fields
 - WHEN date normalization runs
 - THEN both fields are normalized independently
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/DocumentTextExtractorTest.php::testCreatedAndModifiedAreNormalizedIndependently)
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -404,22 +414,26 @@ MetadataService extracts text content from object data fields in a defined prior
 - GIVEN an object with `content: "This is a legal contract..."`
 - WHEN text extraction runs
 - THEN the content field is used for analysis
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/DocumentTextExtractorTest.php::testExtractTextContentFromContentField)
 
 #### Scenario: Fallback to text field
 - GIVEN an object with no `content` field but `text: "Financial report..."`
 - WHEN text extraction runs
 - THEN the text field is used as fallback
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/DocumentTextExtractorTest.php::testExtractTextContentFromTextField)
 
 #### Scenario: Fallback to description field
 - GIVEN an object with no content or text but `description: "Medical document..."`
 - WHEN text extraction runs
 - THEN the description field is used as second fallback
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/DocumentTextExtractorTest.php::testExtractTextContentFromDescriptionField)
 
 #### Scenario: No text content available
 - GIVEN an object with no content, text, or description fields
 - WHEN text extraction runs
 - THEN an empty string is returned
 - AND text-based enrichment (language, keywords, topic) is skipped
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/DocumentTextExtractorTest.php::testExtractTextContentReturnsEmptyForNoText and tests/unit/Service/MetadataServiceTest.php::testWithoutTextNoTextBasedEnrichmentRuns)
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -440,6 +454,7 @@ The class encapsulates three constants — `DUTCH_WORDS` (10 stop-ish high-frequ
 - **WHEN** REQ-META-01 / REQ-META-03 are implemented
 - **THEN** the word vocabularies live in `LanguageClassifier` constants and are NOT redefined in `TextAnalysisService` or `MetadataService`
 - **AND** `TextAnalysisService::detectLanguage()` / `::classifyTopic()` forward to the injected `LanguageClassifier`
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/LanguageClassifierTest.php::testTheClassifierOwnsTheWordLists, tests/unit/Service/TextAnalysisServiceTest.php::testDetectLanguageDelegatesToClassifier and ::testClassifyTopicDelegatesToClassifier)
 
 #### Scenario: Language detection threshold
 
@@ -447,6 +462,7 @@ The class encapsulates three constants — `DUTCH_WORDS` (10 stop-ish high-frequ
 - **THEN** it lowercases the text, computes Dutch and English match counts via `countWordOccurrences`, and returns `"nl"` when `dutchCount > englishCount AND dutchCount > 5`
 - **AND** otherwise returns `"en"` when `englishCount > 5`
 - **AND** otherwise returns `null`
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/LanguageClassifierTest.php::testTheLanguageThresholdIsMoreThanFiveMatches and ::testDutchHasToBeatEnglishToWin)
 
 #### Scenario: Topic classification scoring
 
@@ -454,6 +470,7 @@ The class encapsulates three constants — `DUTCH_WORDS` (10 stop-ish high-frequ
 - **THEN** for each of the four topics it computes the keyword-match count via `countWordOccurrences`
 - **AND** returns the topic with the highest non-zero score (`array_search` on the max score)
 - **AND** returns `null` if the highest score is `0`
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/LanguageClassifierTest.php::testTheHighestScoringTopicWins, ::testATieGoesToTheFirstTopic and ::testClassifyTopicReturnsNullForUnknown)
 
 #### Scenario: Word-occurrence helper requires word boundaries
 
@@ -461,6 +478,7 @@ The class encapsulates three constants — `DUTCH_WORDS` (10 stop-ish high-frequ
 - **THEN** for each target word it sums `substr_count(text, " word ")` — i.e. the word must be padded by spaces on both sides
 - **AND** the running total across the list is returned
 - **AND** a substring match inside a longer word (e.g. `"the"` inside `"theater"`) is NOT counted
+- @e2e exclude backend enrichment logic with no screen of its own; covered by PHPUnit (tests/unit/Service/LanguageClassifierTest.php::testAWordCountsOnlyBetweenSpaces and tests/unit/Service/TextAnalysisServiceTest.php::testCountWordOccurrences)
 
 #### Notes
 
