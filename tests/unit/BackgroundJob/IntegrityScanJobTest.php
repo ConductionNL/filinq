@@ -140,6 +140,8 @@ class IntegrityScanJobTest extends TestCase {
 	 * Three changed files: each administrator gets one notification with the counts.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-a-run-with-findings-notifies-once
 	 */
 	public function testARunWithFindingsNotifiesEachAdministratorOnce(): void {
 		self::runOnce(job: $this->job(run: ['startedAt' => '2026-11-14T02:00:00+00:00', 'missing' => 0, 'changed' => 3, 'orphaned' => 0, 'findings' => [[], [], []]]));

@@ -136,6 +136,13 @@ final class DisclosureDecisionContextBuilderTest extends TestCase {
 		}
 	}//end problems()
 
+	/**
+	 * A withheld document without a ground is refused, naming the document.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-workflow/spec.md#scenario-a-withheld-document-without-a-ground-is-refused
+	 */
 	public function testAWithheldDocumentNeedsAGround(): void {
 		$decision = self::decision();
 		$decision['documents'][2]['groundCodes'] = [];
@@ -143,6 +150,13 @@ final class DisclosureDecisionContextBuilderTest extends TestCase {
 		self::assertSame(['Document 3 is assessed withhold but cites no ground.'], $this->problems($decision));
 	}//end testAWithheldDocumentNeedsAGround()
 
+	/**
+	 * Every problem of a decision is named at once, not only the first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-workflow/spec.md#scenario-every-problem-is-named-at-once
+	 */
 	public function testAllProblemsAreReported(): void {
 		$decision = self::decision();
 		unset($decision['decisionDate']);
@@ -180,6 +194,13 @@ final class DisclosureDecisionContextBuilderTest extends TestCase {
 		self::assertSame(['documents is missing or is not a list.'], $this->problems(array_merge(self::decision(), ['documents' => ['a' => []]])));
 	}//end testEveryKeyAndShapeIsChecked()
 
+	/**
+	 * A ground code reaches the template with its article and its label.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-workflow/spec.md#scenario-a-ground-is-printed-in-words
+	 */
 	public function testGroundsAreResolvedToLabels(): void {
 		$built = $this->builder()->build(self::decision());
 
@@ -193,6 +214,13 @@ final class DisclosureDecisionContextBuilderTest extends TestCase {
 		self::assertSame('WOO-2026-021', $built['reference']);
 	}//end testGroundsAreResolvedToLabels()
 
+	/**
+	 * A ground the list does not hold is refused, naming it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-workflow/spec.md#scenario-an-unknown-ground-is-refused
+	 */
 	public function testAnUnknownGroundIsRefused(): void {
 		$decision = self::decision();
 		$decision['documents'][1]['groundCodes'] = ['5.9.9'];
@@ -243,6 +271,13 @@ final class DisclosureDecisionContextBuilderTest extends TestCase {
 		];
 	}//end generation()
 
+	/**
+	 * A refused decision writes no file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-workflow/spec.md#scenario-a-withheld-document-without-a-ground-is-refused
+	 */
 	public function testARefusedDecisionWritesNoFile(): void {
 		$decision = self::decision();
 		$decision['documents'][2]['groundCodes'] = [];

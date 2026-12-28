@@ -254,6 +254,8 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/ocr-document-scanning/tasks.md#task-4.2
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-tesseract-installed
 	 */
 	public function testGetOcrStatusReturnsAvailabilityInfo(): void {
 		$this->mockOcrService->method('isTesseractAvailable')
@@ -657,6 +659,8 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-1
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-fresh-install-requires-four-eyes-for-woo-cases
 	 */
 	public function testTheFourEyesChoiceDefaultsToWoo(): void {
 		$stored = null;
@@ -689,6 +693,8 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-1
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-the-administrator-switches-it-off
 	 */
 	public function testTheFourEyesChoiceIsWritable(): void {
 		$this->mockConfig->expects($this->once())
@@ -708,6 +714,8 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-1
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-an-unknown-value-is-refused
 	 */
 	public function testAnUnknownFourEyesChoiceIsRefusedAndNothingIsWritten(): void {
 		$this->mockConfig->expects($this->never())->method('setValueString');
@@ -1017,4 +1025,46 @@ class SettingsServiceTest extends TestCase {
 		$this->assertSame([['uuid' => 'x']], $this->settingsService->slugSearch()->search(register: 'filinq', schema: 'dossier'));
 
 	}//end testTransitionEngineAndSlugSearchComeFromOpenRegister()
+
+	/**
+	 * The chosen OCR languages are stored as the Tesseract language string.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-language-configuration-stored
+	 */
+	public function testTheChosenOcrLanguagesAreStoredAsATesseractString(): void {
+		$this->mockConfig->expects($this->atLeastOnce())
+			->method('setValueString')
+			->with('filinq', 'ocr_languages', 'nld+eng');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('nld+eng');
+
+		$result = $this->settingsService->updateSettings(['ocr_languages' => 'nld+eng']);
+
+		$this->assertSame('nld+eng', $result['ocr_languages']);
+
+	}//end testTheChosenOcrLanguagesAreStoredAsATesseractString()
+
+	/**
+	 * The OCR resolution is stored under the `ocr_dpi` key.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-dpi-stored-in-config
+	 */
+	public function testTheOcrDpiIsStoredUnderItsKey(): void {
+		$this->mockConfig->expects($this->atLeastOnce())
+			->method('setValueString')
+			->with('filinq', 'ocr_dpi', '400');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('400');
+
+		$result = $this->settingsService->updateSettings(['ocr_dpi' => '400']);
+
+		$this->assertSame('400', $result['ocr_dpi']);
+
+	}//end testTheOcrDpiIsStoredUnderItsKey()
 }//end class

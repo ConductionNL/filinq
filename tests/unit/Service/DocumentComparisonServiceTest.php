@@ -179,6 +179,10 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * Two distinct readable files produce a structured diff.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-compare-two-distinct-files
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-structured-hunks-for-a-changed-document
 	 */
 	public function testCompareTwoDistinctFiles(): void {
 		$this->appManager->method('getInstalledApps')->willReturn([]);
@@ -204,6 +208,8 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * Identical documents yield only unchanged hunks and zero changed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-identical-documents-produce-no-change-hunks
 	 */
 	public function testIdenticalDocumentsProduceNoChangeHunks(): void {
 		$this->appManager->method('getInstalledApps')->willReturn([]);
@@ -222,9 +228,43 @@ class DocumentComparisonServiceTest extends TestCase {
 	}//end testIdenticalDocumentsProduceNoChangeHunks()
 
 	/**
+	 * The request log carries file ids and version timestamps only, never document text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-logs-contain-identifiers-only
+	 */
+	public function testTheRequestLogCarriesIdentifiersOnly(): void {
+		$this->appManager->method('getInstalledApps')->willReturn([]);
+		$this->wireFiles([
+			42 => $this->file(42, 'secret left text'),
+			77 => $this->file(77, 'secret right text'),
+		]);
+
+		$logged = [];
+		$this->logger->method('info')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+
+		$this->service()->compare(['fileId' => 42, 'versionTimestamp' => null], ['fileId' => 77]);
+
+		$this->assertCount(1, $logged);
+		$this->assertSame(
+			['leftFileId' => 42, 'leftVersion' => null, 'rightFileId' => 77, 'rightVersion' => null],
+			$logged[0][1]
+		);
+		$this->assertStringNotContainsString('secret', json_encode($logged));
+
+	}//end testTheRequestLogCarriesIdentifiersOnly()
+
+	/**
 	 * Inaccessible subject yields 404 without disclosure.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-inaccessible-subject-yields-404
 	 */
 	public function testInaccessibleSubjectYields404(): void {
 		$this->appManager->method('getInstalledApps')->willReturn([]);
@@ -235,6 +275,9 @@ class DocumentComparisonServiceTest extends TestCase {
 			$this->service()->compare(['fileId' => 42], ['fileId' => 99]);
 		} catch (ComparisonException $e) {
 			$this->assertSame(404, $e->getStatusCode());
+			// The body must not reveal whether the inaccessible file exists.
+			$this->assertSame('Subject not found.', $e->getMessage());
+			$this->assertStringNotContainsString('99', $e->getMessage());
 			throw $e;
 		}
 
@@ -244,6 +287,8 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * Unsupported format yields 415 naming the offending subject.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-unsupported-format-yields-415
 	 */
 	public function testUnsupportedFormatYields415(): void {
 		$this->appManager->method('getInstalledApps')->willReturn([]);
@@ -267,6 +312,8 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * Oversize subject yields 413.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-oversize-subject-yields-413
 	 */
 	public function testOversizeSubjectYields413(): void {
 		$this->appManager->method('getInstalledApps')->willReturn([]);
@@ -291,6 +338,8 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * Cross-format pairs set crossFormat true.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-cross-format-pair-is-flagged
 	 */
 	public function testCrossFormatPairIsFlagged(): void {
 		$this->appManager->method('getInstalledApps')->willReturn([]);
@@ -325,6 +374,8 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * OpenRegister unavailable degrades to a plain diff.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-openregister-unavailable-degrades-to-plain-diff
 	 */
 	public function testOpenRegisterUnavailableDegradesToPlainDiff(): void {
 		$this->appManager->method('getInstalledApps')->willReturn([]);
@@ -343,6 +394,8 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * An unrelated OR-backed pair produces no redaction annotations.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-unrelated-pair-carries-no-redaction-annotations
 	 */
 	public function testUnrelatedPairCarriesNoRedactionAnnotations(): void {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
@@ -365,6 +418,12 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * Original-vs-anonymised pair is key-annotated and surfaces a missed redaction.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-original-vs-anonymised-output-is-annotated
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-a-missed-redaction-is-surfaced
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-signal-reports-canonical-names-not-document-text
 	 */
 	public function testAnnotatedPairWithCompletenessSignal(): void {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
@@ -408,6 +467,8 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * Skip-flagged relations are excluded from the completeness signal.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-skip-flagged-relations-are-excluded-from-the-signal
 	 */
 	public function testSkipFlaggedRelationsExcludedFromSignal(): void {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
@@ -435,6 +496,8 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * Value-based fallback annotates a removed span matching a canonical value.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-legacy-output-without-key-mapping-falls-back-to-value-matching
 	 */
 	public function testValueBasedFallbackAnnotation(): void {
 		$this->appManager->method('getInstalledApps')->willReturn(['openregister']);
@@ -756,6 +819,8 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * A prior version is read through the version manager, string or stream.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-compare-two-versions-of-the-same-file
 	 */
 	public function testPriorVersionsAreReadFromTheVersionManager(): void {
 		$this->appManager->method('getInstalledApps')->willReturn([]);
@@ -778,6 +843,8 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * Versions are unavailable while files_versions is disabled.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-files-versions-disabled
 	 */
 	public function testVersionsDisabledYields422(): void {
 		$this->appManager->method('isEnabledForUser')->willReturn(false);
@@ -813,6 +880,8 @@ class DocumentComparisonServiceTest extends TestCase {
 	 * An unknown or unreadable version is "not found".
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-comparison/spec.md#scenario-unknown-version-yields-404
 	 */
 	public function testUnknownOrUnreadableVersionYields404(): void {
 		$this->appManager->method('isEnabledForUser')->willReturn(true);

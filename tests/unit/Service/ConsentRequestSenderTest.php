@@ -226,6 +226,7 @@ class ConsentRequestSenderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/consent-management/spec.md#scenario-no-channel-results-in-skipped
+	 * @spec openspec/specs/consent-management/spec.md#scenario-a-third-party-without-any-address
 	 */
 	public function testAPartyWithoutAnyAddressIsSkippedAndTheRecordSaysItHasNoAddress(): void {
 		$this->mail->expects($this->never())->method('toAddress');

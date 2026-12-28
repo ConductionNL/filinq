@@ -136,6 +136,8 @@ class DownloadAgreementGateTest extends TestCase {
 	 * already agreed, silently and retroactively.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#scenario-a-new-version-asks-again
 	 */
 	public function testANewVersionAsksAgain(): void {
 		$this->store->method('forDocument')->willReturn(self::TERMS);

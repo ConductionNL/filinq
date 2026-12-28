@@ -444,6 +444,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * Rules with `active: false` are filtered at load and never match.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-rule-with-active-false-does-not-match
 	 */
 	public function testInactiveRulesAreSkipped(): void {
 		$svc = $this->buildService([
@@ -464,6 +466,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * Rules whose validFrom is in the future MUST NOT match.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-rule-with-future-validfrom-does-not-match
 	 */
 	public function testFutureValidFromDoesNotMatch(): void {
 		$future = (new \DateTimeImmutable('+1 year'))->format('c');
@@ -486,6 +490,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * Rules whose validUntil is in the past MUST NOT match.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-rule-with-past-validuntil-does-not-match
 	 */
 	public function testExpiredValidUntilDoesNotMatch(): void {
 		$past = (new \DateTimeImmutable('-1 year'))->format('c');
@@ -528,6 +534,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * Multi-rule precedence: when two rules match, the lower-UUID rule wins (deterministic).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-multiple-prohibitions-match-deterministic-precedence
 	 */
 	public function testLowerUuidWinsOnMultiMatch(): void {
 		$svc = $this->buildService([
@@ -557,6 +565,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * After a prohibition is deleted and the cache is invalidated, the same entity no longer matches it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-cache-invalidation-on-rule-change
 	 *
 	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-prohibition-deletion-does-not-retroactively-unmask-past-records
 	 */
@@ -682,4 +692,31 @@ class PolicyMatchServiceTest extends TestCase {
 		self::assertTrue($svc->entityMatchesAnyRule([['type' => 'exact']], ''), 'A rule without a value compares against the empty string.');
 
 	}//end testEntityMatchesAnyRule()
+
+	/**
+	 * A standing consent whose validUntil is in the past does not match, so detection falls through.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-standing-consent-with-past-validuntil-does-not-match
+	 */
+	public function testAnExpiredStandingConsentDoesNotMatch(): void {
+		$past = (new \DateTimeImmutable('-1 year'))->format('c');
+		$rule = [
+			'@self' => ['id' => 'sc-expired'],
+			'active' => true,
+			'scope' => 'entity',
+			'entityType' => 'PERSON',
+			'primaryName' => 'Expired Consent',
+			'matchRules' => [['type' => 'exact', 'value' => 'Expired Consent']],
+		];
+
+		$expired = $this->buildService([], [($rule + ['validUntil' => $past])]);
+		$current = $this->buildService([], [$rule]);
+
+		self::assertNull($expired->match('Expired Consent', 'PERSON'));
+		// The same consent without the past bound matches, so the expiry is what excludes it.
+		self::assertSame('sc-expired', $current->match('Expired Consent', 'PERSON')['uuid']);
+
+	}//end testAnExpiredStandingConsentDoesNotMatch()
 }//end class

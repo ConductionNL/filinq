@@ -134,6 +134,7 @@ SHALL produce a record in the normal initial consent state; it SHALL NOT set a
 - WHEN the caseworker links the message from the Mail sidebar
 - THEN the message SHALL appear on the consent record's leaf surface
 - AND `consentStatus`, `objectionDeadline`, and `publicationDecision` SHALL be unchanged
+<!-- @e2e exclude the link is made by OpenRegister's mail leaf, which writes the link and nothing else; this app declares the leaf and its mail template. Covered by tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testTheSixSchemasDeclareTheirLeaves (publicationConsent declares mail) and ::testNoMailTemplateAdvancesARecord (no template field sets a status, decision or deadline) (phpunit). The rendered leaf is OpenRegister's and is not driven from here -->
 
 ### Requirement: The Objection Window Surfaces On The Calendar Leaf
 
@@ -149,12 +150,14 @@ acted on by the leaf (decision flows stay in-app).
 - GIVEN a consent record with `objectionDeadline` four weeks after notification
 - WHEN the caseworker opens the consent record
 - THEN the calendar leaf SHALL be rendered with the objection deadline visible
+<!-- @e2e exclude the calendar leaf is rendered by OpenRegister from the schema's declared leaves; this app owns the declaration and the deadline field. Covered by tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testAConsentWithoutADeadlineIsValidAndTheLeavesHoldNoCopyOfIt and ::testTheSixSchemasDeclareTheirLeaves (calendar declared, objectionDeadline a property of the consent) and tests/vitest/leafWritePaths.spec.js 'the schemas whose leaves show a canonical field still hold it as a property'. The rendered leaf is OpenRegister's and is not driven from here -->
 
 #### Scenario: No deadline, no entry
 
 - GIVEN a consent record without an `objectionDeadline`
 - WHEN its record surface renders
 - THEN the calendar leaf SHALL render without an entry and SHALL NOT error
+<!-- @e2e exclude what the leaf draws without a deadline is OpenRegister's; the part this app owns is that such a record is valid. Covered by tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testAConsentWithoutADeadlineIsValidAndTheLeavesHoldNoCopyOfIt (objectionDeadline is not required) (phpunit) -->
 
 ### Requirement: Publication Follow-Ups Use The Deck Leaf
 
@@ -171,12 +174,14 @@ only: completing or moving a card SHALL NOT change `consentStatus` or
 - WHEN the caseworker creates a "publish after 2026-09-12" card via the deck leaf
 - THEN the card SHALL be linked to the consent record and visible on its leaf surface
 - AND the consent record's own status fields SHALL be unchanged
+<!-- @e2e exclude the card is created and linked by OpenRegister's deck leaf; this app declares the leaf and keeps no field a card could write. Covered by tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testTheSixSchemasDeclareTheirLeaves (publicationConsent declares deck) and ::testAConsentWithoutADeadlineIsValidAndTheLeavesHoldNoCopyOfIt (no deck, card or calendar property on the schema) (phpunit). The leaf itself is OpenRegister's and is not driven from here -->
 
 #### Scenario: Deck absent
 
 - GIVEN a host instance without the Deck app
 - WHEN the consent record surface renders
 - THEN the deck leaf SHALL NOT be present and the page SHALL render without error
+<!-- @e2e exclude whether a leaf shows without its app is decided by OpenRegister's leaf registry, not by this app, which only declares deck in linkedTypes. Covered by tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testEveryLinkedTypeIsAcceptedByOpenRegister (deck is an id the registry accepts, so the import keeps the schema on an instance without Deck) (phpunit) -->
 
 ### Requirement: Consent Leaves Do Not Widen The Agent Surface
 
