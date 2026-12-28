@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(FileUploadService::class)]
 #[UsesClass(UploadRefusedException::class)]
+#[UsesClass(UploadChecks::class)]
 class FileUploadServiceUploadTest extends TestCase {
 
 	/**
