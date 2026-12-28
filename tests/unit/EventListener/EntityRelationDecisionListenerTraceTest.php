@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * consent request it makes.
  *
  * @covers \OCA\Filinq\EventListener\EntityRelationDecisionListener
+ * @uses   \OCA\Filinq\Service\SkipDecision
  *
  * @spec openspec/specs/consent-management/spec.md
  */
