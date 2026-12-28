@@ -18,10 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Repair;
 
 use OCA\Filinq\Repair\ConsolidateRegisters;
+use OCA\Filinq\Repair\ConsolidateRegistersDecisions;
 use OCA\Filinq\Repair\ConsolidateRegistersGateway;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -31,12 +34,11 @@ require_once __DIR__.'/ConsolidateRegistersTest.php';
  * The output, the warnings and every table afterwards, compared with the
  * recorded JSON.
  *
- * @covers \OCA\Filinq\Repair\ConsolidateRegisters
- * @uses   \OCA\Filinq\Repair\ConsolidateRegistersGateway
- * @uses   \OCA\Filinq\Repair\ConsolidateRegistersDecisions
- *
  * @spec exclude No canonical spec covers the consolidation of the five registers into one.
  */
+#[CoversClass(ConsolidateRegisters::class)]
+#[UsesClass(ConsolidateRegistersGateway::class)]
+#[UsesClass(ConsolidateRegistersDecisions::class)]
 class ConsolidateRegistersGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__.'/golden/consolidate-registers.json';

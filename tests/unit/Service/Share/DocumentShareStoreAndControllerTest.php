@@ -19,20 +19,21 @@ use OCA\Filinq\Controller\DocumentShareController;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Share\DocumentShareService;
 use OCA\Filinq\Service\Share\DocumentShareStore;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Share\DocumentShareStore
- * @covers \OCA\Filinq\Controller\DocumentShareController
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- */
+#[CoversClass(DocumentShareStore::class)]
+#[CoversClass(DocumentShareController::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class DocumentShareStoreAndControllerTest extends TestCase {
 
 	private function store(ObjectService $objects): DocumentShareStore {

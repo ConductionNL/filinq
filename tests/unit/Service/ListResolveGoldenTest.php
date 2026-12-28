@@ -21,9 +21,12 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
 use JsonSerializable;
+use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\ListReferenceResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
@@ -31,10 +34,9 @@ use ReflectionMethod;
 /**
  * Every list reference through resolveList(), compared with JSON recorded
  * from the implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\ListReferenceResolver
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
  */
+#[CoversClass(ListReferenceResolver::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
 class ListResolveGoldenTest extends TestCase {
 
 	/**

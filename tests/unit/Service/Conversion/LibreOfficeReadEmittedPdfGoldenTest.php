@@ -20,9 +20,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
 use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Service\Conversion\BackendFailure;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
+use OCA\Filinq\Service\Conversion\SofficeProcessRunner;
 use OCP\IAppConfig;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -30,12 +34,11 @@ use ReflectionMethod;
 /**
  * Every outcome of readEmittedPdf(), compared with JSON recorded from the
  * implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
- * @uses   \OCA\Filinq\Service\Conversion\SofficeProcessRunner
- * @uses \OCA\Filinq\Service\Conversion\BackendFailure
  */
+#[CoversClass(LibreOfficeHeadlessBackend::class)]
+#[UsesClass(ConversionFailedException::class)]
+#[UsesClass(SofficeProcessRunner::class)]
+#[UsesClass(BackendFailure::class)]
 class LibreOfficeReadEmittedPdfGoldenTest extends TestCase {
 
 	/**

@@ -24,15 +24,15 @@ use OCA\Filinq\Service\Intake\ContentHasher;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The SHA-256 of the bytes, or nothing; never a failed arrival.
- *
- * @covers \OCA\Filinq\Service\Intake\ContentHasher
  */
+#[CoversClass(ContentHasher::class)]
 class ContentHasherTest extends TestCase {
 
 	/**

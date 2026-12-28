@@ -17,21 +17,26 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
+use OCA\Filinq\Service\Editing\BlockStyleCodec;
+use OCA\Filinq\Service\Editing\OdfBlockStyleCodec;
+use OCA\Filinq\Service\Editing\OoxmlBlockStyleCodec;
 use OCA\Filinq\Service\Editing\PackageCodec;
 use OCA\Filinq\Service\Editing\PackagePartIo;
+use OCA\Filinq\Service\Editing\XmlBlockScanner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * A properties-only paragraph accepts new text.
- *
- * @covers \OCA\Filinq\Service\Editing\PackageCodec
- * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
- * @uses   \OCA\Filinq\Service\Editing\XmlBlockScanner
- * @uses   \OCA\Filinq\Service\Editing\BlockStyleCodec
- * @uses   \OCA\Filinq\Service\Editing\OdfBlockStyleCodec
- * @uses   \OCA\Filinq\Service\Editing\OoxmlBlockStyleCodec
  */
+#[CoversClass(PackageCodec::class)]
+#[UsesClass(PackagePartIo::class)]
+#[UsesClass(XmlBlockScanner::class)]
+#[UsesClass(BlockStyleCodec::class)]
+#[UsesClass(OdfBlockStyleCodec::class)]
+#[UsesClass(OoxmlBlockStyleCodec::class)]
 class PackageCodecEmptyRunTest extends TestCase {
 
 	/**

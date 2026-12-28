@@ -26,6 +26,7 @@ use OCA\Filinq\Service\RegisterDiscoveryService;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\RegisterService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
@@ -33,9 +34,8 @@ use Stringable;
 /**
  * Every register list through fetchAvailableRegisters(), compared with JSON
  * recorded from the implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\RegisterDiscoveryService
  */
+#[CoversClass(RegisterDiscoveryService::class)]
 class RegisterDiscoveryFetchGoldenTest extends TestCase {
 
 	/**

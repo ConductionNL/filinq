@@ -22,15 +22,16 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Exception\Pdfa3ConversionException;
 use OCA\Filinq\Service\Pdfa3MetadataAssembler;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every attachment list, metadata and size cap through buildAssociatedFiles(),
  * compared with JSON recorded from the implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\Pdfa3MetadataAssembler
- * @uses   \OCA\Filinq\Exception\Pdfa3ConversionException
  */
+#[CoversClass(Pdfa3MetadataAssembler::class)]
+#[UsesClass(Pdfa3ConversionException::class)]
 class Pdfa3AssociatedFilesGoldenTest extends TestCase {
 
 	/**

@@ -17,6 +17,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Share;
 use DateTime;
 use DateTimeImmutable;
 use OCA\Filinq\Service\Share\NextcloudLinkShareGateway;
+use OCA\Filinq\Service\Share\ShareGrant;
 use OCP\Constants;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -25,16 +26,17 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for NextcloudLinkShareGateway.
- *
- * @covers \OCA\Filinq\Service\Share\NextcloudLinkShareGateway
- * @uses \OCA\Filinq\Service\Share\ShareGrant
  */
+#[CoversClass(NextcloudLinkShareGateway::class)]
+#[UsesClass(ShareGrant::class)]
 class NextcloudLinkShareGatewayTest extends TestCase {
 
 	/**

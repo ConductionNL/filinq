@@ -26,15 +26,16 @@ use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\SkipRelationConsentClassifier;
 use OCA\Filinq\Service\SkipRelationConsentGate;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The gate reads the file's relations and consent records and lets the classifier judge them.
- *
- * @covers \OCA\Filinq\Service\SkipRelationConsentGate
- * @uses \OCA\Filinq\Service\SkipRelationConsentClassifier
  */
+#[CoversClass(SkipRelationConsentGate::class)]
+#[UsesClass(SkipRelationConsentClassifier::class)]
 class SkipRelationConsentGateTest extends TestCase {
 
 	/**

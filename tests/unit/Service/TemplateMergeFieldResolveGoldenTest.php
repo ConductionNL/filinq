@@ -19,16 +19,18 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\Template\TwigPrintedPaths;
 use OCA\Filinq\Service\TemplateMergeFieldService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every template and data pair through resolve(), compared with JSON recorded
  * from the implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\TemplateMergeFieldService
- * @uses \OCA\Filinq\Service\Template\TwigPrintedPaths
  */
+#[CoversClass(TemplateMergeFieldService::class)]
+#[UsesClass(TwigPrintedPaths::class)]
 class TemplateMergeFieldResolveGoldenTest extends TestCase {
 
 	/**

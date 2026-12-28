@@ -22,9 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\BatchProgress;
 use OCA\Filinq\Service\BatchStateRepository;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\OpenRegisterAvailabilityService;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
 use OCP\ICache;
@@ -32,6 +34,8 @@ use OCP\ICacheFactory;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +43,11 @@ use RuntimeException;
 
 /**
  * Who sees which batches, which batches the coordinator picks up, and the state version.
- *
- * @covers \OCA\Filinq\Service\BatchStateService
- * @covers \OCA\Filinq\Service\BatchStateRepository
- * @uses \OCA\Filinq\Service\BatchProgress
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(BatchStateService::class)]
+#[CoversClass(BatchStateRepository::class)]
+#[UsesClass(BatchProgress::class)]
+#[UsesClass(SlugSearch::class)]
 class BatchStateListingTest extends TestCase {
 
 	/**

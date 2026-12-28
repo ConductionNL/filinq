@@ -20,12 +20,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\OcrService;
+use OCA\Filinq\Service\OcrSettings;
 use OCA\Filinq\Service\SessionUserFile;
 use OCA\Filinq\Service\TesseractCommand;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -35,12 +38,11 @@ use Psr\Log\NullLogger;
  *
  * @runTestsInSeparateProcesses
  * @preserveGlobalState disabled
- *
- * @covers \OCA\Filinq\Service\TesseractCommand
- * @uses \OCA\Filinq\Service\OcrSettings
- * @covers \OCA\Filinq\Service\OcrService
- * @uses \OCA\Filinq\Service\SessionUserFile
  */
+#[CoversClass(TesseractCommand::class)]
+#[UsesClass(OcrSettings::class)]
+#[CoversClass(OcrService::class)]
+#[UsesClass(SessionUserFile::class)]
 class ShellArgReviewTest extends TestCase {
 
 	/**

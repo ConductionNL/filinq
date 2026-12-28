@@ -24,22 +24,24 @@ use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\ProcessingCertificateService;
 use OCA\Filinq\Service\ReadableFileResolver;
+use OCA\Filinq\Service\ReadsStoredObjectRows;
 use OCA\Filinq\Service\Waarmerk\SealedFileWriter;
 use OCA\Filinq\Service\WaarmerkService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The processing certificate attests the recorded run: types and counts, never values.
- *
- * @covers \OCA\Filinq\Service\ProcessingCertificateService
- * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
- * @uses   \OCA\Filinq\Kernel\SealedArtifact
- * @uses   \OCA\Filinq\Service\Waarmerk\SealedFileWriter
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
  */
+#[CoversClass(ProcessingCertificateService::class)]
+#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesClass(SealedArtifact::class)]
+#[UsesClass(SealedFileWriter::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
 class ProcessingCertificateServiceTest extends TestCase {
 
 	/**

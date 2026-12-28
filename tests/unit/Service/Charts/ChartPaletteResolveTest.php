@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\ChartPalette;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Explicit overrides, seed rejection and the fallback palette.
- *
- * @covers \OCA\Filinq\Service\Charts\ChartPalette
  */
+#[CoversClass(ChartPalette::class)]
 class ChartPaletteResolveTest extends TestCase {
 
 	/**

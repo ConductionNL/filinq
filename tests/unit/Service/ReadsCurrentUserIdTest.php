@@ -22,8 +22,19 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Controller\SigningFolderController;
+use OCA\Filinq\Service\CaseArchiveService;
+use OCA\Filinq\Service\DocumentDomainService;
+use OCA\Filinq\Service\DocumentMergeService;
+use OCA\Filinq\Service\IntakeDetachmentService;
+use OCA\Filinq\Service\IntakeService;
+use OCA\Filinq\Service\PartySuggestionService;
+use OCA\Filinq\Service\ReadsCurrentUserId;
+use OCA\Filinq\Service\Support\MergeParts;
+use OCA\Filinq\Service\Support\PdfConversions;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,18 +45,17 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\ReadsCurrentUserId
- * @covers \OCA\Filinq\Controller\SigningFolderController
- * @covers \OCA\Filinq\Service\CaseArchiveService
- * @covers \OCA\Filinq\Service\DocumentDomainService
- * @covers \OCA\Filinq\Service\DocumentMergeService
- * @covers \OCA\Filinq\Service\IntakeDetachmentService
- * @covers \OCA\Filinq\Service\IntakeService
- * @covers \OCA\Filinq\Service\PartySuggestionService
- * @covers \OCA\Filinq\Service\Support\PdfConversions
- * @covers \OCA\Filinq\Service\Support\MergeParts
  */
+#[CoversClass(ReadsCurrentUserId::class)]
+#[CoversClass(SigningFolderController::class)]
+#[CoversClass(CaseArchiveService::class)]
+#[CoversClass(DocumentDomainService::class)]
+#[CoversClass(DocumentMergeService::class)]
+#[CoversClass(IntakeDetachmentService::class)]
+#[CoversClass(IntakeService::class)]
+#[CoversClass(PartySuggestionService::class)]
+#[CoversClass(PdfConversions::class)]
+#[CoversClass(MergeParts::class)]
 class ReadsCurrentUserIdTest extends TestCase {
 
 	/**

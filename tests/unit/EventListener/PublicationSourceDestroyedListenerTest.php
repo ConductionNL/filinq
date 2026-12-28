@@ -24,6 +24,7 @@ use OCA\Filinq\Kernel\Contracts\PublicationPipelineServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,9 +33,8 @@ use RuntimeException;
 
 /**
  * Only a destruction takes a publication offline.
- *
- * @covers \OCA\Filinq\EventListener\PublicationSourceDestroyedListener
  */
+#[CoversClass(PublicationSourceDestroyedListener::class)]
 class PublicationSourceDestroyedListenerTest extends TestCase {
 
 	/**

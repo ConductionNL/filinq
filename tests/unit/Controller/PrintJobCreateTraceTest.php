@@ -27,6 +27,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
@@ -34,10 +36,9 @@ use Stringable;
 /**
  * Every path through create() and batch(), compared with JSON recorded from
  * the implementation before they were split.
- *
- * @covers \OCA\Filinq\Controller\PrintJobController
- * @uses   \OCA\Filinq\Kernel\PrintJobRequest
  */
+#[CoversClass(PrintJobController::class)]
+#[UsesClass(PrintJobRequest::class)]
 class PrintJobCreateTraceTest extends TestCase {
 
 	/**

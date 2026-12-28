@@ -26,6 +26,8 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -36,10 +38,9 @@ use RuntimeException;
  *
  * The acting user's scope is the list of their organisations (null for an
  * administrator); a row belonging to any other organisation must read as absent.
- *
- * @covers \OCA\Filinq\Service\EntitySearch\EntityCatalogue
- * @uses   \OCA\Filinq\Exception\EntitySearchRefusedException
  */
+#[CoversClass(EntityCatalogue::class)]
+#[UsesClass(EntitySearchRefusedException::class)]
 class EntityCatalogueFindTraceTest extends TestCase {
 
 	/** @var array<int, string> Every query builder and mapper call, in order. */

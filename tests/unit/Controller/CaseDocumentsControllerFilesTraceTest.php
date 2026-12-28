@@ -31,15 +31,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Characterization of the flat file list endpoint.
- *
- * @covers \OCA\Filinq\Controller\CaseDocumentsController
  */
+#[CoversClass(CaseDocumentsController::class)]
 class CaseDocumentsControllerFilesTraceTest extends TestCase {
 
 	private FlatFileListServiceInterface&MockObject $flatList;

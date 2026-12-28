@@ -20,34 +20,51 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Controller;
 
+use OCA\Filinq\Controller\AnonymizationController;
+use OCA\Filinq\Controller\ContractController;
+use OCA\Filinq\Controller\IntakeController;
+use OCA\Filinq\Controller\PublicationController;
+use OCA\Filinq\Controller\SettingsController;
+use OCA\Filinq\Controller\SigningController;
+use OCA\Filinq\Controller\SigningFolderController;
+use OCA\Filinq\Controller\SubjectErasureController;
+use OCA\Filinq\Controller\Support\AnonymizationServices;
+use OCA\Filinq\Controller\Support\AppConfiguration;
+use OCA\Filinq\Controller\Support\ContractTerms;
+use OCA\Filinq\Controller\Support\IntakeHandling;
+use OCA\Filinq\Controller\Support\PublicationFlow;
+use OCA\Filinq\Controller\Support\SettingsBackends;
+use OCA\Filinq\Controller\Support\SigningServices;
 use OCA\Filinq\Kernel\AppIdentity;
+use OCA\Filinq\Service\Audit\DocumentDownloadLog;
+use OCA\Filinq\Service\Review\DocumentReviewService;
 use OCP\AppFramework\Controller;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\Filinq\Controller\AnonymizationController
- * @covers \OCA\Filinq\Controller\ContractController
- * @covers \OCA\Filinq\Controller\IntakeController
- * @covers \OCA\Filinq\Controller\PublicationController
- * @covers \OCA\Filinq\Controller\SettingsController
- * @covers \OCA\Filinq\Controller\SigningController
- * @covers \OCA\Filinq\Controller\SigningFolderController
- * @covers \OCA\Filinq\Controller\SubjectErasureController
- * @covers \OCA\Filinq\Controller\Support\AnonymizationServices
- * @covers \OCA\Filinq\Controller\Support\AppConfiguration
- * @covers \OCA\Filinq\Controller\Support\ContractTerms
- * @covers \OCA\Filinq\Controller\Support\IntakeHandling
- * @covers \OCA\Filinq\Controller\Support\PublicationFlow
- * @covers \OCA\Filinq\Controller\Support\SettingsBackends
- * @covers \OCA\Filinq\Controller\Support\SigningServices
- * @uses \OCA\Filinq\Kernel\AppIdentity
- * @uses \OCA\Filinq\Service\Audit\DocumentDownloadLog
- * @uses \OCA\Filinq\Service\Review\DocumentReviewService
- */
+#[CoversClass(AnonymizationController::class)]
+#[CoversClass(ContractController::class)]
+#[CoversClass(IntakeController::class)]
+#[CoversClass(PublicationController::class)]
+#[CoversClass(SettingsController::class)]
+#[CoversClass(SigningController::class)]
+#[CoversClass(SigningFolderController::class)]
+#[CoversClass(SubjectErasureController::class)]
+#[CoversClass(AnonymizationServices::class)]
+#[CoversClass(AppConfiguration::class)]
+#[CoversClass(ContractTerms::class)]
+#[CoversClass(IntakeHandling::class)]
+#[CoversClass(PublicationFlow::class)]
+#[CoversClass(SettingsBackends::class)]
+#[CoversClass(SigningServices::class)]
+#[UsesClass(AppIdentity::class)]
+#[UsesClass(DocumentDownloadLog::class)]
+#[UsesClass(DocumentReviewService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\PublicationCatalogController::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 final class GuardedControllerAppIdTest extends TestCase {

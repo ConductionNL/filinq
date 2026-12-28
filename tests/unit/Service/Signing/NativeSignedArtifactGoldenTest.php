@@ -24,6 +24,8 @@ use OCA\Filinq\Service\Signing\AssertionCanonicalizer;
 use OCA\Filinq\Service\Signing\FieldPlacementRenderer;
 use OCA\Filinq\Service\Signing\NativeSigningProvider;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,10 +33,9 @@ use RuntimeException;
 /**
  * Each signing context's artifact, compared with JSON recorded from the
  * implementation before produceSignedArtifact() was split.
- *
- * @covers \OCA\Filinq\Service\Signing\NativeSigningProvider
- * @uses   \OCA\Filinq\Service\Signing\AssertionCanonicalizer
  */
+#[CoversClass(NativeSigningProvider::class)]
+#[UsesClass(AssertionCanonicalizer::class)]
 class NativeSignedArtifactGoldenTest extends TestCase {
 
 	/** @var array<int, array<string, mixed>> The render calls of the placement renderer. */

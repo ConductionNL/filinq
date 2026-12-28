@@ -20,22 +20,22 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
-use OCA\Filinq\Service\Review\ScopeDecisionRefusedException;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Review\ImageSeamGateway;
+use OCA\Filinq\Service\Review\ScopeDecisionRefusedException;
 use OCA\OpenRegister\Service\File\ImageDetection;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\ImageRegion;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 require_once __DIR__ . '/../../../stubs/OpenRegisterImageSeamStubs.php';
 
-/**
- * @covers \OCA\Filinq\Service\Review\ImageSeamGateway
- * @uses   \OCA\Filinq\Service\Review\ScopeDecisionRefusedException
- */
+#[CoversClass(ImageSeamGateway::class)]
+#[UsesClass(ScopeDecisionRefusedException::class)]
 class ImageSeamGatewayTest extends TestCase {
 
 	/**

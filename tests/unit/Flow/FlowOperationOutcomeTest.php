@@ -22,13 +22,13 @@ namespace OCA\Filinq\Tests\Unit\Flow;
 
 use OCA\Filinq\Flow\FlowOperationOutcome;
 use OCA\Filinq\Flow\FlowRunStatus;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for FlowOperationOutcome
- *
- * @covers \OCA\Filinq\Flow\FlowOperationOutcome
  */
+#[CoversClass(FlowOperationOutcome::class)]
 class FlowOperationOutcomeTest extends TestCase {
 
 	/**

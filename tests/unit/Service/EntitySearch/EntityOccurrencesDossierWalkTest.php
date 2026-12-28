@@ -25,6 +25,8 @@ use OCA\Filinq\Service\Redaction\AnonymizationLinkReader;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
@@ -32,10 +34,9 @@ use RuntimeException;
 
 /**
  * No dossiers, a parent that cannot be read, a dossier far up the tree and a walk that never ends.
- *
- * @covers \OCA\Filinq\Service\EntitySearch\EntityOccurrences
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
  */
+#[CoversClass(EntityOccurrences::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
 class EntityOccurrencesDossierWalkTest extends TestCase {
 
 	/**

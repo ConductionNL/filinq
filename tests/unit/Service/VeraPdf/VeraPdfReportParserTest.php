@@ -22,14 +22,15 @@ namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 
 use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Service\VeraPdf\VeraPdfReportParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A report is refused unless it carries a verdict; an unknown profile names no flavour.
- *
- * @covers \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
- * @uses \OCA\Filinq\Exception\VeraPdfException
  */
+#[CoversClass(VeraPdfReportParser::class)]
+#[UsesClass(VeraPdfException::class)]
 class VeraPdfReportParserTest extends TestCase {
 
 	/**

@@ -18,14 +18,16 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\TableCellFormatter;
+use OCA\Filinq\Service\Charts\ThousandsFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Cell values per column format.
- *
- * @covers \OCA\Filinq\Service\Charts\TableCellFormatter
- * @uses   \OCA\Filinq\Service\Charts\ThousandsFormatter
  */
+#[CoversClass(TableCellFormatter::class)]
+#[UsesClass(ThousandsFormatter::class)]
 class TableCellFormatterTest extends TestCase {
 
 	/**

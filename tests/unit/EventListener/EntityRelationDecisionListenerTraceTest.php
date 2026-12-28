@@ -24,6 +24,7 @@ use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -34,10 +35,9 @@ use Stringable;
  * Every path through the listener, recorded as the log lines it writes and the
  * consent request it makes.
  *
- * @covers \OCA\Filinq\EventListener\EntityRelationDecisionListener
- *
  * @spec openspec/specs/consent-management/spec.md
  */
+#[CoversClass(EntityRelationDecisionListener::class)]
 class EntityRelationDecisionListenerTraceTest extends TestCase {
 
 	private const CONFIG = ['register' => 'filinq', 'schema' => 'publicationConsent'];

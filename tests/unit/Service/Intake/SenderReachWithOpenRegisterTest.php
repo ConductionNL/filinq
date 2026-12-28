@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Intake;
 
 use OCA\Filinq\Service\Intake\SenderReach;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -31,9 +32,8 @@ use RuntimeException;
  *
  * Runs in separate processes: the stubs it loads would make SenderReachTest,
  * which covers the absent peer, skip itself.
- *
- * @covers \OCA\Filinq\Service\Intake\SenderReach
  */
+#[CoversClass(SenderReach::class)]
 #[RunTestsInSeparateProcesses]
 class SenderReachWithOpenRegisterTest extends TestCase {
 

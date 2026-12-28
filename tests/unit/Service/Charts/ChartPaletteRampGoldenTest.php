@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\ChartPalette;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -29,9 +30,8 @@ use PHPUnit\Framework\TestCase;
  * Seeds whose largest channel is red, green or blue, a seed whose hue comes
  * out negative before it is wrapped, a grey and a near-white seed. The golden
  * pins the eight colours of each ramp. RECORD_GOLDEN=1 rewrites the golden file.
- *
- * @covers \OCA\Filinq\Service\Charts\ChartPalette
  */
+#[CoversClass(ChartPalette::class)]
 class ChartPaletteRampGoldenTest extends TestCase {
 
 	/**

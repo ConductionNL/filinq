@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\Wizard\WizardBindingCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Warnings when wizard questions do not fit the template's bound schema.
- *
- * @covers \OCA\Filinq\Service\Wizard\WizardBindingCheck
  */
+#[CoversClass(WizardBindingCheck::class)]
 class WizardBindingCheckTest extends TestCase {
 
 	/**

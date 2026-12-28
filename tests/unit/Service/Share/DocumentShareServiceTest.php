@@ -26,11 +26,15 @@ use OCA\Filinq\Service\ReadableFileResolver;
 use OCA\Filinq\Service\Share\DocumentShareService;
 use OCA\Filinq\Service\Share\DocumentShareStore;
 use OCA\Filinq\Service\Share\LinkShareGateway;
+use OCA\Filinq\Service\Share\ShareGrant;
+use OCA\Filinq\Service\Share\ShareTerms;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,6 +43,10 @@ use RuntimeException;
 /**
  * A link share gateway that keeps its shares in memory.
  */
+#[CoversClass(DocumentShareService::class)]
+#[UsesClass(ConfidentialityLabel::class)]
+#[UsesClass(ShareTerms::class)]
+#[UsesClass(ShareGrant::class)]
 class InMemoryLinkShares implements LinkShareGateway {
 
 	/**
@@ -135,12 +143,6 @@ class InMemoryLinkShares implements LinkShareGateway {
 	}
 }
 
-/**
- * @covers \OCA\Filinq\Service\Share\DocumentShareService
- * @uses \OCA\Filinq\Service\ConfidentialityLabel
- * @uses \OCA\Filinq\Service\Share\ShareTerms
- * @uses \OCA\Filinq\Service\Share\ShareGrant
- */
 class DocumentShareServiceTest extends TestCase {
 
 	private InMemoryLinkShares $links;

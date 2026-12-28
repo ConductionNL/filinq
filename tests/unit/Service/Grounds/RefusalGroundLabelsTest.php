@@ -20,9 +20,11 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Grounds;
 
-use OCA\Filinq\Service\Grounds\RefusalGroundsResolver;
 use OCA\Filinq\Service\Grounds\RefusalGroundLabels;
 use OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap;
+use OCA\Filinq\Service\Grounds\RefusalGroundsResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,10 +33,9 @@ use RuntimeException;
 /**
  * Woo grounds read as labels and picker options through the resolver, by
  * code or by old slug, and fail soft when the list or the map cannot be read.
- *
- * @covers \OCA\Filinq\Service\Grounds\RefusalGroundLabels
- * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
  */
+#[CoversClass(RefusalGroundLabels::class)]
+#[UsesClass(RefusalGroundsLegacyMap::class)]
 class RefusalGroundLabelsTest extends TestCase {
 
 	/**

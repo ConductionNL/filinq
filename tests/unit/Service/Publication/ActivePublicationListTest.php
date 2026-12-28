@@ -21,13 +21,13 @@ namespace OCA\Filinq\Tests\Unit\Service\Publication;
 
 use OCA\Filinq\Service\Publication\ActivePublicationList;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The records in an active category, published or with what blocks them.
- *
- * @covers \OCA\Filinq\Service\Publication\ActivePublicationList
  */
+#[CoversClass(ActivePublicationList::class)]
 class ActivePublicationListTest extends TestCase {
 
 	/**

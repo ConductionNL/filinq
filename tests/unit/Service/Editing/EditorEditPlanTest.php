@@ -23,16 +23,16 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use OCA\Filinq\Service\Editing\EditorEditPlan;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Anchored edits become text-to-match replacements, or are refused by name.
  *
- * @covers \OCA\Filinq\Service\Editing\EditorEditPlan
- *
  * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
  */
+#[CoversClass(EditorEditPlan::class)]
 class EditorEditPlanTest extends TestCase {
 
 	/**

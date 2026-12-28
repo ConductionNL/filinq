@@ -17,16 +17,18 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
+use OCA\Filinq\Service\Editing\OdsCellRunSplitter;
 use OCA\Filinq\Service\Editing\OdsSpreadsheetCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Splitting a repeated-row run in its middle keeps both halves as runs.
- *
- * @covers \OCA\Filinq\Service\Editing\OdsSpreadsheetCodec
- * @uses \OCA\Filinq\Service\Editing\OdsCellRunSplitter
  */
+#[CoversClass(OdsSpreadsheetCodec::class)]
+#[UsesClass(OdsCellRunSplitter::class)]
 class OdsSpreadsheetCodecRowRunTest extends TestCase {
 
 	/**

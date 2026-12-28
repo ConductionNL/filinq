@@ -25,6 +25,7 @@ use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder;
 use OCA\Filinq\Service\Redaction\RedactionVerdictRecorder;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -33,11 +34,10 @@ use Psr\Container\ContainerInterface;
  * main branch (FileTextController::anonymizeFile(), pinned there by
  * tests/Unit/Contract/RedactionGuaranteeContractTest.php): verdict,
  * mayBePublished, outputMode, routesChecked[] and findings[].route|count.
- *
- * @covers \OCA\Filinq\Service\Redaction\RedactionVerdictRecorder
- * @covers \OCA\Filinq\Service\AnonymisationRunRecords
- * @covers \OCA\Filinq\Service\OpenRegisterServiceLocator
  */
+#[CoversClass(RedactionVerdictRecorder::class)]
+#[CoversClass(AnonymisationRunRecords::class)]
+#[CoversClass(OpenRegisterServiceLocator::class)]
 class EngineVerdictRecorderTest extends TestCase {
 
 	/**

@@ -20,6 +20,8 @@ namespace OCA\Filinq\Tests\Unit\Service\SubjectErasure;
 use OCA\Filinq\Exception\SubjectErasureRefusedException;
 use OCA\Filinq\Service\SubjectErasure\SubjectErasureLocator;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -28,10 +30,9 @@ use RuntimeException;
 /**
  * Finding the files an erasure subject's identifiers occur in, through OpenRegister's entity catalogue.
  *
- * @covers \OCA\Filinq\Service\SubjectErasure\SubjectErasureLocator
- *
- * @uses \OCA\Filinq\Exception\SubjectErasureRefusedException
  */
+#[CoversClass(SubjectErasureLocator::class)]
+#[UsesClass(SubjectErasureRefusedException::class)]
 class SubjectErasureLocatorTest extends TestCase {
 
 	/**

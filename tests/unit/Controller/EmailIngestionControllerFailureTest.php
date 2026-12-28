@@ -22,11 +22,14 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Filinq\Controller\EmailIngestionController;
+use OCA\Filinq\Controller\Support\MissingRecord;
 use OCA\Filinq\Kernel\Contracts\EmailDocumentRepositoryInterface;
 use OCA\Filinq\Kernel\Contracts\EmailIngestionServiceInterface;
 use OCA\Filinq\Kernel\Contracts\EmailIngestionSettingsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,10 +37,9 @@ use RuntimeException;
 
 /**
  * A refusal keeps a known status, a missing record is 404, anything else is a generic 500.
- *
- * @covers \OCA\Filinq\Controller\EmailIngestionController
- * @uses \OCA\Filinq\Controller\Support\MissingRecord
  */
+#[CoversClass(EmailIngestionController::class)]
+#[UsesClass(MissingRecord::class)]
 class EmailIngestionControllerFailureTest extends TestCase {
 
 	/**

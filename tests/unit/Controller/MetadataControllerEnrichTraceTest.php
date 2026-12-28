@@ -35,6 +35,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,10 +43,9 @@ use RuntimeException;
 
 /**
  * Characterization of the enrich endpoint.
- *
- * @covers \OCA\Filinq\Controller\MetadataController
- * @covers \OCA\Filinq\Controller\Support\MetadataServices
  */
+#[CoversClass(MetadataController::class)]
+#[CoversClass(MetadataServices::class)]
 class MetadataControllerEnrichTraceTest extends TestCase {
 
 	private const PARAMS = [

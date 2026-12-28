@@ -19,14 +19,14 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Signing;
 
 use OCA\Filinq\Service\Signing\SigningTurn;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Whose turn it is on a sequential signing request.
- *
- * @covers \OCA\Filinq\Service\Signing\SigningTurn
  */
+#[CoversClass(SigningTurn::class)]
 final class SigningTurnTest extends TestCase {
 
 	private const REQUEST = ['signerIds' => ['a', 'b', 'c']];

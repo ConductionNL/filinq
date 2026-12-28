@@ -30,13 +30,13 @@ use OCA\Filinq\Service\VeraPdf\VeraPdfService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService
- * @uses \OCA\Filinq\Exception\VeraPdfException
- */
+#[CoversClass(AccessibilityConformanceService::class)]
+#[UsesClass(VeraPdfException::class)]
 class AccessibilityConformanceServiceTest extends TestCase {
 
 	/**

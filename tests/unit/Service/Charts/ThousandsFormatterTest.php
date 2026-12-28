@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\ThousandsFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Dutch number formatting: dot thousands, comma decimals.
- *
- * @covers \OCA\Filinq\Service\Charts\ThousandsFormatter
  */
+#[CoversClass(ThousandsFormatter::class)]
 class ThousandsFormatterTest extends TestCase {
 
 	/**

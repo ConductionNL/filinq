@@ -22,7 +22,10 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use JsonSerializable;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\PostRegisterReader;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -31,11 +34,10 @@ use Stringable;
 /**
  * Every unit and register answer through openPostFor(), compared with JSON
  * recorded from the implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\PostRegisterReader
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(PostRegisterReader::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class PostRegisterOpenPostGoldenTest extends TestCase {
 
 	/**

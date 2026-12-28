@@ -28,6 +28,7 @@ use OCA\Filinq\Service\BasisMappingReader;
 use OCA\Filinq\Service\Conversion\SubfolderPlacement;
 use OCA\Filinq\Service\Publication\PublicationRecordRules;
 use OCA\Filinq\Service\Support\SettingsSaveRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -39,12 +40,11 @@ use RuntimeException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\BasisMappingReader
- * @covers \OCA\Filinq\Service\Conversion\SubfolderPlacement
- * @covers \OCA\Filinq\Service\Support\SettingsSaveRules
- * @covers \OCA\Filinq\Service\Publication\PublicationRecordRules
  */
+#[CoversClass(BasisMappingReader::class)]
+#[CoversClass(SubfolderPlacement::class)]
+#[CoversClass(SettingsSaveRules::class)]
+#[CoversClass(PublicationRecordRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Extraction\UnattendedThresholdSetting::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Review\CheckedGateModeRule::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Review\ReviewSettingsRules::class)]

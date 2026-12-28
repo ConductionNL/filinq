@@ -17,12 +17,21 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\BaseLabelResolver;
+use OCA\Filinq\Service\DossierEntityCollector;
+use OCA\Filinq\Service\DossierEntityTally;
+use OCA\Filinq\Service\DossierObjectRepository;
+use OCA\Filinq\Service\DossierPlaceholderRanker;
 use OCA\Filinq\Service\DossierSummaryDataService;
 use OCA\Filinq\Service\GrondslagenPdfWriter;
+use OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap;
+use OCA\Filinq\Service\Grounds\RefusalGroundsResolver;
 use OCA\Filinq\Service\LegalBasesSummaryService;
 use OCP\App\IAppManager;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -31,17 +40,16 @@ use ReflectionMethod;
 /**
  * Each dossier's rows and totals, compared with JSON recorded from the
  * implementation before aggregateForDossier() was split.
- *
- * @covers \OCA\Filinq\Service\LegalBasesSummaryService
- * @uses   \OCA\Filinq\Service\DossierSummaryDataService
- * @uses   \OCA\Filinq\Service\DossierEntityTally
- * @uses   \OCA\Filinq\Service\BaseLabelResolver
- * @uses   \OCA\Filinq\Service\DossierEntityCollector
- * @uses   \OCA\Filinq\Service\DossierObjectRepository
- * @uses   \OCA\Filinq\Service\DossierPlaceholderRanker
- * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
- * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
  */
+#[CoversClass(LegalBasesSummaryService::class)]
+#[UsesClass(DossierSummaryDataService::class)]
+#[UsesClass(DossierEntityTally::class)]
+#[UsesClass(BaseLabelResolver::class)]
+#[UsesClass(DossierEntityCollector::class)]
+#[UsesClass(DossierObjectRepository::class)]
+#[UsesClass(DossierPlaceholderRanker::class)]
+#[UsesClass(RefusalGroundsLegacyMap::class)]
+#[UsesClass(RefusalGroundsResolver::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryParts::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryPartsFactory::class)]

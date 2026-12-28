@@ -17,20 +17,23 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
+use OCA\Filinq\Service\Editing\OdsSpreadsheetCodec;
 use OCA\Filinq\Service\Editing\PackagePartIo;
 use OCA\Filinq\Service\Editing\SpreadsheetCodec;
+use OCA\Filinq\Service\Editing\XlsxSpreadsheetCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use ZipArchive;
 
 /**
  * Empty edit sets, empty addresses and sheet-less addresses through the spreadsheet codec.
- *
- * @covers \OCA\Filinq\Service\Editing\SpreadsheetCodec
- * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
- * @uses   \OCA\Filinq\Service\Editing\XlsxSpreadsheetCodec
- * @uses   \OCA\Filinq\Service\Editing\OdsSpreadsheetCodec
  */
+#[CoversClass(SpreadsheetCodec::class)]
+#[UsesClass(PackagePartIo::class)]
+#[UsesClass(XlsxSpreadsheetCodec::class)]
+#[UsesClass(OdsSpreadsheetCodec::class)]
 class SpreadsheetCodecEditValidationTest extends TestCase {
 
 	/**

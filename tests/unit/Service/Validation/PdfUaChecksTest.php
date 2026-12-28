@@ -23,41 +23,51 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Validation;
 
+use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentValidationService;
+use OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeRepository;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\Validation\AccessibilityChecks;
+use OCA\Filinq\Service\Validation\ArchivalChecks;
+use OCA\Filinq\Service\Validation\DocumentFileInspector;
 use OCA\Filinq\Service\Validation\PdfUaChecks;
+use OCA\Filinq\Service\Validation\ValidationProfileResolver;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCA\Filinq\Service\VeraPdf\AccessibilityGuidance;
 use OCA\Filinq\Service\VeraPdf\ConformanceGuidance;
+use OCA\Filinq\Service\VeraPdf\ConformanceReportRepository;
+use OCA\Filinq\Service\VeraPdf\VeraPdfProcess;
+use OCA\Filinq\Service\VeraPdf\VeraPdfReportParser;
 use OCA\Filinq\Service\VeraPdf\VeraPdfService;
 use OCA\Filinq\Tests\Unit\Service\SubjectErasure\SubjectErasureDoubles;
 use OCA\Filinq\Tests\Unit\Service\VeraPdf\VeraPdfDoubles;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Validation\PdfUaChecks
- * @covers \OCA\Filinq\Service\DocumentValidationService
- * @uses   \OCA\Filinq\Service\Validation\AccessibilityChecks
- * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService
- * @uses \OCA\Filinq\Exception\VeraPdfException
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeRepository
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\Validation\ArchivalChecks
- * @uses \OCA\Filinq\Service\Validation\DocumentFileInspector
- * @uses \OCA\Filinq\Service\Validation\ValidationProfileResolver
- * @uses \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
- * @uses \OCA\Filinq\Service\VeraPdf\AccessibilityGuidance
- * @uses \OCA\Filinq\Service\VeraPdf\ConformanceGuidance
- * @uses \OCA\Filinq\Service\VeraPdf\ConformanceReportRepository
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfProcess
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfService
- */
+#[CoversClass(PdfUaChecks::class)]
+#[CoversClass(DocumentValidationService::class)]
+#[UsesClass(AccessibilityChecks::class)]
+#[UsesClass(AccessibilityConformanceService::class)]
+#[UsesClass(VeraPdfException::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SigningEnvelopeRepository::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(ArchivalChecks::class)]
+#[UsesClass(DocumentFileInspector::class)]
+#[UsesClass(ValidationProfileResolver::class)]
+#[UsesClass(AccessibilityConformanceReportRepository::class)]
+#[UsesClass(AccessibilityGuidance::class)]
+#[UsesClass(ConformanceGuidance::class)]
+#[UsesClass(ConformanceReportRepository::class)]
+#[UsesClass(VeraPdfProcess::class)]
+#[UsesClass(VeraPdfReportParser::class)]
+#[UsesClass(VeraPdfService::class)]
 class PdfUaChecksTest extends TestCase {
 	use SubjectErasureDoubles;
 	use VeraPdfDoubles;

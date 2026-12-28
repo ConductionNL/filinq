@@ -20,13 +20,17 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Kernel\AnonymizeCall;
 use OCA\Filinq\Service\AnonymiserBackendStateClient;
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\AnonymizeOptions;
 use OCA\Filinq\Service\AnonymizeRequestService;
+use OCA\Filinq\Service\AnonymizeRequestValidator;
+use OCA\Filinq\Service\AnonymizeRun;
 use OCA\Filinq\Service\BatchAnonymizeRequest;
 use OCA\Filinq\Service\BatchAnonymizeService;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\ConfidentialityLabelService;
 use OCA\Filinq\Service\Conversion\OutputLayoutMover;
 use OCA\Filinq\Service\CustomDictionaryDetectionRunner;
+use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\DocumentAnonymizeRunner;
 use OCA\Filinq\Service\EntityDetectionService;
 use OCA\Filinq\Service\FileEntityStatsService;
@@ -34,9 +38,12 @@ use OCA\Filinq\Service\Ocr\OcrExtractionFallback;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\ProhibitionPolicyService;
 use OCA\Filinq\Service\Redaction\FourEyesPolicy;
+use OCA\Filinq\Service\UnredactedEntitiesValidator;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -51,19 +58,18 @@ use ReflectionMethod;
  * prohibition gate ran for. The forged cases put another user id in the body
  * and the query: the gate must still run for the acting user.
  *
- * @covers \OCA\Filinq\Service\AnonymizationService
- * @covers \OCA\Filinq\Service\AnonymizeRequestService
- * @covers \OCA\Filinq\Service\BatchAnonymizeService
- * @uses   \OCA\Filinq\Kernel\AnonymizeCall
- * @uses   \OCA\Filinq\Service\AnonymizeOptions
- * @uses   \OCA\Filinq\Service\AnonymizeRequestValidator
- * @uses   \OCA\Filinq\Service\AnonymizeRun
- * @uses   \OCA\Filinq\Service\BatchAnonymizeRequest
- * @uses   \OCA\Filinq\Service\UnredactedEntitiesValidator
- * @uses   \OCA\Filinq\Service\Detection\DetectionRequest
- *
  * @spec openspec/specs/anonymization/spec.md
  */
+#[CoversClass(AnonymizationService::class)]
+#[CoversClass(AnonymizeRequestService::class)]
+#[CoversClass(BatchAnonymizeService::class)]
+#[UsesClass(AnonymizeCall::class)]
+#[UsesClass(AnonymizeOptions::class)]
+#[UsesClass(AnonymizeRequestValidator::class)]
+#[UsesClass(AnonymizeRun::class)]
+#[UsesClass(BatchAnonymizeRequest::class)]
+#[UsesClass(UnredactedEntitiesValidator::class)]
+#[UsesClass(DetectionRequest::class)]
 class AnonymizeEntryPointsTraceTest extends TestCase {
 
 	/**

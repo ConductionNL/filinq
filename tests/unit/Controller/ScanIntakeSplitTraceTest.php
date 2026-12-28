@@ -28,6 +28,7 @@ use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -35,11 +36,10 @@ use RuntimeException;
  * Every path through split(), compared with JSON recorded from the
  * implementation before it was split into helpers.
  *
- * @covers \OCA\Filinq\Controller\ScanIntakeController
- * @covers \OCA\Filinq\Controller\Support\ScanSetupServices
- *
  * @spec openspec/changes/archive/2026-11-25-scan-intake-with-separator-sheets/specs/scan-intake/spec.md
  */
+#[CoversClass(ScanIntakeController::class)]
+#[CoversClass(ScanSetupServices::class)]
 class ScanIntakeSplitTraceTest extends TestCase {
 
 	/**

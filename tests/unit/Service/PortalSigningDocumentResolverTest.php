@@ -25,12 +25,11 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The resolver answers the initiator's file node, or null without throwing.
- *
- * @covers \OCA\Filinq\Service\PortalSigningDocumentResolver
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
@@ -38,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(PortalSigningDocumentResolver::class)]
 class PortalSigningDocumentResolverTest extends TestCase {
 
 	/**

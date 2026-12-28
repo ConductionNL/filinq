@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,10 +36,9 @@ use RuntimeException;
 /**
  * A new `base` object naming a Woo ground is stopped; a tenant's own basis,
  * another schema and other events pass.
- *
- * @covers \OCA\Filinq\EventListener\BaseRefusalGroundGuard
- * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
  */
+#[CoversClass(BaseRefusalGroundGuard::class)]
+#[UsesClass(RefusalGroundsLegacyMap::class)]
 class BaseSchemaGuardTest extends TestCase {
 
 	/**

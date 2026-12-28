@@ -20,42 +20,60 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\AnonymisationRunRecords;
+use OCA\Filinq\Service\AnonymisedPdfOutputService;
+use OCA\Filinq\Service\AnonymiserBackendStateClient;
+use OCA\Filinq\Service\AnonymizationPersistenceService;
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\Detection\DetectionMode;
 use OCA\Filinq\Service\Detection\DetectionProviderResolver;
 use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\Detection\DetectionResult;
+use OCA\Filinq\Service\DocumentAnonymizeRunner;
+use OCA\Filinq\Service\EmlAnonymizationService;
+use OCA\Filinq\Service\EntityDetectionService;
+use OCA\Filinq\Service\GrondslagenSummaryAttacher;
+use OCA\Filinq\Service\OpenRegisterServiceLocator;
+use OCA\Filinq\Service\ProhibitionGateService;
+use OCA\Filinq\Service\ProhibitionOverrideCommitter;
+use OCA\Filinq\Service\ProhibitionPolicyService;
+use OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder;
+use OCA\Filinq\Service\Redaction\FourEyesPolicy;
+use OCA\Filinq\Service\RelationSkipDecisionService;
+use OCA\Filinq\Service\ReplacementVerificationService;
+use OCA\Filinq\Service\Support\AnonymisationRecords;
+use OCA\Filinq\Service\Support\AnonymisedOutputs;
 use OCP\App\IAppManager;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\AnonymizationService
- * @uses \OCA\Filinq\Service\AnonymisationRunRecords
- * @uses \OCA\Filinq\Service\AnonymisedPdfOutputService
- * @uses \OCA\Filinq\Service\AnonymiserBackendStateClient
- * @uses \OCA\Filinq\Service\AnonymizationPersistenceService
- * @uses \OCA\Filinq\Service\Detection\DetectionRequest
- * @uses \OCA\Filinq\Service\Detection\DetectionResult
- * @uses \OCA\Filinq\Service\DocumentAnonymizeRunner
- * @uses \OCA\Filinq\Service\EmlAnonymizationService
- * @uses \OCA\Filinq\Service\EntityDetectionService
- * @uses \OCA\Filinq\Service\GrondslagenSummaryAttacher
- * @uses \OCA\Filinq\Service\OpenRegisterServiceLocator
- * @uses \OCA\Filinq\Service\ProhibitionGateService
- * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
- * @uses \OCA\Filinq\Service\ProhibitionPolicyService
- * @uses \OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder
- * @uses \OCA\Filinq\Service\Redaction\FourEyesPolicy
- * @uses \OCA\Filinq\Service\RelationSkipDecisionService
- * @uses \OCA\Filinq\Service\ReplacementVerificationService
- * @uses \OCA\Filinq\Service\Support\AnonymisationRecords
- * @uses \OCA\Filinq\Service\Support\AnonymisedOutputs
- */
+#[CoversClass(AnonymizationService::class)]
+#[UsesClass(AnonymisationRunRecords::class)]
+#[UsesClass(AnonymisedPdfOutputService::class)]
+#[UsesClass(AnonymiserBackendStateClient::class)]
+#[UsesClass(AnonymizationPersistenceService::class)]
+#[UsesClass(DetectionRequest::class)]
+#[UsesClass(DetectionResult::class)]
+#[UsesClass(DocumentAnonymizeRunner::class)]
+#[UsesClass(EmlAnonymizationService::class)]
+#[UsesClass(EntityDetectionService::class)]
+#[UsesClass(GrondslagenSummaryAttacher::class)]
+#[UsesClass(OpenRegisterServiceLocator::class)]
+#[UsesClass(ProhibitionGateService::class)]
+#[UsesClass(ProhibitionOverrideCommitter::class)]
+#[UsesClass(ProhibitionPolicyService::class)]
+#[UsesClass(PseudonymMapRecorder::class)]
+#[UsesClass(FourEyesPolicy::class)]
+#[UsesClass(RelationSkipDecisionService::class)]
+#[UsesClass(ReplacementVerificationService::class)]
+#[UsesClass(AnonymisationRecords::class)]
+#[UsesClass(AnonymisedOutputs::class)]
 class AnonymizationServiceTailTest extends TestCase {
 	use BuildsAnonymizationService;
 

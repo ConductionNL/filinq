@@ -23,6 +23,7 @@ use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DomainDirectory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -31,9 +32,8 @@ use Stringable;
 /**
  * Every configuration and search answer through all(), compared with JSON
  * recorded from the implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\DomainDirectory
  */
+#[CoversClass(DomainDirectory::class)]
 class DomainDirectoryAllGoldenTest extends TestCase {
 
 	/**

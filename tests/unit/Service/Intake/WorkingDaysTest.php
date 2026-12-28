@@ -22,13 +22,13 @@ namespace OCA\Filinq\Tests\Unit\Service\Intake;
 
 use DateTimeImmutable;
 use OCA\Filinq\Service\Intake\WorkingDays;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Weekends are skipped; nothing else is.
- *
- * @covers \OCA\Filinq\Service\Intake\WorkingDays
  */
+#[CoversClass(WorkingDays::class)]
 class WorkingDaysTest extends TestCase {
 
 	/**

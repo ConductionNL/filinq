@@ -21,13 +21,16 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
-use OCA\Filinq\Service\Grounds\RefusalGroundsResolver;
 use OCA\Filinq\Service\Grounds\RefusalGroundLabels;
 use OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap;
+use OCA\Filinq\Service\Grounds\RefusalGroundsResolver;
 use OCA\Filinq\Service\LegalBasisCatalog;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,12 +40,11 @@ use RuntimeException;
 /**
  * The catalog lists the `base` records from OpenRegister as slug/name/description
  * rows, and degrades to nothing when OpenRegister is absent or fails.
- *
- * @covers \OCA\Filinq\Service\LegalBasisCatalog
- * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundLabels
- * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(LegalBasisCatalog::class)]
+#[UsesClass(RefusalGroundLabels::class)]
+#[UsesClass(RefusalGroundsLegacyMap::class)]
+#[UsesClass(SlugSearch::class)]
 class LegalBasisCatalogTest extends TestCase {
 
 	/**

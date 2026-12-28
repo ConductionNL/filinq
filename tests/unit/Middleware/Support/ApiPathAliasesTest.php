@@ -18,16 +18,18 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Middleware\Support;
 
 use OCA\Filinq\Middleware\Support\ApiPathAliases;
+use OCA\Filinq\Middleware\Support\StandardProtocolPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every unversioned API route is also served under `/api/v1/`, the old paths
  * keep working, and no alias takes a request meant for another route.
- *
- * @covers \OCA\Filinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Filinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(ApiPathAliases::class)]
+#[UsesClass(StandardProtocolPaths::class)]
 class ApiPathAliasesTest extends TestCase {
 
 	/**

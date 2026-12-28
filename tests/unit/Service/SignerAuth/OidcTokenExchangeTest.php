@@ -23,19 +23,19 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\SignerAuth;
 
+use OCA\Filinq\Service\SignerAuth\BrokerCredentialResolver;
 use OCA\Filinq\Service\SignerAuth\OidcTokenExchange;
+use OCA\Filinq\Service\SignerAuth\SignerAuthSettings;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for the OIDC token exchange.
- *
- * @covers \OCA\Filinq\Service\SignerAuth\OidcTokenExchange
- * @uses \OCA\Filinq\Service\SignerAuth\BrokerCredentialResolver
- * @uses \OCA\Filinq\Service\SignerAuth\SignerAuthSettings
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service\SignerAuth
@@ -45,6 +45,9 @@ use RuntimeException;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(OidcTokenExchange::class)]
+#[UsesClass(BrokerCredentialResolver::class)]
+#[UsesClass(SignerAuthSettings::class)]
 class OidcTokenExchangeTest extends TestCase {
 	use OidcBrokerHarness;
 

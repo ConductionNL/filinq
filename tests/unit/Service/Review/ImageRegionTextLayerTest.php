@@ -26,12 +26,11 @@ use OCA\Filinq\Service\AnonymizationResultParser;
 use OCA\Filinq\Service\EntityDetectionService;
 use OCA\Filinq\Service\Review\ImageRedactionService;
 use OCA\Filinq\Service\Review\ImageSeamGateway;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Review\ImageRedactionService
- * @covers \OCA\Filinq\Service\EntityDetectionService
- */
+#[CoversClass(ImageRedactionService::class)]
+#[CoversClass(EntityDetectionService::class)]
 class ImageRegionTextLayerTest extends TestCase {
 
 	/**

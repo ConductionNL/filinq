@@ -21,6 +21,7 @@ use OCA\Filinq\Service\ExternalMountValidator;
 use OCA\Filinq\Service\MountCapabilityProbe;
 use OCA\Filinq\Service\UploadPolicyService;
 use OCA\Filinq\Tests\Unit\Support\RecordsCalls;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -28,10 +29,9 @@ use RuntimeException;
  * The probe and policy calls validate() makes, in order, and the report it
  * returns, compared with the recorded JSON.
  *
- * @covers \OCA\Filinq\Service\ExternalMountValidator
- *
  * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
  */
+#[CoversClass(ExternalMountValidator::class)]
 class ExternalMountValidatorGoldenTest extends TestCase {
 	use RecordsCalls;
 

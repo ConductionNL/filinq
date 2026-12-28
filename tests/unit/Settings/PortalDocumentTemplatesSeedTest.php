@@ -23,13 +23,12 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Settings;
 
 use OCA\Filinq\Kernel\Contracts\ReportRenderServiceInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class PortalDocumentTemplatesSeedTest extends TestCase {
 
 	/**

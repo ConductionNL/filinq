@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\PageLayoutService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every name, version and stored version list through resolve(), compared
  * with JSON recorded from the implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\PageLayoutService
  */
+#[CoversClass(PageLayoutService::class)]
 class PageLayoutResolveGoldenTest extends TestCase {
 
 	/**

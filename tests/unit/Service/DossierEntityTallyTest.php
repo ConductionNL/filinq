@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\DossierEntityTally;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The same entity across files is summed into one row.
- *
- * @covers \OCA\Filinq\Service\DossierEntityTally
  */
+#[CoversClass(DossierEntityTally::class)]
 class DossierEntityTallyTest extends TestCase {
 
 	/**

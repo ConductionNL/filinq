@@ -19,39 +19,64 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
+use OCA\Filinq\Service\Charts\BarChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianFrame;
+use OCA\Filinq\Service\Charts\ChartDataNormalizer;
+use OCA\Filinq\Service\Charts\ChartInput;
+use OCA\Filinq\Service\Charts\ChartLabelFormatter;
+use OCA\Filinq\Service\Charts\ChartLegendRenderer;
+use OCA\Filinq\Service\Charts\ChartPalette;
+use OCA\Filinq\Service\Charts\ChartRenderError;
+use OCA\Filinq\Service\Charts\ChartRequest;
+use OCA\Filinq\Service\Charts\ChartScale;
 use OCA\Filinq\Service\Charts\ChartSvgRenderer;
+use OCA\Filinq\Service\Charts\LineChartRenderer;
+use OCA\Filinq\Service\Charts\PieChartRenderer;
+use OCA\Filinq\Service\Charts\SvgArc;
+use OCA\Filinq\Service\Charts\SvgBox;
+use OCA\Filinq\Service\Charts\SvgCircle;
+use OCA\Filinq\Service\Charts\SvgPoint;
+use OCA\Filinq\Service\Charts\SvgPrimitives;
+use OCA\Filinq\Service\Charts\SvgSector;
+use OCA\Filinq\Service\Charts\SvgSegment;
+use OCA\Filinq\Service\Charts\SvgSize;
+use OCA\Filinq\Service\Charts\SvgText;
+use OCA\Filinq\Service\Charts\SvgTextStyle;
+use OCA\Filinq\Service\Charts\ThousandsFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Bar charts with the most labelled categories and one more, and short and
  * tall bars, compared with SVG hashes recorded before drawBars() was split.
- *
- * @covers \OCA\Filinq\Service\Charts\ChartSvgRenderer
- * @covers \OCA\Filinq\Service\Charts\BarChartRenderer
- * @covers \OCA\Filinq\Service\Charts\LineChartRenderer
- * @covers \OCA\Filinq\Service\Charts\PieChartRenderer
- * @covers \OCA\Filinq\Service\Charts\CartesianFrame
- * @covers \OCA\Filinq\Service\Charts\ChartLegendRenderer
- * @covers \OCA\Filinq\Service\Charts\ChartRequest
- * @uses   \OCA\Filinq\Service\Charts\ChartDataNormalizer
- * @uses   \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses   \OCA\Filinq\Service\Charts\ChartPalette
- * @uses   \OCA\Filinq\Service\Charts\ChartRenderError
- * @uses   \OCA\Filinq\Service\Charts\ChartScale
- * @uses   \OCA\Filinq\Service\Charts\SvgArc
- * @uses   \OCA\Filinq\Service\Charts\SvgBox
- * @uses   \OCA\Filinq\Service\Charts\SvgCircle
- * @uses   \OCA\Filinq\Service\Charts\SvgPoint
- * @uses   \OCA\Filinq\Service\Charts\SvgPrimitives
- * @uses   \OCA\Filinq\Service\Charts\SvgSector
- * @uses   \OCA\Filinq\Service\Charts\SvgSegment
- * @uses   \OCA\Filinq\Service\Charts\SvgSize
- * @uses   \OCA\Filinq\Service\Charts\SvgText
- * @uses   \OCA\Filinq\Service\Charts\SvgTextStyle
- * @uses   \OCA\Filinq\Service\Charts\ThousandsFormatter
- * @uses   \OCA\Filinq\Service\Charts\CartesianChartRenderer
- * @uses   \OCA\Filinq\Service\Charts\ChartInput
  */
+#[CoversClass(ChartSvgRenderer::class)]
+#[CoversClass(BarChartRenderer::class)]
+#[CoversClass(LineChartRenderer::class)]
+#[CoversClass(PieChartRenderer::class)]
+#[CoversClass(CartesianFrame::class)]
+#[CoversClass(ChartLegendRenderer::class)]
+#[CoversClass(ChartRequest::class)]
+#[UsesClass(ChartDataNormalizer::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ChartPalette::class)]
+#[UsesClass(ChartRenderError::class)]
+#[UsesClass(ChartScale::class)]
+#[UsesClass(SvgArc::class)]
+#[UsesClass(SvgBox::class)]
+#[UsesClass(SvgCircle::class)]
+#[UsesClass(SvgPoint::class)]
+#[UsesClass(SvgPrimitives::class)]
+#[UsesClass(SvgSector::class)]
+#[UsesClass(SvgSegment::class)]
+#[UsesClass(SvgSize::class)]
+#[UsesClass(SvgText::class)]
+#[UsesClass(SvgTextStyle::class)]
+#[UsesClass(ThousandsFormatter::class)]
+#[UsesClass(CartesianChartRenderer::class)]
+#[UsesClass(ChartInput::class)]
 class BarChartLabelsGoldenTest extends TestCase {
 
 	/**

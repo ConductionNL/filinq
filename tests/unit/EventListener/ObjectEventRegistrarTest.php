@@ -26,15 +26,15 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Which listeners the object-event registrar wires, at register and at boot.
- *
- * @covers \OCA\Filinq\EventListener\ObjectEventRegistrar
  */
+#[CoversClass(ObjectEventRegistrar::class)]
 class ObjectEventRegistrarTest extends TestCase {
 
 	/**

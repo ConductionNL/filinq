@@ -22,14 +22,15 @@ use InvalidArgumentException;
 use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\Signing\GuardianAgePolicy;
 use OCA\Filinq\Service\Signing\GuardianEntryPreparer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Roles, guardian fields, links and the minor check of a signer list.
- *
- * @covers \OCA\Filinq\Service\Signing\GuardianEntryPreparer
- * @uses   \OCA\Filinq\Service\Signing\GuardianAgePolicy
  */
+#[CoversClass(GuardianEntryPreparer::class)]
+#[UsesClass(GuardianAgePolicy::class)]
 class GuardianEntryPreparerTest extends TestCase {
 
 	/**

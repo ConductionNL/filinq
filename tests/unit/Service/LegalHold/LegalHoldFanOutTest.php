@@ -23,15 +23,15 @@ use OCA\Filinq\Service\LegalHold\LegalHoldFanOut;
 use OCA\Filinq\Service\LegalHold\LegalHoldFileFreeze;
 use OCA\Filinq\Service\LegalHold\LegalHoldRecordFreeze;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * One reference's freeze and release report failures per half instead of throwing.
- *
- * @covers \OCA\Filinq\Service\LegalHold\LegalHoldFanOut
  */
+#[CoversClass(LegalHoldFanOut::class)]
 class LegalHoldFanOutTest extends TestCase {
 
 	/**

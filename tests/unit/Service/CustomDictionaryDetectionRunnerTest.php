@@ -24,6 +24,7 @@ use OCA\Filinq\Service\CustomDictionaryDetectionRunner;
 use OCA\Filinq\Service\CustomDictionaryMatchService;
 use OCA\Filinq\Service\CustomDictionaryService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -31,14 +32,13 @@ use Psr\Log\NullLogger;
 /**
  * Nothing to match, nothing to scan, or no OpenRegister: the runner stops early.
  *
- * @covers \OCA\Filinq\Service\CustomDictionaryDetectionRunner
- *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(CustomDictionaryDetectionRunner::class)]
 class CustomDictionaryDetectionRunnerTest extends TestCase {
 
 	/**

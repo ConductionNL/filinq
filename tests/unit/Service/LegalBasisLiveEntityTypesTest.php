@@ -23,20 +23,20 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\LegalBasisCatalog;
 use OCA\Filinq\Service\LegalBasisProposalService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\LegalBasisProposalService
- * @covers \OCA\Filinq\Service\LegalBasisCatalog
- */
+#[CoversClass(LegalBasisProposalService::class)]
+#[CoversClass(LegalBasisCatalog::class)]
 class LegalBasisLiveEntityTypesTest extends TestCase {
 
 	/**

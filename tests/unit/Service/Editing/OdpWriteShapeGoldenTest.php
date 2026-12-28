@@ -17,20 +17,22 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
+use OCA\Filinq\Service\Editing\FrameRewrite;
 use OCA\Filinq\Service\Editing\OdpPresentationCodec;
 use OCA\Filinq\Service\Editing\PackagePartIo;
 use OCA\Filinq\Tests\Unit\Support\RecordsCalls;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The part each writeShape() call writes back, or the refusal, compared with
  * the recorded JSON.
  *
- * @covers \OCA\Filinq\Service\Editing\OdpPresentationCodec
- * @uses   \OCA\Filinq\Service\Editing\FrameRewrite
- *
  * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
  */
+#[CoversClass(OdpPresentationCodec::class)]
+#[UsesClass(FrameRewrite::class)]
 class OdpWriteShapeGoldenTest extends TestCase {
 	use RecordsCalls;
 

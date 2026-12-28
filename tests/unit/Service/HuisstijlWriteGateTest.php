@@ -22,12 +22,11 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\HuisstijlWriteGate;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\HuisstijlWriteGate
- */
+#[CoversClass(HuisstijlWriteGate::class)]
 class HuisstijlWriteGateTest extends TestCase {
 
 	public function testTheGateIsOpenOnlyDuringTheWriteAndSharedAcrossInstances(): void {

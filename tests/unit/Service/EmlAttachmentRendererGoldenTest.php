@@ -23,7 +23,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use Mpdf\Mpdf;
+use OCA\Filinq\Service\Charts\BarChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianFrame;
+use OCA\Filinq\Service\Charts\ChartLabelFormatter;
+use OCA\Filinq\Service\Charts\ChartLegendRenderer;
 use OCA\Filinq\Service\Charts\ChartSvgRenderer;
+use OCA\Filinq\Service\Charts\LineChartRenderer;
+use OCA\Filinq\Service\Charts\PieChartRenderer;
+use OCA\Filinq\Service\Charts\TableCellFormatter;
 use OCA\Filinq\Service\Charts\TableHtmlRenderer;
 use OCA\Filinq\Service\EmlAttachmentRenderer;
 use OCA\Filinq\Service\EmlStructureReader;
@@ -32,6 +40,8 @@ use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\PhpWordHtmlRenderer;
 use OCA\Filinq\Service\TemplateRenderer;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Throwable;
@@ -41,24 +51,23 @@ use Throwable;
  * attachment shape, compared with JSON recorded from the implementation that
  * took each attachment field as its own parameter. GOLDEN_RECORD=1 rewrites it.
  *
- * @covers \OCA\Filinq\Service\EmlAttachmentRenderer
- * @uses   \OCA\Filinq\Service\Charts\BarChartRenderer
- * @uses   \OCA\Filinq\Service\Charts\CartesianFrame
- * @uses   \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses   \OCA\Filinq\Service\Charts\ChartLegendRenderer
- * @uses   \OCA\Filinq\Service\Charts\ChartSvgRenderer
- * @uses   \OCA\Filinq\Service\Charts\LineChartRenderer
- * @uses   \OCA\Filinq\Service\Charts\PieChartRenderer
- * @uses   \OCA\Filinq\Service\Charts\TableCellFormatter
- * @uses   \OCA\Filinq\Service\Charts\TableHtmlRenderer
- * @uses   \OCA\Filinq\Service\EmlStructureReader
- * @uses   \OCA\Filinq\Service\EmlTemplateLoader
- * @uses   \OCA\Filinq\Service\PdfService
- * @uses   \OCA\Filinq\Service\TemplateRenderer
- * @uses   \OCA\Filinq\Service\Charts\CartesianChartRenderer
- *
  * @spec exclude characterization test of existing attachment rendering
  */
+#[CoversClass(EmlAttachmentRenderer::class)]
+#[UsesClass(BarChartRenderer::class)]
+#[UsesClass(CartesianFrame::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ChartLegendRenderer::class)]
+#[UsesClass(ChartSvgRenderer::class)]
+#[UsesClass(LineChartRenderer::class)]
+#[UsesClass(PieChartRenderer::class)]
+#[UsesClass(TableCellFormatter::class)]
+#[UsesClass(TableHtmlRenderer::class)]
+#[UsesClass(EmlStructureReader::class)]
+#[UsesClass(EmlTemplateLoader::class)]
+#[UsesClass(PdfService::class)]
+#[UsesClass(TemplateRenderer::class)]
+#[UsesClass(CartesianChartRenderer::class)]
 class EmlAttachmentRendererGoldenTest extends TestCase {
 
 	/**

@@ -28,15 +28,15 @@ use OCA\Filinq\Kernel\Contracts\PrintJobFileStoreInterface;
 use OCA\Filinq\Kernel\Contracts\PrintJobRepositoryInterface;
 use OCA\Filinq\Repair\MigratePrintJobsOutOfAppConfig;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The status, defaults and details a legacy job becomes.
- *
- * @covers \OCA\Filinq\Repair\MigratePrintJobsOutOfAppConfig
  */
+#[CoversClass(MigratePrintJobsOutOfAppConfig::class)]
 class MigratePrintJobsToPrintJobTest extends TestCase {
 
 	/**

@@ -30,6 +30,7 @@ use OCA\Filinq\Service\Extraction\UnattendedThresholdSetting;
 use OCA\Filinq\Service\Extraction\UnattendedVerdict;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -41,13 +42,12 @@ use RuntimeException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\ActingPersonResolver
- * @covers \OCA\Filinq\Service\BasisProposalRun
- * @covers \OCA\Filinq\Service\Charts\ChartPass
- * @covers \OCA\Filinq\Service\DossierFileIndex
- * @covers \OCA\Filinq\Service\Extraction\UnattendedThresholdSetting
  */
+#[CoversClass(ActingPersonResolver::class)]
+#[CoversClass(BasisProposalRun::class)]
+#[CoversClass(ChartPass::class)]
+#[CoversClass(DossierFileIndex::class)]
+#[CoversClass(UnattendedThresholdSetting::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Extraction\UnattendedVerdict::class)]
 class ActingAndIndexTest extends TestCase {
 

@@ -17,17 +17,19 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Comparison;
 
+use OCA\Filinq\Service\Comparison\LcsWalk;
 use OCA\Filinq\Service\Comparison\WordDiffer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Each pair's equal, delete and insert ops, compared with JSON recorded from
  * the implementation before backtrack() was split.
- *
- * @covers \OCA\Filinq\Service\Comparison\WordDiffer
- * @uses   \OCA\Filinq\Service\Comparison\LcsWalk
  */
+#[CoversClass(WordDiffer::class)]
+#[UsesClass(LcsWalk::class)]
 class WordOpsGoldenTest extends TestCase {
 
 	/**

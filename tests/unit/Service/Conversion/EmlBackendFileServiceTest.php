@@ -24,6 +24,8 @@ use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,10 +34,9 @@ use RuntimeException;
 /**
  * An EML conversion without a resolvable FileService is refused with a typed
  * failure: nothing is anonymised, assembled or written.
- *
- * @covers \OCA\Filinq\Service\Conversion\EmlBackend
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
  */
+#[CoversClass(EmlBackend::class)]
+#[UsesClass(ConversionFailedException::class)]
 class EmlBackendFileServiceTest extends TestCase {
 
 	/**

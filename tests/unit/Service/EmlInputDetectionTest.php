@@ -22,14 +22,14 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\EmlAnonymizationService;
 use OCA\Filinq\Service\EmlPdfAssemblyService;
 use OCA\Filinq\Service\EntityDetectionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * isEmlInput() for nodes with and without a MIME type and a name.
- *
- * @covers \OCA\Filinq\Service\EmlAnonymizationService
  */
+#[CoversClass(EmlAnonymizationService::class)]
 class EmlInputDetectionTest extends TestCase {
 
 	/**

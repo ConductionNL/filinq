@@ -20,13 +20,13 @@ namespace OCA\Filinq\Tests\Unit\Service\Signing;
 use DateTimeImmutable;
 use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\Signing\GuardianAgePolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The guardian consent age and the under-age test.
- *
- * @covers \OCA\Filinq\Service\Signing\GuardianAgePolicy
  */
+#[CoversClass(GuardianAgePolicy::class)]
 class GuardianAgePolicyTest extends TestCase {
 
 	/**

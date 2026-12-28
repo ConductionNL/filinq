@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\ChartScale;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Series maximum and the rounded axis ceiling.
- *
- * @covers \OCA\Filinq\Service\Charts\ChartScale
  */
+#[CoversClass(ChartScale::class)]
 class ChartScaleTest extends TestCase {
 
 	/**

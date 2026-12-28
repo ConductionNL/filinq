@@ -25,6 +25,8 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -32,10 +34,9 @@ use RuntimeException;
  * Each document's verification, compared with JSON recorded from the
  * implementation before verifyAssertion() was split. anna owns file 7; any
  * other user's folder holds nothing.
- *
- * @covers \OCA\Filinq\Service\SigningVerificationService
- * @uses   \OCA\Filinq\Service\Signing\AssertionCanonicalizer
  */
+#[CoversClass(SigningVerificationService::class)]
+#[UsesClass(AssertionCanonicalizer::class)]
 class SigningVerificationGoldenTest extends TestCase {
 
 	private const SECRET = 'secret-1';

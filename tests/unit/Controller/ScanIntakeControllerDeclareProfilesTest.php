@@ -31,6 +31,8 @@ use OCP\AppFramework\Http;
 use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -38,10 +40,9 @@ use RuntimeException;
 /**
  * declareProfiles() passes the profiles to the store and answers with what it
  * stored, or with the store's refusal as a 400.
- *
- * @covers \OCA\Filinq\Controller\ScanIntakeController
- * @uses   \OCA\Filinq\Controller\Support\ScanSetupServices
  */
+#[CoversClass(ScanIntakeController::class)]
+#[UsesClass(ScanSetupServices::class)]
 class ScanIntakeControllerDeclareProfilesTest extends TestCase {
 
 	/**

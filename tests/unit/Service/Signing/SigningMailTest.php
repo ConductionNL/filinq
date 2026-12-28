@@ -23,10 +23,14 @@ namespace OCA\Filinq\Tests\Unit\Service\Signing;
 use OCA\Filinq\Service\ObjectBoundMail;
 use OCA\Filinq\Service\ObjectBoundMailTarget;
 use OCA\Filinq\Service\ObjectBoundMessage;
+use OCA\Filinq\Service\Signing\PortalAddress;
+use OCA\Filinq\Service\Signing\RecipientRole;
 use OCA\Filinq\Service\Signing\SigningMail;
 use OCA\Filinq\Service\Signing\SigningTurn;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,16 +39,15 @@ use RuntimeException;
 /**
  * The signer whose turn it is and the initiator of a declined request are mailed, bound to the request.
  *
- * @covers \OCA\Filinq\Service\Signing\SigningMail
- * @covers \OCA\Filinq\Service\Signing\SigningTurn
- * @uses \OCA\Filinq\Service\ObjectBoundMailTarget
- * @uses \OCA\Filinq\Service\ObjectBoundMessage
- * @uses \OCA\Filinq\Service\Signing\RecipientRole
- * @uses \OCA\Filinq\Service\Signing\PortalAddress
- *
  * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-1-signerinitiator-notifications-via-the-email-leaf-m
  * @spec openspec/specs/document-signing/spec.md#requirement-the-turn-mail-says-where-to-sign
  */
+#[CoversClass(SigningMail::class)]
+#[CoversClass(SigningTurn::class)]
+#[UsesClass(ObjectBoundMailTarget::class)]
+#[UsesClass(ObjectBoundMessage::class)]
+#[UsesClass(RecipientRole::class)]
+#[UsesClass(PortalAddress::class)]
 class SigningMailTest extends TestCase {
 
 	/**

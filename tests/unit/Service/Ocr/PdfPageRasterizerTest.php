@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Ocr;
 
 use OCA\Filinq\Service\Ocr\PdfPageRasterizer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -25,9 +26,8 @@ require_once __DIR__ . '/ImagickPdfDoubles.php';
 
 /**
  * One PNG per page, named by page index, and a plain refusal without Imagick.
- *
- * @covers \OCA\Filinq\Service\Ocr\PdfPageRasterizer
  */
+#[CoversClass(PdfPageRasterizer::class)]
 class PdfPageRasterizerTest extends TestCase {
 
 	/**

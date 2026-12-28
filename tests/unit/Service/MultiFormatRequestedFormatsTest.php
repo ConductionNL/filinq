@@ -27,15 +27,15 @@ use OCA\Filinq\Service\GeneratedDocumentLogger;
 use OCA\Filinq\Service\MultiFormatOutputProducer;
 use OCA\Filinq\Service\Support\DocumentOutput;
 use OCA\Filinq\Service\TemplateService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * requestedFormats() answers, compared with the outcomes of the implementation
  * before it was split.
- *
- * @covers \OCA\Filinq\Service\MultiFormatOutputProducer
- * @covers \OCA\Filinq\Service\Support\DocumentOutput
  */
+#[CoversClass(MultiFormatOutputProducer::class)]
+#[CoversClass(DocumentOutput::class)]
 class MultiFormatRequestedFormatsTest extends TestCase {
 
 	/**

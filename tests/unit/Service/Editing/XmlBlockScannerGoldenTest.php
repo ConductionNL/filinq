@@ -19,16 +19,16 @@ namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use OCA\Filinq\Service\Editing\XmlBlockScanner;
 use OCA\Filinq\Tests\Unit\Support\RecordsCalls;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The offset/length pairs spans() and spansForTags() return, compared with
  * the recorded JSON.
  *
- * @covers \OCA\Filinq\Service\Editing\XmlBlockScanner
- *
  * @spec openspec/specs/document-editing/spec.md#requirement-untouched-parts-of-a-document-package-survive-an-edit-unchanged
  */
+#[CoversClass(XmlBlockScanner::class)]
 class XmlBlockScannerGoldenTest extends TestCase {
 	use RecordsCalls;
 

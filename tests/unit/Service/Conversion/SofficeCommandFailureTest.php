@@ -17,15 +17,17 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
+use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Service\Conversion\SofficeCommand;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The exception a failed soffice run turns into.
- *
- * @covers \OCA\Filinq\Service\Conversion\SofficeCommand
- * @uses \OCA\Filinq\Exception\ConversionFailedException
  */
+#[CoversClass(SofficeCommand::class)]
+#[UsesClass(ConversionFailedException::class)]
 class SofficeCommandFailureTest extends TestCase {
 
 	/**

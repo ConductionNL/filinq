@@ -21,16 +21,17 @@ use OCA\Filinq\Exception\WizardRefused;
 use OCA\Filinq\Service\Wizard\WizardAnswers;
 use OCA\Filinq\Service\Wizard\WizardGenerationGate;
 use OCA\Filinq\Service\Wizard\WizardRepository;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The gate a wizard-driven generation passes before a document is rendered.
  *
- * @covers \OCA\Filinq\Service\Wizard\WizardGenerationGate
- *
- * @uses \OCA\Filinq\Exception\WizardRefused
  */
+#[CoversClass(WizardGenerationGate::class)]
+#[UsesClass(WizardRefused::class)]
 class WizardGenerationGateTest extends TestCase {
 
 	/**

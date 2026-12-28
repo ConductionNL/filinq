@@ -26,6 +26,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -33,9 +34,8 @@ use RuntimeException;
 /**
  * Seeing a document needs it in the user's own files (or admin); acting on its
  * publication also needs membership of a configured publisher group.
- *
- * @covers \OCA\Filinq\Service\Publication\PublicationAccess
  */
+#[CoversClass(PublicationAccess::class)]
 class PublicationAccessTest extends TestCase {
 
 	/**

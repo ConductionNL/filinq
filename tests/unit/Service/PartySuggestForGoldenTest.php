@@ -19,11 +19,14 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\DetectedEntityRow;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\FileEntityStatsService;
 use OCA\Filinq\Service\PartySuggestionService;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -32,10 +35,9 @@ use Stringable;
 /**
  * Every entity mix through suggestFor(), compared with JSON recorded from the
  * implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\PartySuggestionService
- * @uses \OCA\Filinq\Service\DetectedEntityRow
  */
+#[CoversClass(PartySuggestionService::class)]
+#[UsesClass(DetectedEntityRow::class)]
 class PartySuggestForGoldenTest extends TestCase {
 
 	/**

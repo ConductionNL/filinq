@@ -24,23 +24,24 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Filinq\Controller\BridgeController;
+use OCA\Filinq\Controller\Support\MissingRecord;
 use OCA\Filinq\Service\BridgeApi;
 use OCA\Filinq\Service\BridgeDossierPickUp;
 use OCA\Filinq\Service\BridgeService;
 use OCA\Filinq\Service\BridgeSourceBadges;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Controller\BridgeController
- * @covers \OCA\Filinq\Service\BridgeApi
- * @uses \OCA\Filinq\Controller\Support\MissingRecord
- */
+#[CoversClass(BridgeController::class)]
+#[CoversClass(BridgeApi::class)]
+#[UsesClass(MissingRecord::class)]
 final class BridgeControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;

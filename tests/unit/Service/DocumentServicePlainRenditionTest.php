@@ -28,15 +28,18 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Exception\PlainRenditionRefusedException;
+use OCA\Filinq\Service\CaseSystemDeliveryService;
 use OCA\Filinq\Service\Charts\ChartSvgRenderer;
 use OCA\Filinq\Service\Charts\TableHtmlRenderer;
 use OCA\Filinq\Service\DataResolverService;
+use OCA\Filinq\Service\DocumentGenerationRecord;
 use OCA\Filinq\Service\DocumentJobStore;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentRenderPipeline;
 use OCA\Filinq\Service\DocumentService;
 use OCA\Filinq\Service\DocumentStorageService;
 use OCA\Filinq\Service\GeneratedDocumentLogger;
+use OCA\Filinq\Service\HuisstijlProfileMapper;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\PlainLanguageRenditionService;
 use OCA\Filinq\Service\PlainRenditionAcceptanceGate;
@@ -47,6 +50,8 @@ use OCA\Filinq\Service\Support\TemplateSources;
 use OCA\Filinq\Service\TemplateRenderer;
 use OCA\Filinq\Service\TemplateService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -54,23 +59,22 @@ use Psr\Log\NullLogger;
 /**
  * `DocumentService` with a plain-language counterpart.
  *
- * @covers \OCA\Filinq\Service\DocumentService
- *
- * @uses \OCA\Filinq\Exception\PlainRenditionRefusedException
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\DocumentRenderPipeline
- * @uses \OCA\Filinq\Service\Support\PdfRendering
- * @uses \OCA\Filinq\Service\GeneratedDocumentLogger
- * @uses \OCA\Filinq\Service\DocumentGenerationRecord
- * @uses \OCA\Filinq\Service\PlainLanguageRenditionService
- * @uses \OCA\Filinq\Service\PlainRenditionAcceptanceGate
- * @uses \OCA\Filinq\Service\Support\DocumentOutput
- * @uses \OCA\Filinq\Service\Support\DocumentProduction
- * @uses \OCA\Filinq\Service\Support\TemplateSources
- * @uses \OCA\Filinq\Service\CaseSystemDeliveryService
- * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
- * @uses \OCA\Filinq\Service\TemplateService
  */
+#[CoversClass(DocumentService::class)]
+#[UsesClass(PlainRenditionRefusedException::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(DocumentRenderPipeline::class)]
+#[UsesClass(PdfRendering::class)]
+#[UsesClass(GeneratedDocumentLogger::class)]
+#[UsesClass(DocumentGenerationRecord::class)]
+#[UsesClass(PlainLanguageRenditionService::class)]
+#[UsesClass(PlainRenditionAcceptanceGate::class)]
+#[UsesClass(DocumentOutput::class)]
+#[UsesClass(DocumentProduction::class)]
+#[UsesClass(TemplateSources::class)]
+#[UsesClass(CaseSystemDeliveryService::class)]
+#[UsesClass(HuisstijlProfileMapper::class)]
+#[UsesClass(TemplateService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Charts\CartesianChartRenderer::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Charts\CartesianFrame::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Charts\ChartLabelFormatter::class)]

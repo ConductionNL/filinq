@@ -22,10 +22,30 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Controller;
 
+use OCA\Filinq\Controller\AnswersNotAuthenticated;
+use OCA\Filinq\Controller\ConsentController;
+use OCA\Filinq\Controller\CorrespondenceController;
+use OCA\Filinq\Controller\DocumentController;
+use OCA\Filinq\Controller\EmlPreviewController;
+use OCA\Filinq\Controller\ExtractionController;
+use OCA\Filinq\Controller\GlAccountSuggestionController;
+use OCA\Filinq\Controller\PrintJobAction;
+use OCA\Filinq\Controller\PrintJobController;
+use OCA\Filinq\Controller\SettingsController;
+use OCA\Filinq\Controller\SigningController;
+use OCA\Filinq\Controller\Support\AppConfiguration;
 use OCA\Filinq\Controller\Support\ControllerFeedback;
+use OCA\Filinq\Controller\Support\SettingsBackends;
+use OCA\Filinq\Controller\Support\SigningServices;
+use OCA\Filinq\Controller\TemplatePreviewController;
+use OCA\Filinq\Controller\TemplatesController;
+use OCA\Filinq\Controller\TemplateVersionsController;
+use OCA\Filinq\Controller\ValidationController;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -37,27 +57,26 @@ use Psr\Log\NullLogger;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Controller\AnswersNotAuthenticated
- * @covers \OCA\Filinq\Controller\Support\SettingsBackends
- * @covers \OCA\Filinq\Controller\Support\AppConfiguration
- * @covers \OCA\Filinq\Controller\Support\SigningServices
- * @covers \OCA\Filinq\Controller\ConsentController
- * @covers \OCA\Filinq\Controller\CorrespondenceController
- * @covers \OCA\Filinq\Controller\DocumentController
- * @covers \OCA\Filinq\Controller\EmlPreviewController
- * @covers \OCA\Filinq\Controller\ExtractionController
- * @covers \OCA\Filinq\Controller\GlAccountSuggestionController
- * @covers \OCA\Filinq\Controller\PrintJobController
- * @covers \OCA\Filinq\Controller\SettingsController
- * @covers \OCA\Filinq\Controller\SigningController
- * @covers \OCA\Filinq\Controller\TemplatePreviewController
- * @covers \OCA\Filinq\Controller\TemplateVersionsController
- * @covers \OCA\Filinq\Controller\TemplatesController
- * @covers \OCA\Filinq\Controller\ValidationController
- * @covers \OCA\Filinq\Controller\Support\ControllerFeedback
- * @uses   \OCA\Filinq\Controller\PrintJobAction
  */
+#[CoversClass(AnswersNotAuthenticated::class)]
+#[CoversClass(SettingsBackends::class)]
+#[CoversClass(AppConfiguration::class)]
+#[CoversClass(SigningServices::class)]
+#[CoversClass(ConsentController::class)]
+#[CoversClass(CorrespondenceController::class)]
+#[CoversClass(DocumentController::class)]
+#[CoversClass(EmlPreviewController::class)]
+#[CoversClass(ExtractionController::class)]
+#[CoversClass(GlAccountSuggestionController::class)]
+#[CoversClass(PrintJobController::class)]
+#[CoversClass(SettingsController::class)]
+#[CoversClass(SigningController::class)]
+#[CoversClass(TemplatePreviewController::class)]
+#[CoversClass(TemplateVersionsController::class)]
+#[CoversClass(TemplatesController::class)]
+#[CoversClass(ValidationController::class)]
+#[CoversClass(ControllerFeedback::class)]
+#[UsesClass(PrintJobAction::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\TemplateLockController::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 class NotAuthenticatedResponseTest extends TestCase {

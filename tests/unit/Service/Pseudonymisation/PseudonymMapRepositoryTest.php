@@ -23,22 +23,25 @@ namespace OCA\Filinq\Tests\Unit\Service\Pseudonymisation;
 use Exception;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Pseudonymisation\PseudonymMapRepository;
+use OCA\Filinq\Service\ReadsStoredObjectRows;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Pseudonym maps are matched to their link or source by the repository itself,
  * never hand out their ciphertext in a listing, and every failed read, write
  * or delete is reported.
- *
- * @covers \OCA\Filinq\Service\Pseudonymisation\PseudonymMapRepository
- * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(PseudonymMapRepository::class)]
+#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class PseudonymMapRepositoryTest extends TestCase {
 
 	/**

@@ -21,15 +21,16 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\Wizard\WizardAnswers;
 use OCA\Filinq\Service\Wizard\WizardConditions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every wizard and answer set through translate(), compared with JSON
  * recorded from the implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\Wizard\WizardAnswers
- * @uses   \OCA\Filinq\Service\Wizard\WizardConditions
  */
+#[CoversClass(WizardAnswers::class)]
+#[UsesClass(WizardConditions::class)]
 class WizardTranslateGoldenTest extends TestCase {
 
 	/**

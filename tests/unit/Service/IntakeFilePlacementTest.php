@@ -24,6 +24,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\IntakeFilePlacement;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\Files\Folder;
@@ -31,20 +32,20 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * An assigned intake file moves into the folder of its record when that record
  * owns one the clerk can see; every other outcome answers null and never throws.
- *
- * @covers \OCA\Filinq\Service\IntakeFilePlacement
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
  */
+#[CoversClass(IntakeFilePlacement::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
 class IntakeFilePlacementTest extends TestCase {
 
 	/**

@@ -29,6 +29,7 @@ use OCP\EventDispatcher\Event;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
  * The listener against integriq's event class (the sibling's own file when
  * present, its verbatim copy in tests/stubs otherwise): it accepts only a
  * batch it stored, each file once, and leaves other apps' files alone.
- *
- * @covers \OCA\Filinq\EventListener\WatchedFileArrivedListener
  */
+#[CoversClass(WatchedFileArrivedListener::class)]
 class WatchedFileArrivedListenerTest extends TestCase {
 
 	/**

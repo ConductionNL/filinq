@@ -18,11 +18,10 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
-use OCA\Filinq\Service\Intake\ContentHasher;
-use OCA\Filinq\Service\Intake\IntakeDeadlines;
-use OCA\Filinq\Service\Support\IntakeSignals;
 use OCA\Filinq\Event\IntakeDocumentReceivedEvent;
 use OCA\Filinq\Event\Support\IntakeArrival;
+use OCA\Filinq\Service\Intake\ContentHasher;
+use OCA\Filinq\Service\Intake\IntakeDeadlines;
 use OCA\Filinq\Service\Intake\IntakeOcrQueue;
 use OCA\Filinq\Service\Intake\RegistryEnrichmentQueue;
 use OCA\Filinq\Service\IntakeAuthorizationGate;
@@ -34,18 +33,19 @@ use OCA\Filinq\Service\IntakeService;
 use OCA\Filinq\Service\PartySuggestionService;
 use OCA\Filinq\Service\Support\IntakeFiling;
 use OCA\Filinq\Service\Support\IntakeRouting;
+use OCA\Filinq\Service\Support\IntakeSignals;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Filinq\Service\IntakeService
- * @uses   \OCA\Filinq\Event\IntakeDocumentReceivedEvent
- * @uses   \OCA\Filinq\Event\Support\IntakeArrival
- * @uses   \OCA\Filinq\Service\Support\IntakeFiling
- * @uses   \OCA\Filinq\Service\Support\IntakeRouting
- * @uses \OCA\Filinq\Service\Support\IntakeSignals
- */
+#[CoversClass(IntakeService::class)]
+#[UsesClass(IntakeDocumentReceivedEvent::class)]
+#[UsesClass(IntakeArrival::class)]
+#[UsesClass(IntakeFiling::class)]
+#[UsesClass(IntakeRouting::class)]
+#[UsesClass(IntakeSignals::class)]
 class IntakeReceiveRegistryQueueTest extends TestCase {
 
 	/**

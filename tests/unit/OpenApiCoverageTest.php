@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,9 +27,8 @@ use PHPUnit\Framework\TestCase;
  * OpenApiDocumentTest. This test adds what that match cannot see on its own:
  * that the routes were read at all, that no path of another app is published,
  * and that the docs site renders the same document the app serves.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OpenApiCoverageTest extends TestCase {
 
 	/**

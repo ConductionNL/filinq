@@ -22,6 +22,7 @@ use OCA\Filinq\Kernel\Contracts\PseudonymMapServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -29,9 +30,8 @@ use RuntimeException;
 
 /**
  * Deleting an anonymisation link deletes its pseudonym map key.
- *
- * @covers \OCA\Filinq\EventListener\PseudonymMapLinkDeletedListener
  */
+#[CoversClass(PseudonymMapLinkDeletedListener::class)]
 class PseudonymMapLinkDeletedListenerTest extends TestCase {
 
 	/**
