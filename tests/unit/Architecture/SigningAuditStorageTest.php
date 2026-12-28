@@ -65,6 +65,8 @@ class SigningAuditStorageTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-or-retains-signing-audit-entries-for-at-least-10-years
+	 *
+	 * @spec openspec/specs/filinq-or-adoption/spec.md#scenario-signing-retention-is-machine-readable
 	 */
 	public function testTheSigningSchemasDeclareTenYearsOfRetention(): void {
 		foreach (['signingRequest', 'signerRecord', 'signingAuditEntry'] as $name) {

@@ -88,6 +88,8 @@ class OpenRegisterAvailabilityServiceTest extends TestCase {
 	 * The minimum is read from openspec/manifest.yaml and memoised.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-or-adoption/spec.md#scenario-the-manifest-pin-is-the-source-of-the-minimum-version
 	 */
 	public function testMinVersionComesFromTheManifest(): void {
 		$manifest = (string) file_get_contents(dirname(__DIR__, 3) . '/openspec/manifest.yaml');

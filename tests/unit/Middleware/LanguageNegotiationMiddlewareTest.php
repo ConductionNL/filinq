@@ -131,6 +131,8 @@ final class LanguageNegotiationMiddlewareTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-accept-language-header
+	 *
+	 * @spec openspec/specs/filinq-or-adoption/spec.md#scenario-api-respects-accept-language
 	 */
 	public function testAcceptLanguageHeaderResolvesWhenNoQueryOverride(): void {
 		$request = $this->buildRequest(headers: ['Accept-Language' => 'nl,en;q=0.8']);
