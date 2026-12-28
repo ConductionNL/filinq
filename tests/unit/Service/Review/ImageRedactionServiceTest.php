@@ -25,13 +25,12 @@ use OCA\Filinq\Service\Review\ImageRedactionService;
 use OCA\Filinq\Service\Review\ImageSeamGateway;
 use OCA\Filinq\Service\Review\PdfEmbeddedImageProbe;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Review\ImageRedactionService
- */
+#[CoversClass(ImageRedactionService::class)]
 class ImageRedactionServiceTest extends TestCase {
 
 	/**

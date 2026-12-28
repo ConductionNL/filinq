@@ -35,9 +35,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\WaitingWorkService
- */
 #[CoversClass(WaitingWorkService::class)]
 class WaitingWorkServiceTest extends TestCase {
 

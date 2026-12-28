@@ -19,14 +19,14 @@ namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
 use OCA\Filinq\Service\Conversion\OutputLayoutResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Whether a full file name is itself an earlier anonymisation output.
- *
- * @covers \OCA\Filinq\Service\Conversion\OutputLayoutResolver
  */
+#[CoversClass(OutputLayoutResolver::class)]
 class OutputLayoutResolverSuffixTest extends TestCase {
 
 	/**

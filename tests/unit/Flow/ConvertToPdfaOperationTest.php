@@ -24,12 +24,15 @@ namespace OCA\Filinq\Tests\Unit\Flow;
 
 use OCA\Filinq\Exception\Pdfa3ConversionException;
 use OCA\Filinq\Flow\FlowOperationOutcome;
+use OCA\Filinq\Flow\Operation\AbstractFileOperation;
 use OCA\Filinq\Flow\Operation\ConvertToPdfaOperation;
 use OCA\Filinq\Kernel\Contracts\Pdfa3ConversionServiceInterface;
 use OCA\Filinq\Service\FileUploadService;
 use OCA\Filinq\Service\PdfConversionService;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -41,12 +44,11 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Flow\Operation\ConvertToPdfaOperation
- * @uses   \OCA\Filinq\Flow\Operation\AbstractFileOperation
- * @uses   \OCA\Filinq\Flow\FlowOperationOutcome
- * @uses   \OCA\Filinq\Exception\Pdfa3ConversionException
  */
+#[CoversClass(ConvertToPdfaOperation::class)]
+#[UsesClass(AbstractFileOperation::class)]
+#[UsesClass(FlowOperationOutcome::class)]
+#[UsesClass(Pdfa3ConversionException::class)]
 class ConvertToPdfaOperationTest extends TestCase {
 	use FlowOperationDoubles;
 

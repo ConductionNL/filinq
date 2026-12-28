@@ -19,18 +19,19 @@ namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\IntakeRepository;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
-use OCA\OpenRegister\Service\ObjectService;
-use PHPUnit\Framework\MockObject\MockObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- */
+#[CoversClass(AccessibilityConformanceReportRepository::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class AccessibilityConformanceReportRepositoryTest extends TestCase {
 
 	/**

@@ -25,17 +25,18 @@ use Exception;
 use OCA\Filinq\Service\DocumentGenerationRecord;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\GeneratedDocumentLogger;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The audit entry, field by field, and what log() answers.
- *
- * @covers \OCA\Filinq\Service\GeneratedDocumentLogger
- * @uses   \OCA\Filinq\Service\DocumentGenerationRecord
  */
+#[CoversClass(GeneratedDocumentLogger::class)]
+#[UsesClass(DocumentGenerationRecord::class)]
 class GeneratedDocumentLoggerTest extends TestCase {
 
 	/**

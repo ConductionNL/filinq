@@ -25,6 +25,7 @@ use OCA\Filinq\Service\FileEntityStatsService;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -34,9 +35,8 @@ use RuntimeException;
 /**
  * Entity counts, anonymised counts, status and risk level per file, read from
  * OpenRegister when it is installed and degrading to defaults when it fails.
- *
- * @covers \OCA\Filinq\Service\FileEntityStatsService
  */
+#[CoversClass(FileEntityStatsService::class)]
 class FileEntityStatsServiceBehaviourTest extends TestCase {
 
 	/**

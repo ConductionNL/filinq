@@ -27,13 +27,13 @@ use OCA\Filinq\Exception\IntakeRefusedException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Controller\AnswersIntakeRefusals
- * @uses   \OCA\Filinq\Exception\IntakeRefusedException
- */
+#[CoversClass(AnswersIntakeRefusals::class)]
+#[UsesClass(IntakeRefusedException::class)]
 class AnswersIntakeRefusalsTest extends TestCase {
 
 	/**

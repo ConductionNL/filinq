@@ -29,6 +29,7 @@ namespace OCA\Filinq\Tests\Unit\BackgroundJob;
 use OCA\Filinq\BackgroundJob\DomainFolderReconciliationJob;
 use OCA\Filinq\Service\DomainFolderReconciler;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -36,9 +37,8 @@ use RuntimeException;
 
 /**
  * `DomainFolderReconciliationJob`.
- *
- * @covers \OCA\Filinq\BackgroundJob\DomainFolderReconciliationJob
  */
+#[CoversClass(DomainFolderReconciliationJob::class)]
 class DomainFolderReconciliationJobTest extends TestCase {
 
 	/**

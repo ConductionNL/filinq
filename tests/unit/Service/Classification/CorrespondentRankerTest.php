@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Classification;
 
 use OCA\Filinq\Service\Classification\CorrespondentRanker;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the correspondent ranking rules.
- *
- * @covers \OCA\Filinq\Service\Classification\CorrespondentRanker
  */
+#[CoversClass(CorrespondentRanker::class)]
 class CorrespondentRankerTest extends TestCase {
 
 	/**

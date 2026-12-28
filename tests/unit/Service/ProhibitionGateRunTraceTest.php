@@ -24,10 +24,13 @@ use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\ProhibitionGateService;
 use OCA\Filinq\Service\ProhibitionOverrideAuthority;
+use OCA\Filinq\Service\ProhibitionOverrideCommitter;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -39,12 +42,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Every path through run(), compared with JSON recorded from the
  * implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\ProhibitionGateService
- * @uses   \OCA\Filinq\Exception\ProhibitionGateException
- * @uses   \OCA\Filinq\Service\OpenRegisterServiceLocator
- * @uses   \OCA\Filinq\Service\ProhibitionOverrideCommitter
  */
+#[CoversClass(ProhibitionGateService::class)]
+#[UsesClass(ProhibitionGateException::class)]
+#[UsesClass(OpenRegisterServiceLocator::class)]
+#[UsesClass(ProhibitionOverrideCommitter::class)]
 class ProhibitionGateRunTraceTest extends TestCase {
 
 	/**

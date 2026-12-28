@@ -19,12 +19,12 @@ namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 
 use OCA\Filinq\Service\VeraPdf\AccessibilityGuidance;
 use OCA\Filinq\Service\VeraPdf\ConformanceGuidance;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\VeraPdf\AccessibilityGuidance
- * @uses   \OCA\Filinq\Service\VeraPdf\ConformanceGuidance
- */
+#[CoversClass(AccessibilityGuidance::class)]
+#[UsesClass(ConformanceGuidance::class)]
 class AccessibilityGuidanceTest extends TestCase {
 
 	private const FAILED = ['compliant' => false, 'fontsInImportedPages' => false];

@@ -31,6 +31,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,9 +48,8 @@ use RuntimeException;
  * down for a file somebody dragged into another folder.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Filinq\Service\DossierFileService
  */
+#[CoversClass(DossierFileService::class)]
 class DossierFileServiceTest extends TestCase {
 
 	/**

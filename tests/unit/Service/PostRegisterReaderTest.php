@@ -36,18 +36,20 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\PostRegisterReader;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * `PostRegisterReader`.
- *
- * @covers \OCA\Filinq\Service\PostRegisterReader
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(PostRegisterReader::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class PostRegisterReaderTest extends TestCase {
 
 	/**

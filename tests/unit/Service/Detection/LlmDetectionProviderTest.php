@@ -22,22 +22,23 @@ use OCA\Filinq\Service\Detection\AgentflowTarget;
 use OCA\Filinq\Service\Detection\DefaultDetectionProvider;
 use OCA\Filinq\Service\Detection\DetectionProviderConfig;
 use OCA\Filinq\Service\Detection\DetectionRequest;
+use OCA\Filinq\Service\Detection\DetectionResult;
 use OCA\Filinq\Service\Detection\EndpointLocality;
 use OCA\Filinq\Service\Detection\HermiqAgentflowClient;
 use OCA\Filinq\Service\Detection\LlmDetectionProvider;
 use OCA\Filinq\Service\Detection\LlmEntityMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Detection\LlmDetectionProvider
- * @covers \OCA\Filinq\Service\Detection\DefaultDetectionProvider
- * @uses   \OCA\Filinq\Service\Detection\DetectionResult
- * @uses   \OCA\Filinq\Service\Detection\LlmEntityMapper
- * @uses   \OCA\Filinq\Service\Detection\DetectionRequest
- * @uses   \OCA\Filinq\Service\Detection\AgentflowTarget
- */
+#[CoversClass(LlmDetectionProvider::class)]
+#[CoversClass(DefaultDetectionProvider::class)]
+#[UsesClass(DetectionResult::class)]
+#[UsesClass(LlmEntityMapper::class)]
+#[UsesClass(DetectionRequest::class)]
+#[UsesClass(AgentflowTarget::class)]
 class LlmDetectionProviderTest extends TestCase {
 
 	/**

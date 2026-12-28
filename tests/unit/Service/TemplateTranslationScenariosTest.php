@@ -25,6 +25,7 @@ use OCA\Filinq\Service\TemplateLanguageService;
 use OCA\OpenRegister\Service\LanguageService;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,11 +40,10 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @covers \OCA\Filinq\Service\TemplateLanguageService
- * @covers \OCA\Filinq\Middleware\LanguageNegotiationMiddleware
- *
  * @spec openspec/specs/register-i18n/spec.md
  */
+#[CoversClass(TemplateLanguageService::class)]
+#[CoversClass(LanguageNegotiationMiddleware::class)]
 final class TemplateTranslationScenariosTest extends TestCase {
 
 	/**

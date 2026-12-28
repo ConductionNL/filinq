@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Settings;
 
 use OCA\Filinq\Service\OfficeTemplate\MergeTagReader;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class OfficeTemplateSeedTest extends TestCase {
 
 	/**

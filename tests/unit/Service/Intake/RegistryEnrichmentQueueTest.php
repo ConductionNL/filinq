@@ -20,11 +20,10 @@ namespace OCA\Filinq\Tests\Unit\Service\Intake;
 
 use OCA\Filinq\Kernel\JobQueueInterface;
 use OCA\Filinq\Service\Intake\RegistryEnrichmentQueue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Intake\RegistryEnrichmentQueue
- */
+#[CoversClass(RegistryEnrichmentQueue::class)]
 class RegistryEnrichmentQueueTest extends TestCase {
 
 	/**

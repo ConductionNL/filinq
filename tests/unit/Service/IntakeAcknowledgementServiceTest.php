@@ -23,11 +23,14 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
+use OCA\Filinq\Service\AcknowledgementLetterText;
 use OCA\Filinq\Service\Intake\AnsweringRegistration;
 use OCA\Filinq\Service\Intake\SenderReach;
 use OCA\Filinq\Service\IntakeAcknowledgementService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,10 +38,9 @@ use RuntimeException;
 
 /**
  * Each branch of design D3, a refusing indicator and a failing send.
- *
- * @covers \OCA\Filinq\Service\IntakeAcknowledgementService
- * @uses \OCA\Filinq\Service\AcknowledgementLetterText
  */
+#[CoversClass(IntakeAcknowledgementService::class)]
+#[UsesClass(AcknowledgementLetterText::class)]
 class IntakeAcknowledgementServiceTest extends TestCase {
 
 	private DocumentServiceInterface&MockObject $documents;

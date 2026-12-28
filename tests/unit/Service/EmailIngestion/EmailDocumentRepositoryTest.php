@@ -23,17 +23,19 @@ namespace OCA\Filinq\Tests\Unit\Service\EmailIngestion;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\EmailIngestion\EmailDocumentRepository;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The repository fills in the uuid it was asked about, and reads odd answers as nothing.
- *
- * @covers \OCA\Filinq\Service\EmailIngestion\EmailDocumentRepository
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(EmailDocumentRepository::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class EmailDocumentRepositoryTest extends TestCase {
 
 	/**

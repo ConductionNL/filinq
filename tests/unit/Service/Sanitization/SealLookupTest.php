@@ -25,8 +25,11 @@ namespace OCA\Filinq\Tests\Unit\Service\Sanitization;
 use JsonSerializable;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Sanitization\SealLookup;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,11 +39,10 @@ use RuntimeException;
 /**
  * A file is sealed when an active waarmerk names it; a revoked seal, a seal
  * of another file and an unreadable seal list all answer not sealed.
- *
- * @covers \OCA\Filinq\Service\Sanitization\SealLookup
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(SealLookup::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class SealLookupTest extends TestCase {
 
 	/**

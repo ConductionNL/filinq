@@ -21,15 +21,15 @@ use OCA\Filinq\EventListener\DossierCheckedOnListener;
 use OCA\Filinq\Kernel\Contracts\LegalBasesSummaryServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A failure while reading the updated dossier is logged, never thrown into the write.
- *
- * @covers \OCA\Filinq\EventListener\DossierCheckedOnListener
  */
+#[CoversClass(DossierCheckedOnListener::class)]
 class DossierCheckedOnListenerFailureTest extends TestCase {
 
 	/**

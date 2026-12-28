@@ -27,9 +27,12 @@ use JsonSerializable;
 use OCA\Filinq\Service\Classification\ClassificationSources;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\FileEntityStatsService;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -39,12 +42,11 @@ use RuntimeException;
 /**
  * ClassificationSources over the real stats service and object resolver; only
  * the container, the app manager and OpenRegister itself are doubles.
- *
- * @covers \OCA\Filinq\Service\Classification\ClassificationSources
- * @uses   \OCA\Filinq\Service\FileEntityStatsService
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(ClassificationSources::class)]
+#[UsesClass(FileEntityStatsService::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class ClassificationSourcesTest extends TestCase {
 
 	/**

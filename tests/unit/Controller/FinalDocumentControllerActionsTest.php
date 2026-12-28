@@ -38,17 +38,18 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * `FinalDocumentController`: show, finalise, correct, unfreeze, applyStateChange.
- *
- * @covers \OCA\Filinq\Controller\FinalDocumentController
- * @uses   \OCA\Filinq\Controller\Support\FinalDocumentChanges
- * @uses   \OCA\Filinq\Controller\Support\FinalityRules
  */
+#[CoversClass(FinalDocumentController::class)]
+#[UsesClass(FinalDocumentChanges::class)]
+#[UsesClass(FinalityRules::class)]
 class FinalDocumentControllerActionsTest extends TestCase {
 
 	/**

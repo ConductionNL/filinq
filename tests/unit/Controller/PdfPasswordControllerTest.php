@@ -27,13 +27,13 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Controller\PdfPasswordController
- * @uses   \OCA\Filinq\Service\SessionUserFile
- * @uses   \OCA\Filinq\Exception\IntakeRefusedException
- */
+#[CoversClass(PdfPasswordController::class)]
+#[UsesClass(SessionUserFile::class)]
+#[UsesClass(IntakeRefusedException::class)]
 class PdfPasswordControllerTest extends TestCase {
 
 	/**

@@ -22,15 +22,15 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\PortalSignerActs;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Each portal signer act runs once across organisations, with the literal reason.
- *
- * @covers \OCA\Filinq\Service\PortalSignerActs
  */
+#[CoversClass(PortalSignerActs::class)]
 final class PortalSignerActsTest extends TestCase {
 
 	private const REASON = 'portal signing: the assertion-verified invited signer acts on their own signing request';

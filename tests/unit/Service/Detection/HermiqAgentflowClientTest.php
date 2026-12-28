@@ -19,20 +19,20 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Detection;
 use Exception;
+use OCA\Filinq\Service\Detection\AgentflowTarget;
 use OCA\Filinq\Service\Detection\HermiqAgentflowClient;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
-use OCA\Filinq\Service\Detection\AgentflowTarget;
 
-/**
- * @covers \OCA\Filinq\Service\Detection\HermiqAgentflowClient
- * @uses \OCA\Filinq\Service\Detection\AgentflowTarget
- */
+#[CoversClass(HermiqAgentflowClient::class)]
+#[UsesClass(AgentflowTarget::class)]
 class HermiqAgentflowClientTest extends TestCase {
 
 	/**

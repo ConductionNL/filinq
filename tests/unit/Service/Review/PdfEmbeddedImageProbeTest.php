@@ -23,11 +23,10 @@ namespace OCA\Filinq\Tests\Unit\Service\Review;
 use OCA\Filinq\Service\Review\PdfEmbeddedImageProbe;
 use OCP\Files\File;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Review\PdfEmbeddedImageProbe
- */
+#[CoversClass(PdfEmbeddedImageProbe::class)]
 class PdfEmbeddedImageProbeTest extends TestCase {
 
 	/**

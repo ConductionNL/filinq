@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,10 +39,9 @@ use RuntimeException;
 /**
  * A missing view answers null, an empty view answers an empty list, and a
  * resolving view answers the records its query returns.
- *
- * @covers \OCA\Filinq\Service\SavedViewReader
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
  */
+#[CoversClass(SavedViewReader::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
 class SavedViewReaderTest extends TestCase {
 
 	/**

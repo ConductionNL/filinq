@@ -27,15 +27,15 @@ namespace OCA\Filinq\Tests\Unit\Architecture;
 use OCA\Filinq\Service\AnonymiserBackendStateClient;
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\BatchAnonymizeService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * AnonymizationService, BatchAnonymizeService and AnonymiserBackendStateClient keep their
  * entry points and their routes, and none of them is re-pointed at OpenRegister's GDPR service.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class AnonymisationPipelineBoundaryTest extends TestCase {
 
 	/**

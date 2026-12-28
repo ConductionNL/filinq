@@ -27,6 +27,8 @@ use OCA\Filinq\Service\Signing\SigningRetentionCheck;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
@@ -34,10 +36,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The deploy check for the signing register's Archiefwet 1995 retention.
- *
- * @covers \OCA\Filinq\Command\SigningRetentionCheckCommand
- * @uses   \OCA\Filinq\Service\Signing\SigningRetentionCheck
  */
+#[CoversClass(SigningRetentionCheckCommand::class)]
+#[UsesClass(SigningRetentionCheck::class)]
 class SigningRetentionCheckCommandTest extends TestCase {
 
 	/**

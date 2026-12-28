@@ -26,12 +26,16 @@ use OCA\Filinq\Service\DossierContextService;
 use OCA\Filinq\Service\DossierFileService;
 use OCA\Filinq\Service\DossierObjectReader;
 use OCA\Filinq\Service\DossierObjectRepository;
+use OCA\Filinq\Service\Grounds\RefusalGroundLabels;
+use OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap;
 use OCP\Files\File;
 use OCP\Files\FileInfo;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -52,13 +56,12 @@ use RuntimeException;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Filinq\Service\DossierContextService
- *
- * @uses \OCA\Filinq\Service\DossierFileService
- * @uses \OCA\Filinq\Service\DossierObjectReader
- * @uses \OCA\Filinq\Service\Grounds\RefusalGroundLabels
- * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
  */
+#[CoversClass(DossierContextService::class)]
+#[UsesClass(DossierFileService::class)]
+#[UsesClass(DossierObjectReader::class)]
+#[UsesClass(RefusalGroundLabels::class)]
+#[UsesClass(RefusalGroundsLegacyMap::class)]
 class DossierContextServiceTest extends TestCase {
 
 	/**

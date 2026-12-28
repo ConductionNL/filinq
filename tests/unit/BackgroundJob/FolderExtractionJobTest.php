@@ -29,12 +29,16 @@ use OCA\Filinq\BackgroundJob\FolderExtractionJob;
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\BatchAnonymizeService;
 use OCA\Filinq\Service\BatchBackgroundPath;
+use OCA\Filinq\Service\BatchLifecycleService;
+use OCA\Filinq\Service\BatchRetryPolicy;
 use OCA\Filinq\Service\BatchRouting;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\BatchWorkUnit;
 use OCA\Filinq\Service\Conversion\OutputLayoutMover;
 use OCA\Filinq\Service\Redaction\AnonymizationLinkReader;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,14 +46,13 @@ use ReflectionMethod;
 
 /**
  * The job extracts every queued file through the work unit and leaves the batch in review.
- *
- * @covers \OCA\Filinq\BackgroundJob\FolderExtractionJob
- * @uses   \OCA\Filinq\Service\BatchWorkUnit
- * @uses   \OCA\Filinq\Service\BatchAnonymizeService
- * @uses   \OCA\Filinq\Service\BatchBackgroundPath
- * @uses   \OCA\Filinq\Service\BatchLifecycleService
- * @uses   \OCA\Filinq\Service\BatchRetryPolicy
  */
+#[CoversClass(FolderExtractionJob::class)]
+#[UsesClass(BatchWorkUnit::class)]
+#[UsesClass(BatchAnonymizeService::class)]
+#[UsesClass(BatchBackgroundPath::class)]
+#[UsesClass(BatchLifecycleService::class)]
+#[UsesClass(BatchRetryPolicy::class)]
 class FolderExtractionJobTest extends TestCase {
 
 	/**

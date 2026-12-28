@@ -28,6 +28,7 @@ use OCA\Filinq\EventListener\DossierCheckedOnListener;
 use OCA\Filinq\Kernel\Contracts\LegalBasesSummaryServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use RuntimeException;
 
 /**
  * Characterization of the checkedOn auto-regeneration.
- *
- * @covers \OCA\Filinq\EventListener\DossierCheckedOnListener
  */
+#[CoversClass(DossierCheckedOnListener::class)]
 class DossierCheckedOnListenerTraceTest extends TestCase {
 
 	private LegalBasesSummaryServiceInterface&MockObject $summary;

@@ -25,18 +25,18 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Architecture;
 
 use OCA\Filinq\Controller\ConsentController;
-use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Kernel\Contracts\ConsentCrudServiceInterface;
+use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every /api/consents route is served by ConsentController, which delegates to the
  * app-local ConsentCrudService and ConsentService; no OR GDPR service or bridge is used.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConsentCrudBoundaryTest extends TestCase {
 
 	/**

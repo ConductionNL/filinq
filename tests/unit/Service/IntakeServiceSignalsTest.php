@@ -39,21 +39,22 @@ use OCA\Filinq\Service\Support\IntakeFiling;
 use OCA\Filinq\Service\Support\IntakeRouting;
 use OCA\Filinq\Service\Support\IntakeSignals;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every arrival gets its deadline; an arrival whose bytes came before is marked, never refused.
- *
- * @covers \OCA\Filinq\Service\IntakeService
- * @uses   \OCA\Filinq\Event\IntakeDocumentReceivedEvent
- * @uses   \OCA\Filinq\Event\Support\IntakeArrival
- * @uses   \OCA\Filinq\Exception\IntakeRefusedException
- * @uses   \OCA\Filinq\Service\Support\IntakeFiling
- * @uses   \OCA\Filinq\Service\Support\IntakeRouting
- * @uses   \OCA\Filinq\Service\Support\IntakeSignals
  */
+#[CoversClass(IntakeService::class)]
+#[UsesClass(IntakeDocumentReceivedEvent::class)]
+#[UsesClass(IntakeArrival::class)]
+#[UsesClass(IntakeRefusedException::class)]
+#[UsesClass(IntakeFiling::class)]
+#[UsesClass(IntakeRouting::class)]
+#[UsesClass(IntakeSignals::class)]
 class IntakeServiceSignalsTest extends TestCase {
 
 	/**

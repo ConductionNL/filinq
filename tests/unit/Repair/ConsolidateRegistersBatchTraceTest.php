@@ -34,17 +34,18 @@ use OCA\Filinq\Repair\ConsolidateRegistersGateway;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Batch-by-batch behaviour of the row move.
- *
- * @covers \OCA\Filinq\Repair\ConsolidateRegisters
- * @uses   \OCA\Filinq\Repair\ConsolidateRegistersDecisions
- * @uses   \OCA\Filinq\Repair\ConsolidateRegistersGateway
  */
+#[CoversClass(ConsolidateRegisters::class)]
+#[UsesClass(ConsolidateRegistersDecisions::class)]
+#[UsesClass(ConsolidateRegistersGateway::class)]
 class ConsolidateRegistersBatchTraceTest extends TestCase {
 
 	private const SOURCE = 'nc_openregister_table_66_227';

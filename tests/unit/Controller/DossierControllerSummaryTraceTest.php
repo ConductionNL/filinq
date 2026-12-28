@@ -34,6 +34,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,9 +42,8 @@ use RuntimeException;
 
 /**
  * Characterization of the dossier summary endpoint.
- *
- * @covers \OCA\Filinq\Controller\DossierController
  */
+#[CoversClass(DossierController::class)]
 class DossierControllerSummaryTraceTest extends TestCase {
 
 	private const FORGED = ['userId' => 'admin', 'requestedBy' => 'admin', 'owner' => 'admin', 'dossierId' => 'other-dossier'];

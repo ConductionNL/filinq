@@ -25,6 +25,8 @@ namespace OCA\Filinq\Tests\Unit\Controller\Support;
 
 use OCA\Filinq\Controller\Support\PdfResponses;
 use OCA\Filinq\Exception\Pdfa3ConversionException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,10 +37,9 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Controller\Support\PdfResponses
- * @uses   \OCA\Filinq\Exception\Pdfa3ConversionException
  */
+#[CoversClass(PdfResponses::class)]
+#[UsesClass(Pdfa3ConversionException::class)]
 class PdfResponsesTest extends TestCase {
 
 	/**

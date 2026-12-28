@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Comparison;
 
 use OCA\Filinq\Service\Comparison\RedactionMatchSet;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A hunk naming no entity stays unannotated and leaves the entity unmatched.
- *
- * @covers \OCA\Filinq\Service\Comparison\RedactionMatchSet
  */
+#[CoversClass(RedactionMatchSet::class)]
 class RedactionMatchSetTest extends TestCase {
 
 	/**

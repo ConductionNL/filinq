@@ -36,9 +36,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Reports\PersonalDataReport
- */
 #[CoversClass(PersonalDataReport::class)]
 class PersonalDataReportTest extends TestCase {
 

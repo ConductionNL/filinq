@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,9 +29,8 @@ use PHPUnit\Framework\TestCase;
  * The user then reads the English message in a Dutch session. This test
  * reads the literal keys of the listed server files and asserts both
  * catalogues carry them.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ServerStringCatalogueTest extends TestCase {
 
 	/**

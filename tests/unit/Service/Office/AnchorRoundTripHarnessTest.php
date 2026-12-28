@@ -24,15 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Office;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Runs AnchorRoundTripTest in a child PHPUnit: once with no suite configured (it must report
  * not run, never a pass) and once against a passthrough "suite" that hands the input back
  * unchanged (it must fail and name the round-trip as vacuous).
- *
- * @coversNothing
  */
+#[CoversNothing]
 class AnchorRoundTripHarnessTest extends TestCase {
 
 	/**

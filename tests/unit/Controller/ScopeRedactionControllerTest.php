@@ -23,6 +23,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\ScopeRedactionController;
 use OCA\Filinq\Service\Review\DocumentPageCounter;
 use OCA\Filinq\Service\Review\ImageSeamGateway;
+use OCA\Filinq\Service\Review\ScopeDecisionRefusedException;
 use OCA\Filinq\Service\Review\ScopeDecisionStore;
 use OCA\Filinq\Service\Review\ScopeRedactionService;
 use OCP\Files\File;
@@ -31,15 +32,15 @@ use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Filinq\Controller\ScopeRedactionController
- * @uses   \OCA\Filinq\Service\Review\ScopeRedactionService
- * @uses   \OCA\Filinq\Service\Review\ScopeDecisionRefusedException
- */
+#[CoversClass(ScopeRedactionController::class)]
+#[UsesClass(ScopeRedactionService::class)]
+#[UsesClass(ScopeDecisionRefusedException::class)]
 class ScopeRedactionControllerTest extends TestCase {
 
 	/**

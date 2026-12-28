@@ -34,14 +34,14 @@ use OCA\Filinq\Service\UploadFragmentReaper;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * `UploadFragmentReaper`.
- *
- * @covers \OCA\Filinq\Service\UploadFragmentReaper
  */
+#[CoversClass(UploadFragmentReaper::class)]
 class UploadFragmentReaperTest extends TestCase {
 
 	/**

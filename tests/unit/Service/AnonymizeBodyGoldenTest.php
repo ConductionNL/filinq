@@ -19,19 +19,22 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\AnonymizeRequestRules;
 use OCA\Filinq\Service\AnonymizeRequestValidator;
+use OCA\Filinq\Service\UnredactedEntitiesValidator;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each body's first refusal or normalised request, compared with JSON
  * recorded from the implementation before validateBody() was split.
- *
- * @covers \OCA\Filinq\Service\AnonymizeRequestValidator
- * @uses   \OCA\Filinq\Service\UnredactedEntitiesValidator
- * @uses   \OCA\Filinq\Service\AnonymizeRequestRules
  */
+#[CoversClass(AnonymizeRequestValidator::class)]
+#[UsesClass(UnredactedEntitiesValidator::class)]
+#[UsesClass(AnonymizeRequestRules::class)]
 class AnonymizeBodyGoldenTest extends TestCase {
 
 	/**

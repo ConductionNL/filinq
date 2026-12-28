@@ -26,6 +26,7 @@ use Exception;
 use OCA\Filinq\Controller\Support\MissingRecord;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -38,9 +39,8 @@ use RuntimeException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Controller\Support\MissingRecord
  */
+#[CoversClass(MissingRecord::class)]
 class MissingRecordTest extends TestCase {
 
 	/**

@@ -25,6 +25,7 @@ namespace OCA\Filinq\Tests\Unit\Migration;
 use OCA\Filinq\Repair\BackfillDefaultOrganisation;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -32,9 +33,8 @@ use RuntimeException;
 /**
  * REQ-DDMTH-006: null-organisation objects become default-organisation objects, once,
  * through OpenRegister's own organisation adoption.
- *
- * @covers \OCA\Filinq\Repair\BackfillDefaultOrganisation
  */
+#[CoversClass(BackfillDefaultOrganisation::class)]
 class OrganisationBackfillTest extends TestCase {
 
 	/**

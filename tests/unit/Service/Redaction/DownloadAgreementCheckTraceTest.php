@@ -23,16 +23,17 @@ use OCA\Filinq\Exception\AgreementStoreUnreadableException;
 use OCA\Filinq\Service\Redaction\DownloadAgreementGate;
 use OCA\Filinq\Service\Redaction\DownloadAgreementRepository;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every path through check(), compared with JSON recorded from the
  * implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\Redaction\DownloadAgreementGate
- * @uses   \OCA\Filinq\Exception\AgreementStoreUnreadableException
  */
+#[CoversClass(DownloadAgreementGate::class)]
+#[UsesClass(AgreementStoreUnreadableException::class)]
 class DownloadAgreementCheckTraceTest extends TestCase {
 
 	/**

@@ -24,10 +24,14 @@ namespace OCA\Filinq\Tests\Unit\Service\Intake;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Intake\AnsweringRegistration;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\StoredRecordFields;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,12 +39,11 @@ use RuntimeException;
 
 /**
  * Finding the inbound registration and writing the outbound answer.
- *
- * @covers \OCA\Filinq\Service\Intake\AnsweringRegistration
- * @uses   \OCA\Filinq\Service\StoredRecordFields
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(AnsweringRegistration::class)]
+#[UsesClass(StoredRecordFields::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class AnsweringRegistrationTest extends TestCase {
 
 	private ObjectService&MockObject $objects;

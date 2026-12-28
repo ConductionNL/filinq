@@ -24,7 +24,9 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use Exception;
+use OCA\Filinq\Controller\AnswersNotAuthenticated;
 use OCA\Filinq\Controller\SigningController;
+use OCA\Filinq\Controller\Support\MissingRecord;
 use OCA\Filinq\Controller\Support\SigningServices;
 use OCA\Filinq\Kernel\Contracts\SigningAuditServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
@@ -35,6 +37,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,12 +46,11 @@ use RuntimeException;
 
 /**
  * Characterization of the signing endpoints' success and failure answers.
- *
- * @covers \OCA\Filinq\Controller\SigningController
- * @uses   \OCA\Filinq\Controller\Support\SigningServices
- * @uses   \OCA\Filinq\Controller\AnswersNotAuthenticated
- * @uses \OCA\Filinq\Controller\Support\MissingRecord
  */
+#[CoversClass(SigningController::class)]
+#[UsesClass(SigningServices::class)]
+#[UsesClass(AnswersNotAuthenticated::class)]
+#[UsesClass(MissingRecord::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\SigningErrorAnswer::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\TranslatedErrorAnswer::class)]
 class SigningControllerActionsTraceTest extends TestCase {

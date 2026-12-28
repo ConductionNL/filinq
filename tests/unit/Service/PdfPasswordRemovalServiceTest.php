@@ -20,14 +20,13 @@ use OCA\Filinq\Service\PdfPasswordRemovalService;
 use OCA\Filinq\Service\QpdfDecryptor;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\PdfPasswordRemovalService
- */
+#[CoversClass(PdfPasswordRemovalService::class)]
 class PdfPasswordRemovalServiceTest extends TestCase {
 
 	private const PASSWORD = 'Geheim-2026!';

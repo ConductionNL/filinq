@@ -29,17 +29,18 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Filinq\Service\DigitisationWorklist;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\DigitisationWorklist
- * @uses \OCA\Filinq\Service\SlugSearch
- */
+#[CoversClass(DigitisationWorklist::class)]
+#[UsesClass(SlugSearch::class)]
 class DigitisationWorklistTest extends TestCase {
 
 	/**

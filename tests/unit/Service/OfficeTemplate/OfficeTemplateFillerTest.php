@@ -23,20 +23,22 @@ namespace OCA\Filinq\Tests\Unit\Service\OfficeTemplate;
 
 use Exception;
 use OCA\Filinq\Service\OfficeTemplate\MergeTagReader;
+use OCA\Filinq\Service\OfficeTemplate\OfficeBlockItems;
+use OCA\Filinq\Service\OfficeTemplate\OfficeFillRun;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateFiller;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 require_once __DIR__.'/OfficeFixtures.php';
 
-/**
- * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateFiller
- * @uses   \OCA\Filinq\Service\OfficeTemplate\MergeTagReader
- * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeFillRun
- * @uses \OCA\Filinq\Service\OfficeTemplate\OfficeBlockItems
- */
+#[CoversClass(OfficeTemplateFiller::class)]
+#[UsesClass(MergeTagReader::class)]
+#[UsesClass(OfficeFillRun::class)]
+#[UsesClass(OfficeBlockItems::class)]
 class OfficeTemplateFillerTest extends TestCase {
 
 	/**

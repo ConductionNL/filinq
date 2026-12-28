@@ -20,10 +20,14 @@ namespace OCA\Filinq\Tests\Unit\EventListener;
 require_once __DIR__ . '/FakeEntityRelationDecisionUpdatedEvent.php';
 
 use OCA\Filinq\EventListener\EntityRelationDecisionListener;
+use OCA\Filinq\Service\SkipDecision;
+use OCA\Filinq\Service\SkipDecisionFailures;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -35,10 +39,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Every path through the listener, recorded as the log lines it writes and the
  * consent request it makes.
  *
- * @covers \OCA\Filinq\EventListener\EntityRelationDecisionListener
- *
  * @spec openspec/specs/consent-management/spec.md
  */
+#[CoversClass(EntityRelationDecisionListener::class)]
+#[UsesClass(SkipDecision::class)]
 class EntityRelationDecisionListenerTraceTest extends TestCase {
 
 	private const CONFIG = ['register' => 'filinq', 'schema' => 'publicationConsent'];
@@ -121,7 +125,7 @@ class EntityRelationDecisionListenerTraceTest extends TestCase {
 			],
 			'create fails' => [
 				['fileId' => 42, 'entityId' => 7, 'entity' => $entity, 'createFails' => true],
-				[['error', 'Failed to create a consent request from an EntityRelation decision: {message}', ['message' => 'register down']]],
+				[['error', 'Failed to create a consent request from an EntityRelation decision: {message}', ['message' => 'register down', 'relation' => '5']]],
 				$create,
 			],
 		];
@@ -189,7 +193,7 @@ class EntityRelationDecisionListenerTraceTest extends TestCase {
 			}
 		);
 
-		$listener = new EntityRelationDecisionListener($consent, $crud, $apps, $container, $logger);
+		$listener = new EntityRelationDecisionListener($consent, $crud, $apps, $container, $logger, $this->createMock(SkipDecisionFailures::class));
 		$relation = $this->relation(
 			[
 				'fileId' => $case['fileId'],

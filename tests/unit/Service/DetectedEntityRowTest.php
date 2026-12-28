@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\DetectedEntityRow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads a detected entity in the shapes OpenRegister answers.
- *
- * @covers \OCA\Filinq\Service\DetectedEntityRow
  */
+#[CoversClass(DetectedEntityRow::class)]
 class DetectedEntityRowTest extends TestCase {
 
 	/**

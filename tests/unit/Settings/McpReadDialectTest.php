@@ -24,13 +24,13 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The register declares search and get, read-only, on exactly eight schemas, with real filters.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class McpReadDialectTest extends TestCase {
 
 	/**

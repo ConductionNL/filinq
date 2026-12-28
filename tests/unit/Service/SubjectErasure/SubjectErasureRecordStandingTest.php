@@ -22,15 +22,15 @@ use OCA\Filinq\Service\SubjectErasure\SubjectErasureRecordStanding;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Whether the record holding a file keeps it from erasure.
- *
- * @covers \OCA\Filinq\Service\SubjectErasure\SubjectErasureRecordStanding
  */
+#[CoversClass(SubjectErasureRecordStanding::class)]
 class SubjectErasureRecordStandingTest extends TestCase {
 
 	/**

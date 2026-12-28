@@ -34,16 +34,17 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * `MergeController`.
- *
- * @covers \OCA\Filinq\Controller\MergeController
- * @uses   \OCA\Filinq\Exception\MergeRefusedException
  */
+#[CoversClass(MergeController::class)]
+#[UsesClass(MergeRefusedException::class)]
 class MergeControllerTest extends TestCase {
 
 	/**

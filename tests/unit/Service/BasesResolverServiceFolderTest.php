@@ -30,6 +30,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -39,9 +40,8 @@ use RuntimeException;
 /**
  * An upload batch's bases come from the dossiers on the parent folders of its
  * files; failures along the way drop that folder or file, never the batch.
- *
- * @covers \OCA\Filinq\Service\BasesResolverService
  */
+#[CoversClass(BasesResolverService::class)]
 class BasesResolverServiceFolderTest extends TestCase {
 
 	/**

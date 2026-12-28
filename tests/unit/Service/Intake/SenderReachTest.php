@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Intake;
 
 use OCA\Filinq\Service\Intake\SenderReach;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Without openregister's notification classes nothing is reached, and the
  * container is never asked.
- *
- * @covers \OCA\Filinq\Service\Intake\SenderReach
  */
+#[CoversClass(SenderReach::class)]
 class SenderReachTest extends TestCase {
 
 	/**

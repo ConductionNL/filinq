@@ -23,22 +23,24 @@ namespace OCA\Filinq\Tests\Unit\Service\Ocr;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\IntakeRepository;
 use OCA\Filinq\Service\Ocr\OcrResultRepository;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * One OCR result per file: found by file id, saved over the earlier one,
  * and a storage failure reported as such.
- *
- * @covers \OCA\Filinq\Service\Ocr\OcrResultRepository
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(OcrResultRepository::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class OcrResultRepositoryTest extends TestCase {
 
 	/**

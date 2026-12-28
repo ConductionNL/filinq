@@ -23,13 +23,17 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use Exception;
 use OCA\Filinq\Service\BaseLabelResolver;
 use OCA\Filinq\Service\DossierObjectRepository;
-use OCA\Filinq\Service\Grounds\RefusalGroundsResolver;
+use OCA\Filinq\Service\Grounds\RefusalGroundLabels;
 use OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap;
+use OCA\Filinq\Service\Grounds\RefusalGroundsResolver;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -39,13 +43,12 @@ use RuntimeException;
 /**
  * Base references resolve to the name and toelichting of the `base` object they
  * point at, by slug or by uuid, and fall back to the raw reference otherwise.
- *
- * @covers \OCA\Filinq\Service\BaseLabelResolver
- * @uses   \OCA\Filinq\Service\DossierObjectRepository
- * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
- * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundLabels
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(BaseLabelResolver::class)]
+#[UsesClass(DossierObjectRepository::class)]
+#[UsesClass(RefusalGroundsLegacyMap::class)]
+#[UsesClass(RefusalGroundLabels::class)]
+#[UsesClass(SlugSearch::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
 class BaseLabelResolverTest extends TestCase {
 

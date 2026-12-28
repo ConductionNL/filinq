@@ -26,17 +26,25 @@ namespace OCA\Filinq\Tests\Unit\Service\Review;
 
 use OCA\Filinq\Service\BasesResolverService;
 use OCA\Filinq\Service\EntityConsolidationService;
+use OCA\Filinq\Service\ObjectResultExtractor;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
+use OCA\Filinq\Service\PolicyEntity;
+use OCA\Filinq\Service\PolicyMatchRule;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\PolicyRuleNormaliser;
 use OCA\Filinq\Service\ProhibitionGateService;
 use OCA\Filinq\Service\ProhibitionPolicyService;
 use OCA\Filinq\Service\RelationSkipDecisionService;
+use OCA\Filinq\Service\Support\LanguageMapText;
 use OCA\Filinq\Service\Support\OpenRegisterAccess;
+use OCA\Filinq\Service\SystemContextSeam;
+use OCA\Filinq\Service\TextNormaliser;
 use OCA\Filinq\Service\WooProfileService;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,20 +56,19 @@ use ReflectionProperty;
  * Uses a real PolicyMatchService with a seeded rule cache, so the prohibition
  * precedence under test is the matcher's own, not a stub's.
  *
- * @covers \OCA\Filinq\Service\PolicyMatchService
- * @covers \OCA\Filinq\Service\ProhibitionPolicyService
- * @covers \OCA\Filinq\Service\EntityConsolidationService
- * @covers \OCA\Filinq\Service\PolicyRuleNormaliser
- * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
- * @uses   \OCA\Filinq\Service\PolicyEntity
- * @uses   \OCA\Filinq\Service\PolicyMatchRule
- * @uses   \OCA\Filinq\Service\TextNormaliser
- * @uses   \OCA\Filinq\Service\ObjectResultExtractor
- * @uses \OCA\Filinq\Service\Support\LanguageMapText
- * @uses \OCA\Filinq\Service\SystemContextSeam
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(PolicyMatchService::class)]
+#[CoversClass(ProhibitionPolicyService::class)]
+#[CoversClass(EntityConsolidationService::class)]
+#[CoversClass(PolicyRuleNormaliser::class)]
+#[UsesClass(OpenRegisterAccess::class)]
+#[UsesClass(PolicyEntity::class)]
+#[UsesClass(PolicyMatchRule::class)]
+#[UsesClass(TextNormaliser::class)]
+#[UsesClass(ObjectResultExtractor::class)]
+#[UsesClass(LanguageMapText::class)]
+#[UsesClass(SystemContextSeam::class)]
 class StandingConsentMatchTest extends TestCase {
 
 	/**

@@ -39,9 +39,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Audit\DocumentActionAudit
- */
 #[CoversClass(DocumentActionAudit::class)]
 class DocumentActionAuditTest extends TestCase {
 

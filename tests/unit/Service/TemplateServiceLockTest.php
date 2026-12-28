@@ -30,24 +30,25 @@ use OCA\Filinq\Service\Support\OpenRegisterAccess;
 use OCA\Filinq\Service\TemplateService;
 use OCA\Filinq\Service\TemplateVersionService;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * A live lock held by someone else blocks acquiring and releasing; an expired
  * or unreadable lock does not. Duplicates are saved as a fresh "(kopie)".
- *
- * @covers \OCA\Filinq\Service\TemplateService
- * @uses   \OCA\Filinq\Service\OpenRegisterResolver
- * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
  */
+#[CoversClass(TemplateService::class)]
+#[UsesClass(OpenRegisterResolver::class)]
+#[UsesClass(OpenRegisterAccess::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class TemplateServiceLockTest extends TestCase {
 

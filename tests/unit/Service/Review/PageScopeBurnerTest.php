@@ -22,14 +22,14 @@ use OCA\Filinq\Service\Review\PageScopeBurner;
 use OCA\Filinq\Service\Review\ScopeDecisionRefusedException;
 use OCA\Filinq\Service\Review\ScopeDecisionStore;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The failing burn.
- *
- * @covers \OCA\Filinq\Service\Review\PageScopeBurner
  */
+#[CoversClass(PageScopeBurner::class)]
 class PageScopeBurnerTest extends TestCase {
 
 	/**

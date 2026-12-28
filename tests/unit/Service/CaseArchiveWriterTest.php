@@ -22,6 +22,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use ZipArchive;
 
 /**
  * Tests for CaseArchiveWriter.
- *
- * @covers \OCA\Filinq\Service\CaseArchiveWriter
  */
+#[CoversClass(CaseArchiveWriter::class)]
 class CaseArchiveWriterTest extends TestCase {
 
 	/**

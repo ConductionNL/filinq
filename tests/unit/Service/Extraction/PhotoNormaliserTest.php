@@ -24,13 +24,13 @@ namespace OCA\Filinq\Tests\Unit\Service\Extraction;
 
 use OCA\Filinq\Exception\ReceiptCaptureRefusedException;
 use OCA\Filinq\Service\Extraction\PhotoNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-ERP-002: a photo is read upright, and HEIC only where the server can.
- *
- * @covers \OCA\Filinq\Service\Extraction\PhotoNormaliser
  */
+#[CoversClass(PhotoNormaliser::class)]
 class PhotoNormaliserTest extends TestCase {
 	/**
 	 * A 40 by 20 JPEG, carrying the given EXIF orientation, or no EXIF at all.

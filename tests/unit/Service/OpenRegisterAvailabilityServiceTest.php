@@ -23,15 +23,15 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\OpenRegisterAvailabilityService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * With OpenRegister installed its object service is served; an unresolvable file service verifies nothing.
- *
- * @covers \OCA\Filinq\Service\OpenRegisterAvailabilityService
  */
+#[CoversClass(OpenRegisterAvailabilityService::class)]
 class OpenRegisterAvailabilityServiceTest extends TestCase {
 
 	/**

@@ -27,18 +27,18 @@ use OCA\Filinq\Service\ConfidentialityLabel;
 use OCA\Filinq\Service\CustomDictionaryPayloadNormaliser;
 use OCA\Filinq\Service\EmlAnonymizeRequest;
 use OCA\Filinq\Service\TextNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * What each small class hands back.
- *
- * @covers \OCA\Filinq\Service\ConfidentialityLabel
- * @covers \OCA\Filinq\Service\EmlAnonymizeRequest
- * @covers \OCA\Filinq\Service\TextNormaliser
- * @covers \OCA\Filinq\Service\CustomDictionaryPayloadNormaliser
- * @covers \OCA\Filinq\Controller\FormDocumentRefused
  */
+#[CoversClass(ConfidentialityLabel::class)]
+#[CoversClass(EmlAnonymizeRequest::class)]
+#[CoversClass(TextNormaliser::class)]
+#[CoversClass(CustomDictionaryPayloadNormaliser::class)]
+#[CoversClass(FormDocumentRefused::class)]
 class SmallValueClassesTest extends TestCase {
 
 	/**

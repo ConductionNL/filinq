@@ -33,6 +33,8 @@ use OCA\Filinq\Service\Review\DocumentReviewService;
 use OCA\Filinq\Service\Review\ReviewRenditionRepository;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,12 +43,11 @@ use RuntimeException;
 /**
  * The checked mark: fingerprint, invalidation, check/uncheck and the gate verdict.
  *
- * @covers \OCA\Filinq\Service\Review\DocumentReviewService
- * @uses   \OCA\Filinq\Exception\DocumentReviewRefusedException
- * @uses   \OCA\Filinq\Service\Review\CertaintyThresholds
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(DocumentReviewService::class)]
+#[UsesClass(DocumentReviewRefusedException::class)]
+#[UsesClass(CertaintyThresholds::class)]
 class DocumentReviewServiceTest extends TestCase {
 
 	/**

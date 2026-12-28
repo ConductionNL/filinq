@@ -24,10 +24,18 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Settings;
 
+use OCA\Filinq\Service\ObjectResultExtractor;
+use OCA\Filinq\Service\PolicyEntity;
+use OCA\Filinq\Service\PolicyMatchRule;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\PolicyRuleNormaliser;
+use OCA\Filinq\Service\Support\LanguageMapText;
+use OCA\Filinq\Service\SystemContextSeam;
+use OCA\Filinq\Service\TextNormaliser;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -35,17 +43,16 @@ use ReflectionProperty;
 /**
  * The seeded prohibition and standing consent are live rules with grondslagen that exist.
  *
- * @covers \OCA\Filinq\Service\PolicyRuleNormaliser
- * @uses   \OCA\Filinq\Service\PolicyMatchService
- * @uses   \OCA\Filinq\Service\PolicyEntity
- * @uses   \OCA\Filinq\Service\PolicyMatchRule
- * @uses   \OCA\Filinq\Service\TextNormaliser
- * @uses   \OCA\Filinq\Service\ObjectResultExtractor
- * @uses \OCA\Filinq\Service\Support\LanguageMapText
- * @uses \OCA\Filinq\Service\SystemContextSeam
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(PolicyRuleNormaliser::class)]
+#[UsesClass(PolicyMatchService::class)]
+#[UsesClass(PolicyEntity::class)]
+#[UsesClass(PolicyMatchRule::class)]
+#[UsesClass(TextNormaliser::class)]
+#[UsesClass(ObjectResultExtractor::class)]
+#[UsesClass(LanguageMapText::class)]
+#[UsesClass(SystemContextSeam::class)]
 class ReviewWorkbenchSeedTest extends TestCase {
 
 	/**

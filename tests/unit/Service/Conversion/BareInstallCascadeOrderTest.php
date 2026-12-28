@@ -34,15 +34,15 @@ use OCA\Filinq\Service\Conversion\TcLibPdfBackend;
 use OCA\Filinq\Service\PdfService;
 use OCP\IAppConfig;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * With no Office app and no LibreOffice, the first backend in cascade order that is available and
  * can handle the input takes it.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class BareInstallCascadeOrderTest extends TestCase {
 
 	/**

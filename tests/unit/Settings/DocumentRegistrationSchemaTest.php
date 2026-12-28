@@ -34,13 +34,13 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `documentRegistration` in the shipped register.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DocumentRegistrationSchemaTest extends TestCase {
 
 	/**

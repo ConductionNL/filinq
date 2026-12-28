@@ -32,6 +32,7 @@ use OCA\Filinq\Service\PolicyCrudService;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\Sanitization\DocumentSanitizationService;
 use OCA\Filinq\Service\Sanitization\FinalArtifactSanitizer;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -40,9 +41,8 @@ use ReflectionNamedType;
  * The sanitisation services, and every Filinq service they are built from, take no
  * consent or policy service, so a sanitisation run cannot create a publicationConsent
  * record, look a rule up in the policy cache, or consult a prohibition or standing consent.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class GenericAnonymisationPolicyBoundaryTest extends TestCase {
 
 	/**

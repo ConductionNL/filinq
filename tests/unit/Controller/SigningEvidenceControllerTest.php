@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\SigningEvidenceController;
+use OCA\Filinq\Controller\Support\MissingRecord;
 use OCA\Filinq\Controller\WaarmerkSettingsController;
 use OCA\Filinq\Exception\WaarmerkRefusedException;
 use OCA\Filinq\Kernel\SealedArtifact;
@@ -31,18 +32,19 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Evidence download / copy, and the admin certificate endpoints.
- *
- * @covers \OCA\Filinq\Controller\SigningEvidenceController
- * @covers \OCA\Filinq\Controller\WaarmerkSettingsController
- * @uses   \OCA\Filinq\Kernel\SealedArtifact
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
- * @uses \OCA\Filinq\Controller\Support\MissingRecord
  */
+#[CoversClass(SigningEvidenceController::class)]
+#[CoversClass(WaarmerkSettingsController::class)]
+#[UsesClass(SealedArtifact::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
+#[UsesClass(MissingRecord::class)]
 class SigningEvidenceControllerTest extends TestCase {
 
 	/**

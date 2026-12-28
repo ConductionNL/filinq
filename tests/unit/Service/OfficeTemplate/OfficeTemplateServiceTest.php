@@ -35,20 +35,20 @@ use OCA\Filinq\Service\OfficeTemplate\OfficeSourceTools;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateService;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 require_once __DIR__.'/OfficeFixtures.php';
 
-/**
- * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateService
- * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeSourceGuard
- * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeSourceTools
- * @uses   \OCA\Filinq\Service\OfficeTemplate\MergeTagReader
- * @uses   \OCA\Filinq\Service\OfficeTemplate\MergeTagClassifier
- * @uses   \OCA\Filinq\Exception\OfficeSourceRefusedException
- */
+#[CoversClass(OfficeTemplateService::class)]
+#[UsesClass(OfficeSourceGuard::class)]
+#[UsesClass(OfficeSourceTools::class)]
+#[UsesClass(MergeTagReader::class)]
+#[UsesClass(MergeTagClassifier::class)]
+#[UsesClass(OfficeSourceRefusedException::class)]
 class OfficeTemplateServiceTest extends TestCase {
 
 	private OfficeSourceStore&MockObject $store;

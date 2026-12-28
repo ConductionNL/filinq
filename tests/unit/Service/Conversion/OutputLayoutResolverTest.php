@@ -34,6 +34,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
 use OCA\Filinq\Service\Conversion\OutputLayoutResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,7 +42,6 @@ use Psr\Log\LoggerInterface;
  * Tests for OutputLayoutResolver.
  *
  * @internal
- * @coversDefaultClass \OCA\Filinq\Service\Conversion\OutputLayoutResolver
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service\Conversion
@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(OutputLayoutResolver::class)]
 final class OutputLayoutResolverTest extends TestCase {
 
 	/**

@@ -37,6 +37,8 @@ use OCA\Filinq\Exception\PlainRenditionRefusedException;
 use OCA\Filinq\Service\PlainLanguageRenditionService;
 use OCA\Filinq\Service\PlainRenditionAcceptanceGate;
 use OCA\Filinq\Service\TemplateService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -44,11 +46,10 @@ use RuntimeException;
 /**
  * `PlainLanguageRenditionService`.
  *
- * @covers \OCA\Filinq\Service\PlainLanguageRenditionService
- *
- * @uses \OCA\Filinq\Exception\PlainRenditionRefusedException
- * @uses \OCA\Filinq\Service\PlainRenditionAcceptanceGate
  */
+#[CoversClass(PlainLanguageRenditionService::class)]
+#[UsesClass(PlainRenditionRefusedException::class)]
+#[UsesClass(PlainRenditionAcceptanceGate::class)]
 class PlainLanguageRenditionServiceTest extends TestCase {
 
 	/**

@@ -26,14 +26,14 @@ namespace OCA\Filinq\Tests\Unit\Mcp;
 
 use OCA\Filinq\Service\Mcp\FilinqScannableServices;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Reads every #[McpTool] on the classes OpenRegister may scan, as its scanner does.
- *
- * @covers \OCA\Filinq\Service\Mcp\FilinqScannableServices
  */
+#[CoversClass(FilinqScannableServices::class)]
 class McpCuratedSurfaceTest extends TestCase {
 
 	/**

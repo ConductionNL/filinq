@@ -28,10 +28,11 @@ use OCA\Filinq\Service\IntakeAcknowledgementService;
 use OCA\Filinq\Service\IntakeDefaultRuleService;
 use OCA\Filinq\Service\IntakeRepository;
 use OCA\Filinq\Service\ReceivedStampService;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,9 +41,8 @@ use RuntimeException;
 /**
  * The acknowledgement runs after the save, writes its outcome, and never
  * throws into the arrival.
- *
- * @covers \OCA\Filinq\EventListener\IntakeArrivalFollowUpListener
  */
+#[CoversClass(IntakeArrivalFollowUpListener::class)]
 class IntakeArrivalFollowUpListenerTest extends TestCase {
 
 	/**

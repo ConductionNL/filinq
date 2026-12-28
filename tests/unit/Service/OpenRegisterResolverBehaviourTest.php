@@ -24,16 +24,17 @@ use Exception;
 use OCA\Filinq\Exception\RegisterNotConfiguredException;
 use OCA\Filinq\Service\OpenRegisterResolver;
 use OCA\Filinq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The resolver turns stored register/schema settings into a binding and fails
  * closed when either half is missing.
- *
- * @covers \OCA\Filinq\Service\OpenRegisterResolver
- * @uses   \OCA\Filinq\Exception\RegisterNotConfiguredException
  */
+#[CoversClass(OpenRegisterResolver::class)]
+#[UsesClass(RegisterNotConfiguredException::class)]
 class OpenRegisterResolverBehaviourTest extends TestCase {
 
 	/**

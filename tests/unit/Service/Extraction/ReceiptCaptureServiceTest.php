@@ -33,16 +33,17 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-ERP-001 and REQ-ERP-002: a camera photo is checked, turned upright,
  * kept in the user's own Files under Receipts/<yyyy>/<mm>/, then read.
- *
- * @covers \OCA\Filinq\Service\Extraction\ReceiptCaptureService
- * @uses \OCA\Filinq\Exception\UploadRefusedException
  */
+#[CoversClass(ReceiptCaptureService::class)]
+#[UsesClass(UploadRefusedException::class)]
 class ReceiptCaptureServiceTest extends TestCase {
 
 	/**

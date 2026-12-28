@@ -24,29 +24,31 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\EventListener;
 
+use OCA\Filinq\EventListener\SignerApprovals;
 use OCA\Filinq\EventListener\SignerEventTranslator;
+use OCA\Filinq\EventListener\SignerSequenceTasks;
 use OCA\Filinq\EventListener\SignerStepDecision;
 use OCA\Filinq\EventListener\SignerStepTask;
-use OCA\Filinq\EventListener\SignerSequenceTasks;
 use OCA\Filinq\EventListener\SigningTaskListener;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use stdClass;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Characterization of the terminal-task handling.
- *
- * @covers \OCA\Filinq\EventListener\SigningTaskListener
- * @uses \OCA\Filinq\EventListener\SignerStepDecision
- * @uses \OCA\Filinq\EventListener\SignerStepTask
- * @uses \OCA\Filinq\EventListener\SignerApprovals
  */
+#[CoversClass(SigningTaskListener::class)]
+#[UsesClass(SignerStepDecision::class)]
+#[UsesClass(SignerStepTask::class)]
+#[UsesClass(SignerApprovals::class)]
 class SigningTaskListenerTerminalTraceTest extends TestCase {
 
 	private const OWNED = 'sign-req-1';

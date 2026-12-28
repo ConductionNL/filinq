@@ -25,10 +25,13 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\EffectiveSettings;
 use OCA\Filinq\Service\ObjectionDeadlineChecker;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\WooProfileService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,13 +40,12 @@ use RuntimeException;
 
 /**
  * REQ-DDMTH-008: organisation override, then instance setting, then code default.
- *
- * @covers \OCA\Filinq\Service\EffectiveSettings
- * @covers \OCA\Filinq\Service\ObjectionDeadlineChecker
- * @covers \OCA\Filinq\Service\WooProfileService
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(EffectiveSettings::class)]
+#[CoversClass(ObjectionDeadlineChecker::class)]
+#[CoversClass(WooProfileService::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class EffectiveSettingsTest extends TestCase {
 
 	private const ORG_A = '11111111-1111-4111-8111-111111111111';

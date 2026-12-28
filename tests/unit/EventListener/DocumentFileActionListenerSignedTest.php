@@ -36,9 +36,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\EventListener\DocumentFileActionListener
- */
 #[CoversClass(DocumentFileActionListener::class)]
 #[UsesClass(\OCA\Filinq\Event\Webhook\DocumentSignedEvent::class)]
 #[UsesClass(\OCA\Filinq\Event\Webhook\DocumentWebhookEvent::class)]

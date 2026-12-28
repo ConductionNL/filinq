@@ -34,6 +34,8 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,11 +43,10 @@ use Psr\Container\ContainerInterface;
 /**
  * A new or changed template is a draft; users get the last published version,
  * and publishing is the author's explicit action.
- *
- * @covers \OCA\Filinq\Service\TemplateService
- * @uses   \OCA\Filinq\Service\OpenRegisterResolver
- * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
  */
+#[CoversClass(TemplateService::class)]
+#[UsesClass(OpenRegisterResolver::class)]
+#[UsesClass(OpenRegisterAccess::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class TemplatePublishedVersionTest extends TestCase {
 

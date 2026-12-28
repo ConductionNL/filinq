@@ -21,28 +21,30 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
-use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\ObjectResultExtractor;
+use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\PolicyRetroactiveService;
+use OCA\Filinq\Service\PolicyRuleNormaliser;
 use OCA\Filinq\Service\SystemContextSeam;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * The retroactive sweep: which in-flight records are loaded, which the rules
  * match, what the force-resolved record looks like, and how failures degrade.
  *
- * @covers \OCA\Filinq\Service\PolicyRetroactiveService
- * @uses   \OCA\Filinq\Service\ObjectResultExtractor
- * @uses   \OCA\Filinq\Service\PolicyRuleNormaliser
- * @uses   \OCA\Filinq\Service\SystemContextSeam
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(PolicyRetroactiveService::class)]
+#[UsesClass(ObjectResultExtractor::class)]
+#[UsesClass(PolicyRuleNormaliser::class)]
+#[UsesClass(SystemContextSeam::class)]
 class PolicyRetroactiveServiceCoverageTest extends TestCase {
 
 	/**

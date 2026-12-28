@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Exception;
 
 use OCA\Filinq\Exception\PdfStampRefusal;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A stamp refusal carries its code, its reason, 422 and the failure behind it.
- *
- * @covers \OCA\Filinq\Exception\PdfStampRefusal
  */
+#[CoversClass(PdfStampRefusal::class)]
 class PdfStampRefusalTest extends TestCase {
 
 	/**

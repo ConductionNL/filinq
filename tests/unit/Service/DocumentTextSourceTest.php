@@ -19,11 +19,14 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\DocumentTextSource;
 use OCA\Filinq\Service\OcrService;
+use OCA\Filinq\Service\SessionUserFile;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,10 +34,9 @@ use RuntimeException;
 
 /**
  * Which text a file yields, and the confidence reported with it.
- *
- * @covers \OCA\Filinq\Service\DocumentTextSource
- * @uses \OCA\Filinq\Service\SessionUserFile
  */
+#[CoversClass(DocumentTextSource::class)]
+#[UsesClass(SessionUserFile::class)]
 class DocumentTextSourceTest extends TestCase {
 
 	/**

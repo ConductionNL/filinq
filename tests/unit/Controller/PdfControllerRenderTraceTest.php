@@ -26,6 +26,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use Exception;
 use OCA\Filinq\Controller\PdfController;
+use OCA\Filinq\Controller\Support\PdfResponses;
 use OCA\Filinq\Controller\Support\PdfServices;
 use OCA\Filinq\Kernel\Contracts\Pdfa3ConversionServiceInterface;
 use OCA\Filinq\Kernel\Contracts\PdfServiceInterface;
@@ -35,17 +36,18 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the plain render endpoint.
- *
- * @covers \OCA\Filinq\Controller\PdfController
- * @covers \OCA\Filinq\Controller\Support\PdfServices
- * @uses \OCA\Filinq\Controller\Support\PdfResponses
  */
+#[CoversClass(PdfController::class)]
+#[CoversClass(PdfServices::class)]
+#[UsesClass(PdfResponses::class)]
 class PdfControllerRenderTraceTest extends TestCase {
 
 	private PdfServiceInterface&MockObject $pdf;

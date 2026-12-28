@@ -21,20 +21,23 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\AnonymizeRequestService;
+use OCA\Filinq\Service\AnonymizeRequestValidator;
 use OCA\Filinq\Service\SkipRelationConsentGate;
+use OCA\Filinq\Service\UnredactedEntitiesValidator;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The anonymise call answers 422 with `blockingConsents` while a skipped relation's consent window is open.
- *
- * @covers \OCA\Filinq\Service\AnonymizeRequestService
- * @uses \OCA\Filinq\Service\AnonymizeRequestValidator
- * @uses \OCA\Filinq\Service\UnredactedEntitiesValidator
  */
+#[CoversClass(AnonymizeRequestService::class)]
+#[UsesClass(AnonymizeRequestValidator::class)]
+#[UsesClass(UnredactedEntitiesValidator::class)]
 class AnonymizeRequestSkipConsentTest extends TestCase {
 
 	/**

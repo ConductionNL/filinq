@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\BatchProgress;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Counts, percentage per phase, and documents per hour.
- *
- * @covers \OCA\Filinq\Service\BatchProgress
  */
+#[CoversClass(BatchProgress::class)]
 class BatchProgressTest extends TestCase {
 
 	/**

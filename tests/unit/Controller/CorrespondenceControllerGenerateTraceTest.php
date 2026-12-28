@@ -25,8 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Controller;
 
+use OCA\Filinq\Controller\AnswersNotAuthenticated;
 use OCA\Filinq\Controller\CorrespondenceController;
 use OCA\Filinq\Kernel\Contracts\CorrespondenceServiceInterface;
+use OCA\Filinq\Service\ReadsCurrentUserId;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -34,6 +36,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,11 +45,10 @@ use RuntimeException;
 
 /**
  * Characterization of single correspondence generation and job polling.
- *
- * @covers \OCA\Filinq\Controller\CorrespondenceController
- * @uses   \OCA\Filinq\Controller\AnswersNotAuthenticated
- * @uses   \OCA\Filinq\Service\ReadsCurrentUserId
  */
+#[CoversClass(CorrespondenceController::class)]
+#[UsesClass(AnswersNotAuthenticated::class)]
+#[UsesClass(ReadsCurrentUserId::class)]
 class CorrespondenceControllerGenerateTraceTest extends TestCase {
 
 	private CorrespondenceServiceInterface&MockObject $corr;

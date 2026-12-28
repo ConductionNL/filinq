@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceState;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceState
- */
+#[CoversClass(AccessibilityConformanceState::class)]
 class AccessibilityConformanceStateTest extends TestCase {
 
 	public function testAValidatorFailOverridesAHeuristicPass(): void {

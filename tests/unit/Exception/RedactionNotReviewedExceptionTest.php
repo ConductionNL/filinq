@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Exception;
 
 use OCA\Filinq\Exception\RedactionNotReviewedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The exception carries every reason field it was built with.
- *
- * @covers \OCA\Filinq\Exception\RedactionNotReviewedException
  */
+#[CoversClass(RedactionNotReviewedException::class)]
 class RedactionNotReviewedExceptionTest extends TestCase {
 
 	/**

@@ -25,16 +25,16 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Filinq\Service\WooProfileService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A review of a document of a type starts from that type's profile; any
  * other document uses the default profile.
  *
- * @covers \OCA\Filinq\Service\WooProfileService
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(WooProfileService::class)]
 class WooProfileTypeProfilesTest extends TestCase {
 
 	/**

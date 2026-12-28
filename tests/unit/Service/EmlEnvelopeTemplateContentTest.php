@@ -23,31 +23,40 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\Charts\CartesianChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianFrame;
+use OCA\Filinq\Service\Charts\ChartLabelFormatter;
+use OCA\Filinq\Service\Charts\ChartLegendRenderer;
 use OCA\Filinq\Service\Charts\ChartSvgRenderer;
+use OCA\Filinq\Service\Charts\PieChartRenderer;
+use OCA\Filinq\Service\Charts\TableCellFormatter;
 use OCA\Filinq\Service\Charts\TableHtmlRenderer;
 use OCA\Filinq\Service\EmlEnvelopeRenderer;
+use OCA\Filinq\Service\EmlStructureReader;
+use OCA\Filinq\Service\EmlTemplateLoader;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\TemplateRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The envelope HTML for a redacted structure, from the real template.
- *
- * @covers \OCA\Filinq\Service\EmlEnvelopeRenderer
- * @uses   \OCA\Filinq\Service\EmlTemplateLoader
- * @uses   \OCA\Filinq\Service\EmlStructureReader
- * @uses   \OCA\Filinq\Service\PdfService
- * @uses   \OCA\Filinq\Service\TemplateRenderer
- * @uses   \OCA\Filinq\Service\Charts\CartesianChartRenderer
- * @uses   \OCA\Filinq\Service\Charts\CartesianFrame
- * @uses   \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses   \OCA\Filinq\Service\Charts\ChartLegendRenderer
- * @uses   \OCA\Filinq\Service\Charts\ChartSvgRenderer
- * @uses   \OCA\Filinq\Service\Charts\PieChartRenderer
- * @uses   \OCA\Filinq\Service\Charts\TableCellFormatter
- * @uses   \OCA\Filinq\Service\Charts\TableHtmlRenderer
  */
+#[CoversClass(EmlEnvelopeRenderer::class)]
+#[UsesClass(EmlTemplateLoader::class)]
+#[UsesClass(EmlStructureReader::class)]
+#[UsesClass(PdfService::class)]
+#[UsesClass(TemplateRenderer::class)]
+#[UsesClass(CartesianChartRenderer::class)]
+#[UsesClass(CartesianFrame::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ChartLegendRenderer::class)]
+#[UsesClass(ChartSvgRenderer::class)]
+#[UsesClass(PieChartRenderer::class)]
+#[UsesClass(TableCellFormatter::class)]
+#[UsesClass(TableHtmlRenderer::class)]
 class EmlEnvelopeTemplateContentTest extends TestCase {
 
 	/**

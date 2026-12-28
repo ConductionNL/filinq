@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\Wizard\WizardConditions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which wizard questions are asked, given the answers so far.
- *
- * @covers \OCA\Filinq\Service\Wizard\WizardConditions
  */
+#[CoversClass(WizardConditions::class)]
 class WizardConditionsTest extends TestCase {
 
 	/**

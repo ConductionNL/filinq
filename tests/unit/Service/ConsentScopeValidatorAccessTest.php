@@ -24,6 +24,7 @@ use InvalidArgumentException;
 use OCA\Filinq\Service\ConsentScopeValidator;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -31,9 +32,8 @@ use RuntimeException;
 /**
  * Standing-consent writes need admin or the standing-consent group; a
  * consent's scope is fixed after creation and the merged record must stay valid.
- *
- * @covers \OCA\Filinq\Service\ConsentScopeValidator
  */
+#[CoversClass(ConsentScopeValidator::class)]
 class ConsentScopeValidatorAccessTest extends TestCase {
 
 	/**

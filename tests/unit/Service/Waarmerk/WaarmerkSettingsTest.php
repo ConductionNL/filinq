@@ -19,19 +19,21 @@ namespace OCA\Filinq\Tests\Unit\Service\Waarmerk;
 
 use DateTime;
 use OCA\Filinq\Exception\WaarmerkRefusedException;
+use OCA\Filinq\Service\Waarmerk\WaarmerkCertificate;
 use OCA\Filinq\Service\Waarmerk\WaarmerkSettings;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Certificate settings: public material and references only.
- *
- * @covers \OCA\Filinq\Service\Waarmerk\WaarmerkSettings
- * @uses   \OCA\Filinq\Service\Waarmerk\WaarmerkCertificate
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
  */
+#[CoversClass(WaarmerkSettings::class)]
+#[UsesClass(WaarmerkCertificate::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
 class WaarmerkSettingsTest extends TestCase {
 
 	/**

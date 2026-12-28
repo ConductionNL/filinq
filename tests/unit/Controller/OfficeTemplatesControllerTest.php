@@ -36,16 +36,16 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Filinq\Controller\OfficeTemplatesController
- * @uses   \OCA\Filinq\Controller\TemplateRequestHandler
- * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateReading
- * @uses   \OCA\Filinq\Exception\OfficeSourceRefusedException
- */
+#[CoversClass(OfficeTemplatesController::class)]
+#[UsesClass(TemplateRequestHandler::class)]
+#[UsesClass(OfficeTemplateReading::class)]
+#[UsesClass(OfficeSourceRefusedException::class)]
 class OfficeTemplatesControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;

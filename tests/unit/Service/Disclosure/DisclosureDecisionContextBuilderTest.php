@@ -20,7 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Disclosure;
 
+use OCA\Filinq\Event\DocumentGeneratedEvent;
 use OCA\Filinq\Exception\DisclosureDecisionContractException;
+use OCA\Filinq\Service\Disclosure\DisclosureDecisionContextBuilder;
+use OCA\Filinq\Service\DocumentGenerationRequestRules;
 use OCA\Filinq\Service\DocumentGenerationRequestService;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentService;
@@ -29,11 +32,12 @@ use OCA\Filinq\Service\Support\TemplateLookup;
 use OCA\Filinq\Service\TemplateRenderer;
 use OCA\Filinq\Service\TemplateService;
 use OCA\Filinq\Service\TemplateSlugResolver;
-use OCA\Filinq\Service\Disclosure\DisclosureDecisionContextBuilder;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,15 +49,14 @@ use Psr\Log\NullLogger;
  * The grounds come from a snapshot in dossiq's `WooRefusalGrounds` shape
  * (keys id, code, article, paragraph, letter, label, description, parent,
  * status, legalSource), read through the real resolver.
- *
- * @covers \OCA\Filinq\Service\Disclosure\DisclosureDecisionContextBuilder
- * @covers \OCA\Filinq\Exception\DisclosureDecisionContractException
- * @covers \OCA\Filinq\Service\DocumentGenerationRequestService
- * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
- * @uses   \OCA\Filinq\Service\Support\TemplateLookup
- * @uses   \OCA\Filinq\Service\DocumentGenerationRequestRules
- * @uses \OCA\Filinq\Event\DocumentGeneratedEvent
  */
+#[CoversClass(DisclosureDecisionContextBuilder::class)]
+#[CoversClass(DisclosureDecisionContractException::class)]
+#[CoversClass(DocumentGenerationRequestService::class)]
+#[UsesClass(RefusalGroundsResolver::class)]
+#[UsesClass(TemplateLookup::class)]
+#[UsesClass(DocumentGenerationRequestRules::class)]
+#[UsesClass(DocumentGeneratedEvent::class)]
 final class DisclosureDecisionContextBuilderTest extends TestCase {
 
 	private string $snapshot = '';

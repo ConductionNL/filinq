@@ -28,6 +28,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,9 +38,8 @@ use Psr\Log\LoggerInterface;
  * delegator is always the session user, a refusal about the caller's input is
  * a 400, a delegation the caller did not give is a 404, and without a session
  * or a delegation store nothing is asked of the store.
- *
- * @covers \OCA\Filinq\Controller\SigningFolderController
  */
+#[CoversClass(SigningFolderController::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\RedactionOutputController::class)]
 class SigningFolderControllerDelegationsTest extends TestCase {
 

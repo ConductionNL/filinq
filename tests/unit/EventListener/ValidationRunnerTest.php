@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\EventListener;
 
+use OCA\Filinq\EventListener\ValidationFallbackContext;
 use OCA\Filinq\EventListener\ValidationRunner;
 use OCA\Filinq\Kernel\Contracts\DocumentValidationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\MetadataServiceInterface;
@@ -33,6 +34,8 @@ use OCP\EventDispatcher\Event;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -40,10 +43,9 @@ use RuntimeException;
 
 /**
  * What the fallback validates, writes and logs, per outcome.
- *
- * @covers \OCA\Filinq\EventListener\ValidationRunner
- * @uses   \OCA\Filinq\EventListener\ValidationFallbackContext
  */
+#[CoversClass(ValidationRunner::class)]
+#[UsesClass(ValidationFallbackContext::class)]
 class ValidationRunnerTest extends TestCase {
 
 	/**

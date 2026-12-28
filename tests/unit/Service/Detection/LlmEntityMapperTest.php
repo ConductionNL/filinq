@@ -20,12 +20,11 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Detection;
 
 use OCA\Filinq\Service\Detection\LlmEntityMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\Filinq\Service\Detection\LlmEntityMapper
- */
+#[CoversClass(LlmEntityMapper::class)]
 class LlmEntityMapperTest extends TestCase {
 
 	/**

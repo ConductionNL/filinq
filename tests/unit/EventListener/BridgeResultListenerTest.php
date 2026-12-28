@@ -23,10 +23,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\EventListener;
 
 use OCA\Filinq\Event\Webhook\DocumentAnonymisedEvent;
+use OCA\Filinq\Event\Webhook\DocumentWebhookEvent;
 use OCA\Filinq\Event\Webhook\DocumentWebhookSubject;
 use OCA\Filinq\EventListener\BridgeResultListener;
 use OCA\Filinq\Kernel\Contracts\BridgeApiInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,12 +37,11 @@ use RuntimeException;
 /**
  * The recorder hands the run's files to the bridge and never lets a failure
  * reach the anonymisation run.
- *
- * @covers \OCA\Filinq\EventListener\BridgeResultListener
- * @uses   \OCA\Filinq\Event\Webhook\DocumentAnonymisedEvent
- * @uses   \OCA\Filinq\Event\Webhook\DocumentWebhookEvent
- * @uses   \OCA\Filinq\Event\Webhook\DocumentWebhookSubject
  */
+#[CoversClass(BridgeResultListener::class)]
+#[UsesClass(DocumentAnonymisedEvent::class)]
+#[UsesClass(DocumentWebhookEvent::class)]
+#[UsesClass(DocumentWebhookSubject::class)]
 class BridgeResultListenerTest extends TestCase {
 
 	/**

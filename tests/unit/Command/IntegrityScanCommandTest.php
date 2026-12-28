@@ -15,12 +15,11 @@ namespace OCA\Filinq\Tests\Unit\Command;
 
 use OCA\Filinq\Command\IntegrityScanCommand;
 use OCA\Filinq\Service\IntegrityScanService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\Filinq\Command\IntegrityScanCommand
- */
+#[CoversClass(IntegrityScanCommand::class)]
 class IntegrityScanCommandTest extends TestCase {
 
 	/**

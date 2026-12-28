@@ -22,9 +22,12 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\OfficeTemplate;
 
 use OCA\Filinq\Service\Charts\ChartDataNormalizer;
+use OCA\Filinq\Service\Charts\ChartRenderError;
 use OCA\Filinq\Service\Charts\TemplateImageResolver;
 use OCA\Filinq\Service\Office\OfficeChartFiller;
 use OCA\Filinq\Service\Office\OfficeImageFiller;
+use OCA\Filinq\Service\OfficeTemplate\OfficeBlockItems;
+use OCA\Filinq\Service\OfficeTemplate\OfficeFillRun;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateFiller;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -33,6 +36,8 @@ use OCP\IAppConfig;
 use OCP\ITempManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -40,16 +45,15 @@ use ZipArchive;
  * The fixture `chart-template.docx` carries `${chart:bezwaren}`, `${image:logo}`
  * and plain tags; the fill must turn the first two into a chart part and an
  * image, and leave the plain tags to the plain pass.
- *
- * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateFiller
- * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeFillRun
- * @uses   \OCA\Filinq\Service\Office\OfficeChartFiller
- * @uses   \OCA\Filinq\Service\Office\OfficeImageFiller
- * @uses   \OCA\Filinq\Service\Charts\ChartDataNormalizer
- * @uses   \OCA\Filinq\Service\Charts\TemplateImageResolver
- * @uses \OCA\Filinq\Service\Charts\ChartRenderError
- * @uses \OCA\Filinq\Service\OfficeTemplate\OfficeBlockItems
  */
+#[CoversClass(OfficeTemplateFiller::class)]
+#[UsesClass(OfficeFillRun::class)]
+#[UsesClass(OfficeChartFiller::class)]
+#[UsesClass(OfficeImageFiller::class)]
+#[UsesClass(ChartDataNormalizer::class)]
+#[UsesClass(TemplateImageResolver::class)]
+#[UsesClass(ChartRenderError::class)]
+#[UsesClass(OfficeBlockItems::class)]
 class OfficeTemplateFillerChartsTest extends TestCase {
 
 	/**

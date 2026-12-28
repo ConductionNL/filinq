@@ -18,21 +18,24 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Middleware;
 
 use OCA\Filinq\Middleware\ApiContractMiddleware;
+use OCA\Filinq\Middleware\Support\ApiPathAliases;
+use OCA\Filinq\Middleware\Support\StandardProtocolPaths;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * Pins the `API-Version` header and the problem details shape of API errors.
- *
- * @covers \OCA\Filinq\Middleware\ApiContractMiddleware
- * @uses   \OCA\Filinq\Middleware\Support\ApiPathAliases
- * @uses   \OCA\Filinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(ApiContractMiddleware::class)]
+#[UsesClass(ApiPathAliases::class)]
+#[UsesClass(StandardProtocolPaths::class)]
 class ApiContractMiddlewareTest extends TestCase {
 
 	/**

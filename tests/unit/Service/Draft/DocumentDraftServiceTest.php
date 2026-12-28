@@ -30,16 +30,17 @@ use OCA\Filinq\Service\Draft\DraftHtmlSanitizer;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Creating renders and saves without filing or logging; finishing files and
  * logs through the direct path and closes the draft, for its owner only.
- *
- * @covers \OCA\Filinq\Service\Draft\DocumentDraftService
- * @uses   \OCA\Filinq\Service\Draft\DraftHtmlSanitizer
  */
+#[CoversClass(DocumentDraftService::class)]
+#[UsesClass(DraftHtmlSanitizer::class)]
 class DocumentDraftServiceTest extends TestCase {
 
 	private DocumentServiceInterface&MockObject $documents;

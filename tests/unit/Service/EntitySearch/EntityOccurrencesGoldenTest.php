@@ -22,10 +22,13 @@ namespace OCA\Filinq\Tests\Unit\Service\EntitySearch;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\EntitySearch\EntityOccurrences;
 use OCA\Filinq\Service\Redaction\AnonymizationLinkReader;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -34,11 +37,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * The whole answer for three callers, compared with JSON recorded from the
  * implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\EntitySearch\EntityOccurrences
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(EntityOccurrences::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class EntityOccurrencesGoldenTest extends TestCase {
 
 	/**
