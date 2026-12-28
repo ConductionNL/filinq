@@ -17,11 +17,15 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\EventListener;
 
+use OCA\Filinq\Exception\PolicyRejectedException;
 use OCA\Filinq\Kernel\Contracts\ConsentCrudServiceInterface;
 use OCA\Filinq\Kernel\Contracts\ConsentServiceInterface;
+use OCA\Filinq\Service\SkipDecision;
+use OCA\Filinq\Service\SkipDecisionFailures;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IUser;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -46,7 +50,9 @@ use Throwable;
  * synchronously inside the request that changed the relation, so an exception
  * here would fail the operator's PATCH — turning a consent-bookkeeping problem
  * into "you cannot save this decision". Every failure is logged and swallowed,
- * which is the same posture `FilinqEventListener` takes.
+ * which is the same posture `FilinqEventListener` takes. The operator is still
+ * told: a prohibition refusal reverses the skip and names the rule, any other
+ * failure leaves the skip standing and asks for a retry (SkipDecisionFailures).
  *
  * @spec openspec/specs/consent-management/spec.md
  */
@@ -76,6 +82,7 @@ class EntityRelationDecisionListener implements IEventListener {
 	 * @param IAppManager        $appManager     Tells us whether OpenRegister is installed.
 	 * @param ContainerInterface $container      Resolves OpenRegister classes by name.
 	 * @param LoggerInterface    $logger         Records every path that declines to act.
+	 * @param SkipDecisionFailures $failures     Reverses a refused skip and tells the operator about any failure.
 	 */
 	public function __construct(
 		private readonly ConsentServiceInterface $consentService,
@@ -83,6 +90,7 @@ class EntityRelationDecisionListener implements IEventListener {
 		private readonly IAppManager $appManager,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly SkipDecisionFailures $failures,
 	) {
 	}//end __construct()
 
@@ -101,6 +109,7 @@ class EntityRelationDecisionListener implements IEventListener {
 			return;
 		}
 
+		$decision = $this->asDecision(event: $event);
 		try {
 			// HELD AS `mixed` ON PURPOSE, and this is not a style choice.
 			//
@@ -112,16 +121,14 @@ class EntityRelationDecisionListener implements IEventListener {
 			// above, not by anything psalm can see. It is the same posture
 			// `CustomDictionaryDetectionRunner::getOpenRegisterService()` takes,
 			// which returns `mixed` for exactly this reason.
-			$this->createConsentFor(decision: $this->asDecision(event: $event));
+			$this->createConsentFor(decision: $decision);
 		} catch (Throwable $e) {
 			// SWALLOWED ON PURPOSE — see the class docblock. The operator's
 			// PATCH has already been persisted by OpenRegister at this point;
 			// re-throwing would surface a consent-bookkeeping failure as a
-			// failure to save their decision.
-			$this->logger->error(
-				'Failed to create a consent request from an EntityRelation decision: {message}',
-				['message' => $e->getMessage(), 'exception' => $e]
-			);
+			// failure to save their decision. The skip stands; the operator
+			// is asked to retry.
+			$this->reportFailure(decision: $decision, failure: $e);
 		}
 	}//end handle()
 
@@ -159,8 +166,96 @@ class EntityRelationDecisionListener implements IEventListener {
 			return;
 		}
 
-		$this->requestConsent(target: $target, config: $config);
+		$this->consentOrReversal(decision: $decision, request: [$target, $config]);
 	}//end createConsentFor()
+
+	/**
+	 * Request the consent; a prohibition refusal reverses the skip and tells the operator instead.
+	 *
+	 * @param mixed                                            $decision The OpenRegister event, widened by asDecision().
+	 * @param array{0: array{0: string, 1: mixed}, 1: array<string, mixed>} $request  The target and the consent configuration.
+	 *
+	 * @return void
+	 */
+	private function consentOrReversal(mixed $decision, array $request): void {
+		[$target, $config] = $request;
+		try {
+			$this->requestConsent(target: $target, config: $config);
+		} catch (PolicyRejectedException $e) {
+			// A POLICY DECISION, NOT A FAILURE: the skip cannot stand, so it is
+			// reversed and the operator is told which rule refused it.
+			$entityText = (string)($target[1]->getValue() ?? '');
+			$this->failures->rejected(decision: $this->skipDecisionOf(decision: $decision, entityText: $entityText), rejection: $e);
+		}
+	}//end consentOrReversal()
+
+	/**
+	 * Log a failed consent request with its relation and ask the operator to retry; the skip stands.
+	 *
+	 * @param mixed     $decision The OpenRegister event, widened by asDecision().
+	 * @param Throwable $failure  What went wrong.
+	 *
+	 * @return void
+	 */
+	private function reportFailure(mixed $decision, Throwable $failure): void {
+		$skip = $this->skipDecisionOf(decision: $decision, entityText: '');
+		$this->logger->error(
+			'Failed to create a consent request from an EntityRelation decision: {message}',
+			['message' => $failure->getMessage(), 'relation' => $skip->relationId(), 'exception' => $failure]
+		);
+		$this->failures->failed(decision: $skip);
+	}//end reportFailure()
+
+	/**
+	 * The skip decision an event describes.
+	 *
+	 * @param mixed  $decision   The OpenRegister event, widened by asDecision().
+	 * @param string $entityText The entity's text, or empty when it is not known.
+	 *
+	 * @return SkipDecision The relation, the acting user and the entity text.
+	 */
+	private function skipDecisionOf(mixed $decision, string $entityText): SkipDecision {
+		return new SkipDecision(
+			relation: $this->relationOf(decision: $decision),
+			actingUser: $this->actingUserOf(decision: $decision),
+			entityText: $entityText
+		);
+	}//end skipDecisionOf()
+
+	/**
+	 * The event's relation, or null when the event cannot give one.
+	 *
+	 * @param mixed $decision The OpenRegister event, widened by asDecision().
+	 *
+	 * @return mixed The relation, or null.
+	 */
+	private function relationOf(mixed $decision): mixed {
+		try {
+			return $decision->getRelation();
+		} catch (Throwable) {
+			return null;
+		}
+	}//end relationOf()
+
+	/**
+	 * The user who made the change, or null when the event names nobody.
+	 *
+	 * @param mixed $decision The OpenRegister event, widened by asDecision().
+	 *
+	 * @return IUser|null The acting user.
+	 */
+	private function actingUserOf(mixed $decision): ?IUser {
+		if (method_exists($decision, 'getActingUser') === false) {
+			return null;
+		}
+
+		$user = $decision->getActingUser();
+		if ($user instanceof IUser === false) {
+			return null;
+		}
+
+		return $user;
+	}//end actingUserOf()
 
 	/**
 	 * The consent register and schema, or null (logged) when they are not configured.

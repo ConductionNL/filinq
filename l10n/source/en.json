@@ -1,5 +1,8 @@
 {
     "translations": {
+        "Anonymisation decisions": "Anonymisation decisions",
+        "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.",
+        "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.": "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.",
         "Found in an image on page {page}": "Found in an image on page {page}",
         "Het bestandstype zonder tekstroute waarom de extractie leeg bleef, bijvoorbeeld application/zip; leeg bij een bestand dat gelezen kon worden": "The file type with no text path that left the extraction empty, for example application/zip; empty for a file that could be read",
         "Unsupported file type": "Unsupported file type",
