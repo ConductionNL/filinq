@@ -32,6 +32,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Filinq\Controller\DetectionProviderSettingsController
@@ -115,9 +116,8 @@ class DetectionProviderSettingsControllerTest extends TestCase {
 	 * @param string $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actionProvider
 	 */
+	#[DataProvider('actionProvider')]
 	public function testNonAdminIsForbidden(string $action): void {
 		$this->config->expects($this->never())->method('toArray');
 		$this->config->expects($this->never())->method('update');
@@ -135,9 +135,8 @@ class DetectionProviderSettingsControllerTest extends TestCase {
 	 * @param string $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actionProvider
 	 */
+	#[DataProvider('actionProvider')]
 	public function testSignedOutIsUnauthorised(string $action): void {
 		$this->config->expects($this->never())->method('update');
 
@@ -152,9 +151,8 @@ class DetectionProviderSettingsControllerTest extends TestCase {
 	 * @param string $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actionProvider
 	 */
+	#[DataProvider('actionProvider')]
 	public function testEveryActionIsAdminGatedByAttribute(string $action): void {
 		$attributes = (new ReflectionMethod(DetectionProviderSettingsController::class, $action))->getAttributes(AuthorizedAdminSetting::class);
 

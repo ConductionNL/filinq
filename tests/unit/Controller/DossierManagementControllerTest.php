@@ -33,6 +33,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Unit tests for DossierManagementController.
@@ -191,9 +192,8 @@ final class DossierManagementControllerTest extends TestCase {
 	 * @param int $expected The status the client gets.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider errorRangeEdges
 	 */
+	#[DataProvider('errorRangeEdges')]
 	public function testTheEdgesOfTheErrorRangeAreKept(int $code, int $expected): void {
 		$this->service->method('detail')->willThrowException(new RuntimeException('edge', $code));
 

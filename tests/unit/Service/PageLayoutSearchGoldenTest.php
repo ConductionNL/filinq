@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every search answer through versionsOf(), compared with JSON recorded from
@@ -68,10 +69,10 @@ class PageLayoutSearchGoldenTest extends TestCase {
 	 *
 	 * @param mixed $answer The search answer.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testVersions(mixed $answer): void {
 		$logger = new class extends AbstractLogger {
 			/**

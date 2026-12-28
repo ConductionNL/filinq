@@ -27,6 +27,7 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every list reference through resolveList(), compared with JSON recorded
@@ -67,10 +68,10 @@ class ListResolveGoldenTest extends TestCase {
 	 * @param array<string, mixed> $ref The list reference.
 	 * @param mixed $rows The rows.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testResolveList(array $ref, mixed $rows): void {
 		$calls = [];
 		$objects = $this->createMock(ObjectService::class);

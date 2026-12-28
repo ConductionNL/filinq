@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The seam elevates through OpenRegister, logs reason and caller, and refuses a missing reason.
@@ -111,10 +112,10 @@ class SystemContextSeamTest extends TestCase {
 	 *
 	 * @param string $reason The reason.
 	 *
-	 * @dataProvider badReasonProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('badReasonProvider')]
 	public function testABadReasonIsRefusedBeforeAnythingRuns(string $reason): void {
 		$this->objectService->expects($this->never())->method('runAsSystem');
 		$this->logger->expects($this->never())->method('info');

@@ -30,6 +30,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every path through split(), compared with JSON recorded from the
@@ -78,10 +79,10 @@ class ScanIntakeSplitTraceTest extends TestCase {
 	 * @param string               $profileId The profile id asked for.
 	 * @param array<string, mixed> $world     How the collaborators answer.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testTrace(string $profileId, array $world): void {
 		$response = $this->controller($world)->split(fileId: 42, profileId: $profileId);
 		$trace = ['status' => $response->getStatus(), 'data' => $response->getData(), 'calls' => $this->calls];

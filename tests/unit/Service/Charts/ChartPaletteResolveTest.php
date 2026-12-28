@@ -19,6 +19,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\ChartPalette;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Explicit overrides, seed rejection and the fallback palette.
@@ -74,10 +75,10 @@ class ChartPaletteResolveTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $options Rendering options.
 	 *
-	 * @dataProvider fallbackOptions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('fallbackOptions')]
 	public function testFallbackPalette(array $options): void {
 		$this->assertSame(ChartPalette::FALLBACK_PALETTE, (new ChartPalette())->resolve(options: $options));
 	}//end testFallbackPalette()

@@ -34,6 +34,7 @@ use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every path through run(), compared with JSON recorded from the
@@ -86,10 +87,10 @@ class ProhibitionGateRunTraceTest extends TestCase {
 	 * @param array<int, array<string, mixed>> $requestEntities The entities the request anonymises.
 	 * @param array<int, array<string, mixed>> $overrides       The overrides.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testTrace(array $world, array $requestEntities, array $overrides): void {
 		$logger = new class extends AbstractLogger {
 			/**
