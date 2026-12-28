@@ -252,8 +252,6 @@ No document record MUST be deleted by the erasure.
 
 #### Scenario: A final besluit is superseded, not edited
 
-@e2e exclude covered by tests/unit/Service/SubjectErasure/SubjectErasureRunTest.php::testAFinalBesluitIsSupersededNotEdited (phpunit)
-
 - GIVEN a besluit whose current version is final
 - WHEN the erasure reaches it
 - THEN a new version carries the anonymised content, references the superseded one, and the superseded version record remains
@@ -273,8 +271,6 @@ mapping entries for the subject MUST be destroyed, and the destruction
 MUST be recorded.
 
 #### Scenario: A legal hold wins
-
-@e2e exclude covered by tests/unit/Service/SubjectErasure/SubjectErasureRunTest.php::testALegalHoldWins (phpunit)
 
 - GIVEN a document under a legal hold
 - WHEN the erasure runs

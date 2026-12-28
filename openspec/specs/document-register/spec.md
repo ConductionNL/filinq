@@ -542,8 +542,6 @@ Rows: `wk-mine` (filinq matrix)
 
 #### Scenario: Three kinds of waiting work
 
-@e2e exclude covered by tests/unit/Service/WaitingWorkServiceTest.php::testThreeKindsOfWaitingWorkAreListedWithTheirReason (phpunit)
-
 - GIVEN a user with one pending signature, one assigned intake document and one document due for review
 - WHEN they open My documents and choose Waiting for me
 - THEN all three are listed, each saying why it waits
