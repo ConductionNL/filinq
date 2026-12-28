@@ -206,10 +206,14 @@ class TemplateService implements TemplateServiceInterface {
 			);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			throw new Exception(message: 'Template not found', code: 404);
-		} catch (\OCA\OpenRegister\Exception\NotAuthorizedException $e) {
-			// OpenRegister's RBAC refused the read. Answer as for an unknown id, so the
-			// refusal does not reveal that the template exists.
-			throw new Exception(message: 'Template not found', code: 404);
+		} catch (Exception $e) {
+			// OpenRegister's RBAC refuses a read with a 403. Answer it as for an unknown id,
+			// so the refusal does not reveal that the template exists.
+			if ($e->getCode() === 403) {
+				throw new Exception(message: 'Template not found', code: 404);
+			}
+
+			throw $e;
 		}
 
 		if (empty($result) === true) {
