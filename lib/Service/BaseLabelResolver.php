@@ -313,7 +313,8 @@ class BaseLabelResolver {
 	}//end withBase()
 
 	/**
-	 * Resolve one reference against the lookups, falling back to the raw ref.
+	 * Resolve one reference against the lookups. A UUID that resolves to nothing
+	 * reads as a deleted base; any other reference falls back to itself.
 	 *
 	 * @param string $refString The reference.
 	 * @param array<string, array<string,string>> $lookups The lookups.
@@ -321,6 +322,7 @@ class BaseLabelResolver {
 	 * @return array{name: string, description: string} The label.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-grondslagen-read-from-dossiq/specs/refusal-grounds-source/spec.md#requirement-every-grounds-reader-in-filinq-goes-through-the-resolver-req-grd-002
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#scenario-unresolvable-uuid-degrades-to-a-labelled-placeholder
 	 */
 	private function labelFor(string $refString, array $lookups): array {
 		if (isset($lookups['slugToName'][$refString]) === true) {
@@ -337,8 +339,30 @@ class BaseLabelResolver {
 			];
 		}
 
-		return ['name' => $refString, 'description' => ''];
+		return $this->unresolvedLabel(refString: $refString);
 	}//end labelFor()
+
+	/**
+	 * The label of a reference that matched no base: a UUID names a deleted base, anything else stays as it is.
+	 *
+	 * @param string $refString The reference.
+	 *
+	 * @return array{name: string, description: string} The label.
+	 *
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#scenario-unresolvable-uuid-degrades-to-a-labelled-placeholder
+	 */
+	private function unresolvedLabel(string $refString): array {
+		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $refString) === 1) {
+			$this->logger->warning(
+				'BaseLabelResolver: a base UUID no longer resolves to a `base` object',
+				['baseUuid' => $refString]
+			);
+
+			return ['name' => '⟨grondslag verwijderd: '.substr($refString, 0, 8).'⟩', 'description' => ''];
+		}
+
+		return ['name' => $refString, 'description' => ''];
+	}//end unresolvedLabel()
 
 	/**
 	 * Coerce an ObjectService search result into a plain array of object payloads.

@@ -336,6 +336,8 @@ class SigningServiceTest extends TestCase {
 	 * createRequest() with valid data creates and persists a signing request.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-create-a-signing-request-for-a-single-signer
 	 */
 	public function testCreateRequestHappyPath(): void {
 		$savedRequest = [
@@ -1344,10 +1346,47 @@ class SigningServiceTest extends TestCase {
 	}//end testInAppSignatureRecordsNoPortalAssurance()
 
 	/**
+	 * The signing lock is released before the signed file is written over the document.
+	 *
+	 * @return void
+	 */
+	public function testCompletingReleasesTheDocumentLockBeforeTheSignedFileIsWritten(): void {
+		$request = ['id' => 'req-001', 'status' => 'IN_PROGRESS', 'signatureLevel' => 'SES', 'provider' => 'native', 'initiatorUserId' => 'alice', 'documentFileId' => '42', 'signerIds' => ['signer-001']];
+		$signerPending = ['id' => 'signer-001', 'signingRequestId' => 'req-001', 'userId' => 'alice', 'status' => 'PENDING'];
+		$signerSigned = ['id' => 'signer-001', 'signingRequestId' => 'req-001', 'userId' => 'alice', 'status' => 'SIGNED'];
+		$this->objectService->method('find')->willReturnOnConsecutiveCalls($signerPending, $request, $signerSigned, $request);
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+		$provider = $this->createMock(\OCA\Filinq\Service\Signing\SigningProviderInterface::class);
+		$provider->method('produceSignedArtifact')->willReturn('SIGNED-BYTES');
+		$this->providerFactory->method('getProvider')->willReturn($provider);
+
+		$order = [];
+		$lock = $this->createMock(\OCA\Filinq\Service\Signing\SigningDocumentLock::class);
+		$lock->method('release')->willReturnCallback(static function () use (&$order): bool {
+			$order[] = 'release';
+			return true;
+		});
+		$file = $this->createMock(\OCP\Files\File::class);
+		$file->method('getContent')->willReturn('original-bytes');
+		$file->method('putContent')->willReturnCallback(static function () use (&$order): void {
+			$order[] = 'write';
+		});
+		$folder = $this->createMock(\OCP\Files\Folder::class);
+		$folder->method('getById')->willReturn([$file]);
+		$this->userFolder = $folder;
+
+		$this->rebuild(documentLock: $lock)->sign(requestId: 'req-001', signerId: 'signer-001');
+
+		$this->assertSame(['release', 'write'], $order);
+	}//end testCompletingReleasesTheDocumentLockBeforeTheSignedFileIsWritten()
+
+	/**
 	 * The completing signature produces + stores a signed artifact and sets
 	 * signedDocumentRef to that artifact (native-ses-signature-embedding).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-all-signers-complete
 	 *
 	 * @spec openspec/specs/document-signing/spec.md#scenario-the-signed-reference-points-at-the-artifact-not-the-original
 	 */
@@ -1414,6 +1453,8 @@ class SigningServiceTest extends TestCase {
 	 * A partial signature saves the request IN_PROGRESS and stops reading signers at the first unsigned one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-sequential-signing-progresses-through-signers
 	 */
 	public function testAPartialSignatureMovesTheRequestInProgressAndStopsAtTheFirstUnsigned(): void {
 		$request = [
@@ -1835,6 +1876,46 @@ class SigningServiceTest extends TestCase {
 		$this->assertSame([['docudesk.signing.CANCELLED', ['signRequestId' => 'req-001', 'actorUserId' => 'alice', 'actorDisplayName' => 'Alice', 'ipAddress' => '127.0.0.1', 'signatureLevel' => '', 'provider' => '', 'extra' => []]]], $this->persistedAudits);
 
 	}//end testCancelRequestTransitionsToCancel()
+
+	/**
+	 * A new request locks its document.
+	 *
+	 * @return void
+	 */
+	public function testANewRequestLocksItsDocument(): void {
+		$lock = $this->createMock(\OCA\Filinq\Service\Signing\SigningDocumentLock::class);
+		$lock->expects($this->once())->method('lock')->with($this->callback(static fn (array $request): bool => ($request['documentFileId'] ?? '') === '1001'));
+		$lock->expects($this->never())->method('release');
+		$saved = ['id' => 'req-001', 'documentFileId' => '1001', 'documentName' => 'besluit.pdf', 'initiatorUserId' => 'alice', 'signatureLevel' => 'SES', 'signingMode' => 'sequential', 'status' => 'PENDING', 'provider' => 'native', 'signerIds' => []];
+		$this->providerFactory->method('getProvider')->willReturn($this->makeSupportingProvider());
+		$this->objectService->method('saveObject')->willReturn($saved);
+		$this->persistAuditsThroughTheRealService();
+
+		$this->rebuild(documentLock: $lock)->createRequest(
+			data: [
+				'documentFileId' => '1001',
+				'documentName' => 'besluit.pdf',
+				'signatureLevel' => 'SES',
+				'signingMode' => 'sequential',
+				'signers' => [['displayName' => 'Bea', 'email' => 'bea@example.org']],
+			]
+		);
+	}//end testANewRequestLocksItsDocument()
+
+	/**
+	 * A cancelled request lets its document go.
+	 *
+	 * @return void
+	 */
+	public function testCancellingReleasesTheDocumentLock(): void {
+		$lock = $this->createMock(\OCA\Filinq\Service\Signing\SigningDocumentLock::class);
+		$lock->expects($this->once())->method('release')->with($this->callback(static fn (array $request): bool => ($request['status'] ?? '') === 'CANCELLED'));
+		$this->objectService->method('find')->willReturn(['id' => 'req-001', 'status' => 'PENDING', 'documentFileId' => '1001']);
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+		$this->persistAuditsThroughTheRealService();
+
+		$this->rebuild(documentLock: $lock)->cancelRequest(requestId: 'req-001');
+	}//end testCancellingReleasesTheDocumentLock()
 
 	/**
 	 * Cancelling a request moves its PENDING signer records to CANCELLED and leaves the others alone.
@@ -2429,6 +2510,26 @@ class SigningServiceTest extends TestCase {
 		$this->assertSame('changed my mind', $this->persistedAudits[0][1]['extra']['reason']);
 
 	}//end testDeclineHappyPathFromInProgress()
+
+	/**
+	 * A declined request lets its document go.
+	 *
+	 * @return void
+	 */
+	public function testDecliningReleasesTheDocumentLock(): void {
+		$lock = $this->createMock(\OCA\Filinq\Service\Signing\SigningDocumentLock::class);
+		$lock->expects($this->once())->method('release')->with($this->callback(static fn (array $request): bool => ($request['status'] ?? '') === 'DECLINED'));
+		$this->stubFindById(
+			rows: [
+				'req-001' => ['id' => 'req-001', 'status' => 'IN_PROGRESS', 'signatureLevel' => 'SES', 'provider' => 'native', 'documentFileId' => '1001'],
+				'signer-001' => ['id' => 'signer-001', 'signingRequestId' => 'req-001', 'userId' => 'alice', 'status' => 'PENDING'],
+			]
+		);
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+		$this->persistAuditsThroughTheRealService();
+
+		$this->rebuild(documentLock: $lock)->decline(requestId: 'req-001', signerId: 'signer-001', reason: 'changed my mind');
+	}//end testDecliningReleasesTheDocumentLock()
 
 	/**
 	 * The first signer of a request nobody has signed yet (PENDING) can
@@ -3910,6 +4011,7 @@ class SigningServiceTest extends TestCase {
 		?\OCA\Filinq\Service\Signing\SigningMail $mail = null,
 		?\OCA\Filinq\Service\Signing\SigningDelegationService $delegations = null,
 		?SettingsService $settings = null,
+		?\OCA\Filinq\Service\Signing\SigningDocumentLock $documentLock = null,
 	): SigningService {
 		$settings = $settings ?? $this->settingsService;
 		return new SigningService(
@@ -3940,7 +4042,8 @@ class SigningServiceTest extends TestCase {
 					logger: $this->createMock(LoggerInterface::class),
 					eventFactory: new SigningConcludedEventFactory()
 				),
-				mail: $mail
+				mail: $mail,
+				documentLock: $documentLock
 			),
 			files: $this->files
 		);

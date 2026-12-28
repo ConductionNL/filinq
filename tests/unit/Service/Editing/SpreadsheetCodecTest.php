@@ -128,6 +128,8 @@ class SpreadsheetCodecTest extends TestCase {
 	 * 🔴 CONTROL B: writing a literal over a formula is REFUSED.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-an-agent-writes-a-value-into-a-formula-cell
 	 */
 	public function testWritingOverAFormulaIsRefused(): void {
 		$this->expectException(RuntimeException::class);
@@ -159,6 +161,8 @@ class SpreadsheetCodecTest extends TestCase {
 	 * caller never looked at.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-bulk-write-includes-one-formula-cell
 	 */
 	public function testIntentDoesNotCarryAcrossABulkWrite(): void {
 		$this->expectException(RuntimeException::class);

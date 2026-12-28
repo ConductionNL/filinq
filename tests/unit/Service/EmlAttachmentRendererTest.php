@@ -23,6 +23,7 @@ use OCA\Filinq\Service\TemplateRenderer;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * PDFs, images, word-processor files and text render; other types do not.
@@ -56,10 +57,10 @@ class EmlAttachmentRendererTest extends TestCase {
 	 * @param string $mime       The MIME type.
 	 * @param bool   $renderable Whether it renders.
 	 *
-	 * @dataProvider mimes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('mimes')]
 	public function testWhichAttachmentsRender(string $mime, bool $renderable): void {
 		$renderer = new EmlAttachmentRenderer(
 			$this->createMock(PdfService::class),

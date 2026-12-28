@@ -257,7 +257,7 @@
 	"<span class=\"dd-tag\">Dossier</span>",
 	"</template-slot>",
 	"<template-slot name=\"row-actions\">",
-	"<stub-DdButton data-variant=\"tertiary\" data-icon=\"discover_tune\" data-label>",
+	"<stub-DdButton data-variant=\"tertiary\" data-icon=\"discover_tune\" data-label data-aria-label=\"[Actions]\">",
 	"</stub-DdButton>",
 	"</template-slot>",
 	"</stub-DdDataTable>",

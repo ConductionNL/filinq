@@ -7,7 +7,7 @@
  *   - register `dossier` exists with schemas `dossier` + `base`
  *   - schema `dossier` has required `name`, optional `bases` + `checkedOn`
  *   - schema `base` has required `name` + `description`
- *   - seed-object set includes the six canonical Woo Art. 5 grondslagen
+ *   - no Woo Art. 5 `base` objects are seeded (they come from dossiq)
  *   - at least five seed dossier objects across the persona personas
  *   - at least one seed dossier carries empty `bases` AND null `checkedOn`
  *     (covers the optionality cases)
@@ -281,6 +281,9 @@ class DossierRegisterConfigTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/dossier-register/spec.md#scenario-the-base-schema-requires-a-name-and-a-description
+	 */
 	public function testBaseSchemaHasRequiredNameAndDescription(): void {
 		$schemas = $this->config['components']['schemas'] ?? [];
 		$this->assertArrayHasKey('base', $schemas);
@@ -293,6 +296,9 @@ class DossierRegisterConfigTest extends TestCase {
 		$this->assertArrayHasKey('description', $base['properties']);
 	}
 
+	/**
+	 * @spec openspec/specs/dossier-register/spec.md#scenario-the-register-ships-no-woo-base-seed
+	 */
 	public function testNoWooBaseIsSeeded(): void {
 		// grondslagen-read-from-dossiq retired the 19 Woo Art. 5 `base` seeds
 		// (art-5-1-1-a … art-5-2-2): the Woo grounds come from dossiq's list,
@@ -303,8 +309,18 @@ class DossierRegisterConfigTest extends TestCase {
 			$this->seedObjectsForSchema('base')
 		);
 
+		$formerCanonicalSlugs = [
+			'persoonsgegevens',
+			'bijzondere-persoonsgegevens',
+			'strafrechtelijk',
+			'bedrijfs-fabricagegegevens',
+			'onevenredige-benadeling',
+			'nationale-veiligheid',
+		];
+
 		foreach ($foundSlugs as $slug) {
 			$this->assertDoesNotMatchRegularExpression('/^(art-5-|5\.\d)/', $slug, "Seed base '$slug' is a Woo ground");
+			$this->assertNotContains($slug, $formerCanonicalSlugs, "Seed base '$slug' is a former canonical ground");
 		}
 	}
 

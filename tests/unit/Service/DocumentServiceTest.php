@@ -43,6 +43,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Unit tests for DocumentService
@@ -1525,10 +1526,10 @@ class DocumentServiceTest extends TestCase {
 	 * @param array<string, mixed> $options The generation options.
 	 * @param Exception|null $failure What storing throws, if anything.
 	 *
-	 * @dataProvider storeTraces
 	 *
 	 * @return void
 	 */
+	#[DataProvider('storeTraces')]
 	public function testStoreTraceMatchesTheRecordedOne(array $options, ?Exception $failure): void {
 		$this->stubHappyPathGeneration();
 

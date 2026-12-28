@@ -25,6 +25,7 @@ is disabled on the instance the tab SHALL render an informative notice (the loca
 - WHEN the user opens the `Versies` tab
 - THEN the tab renders an informative "file versions are not available on this instance" notice
 - AND the tab remains present in the detail tab family
+- @e2e exclude covered in part by tests/unit/Service/DocumentVersionServiceTest.php::testListVersionsGracefulWhenFilesVersionsDisabled (phpunit); the service answers 422 with the reason `versions-unavailable`; the notice text and the tab staying present are front-end behaviour no test here renders
 
 ### Requirement: A version can be opened or downloaded
 

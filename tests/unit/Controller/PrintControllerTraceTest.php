@@ -136,6 +136,8 @@ class PrintControllerTraceTest extends TestCase {
 	 * An inline template uses the request's options, and non-array options read as empty.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/print-preview/spec.md#scenario-preview-with-inline-template
 	 */
 	public function testPreviewOfAnInlineTemplate(): void {
 		$this->templates->expects($this->never())->method('getTemplate');

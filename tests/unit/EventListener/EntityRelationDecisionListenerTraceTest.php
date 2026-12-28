@@ -29,6 +29,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every path through the listener, recorded as the log lines it writes and the
@@ -133,12 +134,12 @@ class EntityRelationDecisionListenerTraceTest extends TestCase {
 	 * @param array<int, array<int, mixed>> $logs    The expected log lines: level, message, context.
 	 * @param array<int, array<int, mixed>> $creates The expected createConsentRequest arguments.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/consent-management/spec.md#scenario-reversal-event-does-not-re-trigger-the-prohibition-handler
 	 */
+	#[DataProvider('scenarios')]
 	public function testTrace(array $case, array $logs, array $creates): void {
 		$logger = new class extends AbstractLogger {
 			/**

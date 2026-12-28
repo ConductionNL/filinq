@@ -22,7 +22,11 @@ generic anonymisation.
 3. For each detected entity, it calls `PolicyMatchService::matchProhibition` to
    check against active `publicationProhibition` rules.
 4. For each **high-confidence** match (confidence ≥ threshold, default 0.85):
-   - If the entity **is** in `entities[]` → gate passes for this entity.
+   - If the entity **is** in `entities[]` → gate passes for this entity. An entry
+     names it by its text (`value` or `text`) or by `entityId`. An id covers a match
+     only when the file's entity relations hold it, and the anonymiser then redacts
+     every occurrence recorded for that id, so the gate never passes a request that
+     leaves the person in the output. An id the file does not hold covers nothing.
    - If the entity **is not** in `entities[]` → gate adds it to
      `missingProhibitionMatches` and will return HTTP 422.
 5. For **low-confidence** matches (confidence < threshold):

@@ -294,6 +294,7 @@ NC Assistant provider.
 - **WHEN** the AI enhancement step runs
 - **THEN** the request SHALL be dispatched only through the local NC Assistant provider
 - **AND** no field value SHALL be sent to an external cloud API
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testApplyAiEnhancementAsksOnlyTheLocalProviders`
 
 ### Requirement: Correction-Feedback Endpoint (REQ-FIN-07)
 
@@ -324,6 +325,7 @@ corpus. This change SHALL NOT auto-retrain any model — it only captures the co
 - **WHEN** a correction is stored
 - **THEN** it SHALL be persisted for future tuning
 - **AND** no model retraining SHALL be triggered by this change
+- @e2e exclude backend extraction, no browser surface; covered by PHPUnit `FinancialExtractionServiceTest::testAddCorrectionTriggersNoModelOrEvent` and `::testAddCorrectionStoredAdditively`
 
 ### Requirement: Each extraction carries an unattended verdict with its reasons (REQ-ERP-003)
 

@@ -30,6 +30,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use Stringable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every reference set through resolve(), compared with JSON recorded from the
@@ -71,10 +72,10 @@ class DataResolverReferenceGoldenTest extends TestCase {
 	 * @param array<int, array<string, mixed>> $refs The data references.
 	 * @param string $depth The configured depth.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testResolve(array $refs, string $depth): void {
 		$logger = new class extends AbstractLogger {
 			/**

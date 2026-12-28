@@ -48,6 +48,13 @@ use Psr\Log\LoggerInterface;
 class EmployerStatementTemplateTest extends TestCase {
 
 	/**
+	 * The label of the statement's line on an intention to extend.
+	 *
+	 * @var string
+	 */
+	private const EXTENSION_LINE = 'Voornemen tot verlenging of vast dienstverband: ';
+
+	/**
 	 * The seeded template object.
 	 *
 	 * @return array<string, mixed>
@@ -196,6 +203,48 @@ class EmployerStatementTemplateTest extends TestCase {
 		$this->assertStringNotContainsString('123456782', $html);
 
 	}//end testAFixedTermContractWithMissingItemsSaysNotStated()
+
+	/**
+	 * A fixed-term contract with an intention to extend shows its end date and a sentence, never "1".
+	 *
+	 * @spec openspec/specs/hr-document-templates/spec.md#scenario-a-fixed-term-contract-with-an-intention-to-extend
+	 *
+	 * @return void
+	 */
+	public function testAnIntentionToExtendReadsAsASentence(): void {
+		$contract = ['type' => 'temporary', 'startDate' => '2025-03-01', 'endDate' => '2027-02-28'];
+		$html = $this->render(data: ['EmploymentContract' => $contract, 'statement' => ['extensionIntended' => true]]);
+
+		$this->assertStringContainsString(needle: 'Einddatum: 28-02-2027', haystack: $html);
+		$this->assertStringContainsString(needle: self::EXTENSION_LINE.'ja, de werkgever is van plan het dienstverband te verlengen</p>', haystack: $html);
+	}//end testAnIntentionToExtendReadsAsASentence()
+
+	/**
+	 * No intention to extend reads as a sentence, never an empty value.
+	 *
+	 * @spec openspec/specs/hr-document-templates/spec.md#scenario-no-intention-to-extend
+	 *
+	 * @return void
+	 */
+	public function testNoIntentionToExtendReadsAsASentence(): void {
+		$html = $this->render(data: ['statement' => ['extensionIntended' => false]]);
+
+		$sentence = 'nee, de werkgever is niet van plan het dienstverband te verlengen</p>';
+		$this->assertStringContainsString(needle: self::EXTENSION_LINE.$sentence, haystack: $html);
+	}//end testNoIntentionToExtendReadsAsASentence()
+
+	/**
+	 * A text value is printed as it is, and a missing one reads "niet opgegeven".
+	 *
+	 * @spec openspec/specs/hr-document-templates/spec.md#scenario-a-text-value-is-printed-as-it-is
+	 *
+	 * @return void
+	 */
+	public function testATextIntentionIsPrintedAsItIs(): void {
+		$html = $this->render(data: ['statement' => ['extensionIntended' => 'niet van toepassing']]);
+		$this->assertStringContainsString(needle: self::EXTENSION_LINE.'niet van toepassing</p>', haystack: $html);
+		$this->assertStringContainsString(needle: self::EXTENSION_LINE.'niet opgegeven</p>', haystack: $this->render(data: []));
+	}//end testATextIntentionIsPrintedAsItIs()
 
 	/**
 	 * The name and description carry a Dutch and an English form through the

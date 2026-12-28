@@ -72,12 +72,14 @@ nothing while reporting success is the failure this action is most likely to pro
 - **WHEN** an edit with action `style` and `{"bold": true}` is applied
 - **THEN** the paragraph's run properties MUST carry bold
 - **AND** its visible text MUST be unchanged
+- @e2e exclude covered by tests/unit/Service/Editing/BlockStyleCodecTest.php::testBoldItalicUnderlineAreApplied (phpunit); the paragraph's run properties carry bold, italic and underline and the paragraph text is unchanged
 
 #### Scenario: A style edit with no properties is refused
 
 - **GIVEN** an edit with action `style` and an empty style object
 - **WHEN** the edit set is resolved
 - **THEN** the whole set MUST be refused, naming the supported properties
+- @e2e exclude covered in part by tests/unit/Service/Editing/BlockStyleCodecTest.php::testEmptyStyleIsRefused (phpunit); the style codec refuses an empty style with "At least one style property is required"; the refusal of the whole edit set while resolving it is not asserted there
 
 #### Scenario: The other three actions are unaffected by the style action
 
@@ -112,6 +114,7 @@ stopping.
 - **GIVEN** a document that changed after it was read
 - **WHEN** an edit is applied with the earlier version
 - **THEN** the edit MUST be refused and nothing written
+- @e2e exclude covered in part by tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testAStaleReadIsRefused (phpunit); an edit made on an earlier read is refused with "This document changed since you read it" and no audit entry is logged; that no byte is written is not asserted
 
 ### Requirement: A format the codec cannot address is refused by name
 
@@ -122,6 +125,8 @@ giving them a paragraph anchor would produce anchors resolving to nothing.
 A refusal MUST name the offending format **and** name the formats that do work.
 
 #### Scenario: An unsupported format names what is supported
+
+@e2e exclude covered by tests/unit/Service/Editing/PackageCodecTest.php::testUnsupportedFormatRefusalNamesWhatIsSupported (phpunit)
 
 - **GIVEN** an `.xlsx` file
 - **WHEN** a read is attempted
@@ -270,6 +275,8 @@ refusal MAY fail open, because its artefacts are identifiable from the file itse
 - **THEN** the edit MUST be refused, because absence of evidence is not evidence of absence
 
 #### Scenario: Anonymisation output is refused
+
+@e2e exclude covered by tests/unit/Service/Editing/DocumentGuardTest.php::testAnonymisationOutputIsRefusedWithAWayForward (phpunit)
 
 - **GIVEN** a document produced by anonymisation
 - **WHEN** an edit is attempted

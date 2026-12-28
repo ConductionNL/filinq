@@ -422,7 +422,7 @@ class CorrespondenceServiceTest extends TestCase {
 			$this->fail('A DOCX letter was made without LibreOffice.');
 		} catch (\Exception $e) {
 			$this->assertSame(503, $e->getCode());
-			$this->assertSame(\OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend::UNAVAILABLE_REASON, $e->getMessage());
+			$this->assertSame('LibreOffice is not available on this server', $e->getMessage());
 		}
 
 	}//end testDocxGoesThroughTheSharedConverter()

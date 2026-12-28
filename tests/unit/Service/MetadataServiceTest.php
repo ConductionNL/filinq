@@ -167,6 +167,8 @@ class MetadataServiceTest extends TestCase {
 	 * Test enhanceMetadata does not override existing fields
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-skip-detection-for-pre-populated-field
 	 */
 	public function testEnhanceMetadataDoesNotOverrideExisting(): void {
 		$this->mockTextExtractor->method('extractTextContent')
@@ -186,6 +188,31 @@ class MetadataServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('language', $result);
 
 	}//end testEnhanceMetadataDoesNotOverrideExisting()
+
+	/**
+	 * A document that already has keywords is not asked for new ones, and its keywords are not replaced.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-skip-extraction-for-pre-populated-field
+	 */
+	public function testExistingKeywordsAreNotExtractedAgain(): void {
+		$this->mockTextExtractor->method('extractTextContent')
+			->willReturn('Dit is een testtekst over privacy.');
+		$this->mockTextExtractor->method('normalizeDateFields')
+			->willReturn([]);
+		$this->mockTextAnalysis->method('detectLanguage')->willReturn('nl');
+		$this->mockTextAnalysis->expects($this->never())->method('extractKeywords');
+
+		$result = $this->service->enhanceMetadata([
+			'content' => 'Dit is een testtekst over privacy.',
+			'keywords' => ['woo', 'besluit'],
+		]);
+
+		$this->assertArrayNotHasKey('keywords', $result);
+		$this->assertArrayHasKey('language', $result);
+
+	}//end testExistingKeywordsAreNotExtractedAgain()
 
 	/**
 	 * An object that is not readable is passed up as not-found without an error log.

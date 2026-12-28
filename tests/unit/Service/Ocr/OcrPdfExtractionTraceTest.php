@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
 use Throwable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The PDF OCR trace per scenario, compared with a recorded one.
@@ -82,9 +83,8 @@ class OcrPdfExtractionTraceTest extends TestCase {
 	 * @param array<int, mixed> $answers   Per page: [text, confidence] or 'fail'.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider scenarios
 	 */
+	#[DataProvider('scenarios')]
 	public function testTrace(bool $tesseract, bool $imagick, int $pages, array $answers): void {
 		ImagickPdfWorld::$extensionLoaded = $imagick;
 		ImagickPdfWorld::$pages = $pages;

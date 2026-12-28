@@ -186,6 +186,7 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-entity-with-no-prohibition-match-returns-null
 	 */
 	public function testProhibitionMatchIsNullWhenNoRules(): void {
 		$policyMatch = $this->createMock(PolicyMatchService::class);
@@ -214,6 +215,7 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-high-confidence-prohibition-match-is-reported
 	 */
 	public function testProhibitionMatchIsPopulatedWhenRuleMatches(): void {
 		$policyMatch = $this->createMock(PolicyMatchService::class);
@@ -432,12 +434,48 @@ class EntityConsolidationProhibitionTest extends TestCase {
 	}//end testSuggestedBasesAttachedToEachEntity()
 
 	/**
+	 * Files outside any dossier have no bases to suggest: every entity carries an empty list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-files-not-in-a-dossier-yield-empty-suggestedbases
+	 */
+	public function testFilesOutsideADossierYieldEmptySuggestedBases(): void {
+		$policyMatch = $this->createMock(PolicyMatchService::class);
+		$policyMatch->method('matchProhibitionHint')->willReturn(null);
+
+		$basesResolver = $this->createMock(BasesResolverService::class);
+		$basesResolver->method('resolveBasesForBatch')->willReturn([]);
+
+		$service = $this->buildServiceWithEntities(
+			entities: [
+				['entity_type' => 'PERSON', 'entity_value' => 'Jan', 'confidence' => 0.9],
+				['entity_type' => 'EMAIL', 'entity_value' => 'jan@example.org', 'confidence' => 0.8],
+			],
+			policyMatch: $policyMatch,
+			basesResolver: $basesResolver
+		);
+
+		$batch = ['status' => 'review', 'files' => [['fileId' => 1, 'status' => 'extracted']]];
+		$result = $service->consolidateEntities(batch: $batch);
+
+		$this->assertCount(2, $result);
+		foreach ($result as $entity) {
+			$this->assertArrayHasKey('suggestedBases', $entity);
+			$this->assertSame([], $entity['suggestedBases']);
+		}
+
+	}//end testFilesOutsideADossierYieldEmptySuggestedBases()
+
+	/**
 	 * Backward-compatibility: pre-change fields (type, value, highestConfidence,
 	 * fileCount, included) remain present in the response unchanged.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-6
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-pre-change-client-continues-to-work
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-a-pre-change-client-keeps-working
 	 */
 	public function testPreChangeFieldsRemainIntact(): void {
 		$policyMatch = $this->createMock(PolicyMatchService::class);

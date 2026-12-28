@@ -19,6 +19,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\ChartScale;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Series maximum and the rounded axis ceiling.
@@ -78,10 +79,10 @@ class ChartScaleTest extends TestCase {
 	 * @param float $value    The input value.
 	 * @param float $expected The expected ceiling.
 	 *
-	 * @dataProvider ceilings
 	 *
 	 * @return void
 	 */
+	#[DataProvider('ceilings')]
 	public function testAxisCeilingRoundsUpToANiceNumber(float $value, float $expected): void {
 		$this->assertEqualsWithDelta($expected, (new ChartScale())->axisCeiling(value: $value), 1e-9);
 	}//end testAxisCeilingRoundsUpToANiceNumber()

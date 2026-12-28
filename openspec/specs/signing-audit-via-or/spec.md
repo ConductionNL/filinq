@@ -5,7 +5,7 @@ status: done
 # signing-audit-via-or Specification
 
 ## Purpose
-Records every signing action (CREATED, SIGNED, DECLINED, CANCELLED, EXPIRED, COMPLETED, VIEWED) as an OpenRegister audit-trail entry with a `filinq.signing.{ACTION}` action type, instead of a private app-local audit schema. Each entry is bound to the signing request's UUID, participates in OR's tamper-evident hash chain, carries signing context such as actor, IP, signature level, and provider, and is retrievable through the standard audit-trail API. This gives signing a single, queryable, integrity-protected audit record.
+Records every signing action (CREATED, SIGNED, DECLINED, CANCELLED, EXPIRED, COMPLETED, VIEWED) as an OpenRegister audit-trail entry with a `docudesk.signing.{ACTION}` action type, instead of a private app-local audit schema. Each entry is bound to the signing request's UUID, participates in OR's tamper-evident hash chain, carries signing context such as actor, IP, signature level, and provider, and is retrievable through the standard audit-trail API. This gives signing a single, queryable, integrity-protected audit record.
 
 @e2e exclude OpenRegister audit-trail write path, hash-chain integrity and retention contract, asserted below the HTTP surface — covered by PHPUnit (tests/unit/Service/SigningAuditServiceTest.php)
 
@@ -13,30 +13,34 @@ Records every signing action (CREATED, SIGNED, DECLINED, CANCELLED, EXPIRED, COM
 ### Requirement: Signing Action Emits OR Audit Event
 
 SHALL emit an OR audit trail entry for every signing action — CREATED, SIGNED, DECLINED,
-CANCELLED, EXPIRED, COMPLETED, VIEWED — with action type `filinq.signing.{ACTION}` (e.g.
-`filinq.signing.SIGNED`, `filinq.signing.DECLINED`). No signing audit event shall be
+CANCELLED, EXPIRED, COMPLETED, VIEWED — with action type `docudesk.signing.{ACTION}` (e.g.
+`docudesk.signing.SIGNED`, `docudesk.signing.DECLINED`). No signing audit event shall be
 written only to the private `signingAuditEntry` schema after this spec ships.
+The prefix stayed `docudesk.signing.` across the rename to Filinq on purpose: it is the action value on every audit row already stored, and `getAuditTrail()` filters on it, so changing it would cut the signing history in two.
 
 #### Scenario: SIGNED action creates OR audit entry
 
 - GIVEN a signing request with UUID `sign-001` stored in OR
 - WHEN `SigningAuditService::logEvent('sign-001', 'SIGNED', ...)` is called
 - THEN an OR audit entry SHALL be created with `objectUuid = sign-001`
-- AND the entry's `action` field SHALL equal `filinq.signing.SIGNED`
+- AND the entry's `action` field SHALL equal `docudesk.signing.SIGNED`
 - AND the entry SHALL be retrievable via `GET /api/audit-trails?objectUuid=sign-001`
+- @e2e exclude OR persistence internals with no UI surface; covered by PHPUnit `tests/unit/Service/SigningAuditServiceTest.php` (`testLogEventCallsRecordObjectEventOnce`: one `docudesk.signing.SIGNED` event with the request id; `testLogEventSetsCorrectObjectUuidOnStub`: the object uuid is the request's); retrieval by `objectUuid` is OR's own audit-trail API
 
 #### Scenario: DECLINED action creates OR audit entry
 
 - GIVEN a signing request with UUID `sign-002` stored in OR
 - WHEN `SigningAuditService::logEvent('sign-002', 'DECLINED', ...)` is called
-- THEN an OR audit entry SHALL be created with action `filinq.signing.DECLINED`
+- THEN an OR audit entry SHALL be created with action `docudesk.signing.DECLINED`
 - AND the hash chain SHALL remain intact across all entries for `sign-002`
+- @e2e exclude OR persistence internals with no UI surface; covered by PHPUnit `tests/unit/Service/SigningAuditServiceTest.php` (`testAllValidActionsProduceNamespacedType` includes DECLINED); the hash chain is OR's own
 
 #### Scenario: All VALID_ACTIONS produce OR audit entries
 
 - GIVEN the seven action types: CREATED, SIGNED, DECLINED, CANCELLED, EXPIRED, COMPLETED, VIEWED
 - WHEN each is passed to `SigningAuditService::logEvent()`
-- THEN each MUST produce an OR audit entry with the corresponding `filinq.signing.*` action type
+- THEN each MUST produce an OR audit entry with the corresponding `docudesk.signing.*` action type
+- @e2e exclude OR persistence internals with no UI surface; covered by PHPUnit `tests/unit/Service/SigningAuditServiceTest.php` (`testAllValidActionsProduceNamespacedType` runs every action through `logEvent` and checks the `docudesk.signing.` action type)
 
 ---
 
@@ -49,7 +53,7 @@ method: NativeSigningProvider or external provider name).
 
 #### Scenario: Changed column carries signer identity
 
-- GIVEN an OR audit entry for `filinq.signing.SIGNED` on `sign-001`
+- GIVEN an OR audit entry for `docudesk.signing.SIGNED` on `sign-001`
 - WHEN the entry is retrieved via the audit trail API
 - THEN the `changed` field MUST contain `signRequestId` equal to `sign-001`
 - AND the `changed` field MUST contain `actorUserId` and `actorDisplayName`
@@ -75,6 +79,7 @@ deploy-time setting in OR, not enforced in application code.
 - WHEN an administrator consults the filinq deployment guide
 - THEN the guide SHALL specify setting OR retention for the `filinq` register to ≥ 3650 days
 - AND the guide SHALL reference Archiefwet 1995 as the regulatory basis
+- @e2e exclude a documentation requirement; covered by PHPUnit `tests/unit/Architecture/SigningAuditStorageTest.php` (`testTheGuideDocumentsTheRetentionSetting`: `docs/features/digital-signing.md` names the 3650-day minimum, Archiefwet 1995 and the deploy check)
 
 #### Scenario: OR retains signing audit entries for at least 10 years
 
@@ -82,6 +87,7 @@ deploy-time setting in OR, not enforced in application code.
 - WHEN a signing audit entry is 9 years old
 - THEN OR SHALL NOT purge the entry
 - AND OR SHALL NOT allow manual deletion of the entry via the API (HTTP 405)
+- @e2e exclude purge and delete rules are OR's own and need nine years of data; filinq's half is covered by PHPUnit `tests/unit/Architecture/SigningAuditStorageTest.php` (`testTheSigningSchemasDeclareTenYearsOfRetention`: the signing schemas declare `P10Y`), and the deploy check `occ filinq:signing:retention-check` fails below 3650 days
 
 ---
 
@@ -97,12 +103,14 @@ through OR's audit trail.
 - WHEN `SigningAuditService::logEvent()` is called for any action
 - THEN the count of `signingAuditEntry` objects SHALL NOT increase
 - AND a new OR audit trail entry SHALL exist for the action
+- @e2e exclude storage routing with no UI surface; covered by PHPUnit `tests/unit/Architecture/SigningAuditStorageTest.php` (`testNoCodeWritesTheOldAuditSchema`: nothing in `lib/` names the old schema but the repair that skips it, and `SigningAuditService` only calls `recordObjectEvent`)
 
 #### Scenario: Existing signingAuditEntry objects remain readable
 
 - GIVEN `signingAuditEntry` objects exist from before the migration
 - WHEN the OR API is queried for those objects
 - THEN the existing records SHALL remain readable (schema deprecated, not deleted)
+- @e2e exclude schema retention with no UI surface; covered by PHPUnit `tests/unit/Architecture/SigningAuditStorageTest.php` (`testTheOldAuditSchemaStaysDeclaredButIsMarkedForSunset`: the schema is still declared, with its deprecation and sunset)
 
 ---
 
@@ -116,8 +124,9 @@ return all signing events in chronological order with hash-chain integrity verif
 - GIVEN a signing request `sign-003` that has gone through CREATED → SIGNED → COMPLETED
 - WHEN `GET /api/audit-trails?objectUuid=sign-003` is called
 - THEN the response SHALL include three entries in chronological order
-- AND each entry SHALL have an `action` field matching `filinq.signing.*`
+- AND each entry SHALL have an `action` field matching `docudesk.signing.*`
 - AND `GET /api/audit-trails/verify` SHALL return a passing integrity check for the chain
+- @e2e exclude the audit-trail API and its chain check are OR's own; filinq's half, the action names and the object uuid each entry is written with, is covered by PHPUnit `tests/unit/Service/SigningAuditServiceTest.php`
 
 #### Scenario: SigningAuditService.getAuditTrail reads from OR
 
@@ -125,6 +134,7 @@ return all signing events in chronological order with hash-chain integrity verif
 - WHEN `SigningAuditService::getAuditTrail($signingRequestId)` is called
 - THEN the method SHALL query OR's audit trail for `objectUuid = $signingRequestId`
 - AND MUST NOT scan the deprecated `signingAuditEntry` schema objects for new entries
+- @e2e exclude query shape with no UI surface; covered by PHPUnit `tests/unit/Service/SigningAuditServiceTest.php` (`testGetAuditTrailFiltersAndSortsChronologically`, `testGetAuditTrailDoesNotLeakUnrelatedRequests` and `testGetAuditTrailPassesActionFilterToFindAll`)
 
 ---
 
@@ -139,6 +149,7 @@ migration.
 - GIVEN `signingAuditEntry` objects exist from before the migration was applied
 - WHEN those records are queried via the OR object API
 - THEN they SHALL return the historical records without error
+- @e2e exclude schema retention with no UI surface; covered by PHPUnit `tests/unit/Architecture/SigningAuditStorageTest.php` (`testTheOldAuditSchemaStaysDeclaredButIsMarkedForSunset`)
 
 #### Scenario: No write path to signingAuditEntry after migration
 
@@ -146,6 +157,7 @@ migration.
 - WHEN any code path triggers a signing action
 - THEN no new objects SHALL be written to `signingAuditEntry_schema`
 - AND the OR audit trail SHALL receive the new entry instead
+- @e2e exclude storage routing with no UI surface; covered by PHPUnit `tests/unit/Architecture/SigningAuditStorageTest.php` (`testNoCodeWritesTheOldAuditSchema`)
 
 ---
 
@@ -169,7 +181,7 @@ migration.
 
 ### Requirement: Audit retrieval is object-scoped and bounded (REQ-DDSTR-007)
 
-`SigningAuditService::getAuditTrail()` MUST query OR's audit trail scoped to the signing request's object identity (`object_uuid` filter pushed into the mapper/query layer, verified against `AuditTrailMapper::findAll()` at OR HEAD) instead of fetching all `filinq.signing.*` entries fleet-wide and filtering in PHP. The result MUST remain chronologically ordered.
+`SigningAuditService::getAuditTrail()` MUST query OR's audit trail scoped to the signing request's object identity (`object_uuid` filter pushed into the mapper/query layer, verified against `AuditTrailMapper::findAll()` at OR HEAD) instead of fetching all `docudesk.signing.*` entries fleet-wide and filtering in PHP. The result MUST remain chronologically ordered.
 
 #### Scenario: Trail query does not scan unrelated requests
 - **GIVEN** 3 audit entries for signing request A and 500 entries for other signing requests
@@ -182,7 +194,7 @@ migration.
 
 The test suite MUST prove, against a live OpenRegister instance, that signing
 audit entries cannot be updated or deleted through OR's API: an authenticated
-attempt to modify or remove a `filinq.signing.*` audit entry MUST be
+attempt to modify or remove a `docudesk.signing.*` audit entry MUST be
 rejected (4xx, e.g. 403/405), and the entry's content and hash-chain integrity
 MUST be unchanged afterwards. The deployment guide MUST state that signing
 audit immutability and the ≥ 3650-day retention (Archiefwet 1995) are enforced
@@ -192,7 +204,7 @@ the signing register. This closes the #289 finding that the in-app
 
 #### Scenario: API mutation of an audit entry is rejected
 
-- GIVEN an existing `filinq.signing.SIGNED` audit entry in OR
+- GIVEN an existing `docudesk.signing.SIGNED` audit entry in OR
 - WHEN an authenticated PUT and DELETE are attempted on that entry via OR's audit-trail API
 - THEN both are rejected with a 4xx response
 - AND `GET /api/audit-trails?objectUuid=...` afterwards returns the entry unchanged with a passing chain-integrity check

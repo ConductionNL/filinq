@@ -30,11 +30,17 @@
  * The other shipped locales (de, es, fr, it) are reported as a warning only,
  * so their drift is visible without blocking.
  *
+ * It also asserts every key is English (nl-locale-parity): a t() key that is
+ * a value of another key in nl.json, or has no entry in nl.json and holds a
+ * word of tests/l10n/dutch-words.json, is a Dutch word used as a key. Dutch
+ * lives only in l10n/source/nl.json.
+ *
  * Exit codes:
- *   0  every used key is present in en.json (or --write made it so) and
- *      nl.json covers every en.json key
- *   1  one or more used keys are missing from en.json, or nl.json lacks or
- *      leaves empty one or more en.json keys (hard failure)
+ *   0  every used key is present in en.json (or --write made it so),
+ *      nl.json covers every en.json key and no used key is Dutch
+ *   1  one or more used keys are missing from en.json, nl.json lacks or
+ *      leaves empty one or more en.json keys, or a used key is Dutch
+ *      (hard failure)
  *
  * Env:
  *   L10N_APP_ID   override the app id (default: package.json "name")
@@ -201,6 +207,63 @@ for (const locale of WARN_LOCALES) {
 
 const requiredGaps = parityGaps(REQUIRED_LOCALE)
 
+// Dutch-language keys (nl-locale-parity). A key is Dutch when another key's nl
+// value is that very text, or when it holds a word of the Dutch list kept next
+// to this script, and nl.json has no entry of its own for it (an English key
+// with an nl text, such as "Status", is a cognate, never a Dutch key).
+const nlFile = path.join(path.dirname(enFile), `${REQUIRED_LOCALE}.json`)
+const nlTranslations = fs.existsSync(nlFile) ? (readJson(nlFile).translations || {}) : {}
+const dutchWords = new Set(readJson(path.join(__dirname, 'dutch-words.json')).words)
+
+function nlValues () {
+	const values = new Map()
+	for (const [key, value] of Object.entries(nlTranslations)) {
+		for (const form of [].concat(value)) {
+			if (typeof form === 'string' && form !== key && !values.has(form)) {
+				values.set(form, key)
+			}
+		}
+	}
+	return values
+}
+
+function dutchKeys () {
+	const values = nlValues()
+	const found = []
+	for (const [key, locations] of used) {
+		if (Object.hasOwn(nlTranslations, key)) {
+			// An English key with its own nl text, such as "Status": a cognate, not a Dutch key.
+			continue
+		}
+		if (values.has(key)) {
+			found.push({ key, locations: [...locations], why: `it is the nl text of ${JSON.stringify(values.get(key))}` })
+			continue
+		}
+		const word = key.toLowerCase().split(/[^\p{L}]+/u).find((w) => dutchWords.has(w))
+		if (word !== undefined) {
+			found.push({ key, locations: [...locations], why: `it holds the Dutch word "${word}" and has no entry in nl.json` })
+		}
+	}
+	return found
+}
+
+// Prints the Dutch keys; answers whether there are none.
+function noDutchKeys () {
+	const found = dutchKeys()
+	if (found.length === 0) {
+		return true
+	}
+	console.error(`\nl10n-check: FAIL — ${found.length} Dutch-language key(s) used in source; `
+		+ 'keys stay English and Dutch lives only in l10n/source/nl.json:')
+	for (const { key, locations, why } of found.sort((a, b) => a.key.localeCompare(b.key))) {
+		console.error(`  • ${JSON.stringify(key)} — ${why}`)
+		for (const loc of locations.slice(0, 5)) {
+			console.error(`      ${loc}`)
+		}
+	}
+	return false
+}
+
 // Prints the nl parity result; answers whether nl.json covers en.json.
 function parityHolds () {
 	if (requiredGaps === null) {
@@ -223,7 +286,8 @@ function parityHolds () {
 
 if (missing.length === 0) {
 	console.log('l10n-check: OK — every used translation key is present in l10n/en.json')
-	process.exit(parityHolds() ? 0 : 1)
+	const parity = parityHolds()
+	process.exit(noDutchKeys() && parity ? 0 : 1)
 }
 
 if (WRITE) {
@@ -258,4 +322,5 @@ for (const { key, locations } of missing.sort((a, b) => a.key.localeCompare(b.ke
 console.error('\nAdd the missing source strings to l10n/en.json (key === English source), '
 	+ 'or run `node tests/l10n/check-l10n.js --write` to extract them automatically.')
 parityHolds()
+noDutchKeys()
 process.exit(1)

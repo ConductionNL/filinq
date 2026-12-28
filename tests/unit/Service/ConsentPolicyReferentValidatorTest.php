@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pins the scope contract and the policyMatch referent lookup.
@@ -120,11 +121,21 @@ class ConsentPolicyReferentValidatorTest extends TestCase {
 		$this->fail('Expected InvalidArgumentException: ' . $message);
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-reference-to-a-publicationprohibition-record-is-accepted
+	 */
 	public function testProhibitionReferentPassesWithOneLookup(): void {
 		$this->validateDocument(validator: $this->validator(bySchema: ['publicationProhibition' => [['uuid' => 'p1']]]), policyMatch: 'p1');
 		$this->assertSame([['filinq', 'publicationProhibition', 'p1', 1, false]], $this->calls);
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-reference-to-a-scope-entity-publicationconsent-is-accepted
+	 */
 	public function testEntityConsentReferentPassesAfterTwoLookups(): void {
 		$this->validateDocument(validator: $this->validator(bySchema: ['publicationConsent' => [['scope' => 'entity']]]), policyMatch: 'c1');
 		$this->assertSame(
@@ -133,6 +144,11 @@ class ConsentPolicyReferentValidatorTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-consent-service-rejects-a-publicationconsent-referent-with-scope-document
+	 */
 	public function testDocumentConsentReferentIsRejected(): void {
 		$validator = $this->validator(bySchema: ['publicationConsent' => [['scope' => 'document']]]);
 		$this->assertRejects(
@@ -213,11 +229,11 @@ class ConsentPolicyReferentValidatorTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider entityScopeViolations
 	 *
 	 * @param array<string, mixed> $data Consent data.
 	 * @param string $message Expected message.
 	 */
+	#[DataProvider('entityScopeViolations')]
 	public function testEntityScopeContract(array $data, string $message): void {
 		$validator = $this->validator(bySchema: []);
 		$this->assertRejects(message: $message, call: fn () => $validator->validatePublicationConsentData(data: $data));

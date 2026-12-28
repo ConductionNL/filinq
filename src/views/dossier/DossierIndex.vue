@@ -57,13 +57,20 @@
 					class="dossier-muted">
 					{{ t('filinq', 'None set') }}
 				</span>
-				<CnStatusBadge
-					v-for="base in row.bases"
-					:key="base.slug"
-					:label="base.label"
-					:colorMap="{
-						[base.label]: base.known ? 'primary' : 'warning',
-					}" />
+				<!--
+					The bases wrap onto their own lines: on one line the cell
+					clips every basis after the first, and the clipped badge
+					still runs under the next column.
+				-->
+				<span v-else class="dossier-bases">
+					<CnStatusBadge
+						v-for="base in row.bases"
+						:key="base.slug"
+						:label="base.label"
+						:colorMap="{
+							[base.label]: base.known ? 'primary' : 'warning',
+						}" />
+				</span>
 			</template>
 
 			<template #column-checkedOn="{ row }">
@@ -190,6 +197,19 @@ export default {
 <style scoped>
 .dossier-muted {
 	color: var(--color-text-maxcontrast);
+}
+
+.dossier-bases {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	white-space: normal;
+}
+
+/* A basis longer than the cell is cut inside its own badge. */
+.dossier-bases > * {
+	max-width: 100%;
+	overflow: hidden;
 }
 
 .dossier-missing {
