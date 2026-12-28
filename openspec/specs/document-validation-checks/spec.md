@@ -169,6 +169,7 @@ Upload and extract paths (single-document, batch, and folder flows) MUST run val
 - **WHEN** intake runs
 - **THEN** the response is HTTP 422 listing the `pdf-encrypted` finding
 - **AND** the file is not ingested into the pipeline
+- @e2e exclude {an upload refusal or verdict with no screen of its own; asserted by phpunit:Service\UploadValidationGateTest::testABlockingFindingRefusesTheUploadAndRemovesTheFile (the stored file is removed and the refusal carries the findings; the 422 answer is asserted by phpunit:Controller\AnonymizationControllerContractTest::testUploadAnswers422WithTheBlockingFindings)}
 
 #### Scenario: Batch skips a failing file and continues
 
@@ -176,6 +177,7 @@ Upload and extract paths (single-document, batch, and folder flows) MUST run val
 - **WHEN** the batch processes
 - **THEN** the two clean files complete normally
 - **AND** the failing file is skipped with its findings recorded on the batch report
+- @e2e exclude {an upload refusal or verdict with no screen of its own; asserted by phpunit:Service\UploadValidationGateTest::testABatchSkipsOnlyTheBlockedFile (the batch entry of the skipped file carries its findings)}
 
 #### Scenario: Warnings ride along without blocking
 
@@ -183,6 +185,7 @@ Upload and extract paths (single-document, batch, and folder flows) MUST run val
 - **WHEN** it is uploaded
 - **THEN** intake succeeds
 - **AND** the response includes the findings
+- @e2e exclude {an upload refusal or verdict with no screen of its own; asserted by phpunit:Service\UploadValidationGateTest::testWarningsRideAlongWithoutBlocking (the upload result carries validationStatus and validationFindings)}
 
 ### Requirement: The UI MUST surface the verdict and findings
 

@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use Exception;
+use OCA\Filinq\Exception\ValidationBlockedException;
 use OCA\Filinq\Kernel\Contracts\FileUploadServiceInterface;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
@@ -48,6 +49,7 @@ class FileUploadService implements FileUploadServiceInterface {
 	 * @param IRootFolder $rootFolder Root folder for file operations
 	 * @param IUserSession $userSession User session for getting current user
 	 * @param UploadPolicyService $uploadPolicy The policy an upload is checked against
+	 * @param DocumentValidationService|null $validation The validation checks a stored upload runs; a blocking finding refuses it
 	 *
 	 * @return void
 	 */
@@ -56,6 +58,7 @@ class FileUploadService implements FileUploadServiceInterface {
 		private readonly IRootFolder $rootFolder,
 		private readonly IUserSession $userSession,
 		private readonly UploadPolicyService $uploadPolicy,
+		private readonly ?DocumentValidationService $validation=null,
 	) {
 
 	}//end __construct()
@@ -147,9 +150,11 @@ class FileUploadService implements FileUploadServiceInterface {
 	 *
 	 * @throws Exception If the upload fails
 	 * @throws \OCA\Filinq\Exception\UploadRefusedException If the administered policy refuses the file
+	 * @throws ValidationBlockedException If a validation check set to `blocking` fails; the file is removed again
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 * @spec openspec/specs/document-validation-checks/spec.md
 	 */
 	public function uploadFile(string $fileName, string $fileContent): array {
 		// CHECKED BEFORE THE BYTES ARE STORED, and before the name is even
@@ -169,16 +174,50 @@ class FileUploadService implements FileUploadServiceInterface {
 				['fileName' => $targetName, 'fileId' => $file->getId()]
 			);
 
-			return [
-				'fileId' => $file->getId(),
-				'filePath' => $file->getPath(),
-				'fileName' => $targetName,
-				'fileSize' => $file->getSize(),
-			];
+			return array_merge(
+				[
+					'fileId' => $file->getId(),
+					'filePath' => $file->getPath(),
+					'fileName' => $targetName,
+					'fileSize' => $file->getSize(),
+				],
+				$this->validateStored(file: $file)
+			);
+		} catch (ValidationBlockedException $e) {
+			throw $e;
 		} catch (Exception $e) {
 			$this->logger->error('Failed to upload file: ' . $e->getMessage(), ['exception' => $e]);
 			throw new Exception('Failed to upload file: ' . $e->getMessage(), $e->getCode(), $e);
 		}//end try
 
 	}//end uploadFile()
+	/**
+	 * Run the validation checks on a stored file and refuse it on a blocking finding.
+	 *
+	 * @param \OCP\Files\File $file The file just stored.
+	 *
+	 * @return array<string, mixed> The verdict and findings, empty when no validator is wired.
+	 *
+	 * @throws ValidationBlockedException When a finding is blocking; the file is deleted first.
+	 *
+	 * @spec openspec/specs/document-validation-checks/spec.md
+	 */
+	private function validateStored(\OCP\Files\File $file): array {
+		if ($this->validation === null) {
+			return [];
+		}
+
+		$result = $this->validation->validate(file: $file);
+		if ($result['validationStatus'] !== DocumentValidationService::STATUS_FAILED) {
+			return $result;
+		}
+
+		// The file never enters the pipeline: remove the stored bytes before refusing.
+		$file->delete();
+		$this->logger->info('Upload refused by a blocking validation check', ['fileName' => $file->getName()]);
+		throw new ValidationBlockedException(
+			message: 'The document failed a blocking validation check.',
+			findings: $result['validationFindings']
+		);
+	}//end validateStored()
 }//end class

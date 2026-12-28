@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Service;
 
+use OCA\Filinq\Exception\ValidationBlockedException;
 use OCA\Filinq\Kernel\Contracts\BatchUploadServiceInterface;
 use OCP\IRequest;
 
@@ -166,7 +167,14 @@ class BatchUploadService implements BatchUploadServiceInterface {
 			return $entry;
 		}
 
-		return array_merge($entry, $this->storedFields(fileName: $uploaded['name'], content: $content));
+		try {
+			return array_merge($entry, $this->storedFields(fileName: $uploaded['name'], content: $content));
+		} catch (ValidationBlockedException $e) {
+			// Only this file is skipped; its findings go on the batch report.
+			$entry['error'] = $e->getMessage();
+			$entry['validationFindings'] = $e->getFindings();
+			return $entry;
+		}
 
 	}//end batchFileOf()
 
