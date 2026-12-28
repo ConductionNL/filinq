@@ -115,6 +115,7 @@ class RequestCancellation {
 	 * @spec openspec/specs/document-signing/spec.md#scenario-initiator-cancels-a-signing-request
 	 */
 	private function cancelPendingSigners(array $request): void {
+		$this->outputs->documentLock?->release(request: $request);
 		$reader = new SigningRecordReader(settingsService: $this->settingsService);
 		foreach (($request['signerIds'] ?? []) as $signerId) {
 			try {
