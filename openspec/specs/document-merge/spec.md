@@ -69,8 +69,6 @@ the same checks, and `GET /apps/filinq/api/merge/{id}` MUST report
 
 #### Scenario: A file the user may not read is refused
 
-@e2e exclude covered by tests/unit/Service/DocumentMergeServiceTest.php::testAFileTheUserMayNotReadIsRefusedAndCreatesNoJob (phpunit)
-
 - GIVEN a selection that includes a file shared read-only to someone else
 - WHEN the user submits the merge
 - THEN the response is 403 and no `mergeJob` exists
