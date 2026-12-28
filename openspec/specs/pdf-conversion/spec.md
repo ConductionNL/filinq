@@ -9,11 +9,11 @@ status: in-progress
 - [multi-format-output](../../changes/multi-format-output/) _(active)_ — adds non-throwing capability introspection: `PdfConversionService::getCapabilities()` reports per-backend `{name, available, supports}` in cascade order, reusing the `ConversionFailedException` report shape (REQ-DDMFO-005) (kind: code)
 
 ## Purpose
-Converts Nextcloud files to PDF/A-3b through a `PdfConversionService` that walks a cascade of conversion backends in order, falling through to the next on failure. It accepts any Nextcloud file, leaves the source unchanged, and on total failure throws a typed exception carrying a per-backend report of availability, supported types, and the reason each backend did not apply. This gives Filinq a single, archival-grade PDF conversion entry point usable by anonymisation, comparison, and summary flows.
+Converts Nextcloud files to an archival PDF (PDF/A-2b by default, PDF/A-3b through `Pdfa3ConversionService` where a profile asks for it) through a `PdfConversionService` that walks a cascade of conversion backends in order, falling through to the next on failure. It accepts any Nextcloud file, leaves the source unchanged, and on total failure throws a typed exception carrying a per-backend report of availability, supported types, and the reason each backend did not apply. This gives Filinq a single, archival-grade PDF conversion entry point usable by anonymisation, comparison, and summary flows.
 
 ## Requirements
 
-### Requirement: A `PdfConversionService` MUST exist that converts files to PDF/A-3b
+### Requirement: A `PdfConversionService` MUST exist that converts files to an archival PDF
 
 The service MUST expose a single public method:
 
@@ -21,15 +21,17 @@ The service MUST expose a single public method:
 public function convertToPdf(File $source, array $opts = []): File;
 ```
 
-It MUST accept any Nextcloud `File` and return a converted PDF `File`. The output MUST be PDF/A-3b. On failure, the service MUST throw a typed `ConversionFailedException` whose payload includes a per-backend list of `{name, available, supports, reason}` so consumers can render structured error responses.
+It MUST accept any Nextcloud `File` and return a converted PDF `File`. The default LibreOffice conversion MUST produce PDF/A-2b, a valid archival level; PDF/A-3b is produced by `Pdfa3ConversionService`, the step a profile asks for when it needs that level. On failure, the service MUST throw a typed `ConversionFailedException` whose payload includes a per-backend list of `{name, available, supports, reason}` so consumers can render structured error responses.
 
-#### Scenario: Service converts a DOCX file to PDF/A-3b
+#### Scenario: Service converts a DOCX file to an archival PDF
+
+<!-- @e2e exclude covered by tests/unit/Service/Conversion/LibreOfficeExportGoldenTest.php::testGolden (phpunit) — the conversion has no rendered surface; the golden pins the soffice command line of the default conversion, `SelectPdfVersion=2` (PDF/A-2b), and that the source is written to a temp directory and not changed -->
 
 - **GIVEN** a Nextcloud `File` containing a valid DOCX document
 - **AND** at least one capable backend is available
 - **WHEN** `convertToPdf($file)` is called
 - **THEN** the returned `File` is a PDF
-- **AND** the PDF declares PDF/A-3b conformance in its metadata
+- **AND** the PDF is exported as PDF/A-2b (`SelectPdfVersion=2`); PDF/A-3b is the separate `Pdfa3ConversionService` step
 - **AND** the source file is unchanged
 
 #### Scenario: Service throws on unsupported input
@@ -210,7 +212,9 @@ The EML backend's `isAvailable()` MUST check whether OpenRegister exposes EML ex
 - **THEN** it returns false
 - @e2e exclude backend availability check with no screen; asserted by PHPUnit tests/unit/Service/Conversion/EmlBackendTest.php (testIsUnavailableWithoutAnOpenRegisterAnonymiseApi)
 
-#### Scenario: EML backend converts via extracted text once OR supports EML
+#### Planned scenario: EML backend converts via extracted text once OR supports EML
+
+Planned, not built: it waits on OpenRegister shipping the anonymise-EML API. Until then `EmlBackend::isAvailable()` stays false and no test can link this scenario.
 
 - **GIVEN** OpenRegister's TextExtractionService supports EML
 - **AND** an EML input file
@@ -235,14 +239,16 @@ When the cascade fails, the thrown exception MUST expose a method (e.g. `getAtte
 
 ### Requirement: The `EmlBackend` MUST consume OpenRegister's anonymise-EML API and assemble redacted components
 
-The `EmlBackend.isAvailable()` MUST return true if and only if BOTH conditions hold:
+Planned, not built: `EmlBackend::isAvailable()` returns false today and keeps doing so until OpenRegister ships the anonymise-EML API (see the scenario "OR anonymise-EML API not yet applied", which a test pins). Once it ships, `isAvailable()` MUST return true if and only if BOTH conditions hold:
 
 1. OpenRegister exposes its anonymise-EML API (the paired `anonymise-eml-structured` change has been applied), returning an `AnonymisedEmlStructure`.
 2. DocuDesk's `EmlPdfAssemblyService` is registered in the DI container (this change is applied).
 
 When `convert()` runs, the backend MUST call OpenRegister's anonymise-EML API for the source file and pass the resulting **redacted** result to `EmlPdfAssemblyService::assemble()`. The backend MUST NOT call the raw `parseEmlStructured()`, MUST NOT redact anything itself, and MUST NOT fall back to a raw/unredacted parse on failure.
 
-#### Scenario: Both changes applied — backend is available
+#### Planned scenario: Both changes applied — backend is available
+
+Planned, not built: it waits on OpenRegister's anonymise-EML API, so no test can link it yet.
 
 - **GIVEN** an OR install with `anonymise-eml-structured` applied (the anonymise-EML API exists)
 - **AND** a DocuDesk install with this change applied (EmlPdfAssemblyService registered)
