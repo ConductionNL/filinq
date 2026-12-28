@@ -141,6 +141,10 @@ tags:
     description: Controller for the PDF/A-3 conversion endpoint
   - name: policy
     description: Prohibition policy-surface CRUD endpoints
+  - name: portal-consent-receiver
+    description: >-
+      Receives portaliq's forwarded consent and objection on the `data-subject`
+      audience
   - name: portal-signing-receiver
     description: Receives portaliq's forwarded signing actions on the `signer` audience
   - name: post-register
@@ -4968,6 +4972,70 @@ paths:
           $ref: '#/components/responses/Problem401'
         '403':
           $ref: '#/components/responses/Problem403'
+        '422':
+          $ref: '#/components/responses/Problem422'
+        '502':
+          $ref: '#/components/responses/Problem502'
+      security: []
+  /portal/consent/consent:
+    post:
+      operationId: portal-consent-receiver-consent
+      summary: >-
+        POST /apps/filinq/api/portal/consent/consent  The data subject gives
+        consent on their own publication consent (portal-co
+      description: >-
+        POST /apps/filinq/api/portal/consent/consent  The data subject gives
+        consent on their own publication consent (portal-consent-actions
+        REQ-PCA-001).
+      tags:
+        - portal-consent-receiver
+      responses:
+        '200':
+          description: OK
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '502':
+          $ref: '#/components/responses/Problem502'
+      security: []
+  /portal/consent/object:
+    post:
+      operationId: portal-consent-receiver-object
+      summary: >-
+        POST /apps/filinq/api/portal/consent/object  The data subject objects,
+        with a reason, to their own publication consent (
+      description: >-
+        POST /apps/filinq/api/portal/consent/object  The data subject objects,
+        with a reason, to their own publication consent (portal-consent-actions
+        REQ-PCA-001 and REQ-PCA-002).
+      tags:
+        - portal-consent-receiver
+      responses:
+        '200':
+          description: OK
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403'
+        '409':
+          $ref: '#/components/responses/Problem409'
         '422':
           $ref: '#/components/responses/Problem422'
         '502':
