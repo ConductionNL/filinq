@@ -208,7 +208,7 @@ class ProhibitionPolicyServiceTest extends TestCase {
 	 */
 	public function testStandingConsentAutoSkipGuardsAndFailure(): void {
 		$consent = ['kind' => PolicyMatchService::KIND_STANDING_CONSENT, 'uuid' => 'c1', 'primaryName' => 'Gemeente', 'bases' => []];
-		$mapper = $this->getMockBuilder(\stdClass::class)->addMethods(['find', 'updateDecisionMetadata'])->getMock();
+		$mapper = $this->createMock(type: \OCA\Filinq\Tests\Support\RelationDecisionMapperDouble::class);
 		$mapper->expects($this->once())->method('find')->with(9)->willThrowException(new Exception('no relation'));
 		$mapper->expects($this->never())->method('updateDecisionMetadata');
 		$service = $this->service($this->matcher($consent));
@@ -249,7 +249,7 @@ class ProhibitionPolicyServiceTest extends TestCase {
 			protected $redactionDecision = 'redact';
 			protected $decidedBy = null;
 		};
-		$mapper = $this->getMockBuilder(\stdClass::class)->addMethods(['find', 'updateDecisionMetadata'])->getMock();
+		$mapper = $this->createMock(type: \OCA\Filinq\Tests\Support\RelationDecisionMapperDouble::class);
 		$mapper->method('find')->willReturnCallback(fn (int $id) => $id === 1 ? $byReviewer : $byRule);
 		$mapper->expects($this->once())->method('updateDecisionMetadata')->with($byRule, ['skipAnonymization' => true]);
 		$service = $this->service($this->matcher($consent));

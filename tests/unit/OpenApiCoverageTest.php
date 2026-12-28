@@ -46,7 +46,7 @@ class OpenApiCoverageTest extends TestCase {
 
 		$this->assertIsArray(actual: $declared['routes'] ?? null);
 		$this->assertGreaterThanOrEqual(
-			expected: self::MINIMUM_ROUTES,
+			minimum: self::MINIMUM_ROUTES,
 			actual: count($declared['routes']),
 			message: 'appinfo/routes.php yielded too few routes; the coverage check would pass on an empty read'
 		);

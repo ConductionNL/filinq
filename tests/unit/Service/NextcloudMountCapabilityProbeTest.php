@@ -124,7 +124,7 @@ class NextcloudMountCapabilityProbeTest extends TestCase {
 	 * @return Node&MockObject
 	 */
 	private function nodeOnMount(?string $mountType): Node&MockObject {
-		$node = $this->getMockBuilder(Node::class)->addMethods(['getMountPoint'])->getMockForAbstractClass();
+		$node = $this->createMock(type: \OCA\Filinq\Tests\Support\NodeWithMountPoint::class);
 		if ($mountType === null) {
 			$node->method('getMountPoint')->willThrowException(new RuntimeException('no mount'));
 

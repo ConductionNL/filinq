@@ -344,7 +344,7 @@ class StandingConsentMatchTest extends TestCase {
 	 */
 	public function testConsolidatedEntitiesCarryStandingConsentMatch(): void {
 		$consentOnPerson = array_merge(self::CONSENT, ['uuid' => 'c-2', 'entityType' => 'PERSON', 'matchRules' => self::PROHIBITION['matchRules']]);
-		$mapper = $this->getMockBuilder(\stdClass::class)->addMethods(['findEntitiesForFile'])->getMock();
+		$mapper = $this->createMock(type: \OCA\Filinq\Tests\Support\EntityRelationMapperDouble::class);
 		$mapper->method('findEntitiesForFile')->willReturn(
 			[
 				['entity_type' => 'ORGANIZATION', 'entity_value' => 'Gemeente Voorbeeldstad', 'confidence' => 0.95],
