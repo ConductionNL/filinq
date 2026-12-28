@@ -21,17 +21,19 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Intake;
 
 use OCA\Filinq\Service\Intake\IntakeDeadlines;
+use OCA\Filinq\Service\Intake\WorkingDays;
 use OCA\Filinq\Service\IntakeDefaultRuleService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The matching rule's period wins, then the admin default, then ten days.
- *
- * @covers \OCA\Filinq\Service\Intake\IntakeDeadlines
- * @uses   \OCA\Filinq\Service\Intake\WorkingDays
  */
+#[CoversClass(IntakeDeadlines::class)]
+#[UsesClass(WorkingDays::class)]
 class IntakeDeadlinesTest extends TestCase {
 
 	/**

@@ -27,6 +27,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\ILockManager;
 use OCP\Files\Lock\LockContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -35,9 +36,8 @@ use RuntimeException;
  * A held case's files (its named file and the files directly in its folder)
  * are app-locked; a release only unlocks what this app locked, and failures
  * report what was done so far.
- *
- * @covers \OCA\Filinq\Service\LegalHold\LegalHoldFileFreeze
  */
+#[CoversClass(LegalHoldFileFreeze::class)]
 class LegalHoldFileFreezeTest extends TestCase {
 
 	/**

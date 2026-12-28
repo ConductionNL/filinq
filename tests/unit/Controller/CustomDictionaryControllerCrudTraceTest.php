@@ -26,7 +26,9 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use LogicException;
+use OCA\Filinq\Controller\AnswersNotAuthenticated;
 use OCA\Filinq\Controller\CustomDictionaryController;
+use OCA\Filinq\Controller\Support\ServerErrorAnswer;
 use OCA\Filinq\Kernel\Contracts\CustomDictionaryServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -34,6 +36,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,11 +45,10 @@ use RuntimeException;
 
 /**
  * Characterization of the custom dictionary CRUD endpoints.
- *
- * @covers \OCA\Filinq\Controller\CustomDictionaryController
- * @uses   \OCA\Filinq\Controller\AnswersNotAuthenticated
- * @uses   \OCA\Filinq\Controller\Support\ServerErrorAnswer
  */
+#[CoversClass(CustomDictionaryController::class)]
+#[UsesClass(AnswersNotAuthenticated::class)]
+#[UsesClass(ServerErrorAnswer::class)]
 class CustomDictionaryControllerCrudTraceTest extends TestCase {
 
 	private CustomDictionaryServiceInterface&MockObject $service;

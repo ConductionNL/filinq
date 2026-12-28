@@ -22,17 +22,18 @@ use OCA\Filinq\Service\SignerAuth\BrokerCredentialResolver;
 use OCA\Filinq\Service\Waarmerk\WaarmerkCertificate;
 use OCA\Filinq\Service\Waarmerk\WaarmerkKeyResolver;
 use OCA\Filinq\Service\Waarmerk\WaarmerkSettings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Key custody: broker or local, fail-closed, never logged.
- *
- * @covers \OCA\Filinq\Service\Waarmerk\WaarmerkKeyResolver
- * @uses   \OCA\Filinq\Service\Waarmerk\WaarmerkCertificate
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
  */
+#[CoversClass(WaarmerkKeyResolver::class)]
+#[UsesClass(WaarmerkCertificate::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
 class WaarmerkKeyResolverTest extends TestCase {
 
 	/**

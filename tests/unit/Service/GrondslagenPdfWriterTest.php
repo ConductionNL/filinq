@@ -30,6 +30,8 @@ use OCA\Filinq\Service\PdfService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,12 +43,11 @@ use setasign\Fpdi\Fpdi;
  * into an anonymised PDF with FPDI, and the final-document guard on every
  * write path.
  *
- * @covers \OCA\Filinq\Service\GrondslagenPdfWriter
- * @uses   \OCA\Filinq\Service\Conversion\OutputLayoutResolver
- * @uses   \OCA\Filinq\Exception\DocumentFinalException
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(GrondslagenPdfWriter::class)]
+#[UsesClass(OutputLayoutResolver::class)]
+#[UsesClass(DocumentFinalException::class)]
 class GrondslagenPdfWriterTest extends TestCase {
 
 	/**

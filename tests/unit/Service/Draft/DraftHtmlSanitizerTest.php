@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Draft;
 
 use OCA\Filinq\Service\Draft\DraftHtmlSanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Active content goes; layout, inline style, image data and typed braces stay.
- *
- * @covers \OCA\Filinq\Service\Draft\DraftHtmlSanitizer
  */
+#[CoversClass(DraftHtmlSanitizer::class)]
 class DraftHtmlSanitizerTest extends TestCase {
 
 	private function sanitize(string $html): string {

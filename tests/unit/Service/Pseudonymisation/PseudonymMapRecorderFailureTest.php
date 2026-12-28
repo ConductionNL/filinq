@@ -22,6 +22,8 @@ use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder;
 use OCA\Filinq\Service\Pseudonymisation\PseudonymMapService;
 use OCA\Filinq\Service\Pseudonymisation\PseudonymPairs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,10 +32,9 @@ use RuntimeException;
 /**
  * A key that cannot be kept or removed says so in the result and the log,
  * and never claims otherwise.
- *
- * @covers \OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder
- * @uses   \OCA\Filinq\Service\Pseudonymisation\PseudonymPairs
  */
+#[CoversClass(PseudonymMapRecorder::class)]
+#[UsesClass(PseudonymPairs::class)]
 class PseudonymMapRecorderFailureTest extends TestCase {
 
 	/**

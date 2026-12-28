@@ -20,11 +20,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Detection;
 
 use OCA\Filinq\Service\Detection\EndpointLocality;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Detection\EndpointLocality
- */
+#[CoversClass(EndpointLocality::class)]
 class EndpointLocalityTest extends TestCase {
 
 	/**

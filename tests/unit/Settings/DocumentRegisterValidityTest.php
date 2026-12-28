@@ -32,8 +32,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The full register still holds together with `managedDocument` and `managedDocumentType`.
- *
- * @coversNothing
  */
 #[CoversNothing]
 class DocumentRegisterValidityTest extends TestCase {

@@ -19,40 +19,45 @@ namespace OCA\Filinq\Tests\Unit\EventListener;
 
 use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
 use OCA\Filinq\Event\DocumentSigningRequestedEvent;
-use OCA\Filinq\EventListener\DocumentGenerationRequestedListener;
-use OCA\Filinq\EventListener\DocumentStampRequestedListener;
 use OCA\Filinq\Event\DocumentStampRequestedEvent;
+use OCA\Filinq\EventListener\DocumentGenerationRegistrar;
+use OCA\Filinq\EventListener\DocumentGenerationRequestedListener;
 use OCA\Filinq\EventListener\DocumentSigningRequestedListener;
+use OCA\Filinq\EventListener\DocumentStampRequestedListener;
 use OCA\Filinq\EventListener\DossierCheckedOnListener;
 use OCA\Filinq\EventListener\EditorRelayScriptListener;
 use OCA\Filinq\EventListener\IntegrationLeafRegistrar;
 use OCA\Filinq\EventListener\ListenerRegistrar;
+use OCA\Filinq\EventListener\ObjectEventRegistrar;
 use OCA\Filinq\EventListener\PdfUaAttachListener;
+use OCA\Filinq\EventListener\PdfUaEventRegistrar;
+use OCA\Filinq\EventListener\SigningEventRegistrar;
 use OCA\Filinq\EventListener\SigningTaskListener;
-use OCA\Filinq\Flow\FilinqFlowNodeListener;
 use OCA\Filinq\EventListener\VendorRenderedListener;
 use OCA\Filinq\EventListener\WatchedFileArrivedListener;
+use OCA\Filinq\Flow\FilinqFlowNodeListener;
+use OCA\Filinq\Flow\RegisterFlowOperationsListener;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCA\Filinq\Flow\RegisterFlowOperationsListener;
 use OCP\WorkflowEngine\Events\LoadSettingsScriptsEvent;
 use OCP\WorkflowEngine\Events\RegisterOperationsEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The top-level registrar delegates to every per-area registrar, in order.
- *
- * @covers \OCA\Filinq\EventListener\ListenerRegistrar
- * @uses   \OCA\Filinq\EventListener\ObjectEventRegistrar
- * @uses   \OCA\Filinq\EventListener\SigningEventRegistrar
- * @uses   \OCA\Filinq\EventListener\IntegrationLeafRegistrar
- * @uses   \OCA\Filinq\EventListener\DocumentGenerationRegistrar
- * @uses \OCA\Filinq\EventListener\PdfUaEventRegistrar
  */
+#[CoversClass(ListenerRegistrar::class)]
+#[UsesClass(ObjectEventRegistrar::class)]
+#[UsesClass(SigningEventRegistrar::class)]
+#[UsesClass(IntegrationLeafRegistrar::class)]
+#[UsesClass(DocumentGenerationRegistrar::class)]
+#[UsesClass(PdfUaEventRegistrar::class)]
 class ListenerRegistrarTest extends TestCase {
 
 	/**

@@ -27,23 +27,24 @@ use OCA\Filinq\Service\Charts\SvgSegment;
 use OCA\Filinq\Service\Charts\SvgSize;
 use OCA\Filinq\Service\Charts\SvgText;
 use OCA\Filinq\Service\Charts\SvgTextStyle;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SVG element strings every chart is drawn from.
  *
- * @covers \OCA\Filinq\Service\Charts\SvgPrimitives
- * @covers \OCA\Filinq\Service\Charts\SvgTextStyle
- *
- * @uses \OCA\Filinq\Service\Charts\SvgArc
- * @uses \OCA\Filinq\Service\Charts\SvgBox
- * @uses \OCA\Filinq\Service\Charts\SvgCircle
- * @uses \OCA\Filinq\Service\Charts\SvgPoint
- * @uses \OCA\Filinq\Service\Charts\SvgSector
- * @uses \OCA\Filinq\Service\Charts\SvgSegment
- * @uses \OCA\Filinq\Service\Charts\SvgSize
- * @uses \OCA\Filinq\Service\Charts\SvgText
  */
+#[CoversClass(SvgPrimitives::class)]
+#[CoversClass(SvgTextStyle::class)]
+#[UsesClass(SvgArc::class)]
+#[UsesClass(SvgBox::class)]
+#[UsesClass(SvgCircle::class)]
+#[UsesClass(SvgPoint::class)]
+#[UsesClass(SvgSector::class)]
+#[UsesClass(SvgSegment::class)]
+#[UsesClass(SvgSize::class)]
+#[UsesClass(SvgText::class)]
 class SvgPrimitivesTest extends TestCase {
 
 	/**

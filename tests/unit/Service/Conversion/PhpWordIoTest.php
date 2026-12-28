@@ -20,13 +20,13 @@ namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 use InvalidArgumentException;
 use OCA\Filinq\Service\Conversion\PhpWordIo;
 use PhpOffice\PhpWord\PhpWord;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reader selection and HTML output.
- *
- * @covers \OCA\Filinq\Service\Conversion\PhpWordIo
  */
+#[CoversClass(PhpWordIo::class)]
 class PhpWordIoTest extends TestCase {
 
 	/**

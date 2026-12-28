@@ -17,30 +17,42 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
+use OCA\Filinq\Service\Charts\ChartLabelFormatter;
 use OCA\Filinq\Service\Charts\ChartRenderError;
 use OCA\Filinq\Service\Charts\ChartRequest;
 use OCA\Filinq\Service\Charts\PieChartRenderer;
+use OCA\Filinq\Service\Charts\SvgArc;
+use OCA\Filinq\Service\Charts\SvgBox;
+use OCA\Filinq\Service\Charts\SvgCircle;
+use OCA\Filinq\Service\Charts\SvgPoint;
+use OCA\Filinq\Service\Charts\SvgPrimitives;
+use OCA\Filinq\Service\Charts\SvgSector;
+use OCA\Filinq\Service\Charts\SvgSize;
+use OCA\Filinq\Service\Charts\SvgText;
+use OCA\Filinq\Service\Charts\SvgTextStyle;
+use OCA\Filinq\Service\Charts\ThousandsFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Drawing a pie or donut chart from the first series.
  *
- * @covers \OCA\Filinq\Service\Charts\PieChartRenderer
- * @covers \OCA\Filinq\Service\Charts\ChartRequest
- *
- * @uses \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses \OCA\Filinq\Service\Charts\ChartRenderError
- * @uses \OCA\Filinq\Service\Charts\SvgArc
- * @uses \OCA\Filinq\Service\Charts\SvgBox
- * @uses \OCA\Filinq\Service\Charts\SvgCircle
- * @uses \OCA\Filinq\Service\Charts\SvgPoint
- * @uses \OCA\Filinq\Service\Charts\SvgPrimitives
- * @uses \OCA\Filinq\Service\Charts\SvgSector
- * @uses \OCA\Filinq\Service\Charts\SvgSize
- * @uses \OCA\Filinq\Service\Charts\SvgText
- * @uses \OCA\Filinq\Service\Charts\SvgTextStyle
- * @uses \OCA\Filinq\Service\Charts\ThousandsFormatter
  */
+#[CoversClass(PieChartRenderer::class)]
+#[CoversClass(ChartRequest::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ChartRenderError::class)]
+#[UsesClass(SvgArc::class)]
+#[UsesClass(SvgBox::class)]
+#[UsesClass(SvgCircle::class)]
+#[UsesClass(SvgPoint::class)]
+#[UsesClass(SvgPrimitives::class)]
+#[UsesClass(SvgSector::class)]
+#[UsesClass(SvgSize::class)]
+#[UsesClass(SvgText::class)]
+#[UsesClass(SvgTextStyle::class)]
+#[UsesClass(ThousandsFormatter::class)]
 class PieChartRendererTest extends TestCase {
 
 	/**

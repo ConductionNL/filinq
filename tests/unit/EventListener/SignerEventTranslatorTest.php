@@ -27,6 +27,7 @@ namespace OCA\Filinq\Tests\Unit\EventListener;
 
 use OCA\Filinq\Event\SignerChainCompletedEvent;
 use OCA\Filinq\Event\SignerStepApprovedEvent;
+use OCA\Filinq\Event\SignerStepDecisionEvent;
 use OCA\Filinq\Event\SignerStepPendingEvent;
 use OCA\Filinq\Event\SignerStepRejectedEvent;
 use OCA\Filinq\EventListener\SignerEventTranslator;
@@ -35,6 +36,8 @@ use OCA\Filinq\EventListener\SignerStepTask;
 use OCA\Filinq\Kernel\Contracts\ActiveSigningProviderInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,22 +46,20 @@ use RuntimeException;
 /**
  * Tests for SignerEventTranslator.
  *
- * @covers \OCA\Filinq\EventListener\SignerEventTranslator
- *
- * @uses \OCA\Filinq\Event\SignerStepPendingEvent
- * @uses \OCA\Filinq\Event\SignerStepApprovedEvent
- * @uses \OCA\Filinq\Event\SignerStepRejectedEvent
- * @uses \OCA\Filinq\Event\SignerChainCompletedEvent
- * @uses \OCA\Filinq\EventListener\SignerStepDecision
- * @uses \OCA\Filinq\EventListener\SignerStepTask
- * @uses   \OCA\Filinq\Event\SignerStepDecisionEvent
- *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\EventListener
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(SignerEventTranslator::class)]
+#[UsesClass(SignerStepPendingEvent::class)]
+#[UsesClass(SignerStepApprovedEvent::class)]
+#[UsesClass(SignerStepRejectedEvent::class)]
+#[UsesClass(SignerChainCompletedEvent::class)]
+#[UsesClass(SignerStepDecision::class)]
+#[UsesClass(SignerStepTask::class)]
+#[UsesClass(SignerStepDecisionEvent::class)]
 final class SignerEventTranslatorTest extends TestCase {
 
 	/**

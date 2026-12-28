@@ -24,13 +24,13 @@ use OCA\Filinq\Service\Redaction\EnginePolicyMove;
 use OCA\Filinq\Service\Redaction\EngineRedactionProfile;
 use OCA\Filinq\Service\Redaction\EngineTermSync;
 use OCA\Filinq\Service\WooProfileService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A written rule re-syncs the terms; a deleted one is retired in the engine.
- *
- * @covers \OCA\Filinq\Service\Redaction\EnginePolicyMove
  */
+#[CoversClass(EnginePolicyMove::class)]
 class EnginePolicyMoveRuleHooksTest extends TestCase {
 
 	/**

@@ -23,14 +23,15 @@ namespace OCA\Filinq\Tests\Unit\Service\Redaction;
 use OCA\Filinq\Exception\AgreementStoreUnreadableException;
 use OCA\Filinq\Service\Redaction\DownloadAgreementGate;
 use OCA\Filinq\Service\Redaction\DownloadAgreementRepository;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An acceptance is never recorded when the terms cannot be read or do not exist.
- *
- * @covers \OCA\Filinq\Service\Redaction\DownloadAgreementGate
- * @uses   \OCA\Filinq\Exception\AgreementStoreUnreadableException
  */
+#[CoversClass(DownloadAgreementGate::class)]
+#[UsesClass(AgreementStoreUnreadableException::class)]
 class DownloadAgreementAcceptTest extends TestCase {
 
 	/**

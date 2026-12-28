@@ -28,6 +28,7 @@ use OCA\Filinq\EventListener\DocumentRegistrationWriteGuard;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,9 +36,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the registration-number write guard.
- *
- * @covers \OCA\Filinq\EventListener\DocumentRegistrationWriteGuard
  */
+#[CoversClass(DocumentRegistrationWriteGuard::class)]
 class DocumentRegistrationWriteGuardTraceTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;

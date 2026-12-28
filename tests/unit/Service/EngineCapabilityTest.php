@@ -20,7 +20,9 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Controller\BatchAnonymizationController;
-use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
+use OCA\Filinq\Controller\Support\BatchRunChoices;
+use OCA\Filinq\Controller\Support\OutputFormatChoice;
+use OCA\Filinq\Controller\Support\SanitizeChoice;
 use OCA\Filinq\Kernel\Contracts\AnonymizationProfileServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchAnonymizeServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchExtractionServiceInterface;
@@ -30,15 +32,30 @@ use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchUploadServiceInterface;
 use OCA\Filinq\Kernel\Contracts\EntityConsolidationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\FolderBatchServiceInterface;
+use OCA\Filinq\Service\AnonymiserBackendStateClient;
+use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\AnonymizeOptions;
+use OCA\Filinq\Service\AnonymizeRun;
 use OCA\Filinq\Service\BatchRequestService;
 use OCA\Filinq\Service\DocumentAnonymizeRunner;
+use OCA\Filinq\Service\EntityDetectionService;
 use OCA\Filinq\Service\OpenRegisterAvailabilityService;
+use OCA\Filinq\Service\OpenRegisterServiceLocator;
+use OCA\Filinq\Service\ProhibitionGateService;
+use OCA\Filinq\Service\ProhibitionOverrideCommitter;
+use OCA\Filinq\Service\ProhibitionPolicyService;
+use OCA\Filinq\Service\Redaction\EngineVerificationMissingException;
+use OCA\Filinq\Service\Redaction\FourEyesPolicy;
+use OCA\Filinq\Service\RelationSkipDecisionService;
+use OCA\Filinq\Service\UnredactedEntitiesValidator;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,27 +64,26 @@ use stdClass;
 
 /**
  * The engine gate on AnonymizationService and the batch commit.
- *
- * @covers \OCA\Filinq\Service\OpenRegisterAvailabilityService
- * @covers \OCA\Filinq\Service\AnonymiserBackendStateClient
- * @covers \OCA\Filinq\Service\AnonymizationService
- * @covers \OCA\Filinq\Service\BatchRequestService
- * @covers \OCA\Filinq\Controller\BatchAnonymizationController
- * @covers \OCA\Filinq\Service\Redaction\EngineVerificationMissingException
- * @uses \OCA\Filinq\Controller\Support\OutputFormatChoice
- * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
- * @uses \OCA\Filinq\Service\AnonymizeOptions
- * @uses \OCA\Filinq\Service\AnonymizeRun
- * @uses \OCA\Filinq\Service\EntityDetectionService
- * @uses \OCA\Filinq\Service\OpenRegisterServiceLocator
- * @uses \OCA\Filinq\Service\ProhibitionGateService
- * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
- * @uses \OCA\Filinq\Service\ProhibitionPolicyService
- * @uses \OCA\Filinq\Service\RelationSkipDecisionService
- * @uses \OCA\Filinq\Service\UnredactedEntitiesValidator
- * @uses \OCA\Filinq\Service\Redaction\FourEyesPolicy
- * @uses \OCA\Filinq\Controller\Support\BatchRunChoices
  */
+#[CoversClass(OpenRegisterAvailabilityService::class)]
+#[CoversClass(AnonymiserBackendStateClient::class)]
+#[CoversClass(AnonymizationService::class)]
+#[CoversClass(BatchRequestService::class)]
+#[CoversClass(BatchAnonymizationController::class)]
+#[CoversClass(EngineVerificationMissingException::class)]
+#[UsesClass(OutputFormatChoice::class)]
+#[UsesClass(SanitizeChoice::class)]
+#[UsesClass(AnonymizeOptions::class)]
+#[UsesClass(AnonymizeRun::class)]
+#[UsesClass(EntityDetectionService::class)]
+#[UsesClass(OpenRegisterServiceLocator::class)]
+#[UsesClass(ProhibitionGateService::class)]
+#[UsesClass(ProhibitionOverrideCommitter::class)]
+#[UsesClass(ProhibitionPolicyService::class)]
+#[UsesClass(RelationSkipDecisionService::class)]
+#[UsesClass(UnredactedEntitiesValidator::class)]
+#[UsesClass(FourEyesPolicy::class)]
+#[UsesClass(BatchRunChoices::class)]
 class EngineCapabilityTest extends TestCase {
 
 	use BuildsAnonymizationService;

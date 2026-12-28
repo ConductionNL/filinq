@@ -23,13 +23,13 @@ namespace OCA\Filinq\Tests\Unit\Service\Intake;
 use OCA\Filinq\Kernel\Contracts\IntakeRepositoryInterface;
 use OCA\Filinq\Service\Intake\IntakeOverdueList;
 use OCA\Filinq\Service\IntakeDefaultRuleService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The overdue list is read for today, under the rules' meaning of handled.
- *
- * @covers \OCA\Filinq\Service\Intake\IntakeOverdueList
  */
+#[CoversClass(IntakeOverdueList::class)]
 class IntakeOverdueListTest extends TestCase {
 
 	/**

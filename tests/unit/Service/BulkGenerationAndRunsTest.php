@@ -31,6 +31,7 @@ use OCA\Filinq\Service\OcrOptions;
 use OCA\Filinq\Service\PdfOcrRun;
 use OCA\Filinq\Service\SubjectErasure\DocumentErasureRun;
 use OCA\Filinq\Service\SyncBulkGeneration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,12 +42,11 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\SyncBulkGeneration
- * @covers \OCA\Filinq\Service\PdfOcrRun
- * @covers \OCA\Filinq\Service\EmlRenderRun
- * @covers \OCA\Filinq\Service\SubjectErasure\DocumentErasureRun
  */
+#[CoversClass(SyncBulkGeneration::class)]
+#[CoversClass(PdfOcrRun::class)]
+#[CoversClass(EmlRenderRun::class)]
+#[CoversClass(DocumentErasureRun::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\OcrOptions::class)]
 class BulkGenerationAndRunsTest extends TestCase {
 

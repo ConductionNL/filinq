@@ -27,17 +27,18 @@ use OCP\App\IAppManager;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * A relation count that fails refuses the search as catalogue-unavailable.
- *
- * @covers \OCA\Filinq\Service\EntitySearch\EntityCatalogue
- * @uses \OCA\Filinq\Exception\EntitySearchRefusedException
- * @uses \OCA\Filinq\Kernel\EntitySearchQuery
  */
+#[CoversClass(EntityCatalogue::class)]
+#[UsesClass(EntitySearchRefusedException::class)]
+#[UsesClass(EntitySearchQuery::class)]
 class EntityCatalogueCountsTest extends TestCase {
 
 	/**

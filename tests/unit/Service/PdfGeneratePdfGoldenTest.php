@@ -20,8 +20,12 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
+use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Service\MpdfHtmlWriter;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\TemplateRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
@@ -30,11 +34,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Every option set through generatePdfFromHtml(), compared with JSON recorded
  * from the implementation before generatePdf() was split.
- *
- * @covers \OCA\Filinq\Service\PdfService
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
- * @uses \OCA\Filinq\Service\MpdfHtmlWriter
  */
+#[CoversClass(PdfService::class)]
+#[UsesClass(ConversionFailedException::class)]
+#[UsesClass(MpdfHtmlWriter::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\PdfHouseStyle::class)]
 class PdfGeneratePdfGoldenTest extends TestCase {
 

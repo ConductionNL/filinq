@@ -21,11 +21,10 @@ namespace OCA\Filinq\Tests\Unit\Service\Validation;
 
 
 use OCA\Filinq\Service\Validation\AccessibilityChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Validation\AccessibilityChecks
- */
+#[CoversClass(AccessibilityChecks::class)]
 class AccessibilityChecksProbeTest extends TestCase {
 
 	/**

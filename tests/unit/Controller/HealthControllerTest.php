@@ -28,15 +28,15 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\HealthController;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * `HealthController`.
- *
- * @covers \OCA\Filinq\Controller\HealthController
  */
+#[CoversClass(HealthController::class)]
 class HealthControllerTest extends TestCase {
 
 	private const LOADER = 'OCA\\OpenRegister\\AppHost\\Observability\\ManifestLoader';

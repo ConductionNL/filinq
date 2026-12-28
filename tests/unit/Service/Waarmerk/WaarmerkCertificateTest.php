@@ -20,14 +20,15 @@ namespace OCA\Filinq\Tests\Unit\Service\Waarmerk;
 use DateTimeImmutable;
 use OCA\Filinq\Exception\WaarmerkRefusedException;
 use OCA\Filinq\Service\Waarmerk\WaarmerkCertificate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Parsing the public organisation certificate.
- *
- * @covers \OCA\Filinq\Service\Waarmerk\WaarmerkCertificate
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
  */
+#[CoversClass(WaarmerkCertificate::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
 class WaarmerkCertificateTest extends TestCase {
 
 	/**

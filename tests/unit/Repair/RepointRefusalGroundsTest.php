@@ -26,6 +26,8 @@ use OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,11 +36,10 @@ use RuntimeException;
 /**
  * Stored Woo slugs are re-pointed to dossiq's codes one to one, an unmapped
  * slug is reported and kept, and a second run changes nothing.
- *
- * @covers \OCA\Filinq\Repair\RepointRefusalGrounds
- * @uses   \OCA\Filinq\Service\DossierObjectReader
- * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
  */
+#[CoversClass(RepointRefusalGrounds::class)]
+#[UsesClass(DossierObjectReader::class)]
+#[UsesClass(RefusalGroundsLegacyMap::class)]
 class RepointRefusalGroundsTest extends TestCase {
 
 	/**

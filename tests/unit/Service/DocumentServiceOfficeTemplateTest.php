@@ -23,16 +23,20 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\BackgroundJob\JobQueue;
+use OCA\Filinq\Service\CaseSystemDeliveryService;
 use OCA\Filinq\Service\Charts\SvgRasterizer;
 use OCA\Filinq\Service\DataResolverService;
+use OCA\Filinq\Service\DocumentGenerationRecord;
 use OCA\Filinq\Service\DocumentJobStore;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentRenderPipeline;
 use OCA\Filinq\Service\DocumentService;
 use OCA\Filinq\Service\DocumentStorageService;
 use OCA\Filinq\Service\GeneratedDocumentLogger;
+use OCA\Filinq\Service\HuisstijlProfileMapper;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateRenderer;
 use OCA\Filinq\Service\PdfService;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\Support\DocumentOutput;
 use OCA\Filinq\Service\Support\DocumentProduction;
 use OCA\Filinq\Service\Support\PdfRendering;
@@ -43,27 +47,27 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Filinq\Service\DocumentService
- * @uses \OCA\Filinq\BackgroundJob\JobQueue
- * @uses \OCA\Filinq\Service\CaseSystemDeliveryService
- * @uses \OCA\Filinq\Service\DocumentGenerationRecord
- * @uses \OCA\Filinq\Service\DocumentJobStore
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\DocumentRenderPipeline
- * @uses \OCA\Filinq\Service\GeneratedDocumentLogger
- * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\Support\DocumentOutput
- * @uses \OCA\Filinq\Service\Support\DocumentProduction
- * @uses \OCA\Filinq\Service\Support\PdfRendering
- * @uses \OCA\Filinq\Service\Support\TemplateSources
- */
+#[CoversClass(DocumentService::class)]
+#[UsesClass(JobQueue::class)]
+#[UsesClass(CaseSystemDeliveryService::class)]
+#[UsesClass(DocumentGenerationRecord::class)]
+#[UsesClass(DocumentJobStore::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(DocumentRenderPipeline::class)]
+#[UsesClass(GeneratedDocumentLogger::class)]
+#[UsesClass(HuisstijlProfileMapper::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(DocumentOutput::class)]
+#[UsesClass(DocumentProduction::class)]
+#[UsesClass(PdfRendering::class)]
+#[UsesClass(TemplateSources::class)]
 class DocumentServiceOfficeTemplateTest extends TestCase {
 
 	/**

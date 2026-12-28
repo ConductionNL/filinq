@@ -18,12 +18,11 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\SigningEnvelope;
 
 use OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeDraft;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeDraft
- */
+#[CoversClass(SigningEnvelopeDraft::class)]
 class SigningEnvelopeDraftTest extends TestCase {
 
 	/**

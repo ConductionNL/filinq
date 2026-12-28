@@ -18,8 +18,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
+use OCA\Filinq\Service\BaseLabelResolver;
+use OCA\Filinq\Service\DossierEntityCollector;
+use OCA\Filinq\Service\DossierEntityTally;
+use OCA\Filinq\Service\DossierObjectRepository;
+use OCA\Filinq\Service\DossierPlaceholderRanker;
 use OCA\Filinq\Service\DossierSummaryDataService;
 use OCA\Filinq\Service\GrondslagenPdfWriter;
+use OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap;
+use OCA\Filinq\Service\Grounds\RefusalGroundsResolver;
 use OCA\Filinq\Service\LegalBasesSummaryService;
 use OCA\Filinq\Tests\Unit\Support\RecordsCalls;
 use OCP\App\IAppManager;
@@ -28,6 +35,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -42,18 +51,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * forged case shows the folder is looked up for the session user and for
  * no one else.
  *
- * @covers \OCA\Filinq\Service\LegalBasesSummaryService
- * @uses   \OCA\Filinq\Service\DossierSummaryDataService
- * @uses   \OCA\Filinq\Service\DossierObjectRepository
- * @uses   \OCA\Filinq\Service\BaseLabelResolver
- * @uses   \OCA\Filinq\Service\DossierEntityCollector
- * @uses   \OCA\Filinq\Service\DossierEntityTally
- * @uses   \OCA\Filinq\Service\DossierPlaceholderRanker
- * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
- * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
- *
  * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md
  */
+#[CoversClass(LegalBasesSummaryService::class)]
+#[UsesClass(DossierSummaryDataService::class)]
+#[UsesClass(DossierObjectRepository::class)]
+#[UsesClass(BaseLabelResolver::class)]
+#[UsesClass(DossierEntityCollector::class)]
+#[UsesClass(DossierEntityTally::class)]
+#[UsesClass(DossierPlaceholderRanker::class)]
+#[UsesClass(RefusalGroundsLegacyMap::class)]
+#[UsesClass(RefusalGroundsResolver::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryParts::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryPartsFactory::class)]

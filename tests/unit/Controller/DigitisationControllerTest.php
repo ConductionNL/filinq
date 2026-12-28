@@ -28,22 +28,21 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Filinq\Controller\DigitisationController;
-use OCA\Filinq\Kernel\Contracts\SeparatorSheetServiceInterface;
 use OCA\Filinq\Kernel\Contracts\DigitisationWorklistInterface;
 use OCA\Filinq\Kernel\Contracts\PaperOriginalImportInterface;
+use OCA\Filinq\Kernel\Contracts\SeparatorSheetServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Controller\DigitisationController
- */
+#[CoversClass(DigitisationController::class)]
 class DigitisationControllerTest extends TestCase {
 
 	private DigitisationWorklistInterface&MockObject $worklist;

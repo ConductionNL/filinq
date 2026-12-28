@@ -31,16 +31,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\OfficeTemplate\TextFragmentService
- * @covers \OCA\Filinq\Service\OfficeTemplate\TemplatesRegisterObjects
- * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
- */
+#[CoversClass(TextFragmentService::class)]
+#[CoversClass(TemplatesRegisterObjects::class)]
+#[UsesClass(OpenRegisterAccess::class)]
 class TextFragmentServiceTest extends TestCase {
 
 	/**

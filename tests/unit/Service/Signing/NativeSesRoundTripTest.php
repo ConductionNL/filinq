@@ -20,23 +20,25 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Signing;
 
 use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Service\Signing\AssertionCanonicalizer;
 use OCA\Filinq\Service\Signing\NativeSigningProvider;
 use OCA\Filinq\Service\SigningVerificationService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The provider signs a document at level SES; SigningVerificationService::verifyDocument()
  * then reads that stored file the way a user's request does.
- *
- * @covers \OCA\Filinq\Service\Signing\NativeSigningProvider
- * @covers \OCA\Filinq\Service\SigningVerificationService
- * @uses \OCA\Filinq\Service\Signing\AssertionCanonicalizer
  */
+#[CoversClass(NativeSigningProvider::class)]
+#[CoversClass(SigningVerificationService::class)]
+#[UsesClass(AssertionCanonicalizer::class)]
 class NativeSesRoundTripTest extends TestCase {
 
 	private const SECRET = 'round-trip-secret';

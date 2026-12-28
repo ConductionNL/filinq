@@ -24,24 +24,26 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\OpenRegisterResolver;
 use OCA\Filinq\Service\Support\OpenRegisterAccess;
+use OCA\Filinq\Service\TemplateScope;
 use OCA\Filinq\Service\TemplateService;
 use OCA\Filinq\Service\TemplateVersionService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Templates offered on a host object follow their scope.
  *
- * @covers \OCA\Filinq\Service\TemplateService
- * @covers \OCA\Filinq\Service\TemplateScope
- * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
- *
  * @spec openspec/changes/archive/2026-11-29-template-library-leaf/specs/template-management/spec.md#requirement-template-scope-per-register-and-schema-req-tmpl-13
  */
+#[CoversClass(TemplateService::class)]
+#[CoversClass(TemplateScope::class)]
+#[UsesClass(OpenRegisterAccess::class)]
 class TemplateServiceScopeTest extends TestCase {
 
 	/**

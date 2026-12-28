@@ -40,15 +40,15 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * `RedactionOutputController`.
- *
- * @covers \OCA\Filinq\Controller\RedactionOutputController
  */
+#[CoversClass(RedactionOutputController::class)]
 class RedactionOutputControllerTest extends TestCase {
 
 	/**

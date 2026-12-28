@@ -33,16 +33,17 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
- * @covers \OCA\Filinq\Service\TemplateService
- * @uses \OCA\Filinq\Service\Support\OpenRegisterAccess
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(TemplateService::class)]
+#[UsesClass(OpenRegisterAccess::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class TemplateServiceEdgeTest extends TestCase {
 

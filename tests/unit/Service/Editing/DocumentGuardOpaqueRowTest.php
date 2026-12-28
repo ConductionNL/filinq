@@ -20,19 +20,21 @@ namespace OCA\Filinq\Tests\Unit\Service\Editing;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Editing\DocumentGuard;
 use OCA\Filinq\Service\FinalDocumentService;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use stdClass;
 
 /**
  * A row that is neither an array nor serialisable still counts as a signing request.
- *
- * @covers \OCA\Filinq\Service\Editing\DocumentGuard
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(DocumentGuard::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class DocumentGuardOpaqueRowTest extends TestCase {
 
 	/**

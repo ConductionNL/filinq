@@ -22,13 +22,14 @@ namespace OCA\Filinq\Tests\Unit\Service\Detection;
 use OCA\Filinq\Service\Detection\DefaultDetectionProvider;
 use OCA\Filinq\Service\Detection\DetectionMode;
 use OCA\Filinq\Service\Detection\DetectionRequest;
+use OCA\Filinq\Service\Detection\DetectionResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Detection\DefaultDetectionProvider
- * @uses   \OCA\Filinq\Service\Detection\DetectionRequest
- * @uses   \OCA\Filinq\Service\Detection\DetectionResult
- */
+#[CoversClass(DefaultDetectionProvider::class)]
+#[UsesClass(DetectionRequest::class)]
+#[UsesClass(DetectionResult::class)]
 class DefaultDetectionProviderTest extends TestCase {
 
 	/**

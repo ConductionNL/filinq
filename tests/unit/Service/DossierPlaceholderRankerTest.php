@@ -87,9 +87,9 @@ namespace OCA\Filinq\Tests\Unit\Service {
 	 * its ranking helper and resolves each id's type, falling back to empty
 	 * sets whenever OpenRegister cannot reproduce the ranking.
 	 *
-	 * @covers \OCA\Filinq\Service\DossierPlaceholderRanker
-	 * @uses   \OCA\Filinq\Service\DossierObjectRepository
 	 */
+	#[\PHPUnit\Framework\Attributes\CoversClass(DossierPlaceholderRanker::class)]
+	#[\PHPUnit\Framework\Attributes\UsesClass(DossierObjectRepository::class)]
 	#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\DossierFolderResolver::class)]
 	class DossierPlaceholderRankerTest extends TestCase {
 

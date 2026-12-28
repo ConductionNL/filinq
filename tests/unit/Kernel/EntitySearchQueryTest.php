@@ -20,6 +20,7 @@ namespace OCA\Filinq\Tests\Unit\Kernel;
 
 use OCA\Filinq\Kernel\Contracts\EntitySearchServiceInterface;
 use OCA\Filinq\Kernel\EntitySearchQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,9 +32,8 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Kernel\EntitySearchQuery
  */
+#[CoversClass(EntitySearchQuery::class)]
 class EntitySearchQueryTest extends TestCase {
 
 	/**

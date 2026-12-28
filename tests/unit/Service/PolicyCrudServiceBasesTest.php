@@ -26,20 +26,21 @@ use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\PolicyCrudService;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Filinq\Service\PolicyCrudService
- * @uses \OCA\Filinq\Service\SettingsService
- * @uses \OCA\Filinq\Service\SlugSearch
- */
+#[CoversClass(PolicyCrudService::class)]
+#[UsesClass(SettingsService::class)]
+#[UsesClass(SlugSearch::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\PolicyPermissionGate::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class PolicyCrudServiceBasesTest extends TestCase {

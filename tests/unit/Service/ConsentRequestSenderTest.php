@@ -25,11 +25,14 @@ use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\ConsentUpdateHandler;
 use OCA\Filinq\Service\CorrespondenceService;
 use OCA\Filinq\Service\ObjectBoundMail;
+use OCA\Filinq\Service\ObjectBoundMailTarget;
 use OCA\Filinq\Service\ObjectBoundMessage;
 use OCA\Filinq\Service\ObjectionDeadlineChecker;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,13 +41,12 @@ use RuntimeException;
 /**
  * A consent request goes to the third party, bound to the consent object, and the record says how it went.
  *
- * @covers \OCA\Filinq\Service\ConsentRequestSender
- * @covers \OCA\Filinq\Service\ConsentService
- * @uses \OCA\Filinq\Service\ObjectBoundMailTarget
- * @uses \OCA\Filinq\Service\ObjectBoundMessage
- *
  * @spec openspec/changes/archive/2026-11-29-signer-consent-notifications-to-email-leaf/tasks.md#d-2-consent-notification-via-the-email-leaf-drive-notificationstatus-m
  */
+#[CoversClass(ConsentRequestSender::class)]
+#[CoversClass(ConsentService::class)]
+#[UsesClass(ObjectBoundMailTarget::class)]
+#[UsesClass(ObjectBoundMessage::class)]
 class ConsentRequestSenderTest extends TestCase {
 
 	/**

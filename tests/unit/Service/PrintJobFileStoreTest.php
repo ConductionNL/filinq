@@ -22,13 +22,13 @@ use OCA\Filinq\Service\PrintJobFileStore;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The print job file store creates its folder on first use and reads a missing file as null.
- *
- * @covers \OCA\Filinq\Service\PrintJobFileStore
  */
+#[CoversClass(PrintJobFileStore::class)]
 class PrintJobFileStoreTest extends TestCase {
 
 	/**

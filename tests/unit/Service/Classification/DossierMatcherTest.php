@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Classification;
 
 use OCA\Filinq\Service\Classification\DossierMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the dossier matching rules.
- *
- * @covers \OCA\Filinq\Service\Classification\DossierMatcher
  */
+#[CoversClass(DossierMatcher::class)]
 class DossierMatcherTest extends TestCase {
 
 	/**

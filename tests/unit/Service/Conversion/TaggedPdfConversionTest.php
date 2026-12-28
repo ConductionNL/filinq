@@ -18,21 +18,23 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
 use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Service\Conversion\BackendWalk;
 use OCA\Filinq\Service\Conversion\ConversionBackendInterface;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
 use OCA\Filinq\Service\Conversion\TaggedPdfConversion;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tagged PDF output: only LibreOffice can write it, and nothing untagged is made instead.
- *
- * @covers \OCA\Filinq\Service\Conversion\TaggedPdfConversion
- * @covers \OCA\Filinq\Service\Conversion\BackendWalk
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
  */
+#[CoversClass(TaggedPdfConversion::class)]
+#[CoversClass(BackendWalk::class)]
+#[UsesClass(ConversionFailedException::class)]
 class TaggedPdfConversionTest extends TestCase {
 
 	/**

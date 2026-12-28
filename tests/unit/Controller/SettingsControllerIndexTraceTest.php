@@ -30,26 +30,26 @@ use OCA\Filinq\BackgroundJob\IntegrityScanJob;
 use OCA\Filinq\Controller\SettingsController;
 use OCA\Filinq\Controller\Support\AppConfiguration;
 use OCA\Filinq\Controller\Support\SettingsBackends;
-use OCA\Filinq\Service\IntegrityScanService;
 use OCA\Filinq\Kernel\Contracts\AnonymiserBackendStateClientInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Filinq\Service\IntegrityScanService;
 use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the settings read endpoint.
- *
- * @covers \OCA\Filinq\Controller\SettingsController
- * @covers \OCA\Filinq\Controller\Support\SettingsBackends
- * @covers \OCA\Filinq\Controller\Support\AppConfiguration
  */
+#[CoversClass(SettingsController::class)]
+#[CoversClass(SettingsBackends::class)]
+#[CoversClass(AppConfiguration::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 class SettingsControllerIndexTraceTest extends TestCase {
 

@@ -17,16 +17,18 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\SignerAuth;
 
+use OCA\Filinq\Service\SignerAuth\IdentityEvidence;
 use OCA\Filinq\Service\SignerAuth\IdentityEvidenceStore;
 use OCP\ISession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reading the evidence of one signing act from the session.
- *
- * @covers \OCA\Filinq\Service\SignerAuth\IdentityEvidenceStore
- * @uses   \OCA\Filinq\Service\SignerAuth\IdentityEvidence
  */
+#[CoversClass(IdentityEvidenceStore::class)]
+#[UsesClass(IdentityEvidence::class)]
 class IdentityEvidenceStoreTest extends TestCase {
 
 	/**

@@ -31,6 +31,7 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 
 /**
  * The scenario of REQ-DDZGW-006: two staged documents of ZAAK-2026-0042 into "Woo-verzoek 2026-021".
- *
- * @covers \OCA\Filinq\Service\BridgeDossierPickUp
  */
+#[CoversClass(BridgeDossierPickUp::class)]
 final class BridgeDossierPickUpTest extends TestCase {
 
 	/**

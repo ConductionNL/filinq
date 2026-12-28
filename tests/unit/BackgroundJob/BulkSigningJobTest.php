@@ -23,15 +23,15 @@ namespace OCA\Filinq\Tests\Unit\BackgroundJob;
 use OCA\Filinq\BackgroundJob\BulkSigningJob;
 use OCA\Filinq\Kernel\Contracts\BulkSigningRunnerInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * `BulkSigningJob`.
- *
- * @covers \OCA\Filinq\BackgroundJob\BulkSigningJob
  */
+#[CoversClass(BulkSigningJob::class)]
 class BulkSigningJobTest extends TestCase {
 
 	/**

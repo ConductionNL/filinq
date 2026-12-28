@@ -21,13 +21,13 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Filinq\Service\SkipRelationConsentClassifier;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which consent records of skip-marked relations block an anonymise call.
- *
- * @covers \OCA\Filinq\Service\SkipRelationConsentClassifier
  */
+#[CoversClass(SkipRelationConsentClassifier::class)]
 class SkipRelationConsentClassifierTest extends TestCase {
 
 	/**

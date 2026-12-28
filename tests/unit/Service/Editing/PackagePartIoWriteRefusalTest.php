@@ -18,14 +18,14 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use OCA\Filinq\Service\Editing\PackagePartIo;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Writing into something that is not a zip is refused with a readable message.
- *
- * @covers \OCA\Filinq\Service\Editing\PackagePartIo
  */
+#[CoversClass(PackagePartIo::class)]
 class PackagePartIoWriteRefusalTest extends TestCase {
 
 	/**

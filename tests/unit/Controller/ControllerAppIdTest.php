@@ -20,33 +20,48 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Controller;
 
+use OCA\Filinq\Controller\ConformanceController;
+use OCA\Filinq\Controller\DocumentProductionController;
+use OCA\Filinq\Controller\EmlPreviewController;
+use OCA\Filinq\Controller\ExtractionController;
+use OCA\Filinq\Controller\FinalDocumentController;
+use OCA\Filinq\Controller\MetadataController;
+use OCA\Filinq\Controller\OcrController;
+use OCA\Filinq\Controller\ScanIntakeController;
+use OCA\Filinq\Controller\Support\FinalDocumentChanges;
+use OCA\Filinq\Controller\Support\FinalityRules;
+use OCA\Filinq\Controller\Support\MetadataServices;
+use OCA\Filinq\Controller\Support\OcrServices;
+use OCA\Filinq\Controller\Support\ScanSetupServices;
+use OCA\Filinq\Controller\ValidationController;
 use OCA\Filinq\Kernel\AppIdentity;
+use OCA\Filinq\Service\Extraction\ReceiptCaptureService;
 use OCP\AppFramework\Controller;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionProperty;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-/**
- * @covers \OCA\Filinq\Controller\ConformanceController
- * @covers \OCA\Filinq\Controller\DocumentProductionController
- * @covers \OCA\Filinq\Controller\EmlPreviewController
- * @covers \OCA\Filinq\Controller\ExtractionController
- * @covers \OCA\Filinq\Controller\FinalDocumentController
- * @covers \OCA\Filinq\Controller\MetadataController
- * @covers \OCA\Filinq\Controller\OcrController
- * @covers \OCA\Filinq\Controller\ScanIntakeController
- * @covers \OCA\Filinq\Controller\ValidationController
- * @covers \OCA\Filinq\Controller\Support\FinalDocumentChanges
- * @covers \OCA\Filinq\Controller\Support\FinalityRules
- * @covers \OCA\Filinq\Controller\Support\MetadataServices
- * @covers \OCA\Filinq\Controller\Support\OcrServices
- * @covers \OCA\Filinq\Controller\Support\ScanSetupServices
- * @uses \OCA\Filinq\Kernel\AppIdentity
- * @uses \OCA\Filinq\Service\Extraction\ReceiptCaptureService
- */
+#[CoversClass(ConformanceController::class)]
+#[CoversClass(DocumentProductionController::class)]
+#[CoversClass(EmlPreviewController::class)]
+#[CoversClass(ExtractionController::class)]
+#[CoversClass(FinalDocumentController::class)]
+#[CoversClass(MetadataController::class)]
+#[CoversClass(OcrController::class)]
+#[CoversClass(ScanIntakeController::class)]
+#[CoversClass(ValidationController::class)]
+#[CoversClass(FinalDocumentChanges::class)]
+#[CoversClass(FinalityRules::class)]
+#[CoversClass(MetadataServices::class)]
+#[CoversClass(OcrServices::class)]
+#[CoversClass(ScanSetupServices::class)]
+#[UsesClass(AppIdentity::class)]
+#[UsesClass(ReceiptCaptureService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\OwnFileResolver::class)]
 final class ControllerAppIdTest extends TestCase {
 

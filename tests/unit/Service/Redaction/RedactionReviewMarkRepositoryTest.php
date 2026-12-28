@@ -22,24 +22,27 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Redaction;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\Redaction\ReadFailureLog;
 use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Reading the latest mark by slug, failing closed, and recording a mark.
- *
- * @covers \OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\Redaction\ReadFailureLog
  */
+#[CoversClass(RedactionReviewMarkRepository::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(ReadFailureLog::class)]
 class RedactionReviewMarkRepositoryTest extends TestCase {
 
 	/**

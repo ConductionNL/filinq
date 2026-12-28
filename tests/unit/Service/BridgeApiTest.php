@@ -25,13 +25,13 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\BridgeApi;
 use OCA\Filinq\Service\BridgeDossierPickUp;
 use OCA\Filinq\Service\BridgeService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The api hands an anonymisation's files to the bridge register and returns what it saved.
- *
- * @covers \OCA\Filinq\Service\BridgeApi
  */
+#[CoversClass(BridgeApi::class)]
 class BridgeApiTest extends TestCase {
 
 	/**

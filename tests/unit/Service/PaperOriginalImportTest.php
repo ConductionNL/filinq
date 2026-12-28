@@ -31,12 +31,11 @@ use OCA\Filinq\Service\PaperOriginalImport;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\PaperOriginalImport
- */
+#[CoversClass(PaperOriginalImport::class)]
 class PaperOriginalImportTest extends TestCase {
 
 	/**

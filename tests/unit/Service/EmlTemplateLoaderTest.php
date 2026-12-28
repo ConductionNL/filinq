@@ -18,15 +18,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\EmlTemplateLoader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A shipped template loads; a missing one or a path out of the root is refused.
- *
- * @covers \OCA\Filinq\Service\EmlTemplateLoader
  */
+#[CoversClass(EmlTemplateLoader::class)]
 class EmlTemplateLoaderTest extends TestCase {
 
 	/**

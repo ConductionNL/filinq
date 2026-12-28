@@ -22,17 +22,18 @@ use OCA\Filinq\Event\Support\IntakeArrival;
 use OCA\Filinq\EventListener\IntakeDocumentReceivedListener;
 use OCA\Filinq\Kernel\Contracts\IntakeServiceInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A delivered document is handed to the intake service; a failure is logged, never thrown.
- *
- * @covers \OCA\Filinq\EventListener\IntakeDocumentReceivedListener
- * @uses   \OCA\Filinq\Event\IntakeDocumentReceivedEvent
- * @uses   \OCA\Filinq\Event\Support\IntakeArrival
  */
+#[CoversClass(IntakeDocumentReceivedListener::class)]
+#[UsesClass(IntakeDocumentReceivedEvent::class)]
+#[UsesClass(IntakeArrival::class)]
 class IntakeDocumentReceivedListenerTest extends TestCase {
 
 	/**

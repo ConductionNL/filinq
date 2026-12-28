@@ -27,12 +27,15 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\DocumentReviewController;
 use OCA\Filinq\Exception\DocumentReviewRefusedException;
 use OCA\Filinq\Kernel\Contracts\AnonymizeRequestServiceInterface;
+use OCA\Filinq\Service\Review\CertaintyThresholds;
 use OCA\Filinq\Service\Review\DocumentReviewService;
 use OCA\Filinq\Tests\Unit\Support\BuildsInMemoryReviewGate;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,13 +44,12 @@ use RuntimeException;
 /**
  * Authentication, file access and the answers of the three review endpoints.
  *
- * @covers \OCA\Filinq\Controller\DocumentReviewController
- * @uses   \OCA\Filinq\Exception\DocumentReviewRefusedException
- * @uses   \OCA\Filinq\Service\Review\DocumentReviewService
- * @uses   \OCA\Filinq\Service\Review\CertaintyThresholds
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(DocumentReviewController::class)]
+#[UsesClass(DocumentReviewRefusedException::class)]
+#[UsesClass(DocumentReviewService::class)]
+#[UsesClass(CertaintyThresholds::class)]
 class DocumentReviewControllerTest extends TestCase {
 	use BuildsInMemoryReviewGate;
 

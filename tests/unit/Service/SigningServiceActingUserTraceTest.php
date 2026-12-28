@@ -18,11 +18,22 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use DateTimeImmutable;
+use OCA\Filinq\Kernel\SigningAuditActor;
+use OCA\Filinq\Kernel\SigningAuditEvent;
+use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\SignedArtifactProducer;
 use OCA\Filinq\Service\SignerAuth\IdentityEvidence;
 use OCA\Filinq\Service\SignerAuth\SigningAssuranceGate;
+use OCA\Filinq\Service\Signing\FieldValueChecker;
 use OCA\Filinq\Service\Signing\GuardianConsentGuard;
+use OCA\Filinq\Service\Signing\PortalAddress;
+use OCA\Filinq\Service\Signing\PortalSignatureAssurance;
+use OCA\Filinq\Service\Signing\RecipientRole;
+use OCA\Filinq\Service\Signing\SignerEntries;
+use OCA\Filinq\Service\Signing\SigningAct;
+use OCA\Filinq\Service\Signing\SigningAttribution;
+use OCA\Filinq\Service\Signing\SigningTurn;
 use OCA\Filinq\Service\SigningActorResolver;
 use OCA\Filinq\Service\SigningAuditService;
 use OCA\Filinq\Service\SigningConclusionEmitter;
@@ -36,6 +47,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\File;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -53,31 +66,34 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * signer, or outside the mandate, is refused before anything is written,
  * also when the signatureData payload names a user who would be allowed.
  *
- * @covers \OCA\Filinq\Service\SigningService
- * @uses   \OCA\Filinq\Service\SigningMandateService
- * @uses   \OCA\Filinq\Service\Support\SigningGuards
- * @uses   \OCA\Filinq\Service\Support\SigningOutputs
- * @uses   \OCA\Filinq\Service\SignerAuth\IdentityEvidence
- * @uses   \OCA\Filinq\Service\Signing\PortalSignatureAssurance
- * @uses   \OCA\Filinq\Service\Signing\SignerEntries
- * @uses   \OCA\Filinq\Service\Signing\SigningAct
- * @uses   \OCA\Filinq\Kernel\SigningAuditActor
- * @uses   \OCA\Filinq\Kernel\SigningAuditEvent
- * @uses   \OCA\Filinq\Service\Signing\PortalAddress
- * @uses   \OCA\Filinq\Kernel\SigningAuditSubject
- * @uses \OCA\Filinq\Service\Signing\FieldValueChecker
- * @uses \OCA\Filinq\Service\Signing\RecipientRole
- * @uses \OCA\Filinq\Service\Signing\SigningAttribution
- * @uses \OCA\Filinq\Service\Signing\SigningTurn
- *
  * @spec openspec/specs/document-signing/spec.md
  */
+#[CoversClass(SigningService::class)]
+#[UsesClass(SigningMandateService::class)]
+#[UsesClass(SigningGuards::class)]
+#[UsesClass(SigningOutputs::class)]
+#[UsesClass(IdentityEvidence::class)]
+#[UsesClass(PortalSignatureAssurance::class)]
+#[UsesClass(SignerEntries::class)]
+#[UsesClass(SigningAct::class)]
+#[UsesClass(SigningAuditActor::class)]
+#[UsesClass(SigningAuditEvent::class)]
+#[UsesClass(PortalAddress::class)]
+#[UsesClass(SigningAuditSubject::class)]
+#[UsesClass(FieldValueChecker::class)]
+#[UsesClass(RecipientRole::class)]
+#[UsesClass(SigningAttribution::class)]
+#[UsesClass(SigningTurn::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\NewRequestParts::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SignerRecordWriter::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningCompletion::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningDelegation::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRecordReader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRequestReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\NewRequestDraft::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRecordSteps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningDeclineRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\RequestCancellation::class)]
 class SigningServiceActingUserTraceTest extends TestCase {
 	use RecordsCalls;
 

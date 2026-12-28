@@ -23,9 +23,12 @@ use OCA\Filinq\Service\BaseLabelResolver;
 use OCA\Filinq\Service\DossierEntityCollector;
 use OCA\Filinq\Service\DossierObjectRepository;
 use OCA\Filinq\Service\DossierPlaceholderRanker;
+use OCA\Filinq\Service\EntityGroupingRun;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\Node;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -38,11 +41,10 @@ use RuntimeException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\DossierEntityCollector
- * @uses \OCA\Filinq\Service\DossierPlaceholderRanker
- * @uses \OCA\Filinq\Service\EntityGroupingRun
  */
+#[CoversClass(DossierEntityCollector::class)]
+#[UsesClass(DossierPlaceholderRanker::class)]
+#[UsesClass(EntityGroupingRun::class)]
 class DossierEntityCollectorTest extends TestCase {
 
 	/**

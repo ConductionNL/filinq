@@ -34,14 +34,14 @@ use OCA\Filinq\Service\PostRegisterReader;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * `PostRegisterController`.
- *
- * @covers \OCA\Filinq\Controller\PostRegisterController
  */
+#[CoversClass(PostRegisterController::class)]
 class PostRegisterControllerTest extends TestCase {
 
 	/**

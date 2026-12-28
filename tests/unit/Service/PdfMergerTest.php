@@ -28,6 +28,8 @@ use OCA\Filinq\Service\PdfMerger;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\PdfStreamReaderFactory;
 use OCA\Filinq\Service\TemplateRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use setasign\Fpdi\Fpdi;
@@ -36,12 +38,11 @@ use setasign\Fpdi\Fpdi;
  * Merging PDFs: continuous pages, one outline entry per bookmarked stream,
  * each page at its own size, and an unreadable stream named by its index
  * before anything is written.
- *
- * @covers \OCA\Filinq\Service\PdfMerger
- * @covers \OCA\Filinq\Exception\PdfMergeException
- * @uses   \OCA\Filinq\Service\PdfStreamReaderFactory
- * @uses   \OCA\Filinq\Service\PdfService
  */
+#[CoversClass(PdfMerger::class)]
+#[CoversClass(PdfMergeException::class)]
+#[UsesClass(PdfStreamReaderFactory::class)]
+#[UsesClass(PdfService::class)]
 class PdfMergerTest extends TestCase {
 
 	/**

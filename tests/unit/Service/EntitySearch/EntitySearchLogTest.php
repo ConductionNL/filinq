@@ -23,22 +23,23 @@ use OCA\Filinq\Exception\EntitySearchRefusedException;
 use OCA\Filinq\Kernel\EntitySearchQuery;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\EntitySearch\EntitySearchLog;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * A search row carries a digest, never the text; a detail row the entity;
  * a store that throws or answers nothing refuses the lookup.
  *
- * @covers \OCA\Filinq\Service\EntitySearch\EntitySearchLog
- * @uses   \OCA\Filinq\Exception\EntitySearchRefusedException
- * @uses   \OCA\Filinq\Kernel\EntitySearchQuery
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(EntitySearchLog::class)]
+#[UsesClass(EntitySearchRefusedException::class)]
+#[UsesClass(EntitySearchQuery::class)]
 class EntitySearchLogTest extends TestCase {
 
 	/**

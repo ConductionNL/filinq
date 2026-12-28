@@ -22,11 +22,14 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Flow;
 
 use OCA\Filinq\Flow\FlowOperationOutcome;
+use OCA\Filinq\Flow\Operation\AbstractFileOperation;
 use OCA\Filinq\Flow\Operation\RunValidationOperation;
 use OCA\Filinq\Kernel\Contracts\DocumentValidationServiceInterface;
 use OCA\Filinq\Service\Validation\ValidationProfileResolver;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -39,11 +42,10 @@ use RuntimeException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Flow\Operation\RunValidationOperation
- * @uses   \OCA\Filinq\Flow\Operation\AbstractFileOperation
- * @uses   \OCA\Filinq\Flow\FlowOperationOutcome
  */
+#[CoversClass(RunValidationOperation::class)]
+#[UsesClass(AbstractFileOperation::class)]
+#[UsesClass(FlowOperationOutcome::class)]
 class RunValidationOperationTest extends TestCase {
 	use FlowOperationDoubles;
 

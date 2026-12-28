@@ -23,15 +23,16 @@ use OCA\Filinq\Service\Waarmerk\SealedFileWriter;
 use OCA\Filinq\Service\WaarmerkService;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The sealed file, then its record, or nothing.
- *
- * @covers \OCA\Filinq\Service\Waarmerk\SealedFileWriter
- * @uses   \OCA\Filinq\Kernel\SealedArtifact
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
  */
+#[CoversClass(SealedFileWriter::class)]
+#[UsesClass(SealedArtifact::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
 class SealedFileWriterTest extends TestCase {
 
 	/**

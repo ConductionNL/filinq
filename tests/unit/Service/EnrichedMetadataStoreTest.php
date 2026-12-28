@@ -27,6 +27,7 @@ use OCA\Filinq\Service\EnrichedMetadataStore;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,9 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\EnrichedMetadataStore
  */
+#[CoversClass(EnrichedMetadataStore::class)]
 class EnrichedMetadataStoreTest extends TestCase {
 
 	/**

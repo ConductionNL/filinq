@@ -26,13 +26,12 @@ use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A profile or a node that cannot be read never blocks and never throws.
- *
- * @covers \OCA\Filinq\Service\Publication\PdfUaReadinessCheck
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service\Publication
@@ -40,6 +39,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(PdfUaReadinessCheck::class)]
 class PdfUaReadinessCheckTest extends TestCase {
 
 	/**

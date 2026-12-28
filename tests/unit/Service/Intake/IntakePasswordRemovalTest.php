@@ -26,14 +26,14 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Intake\IntakePasswordRemoval
- * @uses   \OCA\Filinq\Service\SessionUserFile
- * @uses   \OCA\Filinq\Exception\IntakeRefusedException
- */
+#[CoversClass(IntakePasswordRemoval::class)]
+#[UsesClass(SessionUserFile::class)]
+#[UsesClass(IntakeRefusedException::class)]
 class IntakePasswordRemovalTest extends TestCase {
 
 	/**

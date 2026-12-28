@@ -26,7 +26,10 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Filinq\Service\ConsentPolicyReferentValidator;
+use OCA\Filinq\Service\ObjectResultExtractor;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -42,11 +45,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @covers \OCA\Filinq\Service\ConsentPolicyReferentValidator
- * @uses   \OCA\Filinq\Service\ObjectResultExtractor
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(ConsentPolicyReferentValidator::class)]
+#[UsesClass(ObjectResultExtractor::class)]
 class ConsentPolicyReferentValidatorTest extends TestCase {
 
 	/**
