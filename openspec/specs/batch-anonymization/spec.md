@@ -366,6 +366,7 @@ The subfolder MUST be created if it does not already exist. The move MUST be a s
 - **THEN** the redacted file is at `<dossier>/anonymised/foo.pdf`
 - **AND** no file at `<dossier>/foo_anonymized.pdf` is left behind
 - **AND** the original `<dossier>/foo.pdf` is unchanged
+- @e2e exclude file placement with no screen of its own; covered by PHPUnit `tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php::testPostProcessMovePlacesFileAtExpectedPath` and `tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testOutputMovesIntoNewSubfolderWithCleanName`
 
 #### Scenario: Multiple files all land in the subfolder
 
@@ -381,6 +382,7 @@ The subfolder MUST be created if it does not already exist. The move MUST be a s
 - **WHEN** the first batch anonymise runs
 - **THEN** the subfolder is created
 - **AND** redacted files are written into it
+- @e2e exclude file placement with no screen of its own; covered by PHPUnit `tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testOutputMovesIntoNewSubfolderWithCleanName`
 
 ### Requirement: Filenames inside the subfolder MUST drop the `_anonymized` suffix
 
@@ -391,6 +393,7 @@ The destination filename in the subfolder MUST be the source file's base name wi
 - **GIVEN** a source file `<dossier>/foo.pdf`
 - **WHEN** the batch anonymise produces a redacted file
 - **THEN** the redacted filename in the subfolder is `foo.pdf` (no suffix added)
+- @e2e exclude file placement with no screen of its own; covered by PHPUnit `tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testAFreshFilenameIsKeptAsItIs` and `tests/unit/Service/Conversion/OutputLayoutResolverTest.php::testCleanFilenameIsUnchanged`
 
 #### Scenario: Legacy `_anonymized`-suffixed source filename strips the suffix
 
@@ -405,6 +408,7 @@ The destination filename in the subfolder MUST be the source file's base name wi
 - **GIVEN** a source file `<dossier>/foo_anonymized_v2.pdf` (suffix is not at the end)
 - **WHEN** the batch anonymise runs
 - **THEN** the redacted filename in the subfolder is `foo_anonymized_v2.pdf` (no part stripped — the regex matches `_anonymized` only at the end of the base name)
+- @e2e exclude file placement with no screen of its own; covered by PHPUnit `tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testTheSuffixInTheMiddleOfAFilenameIsPreserved` and `tests/unit/Service/Conversion/OutputLayoutResolverTest.php::testMidNameAnonymizedIsPreserved`
 
 ### Requirement: When the subfolder already exists, files MUST be overwritten by destination filename
 
@@ -416,6 +420,7 @@ If `<source>/<subfolder>/` exists from a previous run, the new run MUST reuse it
 - **AND** a current batch run that produces a new redacted version of `foo.pdf`
 - **WHEN** the current batch completes
 - **THEN** the file at `<dossier>/anonymised/foo.pdf` is the current run's output (overwritten)
+- @e2e exclude file placement with no screen of its own; covered by PHPUnit `tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testExistingSubfolderIsReusedAndPreviousOutputReplaced`
 
 #### Scenario: Stale files in the subfolder are not auto-removed
 
@@ -424,6 +429,7 @@ If `<source>/<subfolder>/` exists from a previous run, the new run MUST reuse it
 - **WHEN** the current batch completes
 - **THEN** `<dossier>/anonymised/old-file.pdf` is unchanged
 - **AND** no error or warning is raised — operators clean up manually if desired
+- @e2e exclude file placement with no screen of its own; covered by PHPUnit `tests/unit/Service/Conversion/OutputLayoutMoverTest.php::testAStaleFileInTheSubfolderIsLeftAlone`
 
 ### Requirement: The subfolder name MUST be tenant-configurable via `filinq.anonymisation.output_subfolder_name`
 
@@ -434,6 +440,7 @@ The configuration key `filinq.anonymisation.output_subfolder_name` MUST be reada
 - **GIVEN** a fresh Filinq install where `output_subfolder_name` is unset
 - **WHEN** the batch anonymise reads the config
 - **THEN** the resolved subfolder name is `anonymised`
+- @e2e exclude file placement with no screen of its own; covered by PHPUnit `tests/unit/Service/Conversion/OutputLayoutResolverTest.php::testTheSubfolderDefaultsToAnonymised`
 
 #### Scenario: Tenant can override to a different valid name
 
