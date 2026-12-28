@@ -11,11 +11,16 @@ on:
     # ready_for_review: leaving draft starts the full run (ADR-144). A draft
     # itself runs no CI.
     types: [opened, synchronize, reopened, ready_for_review]
-  # A published release, the nightly run and a manual run check everything;
-  # pull requests into main and pushes to main check only what changed
+  # The nightly run and a manual run check everything. Pull requests into
+  # main, pushes to main and a published release check only what changed
+  # against their base; a release's base is the previous release tag
   # (quality.yml `scope: auto`).
   release:
     types: [published]
+  # Issue triage lives here behind its own event types (ADR-141 Decision 1):
+  # an `issues` event runs the triage job and nothing else.
+  issues:
+    types: [opened, labeled]
   workflow_dispatch:
     inputs:
       scope:
@@ -23,6 +28,10 @@ on:
         type: choice
         options: [full, diff]
         default: full
+      backlog-existing:
+        description: "Also triage every existing untriaged open issue."
+        type: boolean
+        default: false
   schedule:
     - cron: '16 3 * * 6'
     - cron: '16 21 * * *'
@@ -48,7 +57,7 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
+    uses: ConductionNL/.github/.github/workflows/quality.yml@281b1fb79c9321b3b625ea429cd5fe5c4385f1cb
     with:
       app-name: filinq
       php-version: '8.4'
@@ -81,7 +90,7 @@ jobs:
   # required check reports skipped instead of pending (ADR-144).
   branch-protection:
     if: github.event_name == 'pull_request'
-    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
+    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@281b1fb79c9321b3b625ea429cd5fe5c4385f1cb
     with:
       branch-model: main
 
@@ -94,7 +103,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
+    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@281b1fb79c9321b3b625ea429cd5fe5c4385f1cb
 
   checks:
     # A draft pull request runs no CI (ADR-144).
@@ -103,8 +112,21 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/ci.yml@1f4a94d3b31ce7ce66a84a3990b123577c015afd
+    uses: ConductionNL/.github/.github/workflows/ci.yml@281b1fb79c9321b3b625ea429cd5fe5c4385f1cb
     with:
       app-name: filinq
       l10n: true
 
+  # Issue triage: a new or relabelled issue, or a manual run that asks for the
+  # backlog. Assigns nobody: the pool refines triage issues into stories.
+  triage:
+    if: github.event_name == 'issues' || (github.event_name == 'workflow_dispatch' && inputs.backlog-existing)
+    permissions:
+      issues: write
+      contents: read
+    uses: ConductionNL/.github/.github/workflows/issue-triage.yml@281b1fb79c9321b3b625ea429cd5fe5c4385f1cb
+    with:
+      app-name: filinq
+      backlog-existing: ${{ github.event_name == 'workflow_dispatch' && inputs.backlog-existing || false }}
+    secrets:
+      PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
