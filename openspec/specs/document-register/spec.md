@@ -542,6 +542,8 @@ Rows: `wk-mine` (filinq matrix)
 
 #### Scenario: Three kinds of waiting work
 
+@e2e exclude covered by tests/unit/Service/WaitingWorkServiceTest.php::testThreeKindsOfWaitingWorkAreListedWithTheirReason (phpunit)
+
 - GIVEN a user with one pending signature, one assigned intake document and one document due for review
 - WHEN they open My documents and choose Waiting for me
 - THEN all three are listed, each saying why it waits
@@ -648,6 +650,8 @@ of a unit as a list, and MUST offer that list as a leaf per ADR-066.
 - THEN the inbound entry reads as discharged on today's date, naming the outbound number
 
 #### Scenario: Two replies to one request
+
+@e2e exclude covered by tests/unit/Service/PostRegisterReaderTest.php::testTwoRepliesAreBothListedAgainstTheRequest (phpunit)
 
 - GIVEN an inbound entry already discharged by a herstelverzoek
 - WHEN the decision is registered against the same inbound entry

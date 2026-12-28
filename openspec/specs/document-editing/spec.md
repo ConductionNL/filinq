@@ -126,6 +126,8 @@ A refusal MUST name the offending format **and** name the formats that do work.
 
 #### Scenario: An unsupported format names what is supported
 
+@e2e exclude covered by tests/unit/Service/Editing/PackageCodecTest.php::testUnsupportedFormatRefusalNamesWhatIsSupported (phpunit)
+
 - **GIVEN** an `.xlsx` file
 - **WHEN** a read is attempted
 - **THEN** the system MUST refuse, naming `.xlsx` and listing `docx, odt`
@@ -273,6 +275,8 @@ refusal MAY fail open, because its artefacts are identifiable from the file itse
 - **THEN** the edit MUST be refused, because absence of evidence is not evidence of absence
 
 #### Scenario: Anonymisation output is refused
+
+@e2e exclude covered by tests/unit/Service/Editing/DocumentGuardTest.php::testAnonymisationOutputIsRefusedWithAWayForward (phpunit)
 
 - **GIVEN** a document produced by anonymisation
 - **WHEN** an edit is attempted
