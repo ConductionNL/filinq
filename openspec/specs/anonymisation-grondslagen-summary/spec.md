@@ -54,6 +54,7 @@ The flag is per-call only in v1. There is no dossier-level or tenant-level defau
 - **THEN** no summary page is appended
 - **AND** no separate summary PDF is generated
 - **AND** behaviour is identical to pre-change
+- @e2e exclude request parsing with no screen of its own; covered by tests/unit/Service/AnonymizeRequestSummaryFlagTest.php::testAnAbsentFlagMeansNoSummary (the single-file body without the field asks for no summary) and tests/unit/Controller/BatchAnonymizationControllerSummaryFlagTest.php::testBatchAnonymizeFlagDefaultsToFalse (the batch route passes `appendBasisSummary: false` when the field is absent) (phpunit)
 
 #### Scenario: Flag true with outputFormat=pdf appends a page to the anonymised PDF
 
@@ -62,6 +63,7 @@ The flag is per-call only in v1. There is no dossier-level or tenant-level defau
 - **THEN** the resulting file is a PDF/A-3b
 - **AND** the file's last page is the rendered summary
 - **AND** the summary page lists every entity whose `EntityRelation.anonymized` is true and `bases` is non-null
+- @e2e exclude covered in part by tests/unit/Service/GrondslagenSummaryAttacherTest.php::testAPdfGetsTheSummaryAppended (a PDF result gets the summary appended, nothing beside it) and tests/unit/Service/GrondslagenPdfWriterTest.php::testAppendToPdfMergesAllPagesAndWritesInPlace (the summary pages are merged after the document's own pages, in place) (phpunit); the PDF/A-3b conformance and the entity list are not asserted here.
 
 #### Scenario: Flag true with outputFormat=preserve produces a separate summary PDF
 
@@ -135,6 +137,7 @@ The destination path MUST be `<dossier-folder>/anonymised/grondslagen.pdf` once 
 - **THEN** the file at the destination path is overwritten
 - **AND** `configuration.grondslagen.fileId` may or may not change (depends on NC file-id semantics on overwrite — accept either)
 - **AND** `configuration.grondslagen.lastGeneratedAt` is updated
+- @e2e exclude covered in part by tests/unit/Service/GrondslagenPdfWriterDossierSummaryTest.php::testSummaryRefreshesTheOneInTheExistingSubfolder (phpunit); a second render writes over the existing summary file and creates no new folder. `lastGeneratedAt` is not asserted here.
 
 #### Scenario: Empty dossier produces a near-empty summary
 
