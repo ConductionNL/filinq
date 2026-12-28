@@ -68,6 +68,13 @@ class SettingsSaveRules {
 	public const FOUR_EYES_DEFAULT = 'woo';
 
 	/**
+	 * Config key of the signing provider's source reference, kept as JSON.
+	 *
+	 * @var string
+	 */
+	public const SIGNING_PROVIDER_CONFIG_KEY = 'signing_provider_config';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReviewSettingsRules|null $review The review workbench's save rules; null uses the defaults.
@@ -96,6 +103,7 @@ class SettingsSaveRules {
 		($this->review ?? new ReviewSettingsRules())->assertValid(data: $data);
 		(new UnattendedThresholdSetting())->assertValid(data: $data);
 		$this->assertValidFourEyesMode(data: $data);
+		$this->assertValidSigningProviderConfig(data: $data);
 
 	}//end assertValid()
 
@@ -176,4 +184,64 @@ class SettingsSaveRules {
 		);
 
 	}//end assertValidFourEyesMode()
+
+	/**
+	 * Refuse a signing provider configuration that is not valid JSON.
+	 *
+	 * An array or object arrives already decoded and is stored as JSON; a string
+	 * must decode. Checked before anything is written, so a refused save changes nothing.
+	 *
+	 * @param array<string, mixed> $data The settings data to update.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException With code 400 when the value is a string that is not valid JSON.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function assertValidSigningProviderConfig(array $data): void {
+		if (array_key_exists(self::SIGNING_PROVIDER_CONFIG_KEY, $data) === false) {
+			return;
+		}
+
+		if ($this->isJsonValue(value: $data[self::SIGNING_PROVIDER_CONFIG_KEY]) === true) {
+			return;
+		}
+
+		throw new RuntimeException(self::SIGNING_PROVIDER_CONFIG_KEY . ' must be valid JSON.', 400);
+
+	}//end assertValidSigningProviderConfig()
+
+	/**
+	 * Whether a value is already structured, or a string that decodes as JSON.
+	 *
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return bool True when it can be stored as JSON.
+	 */
+	private function isJsonValue(mixed $value): bool {
+		if (is_array($value) === true || is_object($value) === true) {
+			return true;
+		}
+
+		return is_string($value) === true && $this->isJson(value: $value) === true;
+	}//end isJsonValue()
+
+	/**
+	 * Whether a string decodes as JSON.
+	 *
+	 * @param string $value The string to decode.
+	 *
+	 * @return bool True when it is valid JSON.
+	 */
+	private function isJson(string $value): bool {
+		try {
+			$decoded = json_decode($value, associative: true, flags: JSON_THROW_ON_ERROR);
+		} catch (\JsonException $e) {
+			unset($e);
+			return false;
+		}
+
+		return $decoded === null || is_scalar($decoded) || is_array($decoded);
+	}//end isJson()
 }//end class
