@@ -36,6 +36,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for the per-surface permission gates of PolicyCrudService.
@@ -158,12 +159,12 @@ class PolicyCrudServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider surfaceActionProvider
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
 	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-authorized-prohibition-admin-succeeds
 	 */
+	#[DataProvider('surfaceActionProvider')]
 	public function testMemberOfTheSurfaceGroupPasses(
 		string $surface,
 		string $action,
@@ -191,12 +192,12 @@ class PolicyCrudServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider surfaceActionProvider
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
 	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-unauthorized-user-is-rejected
 	 */
+	#[DataProvider('surfaceActionProvider')]
 	public function testOutsiderIsRefused(
 		string $surface,
 		string $action,
@@ -224,10 +225,9 @@ class PolicyCrudServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider surfaceActionProvider
-	 *
 	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-standing-consent-guard-checks-its-own-group
 	 */
+	#[DataProvider('surfaceActionProvider')]
 	public function testTheOtherSurfacesGroupDoesNotCount(
 		string $surface,
 		string $action,
@@ -255,10 +255,10 @@ class PolicyCrudServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider surfaceActionProvider
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[DataProvider('surfaceActionProvider')]
 	public function testAnonymousCallerIsRefused(
 		string $surface,
 		string $action,
@@ -288,10 +288,10 @@ class PolicyCrudServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider surfaceActionProvider
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[DataProvider('surfaceActionProvider')]
 	public function testAdminPassesWithoutAGroupLookup(
 		string $surface,
 		string $action,

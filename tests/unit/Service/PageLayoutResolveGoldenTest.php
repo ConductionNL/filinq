@@ -21,6 +21,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\PageLayoutService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every name, version and stored version list through resolve(), compared
@@ -62,10 +63,10 @@ class PageLayoutResolveGoldenTest extends TestCase {
 	 * @param int|null $version The version asked for.
 	 * @param array<int, array<string, mixed>> $versions The stored versions.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testResolve(string $name, ?int $version, array $versions): void {
 		$asked = [];
 		$service = $this->getMockBuilder(PageLayoutService::class)

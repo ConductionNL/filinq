@@ -134,7 +134,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAudiencesOnBothContractVersions(): void {
-		$this->assertSame(['data-subject', 'signer'], $this->provider->getAudiences());
+		$this->assertSame(['data-subject', 'signer', 'client'], $this->provider->getAudiences());
 		$this->assertSame('data-subject', $this->provider->getAudience(), 'v1 fallback must return the primary audience');
 		$this->assertContains($this->provider->getAudience(), $this->provider->getAudiences());
 
@@ -154,6 +154,35 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testUnknownAudienceYieldsNull()
 
 	/**
+	 * A client portal's contact gets the signer manifest: the awaiting-signature
+	 * collection, scoped by the signerEmail claim, with its sign, decline and
+	 * viewDocument actions, and nothing scoped by the organisation alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-audience-signing/specs/portal-signing-surface/spec.md
+	 */
+	public function testClientAudienceGetsTheSignerManifest(): void {
+		$client = $this->provider->getContribution(array_replace(self::SIGNER_SUBJECT, ['audience' => 'client']));
+		$signer = $this->provider->getContribution(self::SIGNER_SUBJECT);
+
+		$this->assertNotNull($client);
+		$this->assertSame($signer, $client);
+
+		$ids = array_column($client['collections'], 'id');
+		$this->assertContains('signerSigningRequests', $ids);
+		foreach ($client['collections'] as $collection) {
+			$this->assertSame('signerEmail', $collection['scopeClaim'], $collection['id'].' must be scoped by the signer email');
+		}
+
+		$actions = array_column($client['actions'], 'id');
+		foreach (['sign', 'decline', 'viewDocument'] as $id) {
+			$this->assertContains($id, $actions);
+		}
+
+	}//end testClientAudienceGetsTheSignerManifest()
+
+	/**
 	 * The data subject sees only their own consent record, projected to the
 	 * subject-safe transparency + objection-rights columns, gated substantial.
 	 *
@@ -163,7 +192,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$manifest = $this->provider->getContribution(self::DATA_SUBJECT);
 		$this->assertIsArray($manifest);
 		$this->assertSame('Filinq', $manifest['label']);
-		$this->assertSame([], $manifest['actions'], 'No create/endpoint actions ship this wave');
+		$this->assertSame(['consent', 'object'], array_column($manifest['actions'], 'id'), 'The subject may give consent or object, nothing else');
 		$this->assertSame([], $manifest['notifications']);
 
 		$collections = $this->indexById($manifest['collections']);
@@ -349,7 +378,35 @@ final class PortalContributionProviderTest extends TestCase {
 	}//end testSignerSigningRequestsCarriesSignAndDeclineRowActions()
 
 	/**
-	 * The `data-subject` audience ships NO top-level actions and no
+	 * The data subject's consent and objection are contract-v2 endpoint row
+	 * actions on their own consents: gated at substantial trust, scoped by the
+	 * `contactId` claim, stamped with the consent id, offered only while the
+	 * consent awaits an answer, and the objection posts a reason.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-consent-actions/specs/portal-consent-actions/spec.md
+	 */
+	public function testDataSubjectDeclaresConsentAndObjectionActions(): void {
+		$manifest = $this->provider->getContribution(self::DATA_SUBJECT);
+		$this->assertIsArray($manifest);
+		$actions = $this->indexById($manifest['actions']);
+
+		$this->assertSame('/apps/filinq/api/portal/consent/consent', $actions['consent']['endpoint']);
+		$this->assertSame('/apps/filinq/api/portal/consent/object', $actions['object']['endpoint']);
+		$this->assertSame([], $actions['consent']['fields']);
+		$this->assertSame(['reason'], $actions['object']['fields']);
+		foreach ($actions as $id => $action) {
+			$this->assertSame('POST', $action['method'], "action '{$id}' posts");
+			$this->assertSame('substantial', $action['minTrust'], "action '{$id}' needs substantial trust");
+			$this->assertSame('consentId', $action['rowField'], "action '{$id}' stamps the consent id");
+			$this->assertSame('contactId', $action['scopeClaim'], "action '{$id}' is scoped by the contactId claim");
+			$this->assertSame(['field' => 'consentStatus', 'in' => ['pending', 'no_response']], $action['rowWhen']);
+		}
+	}//end testDataSubjectDeclaresConsentAndObjectionActions()
+
+	/**
+	 * The `data-subject` audience ships only the consent and objection actions and no
 	 * per-collection write action anywhere. The `signer` audience's ONLY
 	 * top-level actions are the three A6 endpoint actions (pinned separately
 	 * in `testSignerManifestDeclaresEndpointActions()`); its only
@@ -360,7 +417,7 @@ final class PortalContributionProviderTest extends TestCase {
 	public function testNoActionsShipThisWave(): void {
 		$dataSubjectManifest = $this->provider->getContribution(self::DATA_SUBJECT);
 		$this->assertIsArray($dataSubjectManifest);
-		$this->assertSame([], $dataSubjectManifest['actions'], 'data-subject ships no top-level create/endpoint action');
+		$this->assertSame(['consent', 'object'], array_column($dataSubjectManifest['actions'], 'id'), 'data-subject ships only the consent and objection actions');
 		$this->assertSame([], $dataSubjectManifest['notifications'], 'No inbox / notification collections ship');
 		foreach ($dataSubjectManifest['collections'] as $collection) {
 			$this->assertArrayNotHasKey('kind', $collection, 'No inbox collections ship');
@@ -417,7 +474,7 @@ final class PortalContributionProviderTest extends TestCase {
 
 		$dataSubjectManifest = $this->provider->getContribution(self::DATA_SUBJECT);
 		$this->assertIsArray($dataSubjectManifest);
-		$this->assertSame([], $dataSubjectManifest['actions'], 'data-subject actions must stay empty');
+		$this->assertSame(['consent', 'object'], array_column($dataSubjectManifest['actions'], 'id'), 'data-subject actions are only consent and object');
 
 	}//end testSignerManifestDeclaresEndpointActions()
 

@@ -537,6 +537,11 @@ $extra = [
         ['name' => 'portalSigningReceiver#declineDocument', 'url' => 'api/portal/signing/decline', 'verb' => 'POST'],
         ['name' => 'portalSigningReceiver#acceptDocument', 'url' => 'api/portal/signing/accept', 'verb' => 'POST'],
         ['name' => 'portalSigningReceiver#viewDocument', 'url' => 'api/portal/signing/viewDocument', 'verb' => 'GET'],
+        // Portal consent receiver (portal-consent-actions): a data subject gives
+        // consent or objects on their own publication consent. Same A6 forward,
+        // same X-Portal-Subject assertion; the segment is spelled as the class.
+        ['name' => 'portalConsentReceiver#consent', 'url' => 'api/portal/consent/consent', 'verb' => 'POST'],
+        ['name' => 'portalConsentReceiver#object', 'url' => 'api/portal/consent/object', 'verb' => 'POST'],
 
         // Financial extraction routes (scan-en-herken).
         // Schema field suggestions (extraction-model-filled-fields). The literal

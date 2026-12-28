@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use Throwable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every path through importTerms(), compared with JSON recorded from the
@@ -78,10 +79,10 @@ class CustomDictionaryImportTraceTest extends TestCase {
 	 * @param bool                 $isCsv   Whether it is CSV.
 	 * @param array<string, mixed> $world   How the collaborators answer.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testTrace(string $content, bool $isCsv, array $world): void {
 		$trace = [];
 		try {

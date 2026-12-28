@@ -49,4 +49,6 @@ humaniq renders it from an employment contract's page action, which fills the co
 
 Edit the seeded template in place on the Templates page. Filinq ships it at version 1.0.0 and does not overwrite a template you changed, unless a later release says it replaces local edits.
 
+An install from before this fix may print the intention to extend as "1" or an empty value. To get the sentence, replace the line that starts with `Voornemen tot verlenging` in your template with the one in the shipped template: it prints "ja" or "nee" as a sentence and keeps any text you send as it is.
+
 Do not duplicate it to make your own version. The copy keeps namespace and category, so humaniq finds two templates and refuses to generate. If you need a second variant, give it another category, or set humaniq's template id to the one you want.

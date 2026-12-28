@@ -23,6 +23,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\TemplateMergeFieldService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Locks the extraction and the resolution of merge fields.
@@ -92,10 +93,10 @@ class TemplateMergeFieldServiceTest extends TestCase {
 	 * @param string             $content  The template.
 	 * @param array<int, string> $expected The paths it prints.
 	 *
-	 * @dataProvider printedPathProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('printedPathProvider')]
 	public function testPrintedPathsPerShape(string $content, array $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->service->paths(content: $content));
 	}//end testPrintedPathsPerShape()

@@ -27,6 +27,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Unit tests for ObjectionDeadlineChecker
@@ -192,13 +193,13 @@ class ObjectionDeadlineCheckerTest extends TestCase {
 	 * @param array<string, mixed> $data     The consent's data.
 	 * @param bool                 $expected Whether it has expired.
 	 *
-	 * @dataProvider deadlines
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/consent-management/spec.md#scenario-check-if-objection-deadline-has-passed
 	 * @spec openspec/specs/consent-management/spec.md#scenario-objection-deadline-not-yet-passed
 	 */
+	#[DataProvider('deadlines')]
 	public function testCheckObjectionDeadlineComparesWithNow(array $data, bool $expected): void {
 		$consent = $this->createMock(\OCA\OpenRegister\Db\ObjectEntity::class);
 		$consent->method('getObject')->willReturn($data);

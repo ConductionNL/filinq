@@ -2953,6 +2953,8 @@
         "Documents awaiting my signature": "Documents awaiting my signature",
         "Sign": "Sign",
         "Decline to sign": "Decline to sign",
+        "Give consent": "Give consent",
+        "Object": "Object",
         "View document": "View document",
         "Check before anonymising": "Check before anonymising",
         "Look at every finding, then mark the document as checked. Anonymising is possible after that.": "Look at every finding, then mark the document as checked. Anonymising is possible after that.",

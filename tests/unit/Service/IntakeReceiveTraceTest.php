@@ -39,6 +39,7 @@ use Stringable;
 use OCA\Filinq\Service\Intake\ContentHasher;
 use OCA\Filinq\Service\Intake\IntakeDeadlines;
 use OCA\Filinq\Service\Support\IntakeSignals;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 
 /**
@@ -85,10 +86,10 @@ class IntakeReceiveTraceTest extends TestCase {
 	 * @param array<string, mixed> $delivery The event's arguments.
 	 * @param bool                 $seen     Whether the source reference was delivered before.
 	 *
-	 * @dataProvider deliveries
 	 *
 	 * @return void
 	 */
+	#[DataProvider('deliveries')]
 	public function testTrace(array $delivery, bool $seen): void {
 		$logger = new class extends AbstractLogger {
 			/**

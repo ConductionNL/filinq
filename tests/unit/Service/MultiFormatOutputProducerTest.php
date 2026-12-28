@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The producer over the real DocumentService render, pipeline and audit logger.
@@ -248,7 +249,6 @@ class MultiFormatOutputProducerTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusedRequests
 	 *
 	 * @param array<string, mixed> $options The request options.
 	 *
@@ -256,6 +256,7 @@ class MultiFormatOutputProducerTest extends TestCase {
 	 *
 	 * @spec openspec/specs/template-version-provenance/spec.md#scenario-a-pin-is-not-silently-ignored-by-a-multi-format-request
 	 */
+	#[DataProvider('refusedRequests')]
 	public function testAMalformedFormatsRequestIsA400AndNothingIsMade(array $options): void {
 		try {
 			$this->service()->generate('tmpl-1', [], $options + ['userId' => 'clerk']);
@@ -315,7 +316,6 @@ class MultiFormatOutputProducerTest extends TestCase {
 	/**
 	 * The whole answer, the files filed and the audit entry, as recorded before the producer took request objects.
 	 *
-	 * @dataProvider goldenRequests
 	 *
 	 * @param array<string, mixed> $options  The request options.
 	 * @param bool                 $odtFails Whether the ODT conversion throws.
@@ -323,6 +323,7 @@ class MultiFormatOutputProducerTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('goldenRequests')]
 	public function testTheWholeJobMatchesTheRecordedOne(array $options, bool $odtFails, array $world): void {
 		$result = $this->service(odtFails: $odtFails, world: $world)->generate('tmpl-1', [['register' => 'r', 'schema' => 's', 'id' => 'o-1']], $options);
 		$stable = static fn (array $entry): array => array_diff_key($entry, array_flip(['generatedAt', 'createdAt', 'uuid', 'id']));

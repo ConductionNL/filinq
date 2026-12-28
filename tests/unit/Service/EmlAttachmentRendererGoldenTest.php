@@ -35,6 +35,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Throwable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every mPDF call and log line writeDivider() and renderBytes() make, per
@@ -117,7 +118,6 @@ class EmlAttachmentRendererGoldenTest extends TestCase {
 	 * @param string               $template    The divider template setting.
 	 * @param bool                 $writeFails  Whether WriteHTML throws.
 	 *
-	 * @dataProvider dividerCases
 	 *
 	 * @return void
 	 *
@@ -129,6 +129,7 @@ class EmlAttachmentRendererGoldenTest extends TestCase {
 	 *
 	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-beyond-depth-nested-eml-gets-a-placeholder-only
 	 */
+	#[DataProvider('dividerCases')]
 	public function testDivider(array $divider, string $template, bool $writeFails): void {
 		$mpdf = $this->recordingMpdf(writeFails: $writeFails);
 
@@ -146,10 +147,10 @@ class EmlAttachmentRendererGoldenTest extends TestCase {
 	 * @param string               $filename The file name.
 	 * @param array<string, mixed> $options  The PDF options.
 	 *
-	 * @dataProvider renderCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('renderCases')]
 	public function testRenderBytes(string $bytes, string $mimeType, string $filename, array $options): void {
 		$mpdf = $this->recordingMpdf(writeFails: false);
 

@@ -42,6 +42,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Unit tests for FilinqEventHandler
@@ -344,9 +345,8 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @param array<string, mixed> $payload The consent payload.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider documentConsentProvider
 	 */
+	#[DataProvider('documentConsentProvider')]
 	public function testDocumentScopedConsentIsARetroactiveNoOp(array $payload): void {
 		$this->retroactive->expects($this->never())->method('applyStandingConsentMutation');
 		$this->retroactive->expects($this->never())->method('applyProhibitionMutation');
@@ -378,9 +378,8 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @param array<string, mixed> $payload The non-prohibition payload.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider nonProhibitionProvider
 	 */
+	#[DataProvider('nonProhibitionProvider')]
 	public function testPayloadsFailingTheProhibitionSignatureAreNotDispatched(array $payload): void {
 		$this->retroactive->expects($this->never())->method('applyProhibitionMutation');
 		$this->retroactive->expects($this->never())->method('applyStandingConsentMutation');
@@ -553,10 +552,9 @@ class FilinqEventHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider contentFieldProvider
-	 *
 	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-re-enrich-on-content-update
 	 */
+	#[DataProvider('contentFieldProvider')]
 	public function testHandleObjectUpdatedEnrichesWhenAContentFieldChanges(string $field): void {
 		$old = ['content' => 'a', 'text' => 'b', 'description' => 'c', 'title' => 'd'];
 		$new = $old;
@@ -691,9 +689,8 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @param array<string, mixed> $extra Extra top-level keys for the payload.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider autoRegenDefaultProvider
 	 */
+	#[DataProvider('autoRegenDefaultProvider')]
 	public function testAutoRegenDefaultsToEnabled(array $extra): void {
 		$summaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
 		$summaryService->expects($this->once())->method('renderDossierSummary');
@@ -731,9 +728,8 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @param string $oldCheckedOn The previous review timestamp.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unchangedCheckedOnProvider
 	 */
+	#[DataProvider('unchangedCheckedOnProvider')]
 	public function testRegenSkippedWhenCheckedOnDidNotChangeToAValue(
 		string $newCheckedOn,
 		string $oldCheckedOn,
@@ -770,9 +766,8 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @param array<string, mixed> $payload The non-dossier payload.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider nonDossierProvider
 	 */
+	#[DataProvider('nonDossierProvider')]
 	public function testRegenSkippedForNonDossierShapes(array $payload): void {
 		$summaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
 		$summaryService->expects($this->never())->method('renderDossierSummary');
@@ -805,9 +800,8 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @param string $expected The UUID the summary service must receive.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider dossierUuidProvider
 	 */
+	#[DataProvider('dossierUuidProvider')]
 	public function testDossierUuidIsResolvedThroughItsFallbacks(array $extra, string $expected): void {
 		$summaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
 		$summaryService->expects($this->once())
@@ -960,9 +954,8 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @param array<string, mixed> $payload The deleted policy payload.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider deletedPolicyProvider
 	 */
+	#[DataProvider('deletedPolicyProvider')]
 	public function testDeletingAPolicyRuleAppliesRuleRemoval(array $payload): void {
 		$this->retroactive->expects($this->once())->method('applyRuleRemoval');
 		$this->retroactive->expects($this->never())->method('applyProhibitionMutation');

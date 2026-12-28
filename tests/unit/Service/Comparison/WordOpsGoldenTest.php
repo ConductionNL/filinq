@@ -20,6 +20,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Comparison;
 use OCA\Filinq\Service\Comparison\WordDiffer;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each pair's equal, delete and insert ops, compared with JSON recorded from
@@ -58,10 +59,10 @@ class WordOpsGoldenTest extends TestCase {
 	 * @param array<int, string> $left  The left words.
 	 * @param array<int, string> $right The right words.
 	 *
-	 * @dataProvider pairs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('pairs')]
 	public function testOpsMatchTheRecordedOnes(array $left, array $right): void {
 		$ops = (new ReflectionMethod(WordDiffer::class, 'lcsDiff'))->invoke(new WordDiffer(), $left, $right);
 

@@ -47,6 +47,7 @@ use RuntimeException;
  *
  * @covers \OCA\Filinq\Controller\PortalSigningReceiverController
  * @uses   \OCA\Filinq\Portal\PortalAssertionVerifier
+ * @uses   \OCA\Filinq\Portal\PortalSigningScope
  * @uses   \OCA\Filinq\Service\OpenRegisterResolver
  * @uses   \OCA\Filinq\Service\PortalSigningDocumentResolver
  * @uses \OCA\Filinq\Controller\Support\PortalSignAct

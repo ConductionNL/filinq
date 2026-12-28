@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every unit and register answer through openPostFor(), compared with JSON
@@ -73,10 +74,10 @@ class PostRegisterOpenPostGoldenTest extends TestCase {
 	 * @param mixed $rows The register rows.
 	 * @param array<string, string> $answered The uuids that have an answer.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testOpenPost(string $unit, mixed $rows, array $answered): void {
 		$logger = new class extends AbstractLogger {
 			/**

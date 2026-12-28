@@ -23,6 +23,7 @@ use OCA\Filinq\Service\UploadPolicyService;
 use OCA\Filinq\Tests\Unit\Support\RecordsCalls;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The probe and policy calls validate() makes, in order, and the report it
@@ -66,10 +67,10 @@ class ExternalMountValidatorGoldenTest extends TestCase {
 	 * @param array<int, ?bool> $answers The probe answers.
 	 * @param string            $policy  The upload policy state.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testValidate(array $answers, string $policy): void {
 		$probe     = $this->recorder(
 			MountCapabilityProbe::class,

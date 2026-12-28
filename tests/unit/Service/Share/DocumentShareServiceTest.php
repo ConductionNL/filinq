@@ -35,6 +35,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A link share gateway that keeps its shares in memory.
@@ -262,9 +263,7 @@ class DocumentShareServiceTest extends TestCase {
 		return ['not a date' => ['next week'], 'impossible date' => ['2026-02-30'], 'today' => ['2026-11-13'], 'past' => ['2026-01-01']];
 	}
 
-	/**
-	 * @dataProvider badExpiries
-	 */
+	#[DataProvider('badExpiries')]
 	public function testAnExpiryThatIsNoFutureDateIsRefused(string $expiresOn): void {
 		$this->document();
 

@@ -16,8 +16,7 @@ SHALL emit an OR audit trail entry for every signing action — CREATED, SIGNED,
 CANCELLED, EXPIRED, COMPLETED, VIEWED — with action type `docudesk.signing.{ACTION}` (e.g.
 `docudesk.signing.SIGNED`, `docudesk.signing.DECLINED`). No signing audit event shall be
 written only to the private `signingAuditEntry` schema after this spec ships.
-
-The `docudesk.` prefix stays across the Filinq rename: it is the `action` value stored on every audit row written so far, and `getAuditTrail()` filters on it, so renaming it would hide the history of every signing request. The note above `SigningAuditService::logEvent()` says the same.
+The prefix stayed `docudesk.signing.` across the rename to Filinq on purpose: it is the action value on every audit row already stored, and `getAuditTrail()` filters on it, so changing it would cut the signing history in two.
 
 #### Scenario: SIGNED action creates OR audit entry
 

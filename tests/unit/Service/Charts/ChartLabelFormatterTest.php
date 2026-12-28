@@ -19,6 +19,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\ChartLabelFormatter;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Value formats and label truncation.
@@ -55,10 +56,10 @@ class ChartLabelFormatterTest extends TestCase {
 	 * @param string $format   The format.
 	 * @param string $expected Expected label.
 	 *
-	 * @dataProvider formats
 	 *
 	 * @return void
 	 */
+	#[DataProvider('formats')]
 	public function testFormatValue(float $value, string $format, string $expected): void {
 		$this->assertSame($expected, (new ChartLabelFormatter())->formatValue(value: $value, format: $format));
 	}//end testFormatValue()

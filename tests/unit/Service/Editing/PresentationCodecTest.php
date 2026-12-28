@@ -27,6 +27,7 @@ use OCA\Filinq\Service\Editing\PresentationCodec;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use ZipArchive;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for PresentationCodec.
@@ -276,12 +277,12 @@ class PresentationCodecTest extends TestCase {
 	/**
 	 * Each edit set's applied list and resulting shapes, or its refusal, as recorded before applyShapeEdits() was split.
 	 *
-	 * @dataProvider shapeEditSets
 	 *
 	 * @param array<int|string, mixed> $edits The edits.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('shapeEditSets')]
 	public function testShapeEditsMatchTheRecordedOnes(array $edits): void {
 		try {
 			$result = $this->codec->applyShapeEdits($this->odp, 'odp', $edits);

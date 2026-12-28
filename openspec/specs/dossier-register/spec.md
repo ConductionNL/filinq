@@ -11,7 +11,7 @@ status: in-progress
 
 ## Purpose
 
-Defines the `dossier` and `base` schemas that Filinq contributes to OpenRegister, carried by the consolidated `filinq` register: a `dossier` schema for folder-level anonymisation metadata (name, description, legal bases, and review date) and a `base` schema that encodes the Dutch Woo Art. 5 grondslagen vocabulary, seeded with the six canonical exception grounds. The register is installed and upserted idempotently via the existing configuration-import path on app install and upgrade. This gives folder-based anonymisation work a structured, queryable record of which legal grounds apply and when a dossier was last reviewed.
+Defines the `dossier` and `base` schemas that Filinq contributes to OpenRegister, carried by the consolidated `filinq` register: a `dossier` schema for folder-level anonymisation metadata (name, description, legal bases, and review date) and a `base` schema that holds a tenant's own legal bases (the Woo Art. 5 grounds come from dossiq's list, not from `base` seeds). The register is installed and upserted idempotently via the existing configuration-import path on app install and upgrade. This gives folder-based anonymisation work a structured, queryable record of which legal grounds apply and when a dossier was last reviewed.
 
 ## Requirements
 
@@ -45,8 +45,8 @@ optional `description`, `bases`, `checkedOn`, `status` and `documents`, as
 the scenarios below define. Existing objects SHALL NOT be migrated.
 
 #### Scenario: A dossier can be created with all fields set
-- **GIVEN** the dossier register has been installed and the six canonical seed `base` objects exist
-- **WHEN** a client posts `POST /api/objects/dossier` with `name`, `description`, `bases: ["persoonsgegevens"]` (a known seed slug), `checkedOn`, and `@self.folder` set to an existing folder node ID
+- **GIVEN** the dossier register has been installed and a tenant has created a `base` with slug `persoonsgegevens`
+- **WHEN** a client posts `POST /api/objects/dossier` with `name`, `description`, `bases: ["persoonsgegevens"]` (the slug of a tenant-created base), `checkedOn`, and `@self.folder` set to an existing folder node ID
 - **THEN** the response is 201 with a `uuid`, and subsequent `GET /api/objects/dossier/<uuid>` returns the same data including `bases: ["persoonsgegevens"]` (slug preserved verbatim, not resolved to UUID)
 - @e2e exclude pre-existing register/API contract scenario carried over unchanged — covered by the existing register-import PHPUnit assertions and Newman collections
 
@@ -97,23 +97,33 @@ the scenarios below define. Existing objects SHALL NOT be migrated.
 - **AND** OpenRegister's lifecycle guard rejects any out-of-order status write, and a dossier without `status` is treated by consumers as `open`
 - @e2e exclude covered by PHPUnit transition tests (tests/unit/Service/DossierManagementServiceTest.php::testOnlyDeclaredTransitionsAreOffered, ::testAbsentStatusReadsAsOpen)
 
-### Requirement: Base schema defines the Dutch Woo Art. 5 grondslagen vocabulary
+### Requirement: Base schema holds a tenant's own legal bases
 
-The system SHALL define a `base` schema with the following properties: `name` (string, required, end-user-facing Dutch label), `description` (string, required, Dutch explanation referencing Woo Art. 5 and where relevant AVG articles). The schema SHALL be stored under `components.schemas.base` in `filinq_register.json`, include `slug: "base"` and `configuration.objectNameField: "name"`, and be seeded with the six canonical Woo Art. 5 uitzonderingsgronden (see Seed Data in design.md). The seeded objects are not enforced as immutable in v1 — OpenRegister does not currently gate instance writes by a schema/object flag; the contract is operator-discipline + audit-log.
+The system SHALL define a `base` schema with the following properties: `name` (string, required, end-user-facing label), `description` (string, required, explanation of the legal ground). The schema SHALL be stored under `components.schemas.base` in `filinq_register.json`, include `slug: "base"` and `configuration.objectNameField: "name"`. The register SHALL ship no seeded `base` objects: the Dutch Woo Art. 5 grondslagen come from dossiq's list (change `grondslagen-read-from-dossiq`), and stored references to the old seed slugs are re-pointed by the `RepointRefusalGrounds` repair. `base` keeps a tenant's own bases only.
 
-#### Scenario: All six canonical grondslagen are installed on fresh install
-
-@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
-
-- **WHEN** Filinq is installed on a clean Nextcloud instance
-- **THEN** `GET /api/objects/base` returns exactly six seed objects with slugs `persoonsgegevens`, `bijzondere-persoonsgegevens`, `strafrechtelijk`, `bedrijfs-fabricagegegevens`, `onevenredige-benadeling`, and `nationale-veiligheid`
-
-#### Scenario: Tenants can add custom grondslagen alongside the seeded ones
+#### Scenario: The register ships no Woo base seed
 
 @e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
 
-- **WHEN** a client posts `POST /api/objects/base` with a new `name` and `description` (and no collision with seed slugs)
-- **THEN** the object is created, is editable, and is visible alongside the six seed objects
+- **WHEN** the seed objects of `filinq_register.json` are read for the `base` schema
+- **THEN** none of them has a slug that is a Woo Art. 5 ground (`art-5-...` or `5.x`)
+- **AND** the former canonical slugs (`persoonsgegevens`, `bijzondere-persoonsgegevens`, `strafrechtelijk`, `bedrijfs-fabricagegegevens`, `onevenredige-benadeling`, `nationale-veiligheid`) are not installed on a fresh install
+- @spec test: tests/unit/Settings/DossierRegisterConfigTest.php::testNoWooBaseIsSeeded
+
+#### Scenario: The base schema requires a name and a description
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
+- **WHEN** the `base` schema in `filinq_register.json` is read
+- **THEN** `name` and `description` are required properties and both are declared
+- @spec test: tests/unit/Settings/DossierRegisterConfigTest.php::testBaseSchemaHasRequiredNameAndDescription
+
+#### Scenario: Tenants can add their own bases
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
+- **WHEN** a client posts `POST /api/objects/base` with a new `name` and `description`
+- **THEN** the object is created, is editable, and is the only kind of `base` object that exists (there are no seeded ones)
 
 ### Requirement: `bases` is a string-array of base slugs, resolved at runtime by consumers
 
@@ -124,15 +134,16 @@ OpenRegister's `$ref`-based referential-integrity walker (`ReferentialIntegrityS
 **v1 consequences of the slug-only model:**
 
 - OpenRegister does NOT validate that the slug resolves to a real `base` object. Storing `"bases": ["does-not-exist"]` succeeds; downstream readers MUST handle the unresolvable case gracefully (e.g. render as "onbekende grondslag").
-- OpenRegister does NOT block deletion of a `base` while a dossier references it. The seed bases are stable by operator-discipline + audit-log (per the `entity-relation-grondslagen` rework's analogous decision); tenant-created bases SHOULD NOT be deleted while in use, but this is not enforced at v1.
+- OpenRegister does NOT block deletion of a `base` while a dossier references it. Tenant-created bases SHOULD NOT be deleted while in use, but this is not enforced at v1.
 
 If hard referential integrity becomes a real need, a follow-up change can either (a) make OR's `$ref` shape pass through the JSON-schema validator (e.g. an OR-specific `or-ref` keyword) or (b) introduce a separate validation step that resolves slugs before write.
 
 #### Scenario: Referencing a known base succeeds
 
+- **GIVEN** a tenant-created `base` with slug `persoonsgegevens`
 - **WHEN** a client creates a dossier with `bases: ["persoonsgegevens"]`
 - **THEN** the dossier is created with the slug stored verbatim
-- **AND** consumer code reading the dossier MUST be able to resolve `"persoonsgegevens"` → the seeded `base` object via the `base` register
+- **AND** consumer code reading the dossier MUST be able to resolve `"persoonsgegevens"` → the tenant-created `base` object via the `base` register
 
 #### Scenario: Referencing an unknown slug is accepted by OR
 
