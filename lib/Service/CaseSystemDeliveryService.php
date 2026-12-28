@@ -78,7 +78,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	/**
 	 * The refusal of a second active destination.
 	 */
-	public const DUPLICATE_ACTIVE = 'An active destination for this template already exists.';
+	public const DUPLICATE_ACTIVE = CaseSystemDestinationMatch::DUPLICATE_ACTIVE;
 
 	/**
 	 * The status a delivery the case system refused waits in.
@@ -540,20 +540,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md#requirement-an-admin-declares-where-generated-documents-go-in-the-case-system-req-gsc-001
 	 */
 	public function assertSingleActive(array $destination): void {
-		if (($destination['active'] ?? false) !== true) {
-			return;
-		}
-
-		$own = (string) ($destination['id'] ?? '');
-		foreach ($this->destinations() as $other) {
-			if (($other['active'] ?? false) !== true || ($own !== '' && (string) ($other['id'] ?? '') === $own)) {
-				continue;
-			}
-
-			if ($this->destinationMatch->coverSame(first: $destination, second: $other) === true) {
-				throw new InvalidArgumentException(self::DUPLICATE_ACTIVE);
-			}
-		}
+		$this->destinationMatch->assertSingleActive(destination: $destination, declared: $this->destinations());
 
 	}//end assertSingleActive()
 
