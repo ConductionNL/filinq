@@ -20,8 +20,8 @@ namespace OCA\Filinq\Service;
 use OCA\Filinq\Exception\PolicyRejectedException;
 use OCA\Filinq\Kernel\AppIdentity;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IUser;
 use OCP\Notification\IManager;
+use OCP\Notification\INotification;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -79,35 +79,23 @@ class SkipDecisionFailures {
 	 *
 	 * The reversal is a true to false change, which the listener ignores, so it does not loop.
 	 *
-	 * @param mixed                   $relation   The relation in its post-update state.
-	 * @param IUser|null              $actingUser The user who set the skip.
-	 * @param string                  $entityText The entity's text.
-	 * @param PolicyRejectedException $rejection  The refusal, naming the rule.
+	 * @param SkipDecision            $decision  The refused decision.
+	 * @param PolicyRejectedException $rejection The refusal, naming the rule.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
 	 */
-	public function rejected(mixed $relation, ?IUser $actingUser, string $entityText, PolicyRejectedException $rejection): void {
+	public function rejected(SkipDecision $decision, PolicyRejectedException $rejection): void {
 		$this->logger->warning(
 			'Prohibition rule {rule} refused skipping anonymisation of relation {relation}; the skip is reversed.',
-			['rule' => $rejection->getRuleName(), 'relation' => self::relationId(relation: $relation)]
+			['rule' => $rejection->getRuleName(), 'relation' => $decision->relationId()]
 		);
 
-		try {
-			$this->container->get(self::RELATION_MAPPER)->updateDecisionMetadata($relation, ['skipAnonymization' => false], $actingUser);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'Could not reverse the refused skip on relation {relation}: {message}',
-				['relation' => self::relationId(relation: $relation), 'message' => $e->getMessage(), 'exception' => $e]
-			);
-		}
-
+		$this->reverse(decision: $decision);
 		$this->notify(
-			relation: $relation,
-			actingUser: $actingUser,
-			subject: self::SUBJECT_REVERSED,
-			parameters: ['rule' => $rejection->getRuleName(), 'entity' => $entityText]
+			decision: $decision,
+			subject: [self::SUBJECT_REVERSED, ['rule' => $rejection->getRuleName(), 'entity' => $decision->entityText]]
 		);
 	}//end rejected()
 
@@ -116,61 +104,73 @@ class SkipDecisionFailures {
 	 *
 	 * The caller has logged the failure itself.
 	 *
-	 * @param mixed      $relation   The relation in its post-update state, or null when unknown.
-	 * @param IUser|null $actingUser The user who set the skip.
+	 * @param SkipDecision $decision The decision whose consent request failed.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
 	 */
-	public function failed(mixed $relation, ?IUser $actingUser): void {
-		$this->notify(relation: $relation, actingUser: $actingUser, subject: self::SUBJECT_RETRY, parameters: []);
+	public function failed(SkipDecision $decision): void {
+		$this->notify(decision: $decision, subject: [self::SUBJECT_RETRY, []]);
 	}//end failed()
+
+	/**
+	 * Set the relation's skip back to false for the acting user; a failure is logged, never thrown.
+	 *
+	 * @param SkipDecision $decision The refused decision.
+	 *
+	 * @return void
+	 */
+	private function reverse(SkipDecision $decision): void {
+		try {
+			$this->container->get(self::RELATION_MAPPER)
+				->updateDecisionMetadata($decision->relation, ['skipAnonymization' => false], $decision->actingUser);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Could not reverse the refused skip on relation {relation}: {message}',
+				['relation' => $decision->relationId(), 'message' => $e->getMessage(), 'exception' => $e]
+			);
+		}
+	}//end reverse()
 
 	/**
 	 * Send one notification to the acting user; a missing user or a failing send is logged, never thrown.
 	 *
-	 * @param mixed                 $relation   The relation the notification is about.
-	 * @param IUser|null            $actingUser The recipient.
-	 * @param string                $subject    One of the SUBJECT_ constants.
-	 * @param array<string, string> $parameters The subject parameters.
+	 * @param SkipDecision                              $decision The decision the notification is about.
+	 * @param array{0: string, 1: array<string, string>} $subject  One of the SUBJECT_ constants and its parameters.
 	 *
 	 * @return void
 	 */
-	private function notify(mixed $relation, ?IUser $actingUser, string $subject, array $parameters): void {
-		if ($actingUser === null) {
-			$this->logger->warning('No acting user on relation {relation}, so nobody is told.', ['relation' => self::relationId(relation: $relation)]);
+	private function notify(SkipDecision $decision, array $subject): void {
+		if ($decision->actingUser === null) {
+			$this->logger->warning('No acting user on relation {relation}, so nobody is told.', ['relation' => $decision->relationId()]);
 			return;
 		}
 
 		try {
-			$notification = $this->notifications->createNotification()
-				->setApp(AppIdentity::APP_ID)
-				->setUser($actingUser->getUID())
-				->setDateTime($this->time->getDateTime())
-				->setObject('entityRelation', self::relationId(relation: $relation))
-				->setSubject($subject, $parameters);
-			$this->notifications->notify($notification);
+			$this->notifications->notify($this->build(decision: $decision, subject: $subject));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'A skip decision notification could not be sent: {message}',
-				['relation' => self::relationId(relation: $relation), 'message' => $e->getMessage()]
+				['relation' => $decision->relationId(), 'message' => $e->getMessage()]
 			);
 		}
 	}//end notify()
 
 	/**
-	 * The relation's id as a string, or "unknown".
+	 * Build the notification for the acting user.
 	 *
-	 * @param mixed $relation The relation.
+	 * @param SkipDecision                              $decision The decision, with an acting user.
+	 * @param array{0: string, 1: array<string, string>} $subject  The subject and its parameters.
 	 *
-	 * @return string The id.
+	 * @return INotification The notification, not yet sent.
 	 */
-	private static function relationId(mixed $relation): string {
-		if (is_object($relation) === false || method_exists($relation, 'getId') === false) {
-			return 'unknown';
-		}
-
-		return (string)($relation->getId() ?? 'unknown');
-	}//end relationId()
+	private function build(SkipDecision $decision, array $subject): INotification {
+		return $this->notifications->createNotification()
+			->setApp(AppIdentity::APP_ID)
+			->setUser((string)$decision->actingUser?->getUID())
+			->setDateTime($this->time->getDateTime())
+			->setObject('entityRelation', $decision->relationId())
+			->setSubject($subject[0], $subject[1]);
+	}//end build()
 }//end class

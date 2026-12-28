@@ -20,6 +20,7 @@ namespace OCA\Filinq\EventListener;
 use OCA\Filinq\Exception\PolicyRejectedException;
 use OCA\Filinq\Kernel\Contracts\ConsentCrudServiceInterface;
 use OCA\Filinq\Kernel\Contracts\ConsentServiceInterface;
+use OCA\Filinq\Service\SkipDecision;
 use OCA\Filinq\Service\SkipDecisionFailures;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
@@ -127,12 +128,7 @@ class EntityRelationDecisionListener implements IEventListener {
 			// re-throwing would surface a consent-bookkeeping failure as a
 			// failure to save their decision. The skip stands; the operator
 			// is asked to retry.
-			$relation = $this->relationOf(decision: $decision);
-			$this->logger->error(
-				'Failed to create a consent request from an EntityRelation decision: {message}',
-				['message' => $e->getMessage(), 'relation' => $this->relationIdOf(relation: $relation), 'exception' => $e]
-			);
-			$this->failures->failed(relation: $relation, actingUser: $this->actingUserOf(decision: $decision));
+			$this->reportFailure(decision: $decision, failure: $e);
 		}
 	}//end handle()
 
@@ -170,19 +166,61 @@ class EntityRelationDecisionListener implements IEventListener {
 			return;
 		}
 
+		$this->consentOrReversal(decision: $decision, request: [$target, $config]);
+	}//end createConsentFor()
+
+	/**
+	 * Request the consent; a prohibition refusal reverses the skip and tells the operator instead.
+	 *
+	 * @param mixed                                            $decision The OpenRegister event, widened by asDecision().
+	 * @param array{0: array{0: string, 1: mixed}, 1: array<string, mixed>} $request  The target and the consent configuration.
+	 *
+	 * @return void
+	 */
+	private function consentOrReversal(mixed $decision, array $request): void {
+		[$target, $config] = $request;
 		try {
 			$this->requestConsent(target: $target, config: $config);
 		} catch (PolicyRejectedException $e) {
 			// A POLICY DECISION, NOT A FAILURE: the skip cannot stand, so it is
 			// reversed and the operator is told which rule refused it.
-			$this->failures->rejected(
-				relation: $decision->getRelation(),
-				actingUser: $this->actingUserOf(decision: $decision),
-				entityText: (string)($target[1]->getValue() ?? ''),
-				rejection: $e
-			);
+			$entityText = (string)($target[1]->getValue() ?? '');
+			$this->failures->rejected(decision: $this->skipDecisionOf(decision: $decision, entityText: $entityText), rejection: $e);
 		}
-	}//end createConsentFor()
+	}//end consentOrReversal()
+
+	/**
+	 * Log a failed consent request with its relation and ask the operator to retry; the skip stands.
+	 *
+	 * @param mixed     $decision The OpenRegister event, widened by asDecision().
+	 * @param Throwable $failure  What went wrong.
+	 *
+	 * @return void
+	 */
+	private function reportFailure(mixed $decision, Throwable $failure): void {
+		$skip = $this->skipDecisionOf(decision: $decision, entityText: '');
+		$this->logger->error(
+			'Failed to create a consent request from an EntityRelation decision: {message}',
+			['message' => $failure->getMessage(), 'relation' => $skip->relationId(), 'exception' => $failure]
+		);
+		$this->failures->failed(decision: $skip);
+	}//end reportFailure()
+
+	/**
+	 * The skip decision an event describes.
+	 *
+	 * @param mixed  $decision   The OpenRegister event, widened by asDecision().
+	 * @param string $entityText The entity's text, or empty when it is not known.
+	 *
+	 * @return SkipDecision The relation, the acting user and the entity text.
+	 */
+	private function skipDecisionOf(mixed $decision, string $entityText): SkipDecision {
+		return new SkipDecision(
+			relation: $this->relationOf(decision: $decision),
+			actingUser: $this->actingUserOf(decision: $decision),
+			entityText: $entityText
+		);
+	}//end skipDecisionOf()
 
 	/**
 	 * The event's relation, or null when the event cannot give one.
@@ -198,21 +236,6 @@ class EntityRelationDecisionListener implements IEventListener {
 			return null;
 		}
 	}//end relationOf()
-
-	/**
-	 * A relation's id for a log line, or "unknown".
-	 *
-	 * @param mixed $relation The relation, or null.
-	 *
-	 * @return string The id.
-	 */
-	private function relationIdOf(mixed $relation): string {
-		if (is_object($relation) === false || method_exists($relation, 'getId') === false) {
-			return 'unknown';
-		}
-
-		return (string)($relation->getId() ?? 'unknown');
-	}//end relationIdOf()
 
 	/**
 	 * The user who made the change, or null when the event names nobody.

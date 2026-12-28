@@ -19,6 +19,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use DateTime;
 use OCA\Filinq\Exception\PolicyRejectedException;
+use OCA\Filinq\Service\SkipDecision;
 use OCA\Filinq\Service\SkipDecisionFailures;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
@@ -145,9 +146,7 @@ class SkipDecisionFailuresTest extends TestCase {
 		$this->container->method('get')->with('OCA\OpenRegister\Db\EntityRelationMapper')->willReturn($mapper);
 
 		$this->failures()->rejected(
-			relation: $relation,
-			actingUser: $operator,
-			entityText: 'Anneke Jansen',
+			decision: new SkipDecision(relation: $relation, actingUser: $operator, entityText: 'Anneke Jansen'),
 			rejection: new PolicyRejectedException(ruleUuid: 'rule-1', ruleName: 'Geen namen van minderjarigen')
 		);
 
@@ -172,9 +171,7 @@ class SkipDecisionFailuresTest extends TestCase {
 		$this->logger->expects($this->once())->method('error');
 
 		$this->failures()->rejected(
-			relation: $this->relation(),
-			actingUser: $this->operator(),
-			entityText: 'Anneke Jansen',
+			decision: new SkipDecision(relation: $this->relation(), actingUser: $this->operator(), entityText: 'Anneke Jansen'),
 			rejection: new PolicyRejectedException(ruleUuid: 'rule-1', ruleName: 'Rule')
 		);
 
@@ -191,7 +188,7 @@ class SkipDecisionFailuresTest extends TestCase {
 	public function testAFailedRequestAsksForARetryAndKeepsTheSkip(): void {
 		$this->container->expects($this->never())->method('get');
 
-		$this->failures()->failed(relation: $this->relation(), actingUser: $this->operator());
+		$this->failures()->failed(decision: new SkipDecision(relation: $this->relation(), actingUser: $this->operator()));
 
 		$this->assertSame(
 			[['subject' => SkipDecisionFailures::SUBJECT_RETRY, 'parameters' => [], 'user' => 'noor']],
@@ -200,12 +197,22 @@ class SkipDecisionFailuresTest extends TestCase {
 	}//end testAFailedRequestAsksForARetryAndKeepsTheSkip()
 
 	/**
+	 * A relation without an id reads as unknown, and an id as its string.
+	 *
+	 * @return void
+	 */
+	public function testTheRelationIdIsReadOrUnknown(): void {
+		$this->assertSame('5', (new SkipDecision(relation: $this->relation(), actingUser: null))->relationId());
+		$this->assertSame('unknown', (new SkipDecision(relation: null, actingUser: null))->relationId());
+	}//end testTheRelationIdIsReadOrUnknown()
+
+	/**
 	 * Without an acting user nobody is notified, and nothing throws.
 	 *
 	 * @return void
 	 */
 	public function testNoActingUserNotifiesNobody(): void {
-		$this->failures()->failed(relation: $this->relation(), actingUser: null);
+		$this->failures()->failed(decision: new SkipDecision(relation: $this->relation(), actingUser: null));
 
 		$this->assertSame([], $this->sent);
 	}//end testNoActingUserNotifiesNobody()

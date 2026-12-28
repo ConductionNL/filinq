@@ -26,6 +26,7 @@ require_once __DIR__ . '/FakeEntityRelationDecisionUpdatedEvent.php';
 
 use OCA\Filinq\EventListener\EntityRelationDecisionListener;
 use OCA\Filinq\Exception\PolicyRejectedException;
+use OCA\Filinq\Service\SkipDecision;
 use OCA\Filinq\Service\SkipDecisionFailures;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
@@ -307,8 +308,12 @@ class EntityRelationDecisionListenerTest extends TestCase {
 		$this->consentService->method('createConsentRequest')->willThrowException($refusal);
 		$relation = $this->makeRelation(42, 7);
 
-		$this->failures->expects($this->once())->method('rejected')
-			->with($relation, null, 'Anneke Jansen', $refusal);
+		$this->failures->expects($this->once())->method('rejected')->with(
+			$this->callback(static fn (SkipDecision $decision): bool => $decision->relation === $relation
+				&& $decision->actingUser === null
+				&& $decision->entityText === 'Anneke Jansen'),
+			$refusal
+		);
 		$this->failures->expects($this->never())->method('failed');
 
 		$this->listener->handle($this->makeEvent(true, $relation));
@@ -329,7 +334,9 @@ class EntityRelationDecisionListenerTest extends TestCase {
 			->willThrowException(new RuntimeException('database connection lost'));
 		$relation = $this->makeRelation(42, 7);
 
-		$this->failures->expects($this->once())->method('failed')->with($relation, null);
+		$this->failures->expects($this->once())->method('failed')->with(
+			$this->callback(static fn (SkipDecision $decision): bool => $decision->relation === $relation && $decision->entityText === '')
+		);
 		$this->failures->expects($this->never())->method('rejected');
 
 		$this->listener->handle($this->makeEvent(true, $relation));
