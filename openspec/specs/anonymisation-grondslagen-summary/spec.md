@@ -72,6 +72,7 @@ The flag is per-call only in v1. There is no dossier-level or tenant-level defau
 - **THEN** the anonymised file at `foo_anonymized.docx` is the native-format anonymised file (Change A's preserve path)
 - **AND** a separate file at `foo_anonymized_grondslagen.pdf` exists alongside, containing the rendered summary
 - **AND** both files are in the same parent folder
+- @e2e exclude the summary name is derived on the server with no screen of its own; asserted by phpunit:Service\LegalBasesSummaryServiceTest::testThePreserveFormatSummaryNameIsTheAnonymisedNameWithTheSuffix
 
 ### Requirement: The per-document summary MUST list anonymised entities and their bases
 
