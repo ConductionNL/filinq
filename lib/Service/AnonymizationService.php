@@ -237,7 +237,18 @@ class AnonymizationService implements AnonymizationServiceInterface {
 
 		$counts = $this->fileEntityStats->countEntitiesByType(entities: (array)($detected['entities'] ?? []));
 
-		if ($this->prohibited(fileId: $fileId) === true) {
+		// A gate that cannot be asked counts as applying: the agent path fails closed.
+		try {
+			$prohibited = $this->absoluteProhibitionViolations(fileId: $fileId) !== [];
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Filinq: the prohibition gate could not be asked; the agent intake is refused',
+				['fileId' => $fileId, 'exception' => $e->getMessage()]
+			);
+			$prohibited = true;
+		}
+
+		if ($prohibited === true) {
 			return [
 				'status' => 'refused',
 				'entityCounts' => $counts,
@@ -249,29 +260,6 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		return ['status' => 'review_required', 'entityCounts' => $counts, 'reviewRequired' => true];
 
 	}//end anonymizeViaAgent()
-
-	/**
-	 * Whether an absolute publication prohibition applies to the file. A gate
-	 * that cannot be asked counts as applying: the agent path fails closed.
-	 *
-	 * @param int $fileId The file.
-	 *
-	 * @return bool True when the prohibition gate refuses the file.
-	 *
-	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.3
-	 */
-	private function prohibited(int $fileId): bool {
-		try {
-			return $this->absoluteProhibitionViolations(fileId: $fileId) !== [];
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Filinq: the prohibition gate could not be asked; the agent intake is refused',
-				['fileId' => $fileId, 'exception' => $e->getMessage()]
-			);
-			return true;
-		}
-
-	}//end prohibited()
 
 	/**
 	 * The user the agent acts for, or an empty string without one.

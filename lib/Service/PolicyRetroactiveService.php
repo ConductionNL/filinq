@@ -45,6 +45,7 @@ namespace OCA\Filinq\Service;
 use DateTimeImmutable;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\PolicyRetroactiveServiceInterface;
+use OCA\Filinq\Service\Support\CandidateIdentifiers;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -270,7 +271,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		return $this->policyMatcher->entityMatchesAnyRule(
 			matchRules: $matchRules,
 			entityText: $entityText,
-			resolvedIdentifiers: $this->extractIdentifiers(object: $candidate)
+			resolvedIdentifiers: (new CandidateIdentifiers())->read(object: $candidate)
 		);
 
 	}//end candidateMatches()
@@ -522,39 +523,6 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		return $newData;
 
 	}//end anonymizedState()
-
-	/**
-	 * Pull `bsn` / `kvk` identifiers from a record if present.
-	 *
-	 * The schema does not currently formalise these fields on
-	 * `publicationConsent`, but seed data and future extensions may. This
-	 * method is forward-compatible — empty result is fine.
-	 *
-	 * @param array<string, mixed> $object The record.
-	 *
-	 * @return array<string, string>
-	 */
-	private function extractIdentifiers(array $object): array {
-		$identifiers = [];
-		if (isset($object['bsn']) === true && is_string($object['bsn']) === true) {
-			$identifiers['bsn'] = $object['bsn'];
-		}
-
-		if (isset($object['kvk']) === true && is_string($object['kvk']) === true) {
-			$identifiers['kvk'] = $object['kvk'];
-		}
-
-		$resolved = ($object['resolvedIdentifiers'] ?? null);
-		if (is_array($resolved) === true) {
-			foreach (['bsn', 'kvk'] as $key) {
-				if (isset($resolved[$key]) === true && is_string($resolved[$key]) === true) {
-					$identifiers[$key] = $resolved[$key];
-				}
-			}
-		}
-
-		return $identifiers;
-	}//end extractIdentifiers()
 
 	/**
 	 * Parse ISO-8601 to DateTimeImmutable; null on failure.
