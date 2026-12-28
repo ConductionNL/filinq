@@ -42,7 +42,6 @@ never a success claim.
 - WHEN the user runs the sanitize action
 - THEN a sanitized derivative appears beside the source
 - AND the source file's bytes are unchanged
-- @e2e tests/e2e/spec-coverage/document-sanitization.spec.ts
 
 #### Scenario: Inaccessible file yields 404
 
@@ -154,6 +153,8 @@ publication endpoints).
 
 #### Scenario: Sanitized artifact hands off without the warning
 
+@e2e exclude covered by Jest src/views/publications/PublicationsPage.sanitized.spec.js 'a sanitized copy carries the sanitized badge and no warning' (jest, `npm test`)
+
 - GIVEN a document whose hand-off artifact matches a `sanitizationRecord.sanitizedFileId`
 - WHEN the operator opens the hand-off action
 - THEN no sanitization warning is shown
@@ -172,12 +173,16 @@ valid seal).
 
 #### Scenario: Sanitizing a sealed document warns about the seal
 
+@e2e exclude covered by Jest src/modals/SanitizationReportModal.spec.js 'warns that the clean copy of a sealed original needs a new seal' (jest, `npm test`)
+
 - GIVEN a PDF with an active waarmerk
 - WHEN the user starts the sanitize action on it
 - THEN a warning explains the derivative will not carry the seal and must be re-sealed
 - @e2e tests/e2e/spec-coverage/document-sanitization.spec.ts
 
 #### Scenario: Seal action shows the sanitized state
+
+@e2e exclude covered by Jest src/modals/WaarmerkSealModal.spec.js 'an unsanitized file says so and hands the file to the sanitize action' and 'a sanitized copy is named as the one to seal' (jest, `npm test`)
 
 - GIVEN an unsanitized PDF
 - WHEN the user opens the waarmerk seal action
