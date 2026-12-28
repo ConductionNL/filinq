@@ -40,6 +40,10 @@ use PHPUnit\Framework\TestCase;
  * Decline records the evidence and reason on the signer, and logs a DECLINED audit event.
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(SigningDeclineRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(IdentityEvidence::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(SigningAct::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(SigningGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(SigningOutputs::class)]
 class SigningDeclineRecordTest extends TestCase {
 
 	private function evidence(): IdentityEvidence {

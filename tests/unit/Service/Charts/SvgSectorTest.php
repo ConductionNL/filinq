@@ -32,6 +32,9 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for SvgSector
  *
  * @covers \OCA\Filinq\Service\Charts\SvgSector
+ * @uses \OCA\Filinq\Service\Charts\SvgArc
+ * @uses \OCA\Filinq\Service\Charts\SvgCircle
+ * @uses \OCA\Filinq\Service\Charts\SvgPoint
  */
 class SvgSectorTest extends TestCase {
 

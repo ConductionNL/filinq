@@ -38,6 +38,10 @@ use PHPUnit\Framework\TestCase;
  * delegation and channel. The draft step itself is covered by NewRequestDraftTest.
  *
  * @covers \OCA\Filinq\Service\Signing\NewRequestDraft
+ * @uses \OCA\Filinq\Service\Signing\NewRequestParts
+ * @uses \OCA\Filinq\Service\Signing\SigningAttribution
+ * @uses \OCA\Filinq\Service\Support\SigningGuards
+ * @uses \OCA\Filinq\Service\Support\SigningOutputs
  */
 class NewRequestDraftCompleteTest extends TestCase {
 

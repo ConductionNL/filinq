@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for SvgBox
  *
  * @covers \OCA\Filinq\Service\Charts\SvgBox
+ * @uses \OCA\Filinq\Service\Charts\SvgPoint
+ * @uses \OCA\Filinq\Service\Charts\SvgSize
  */
 class SvgBoxTest extends TestCase {
 
