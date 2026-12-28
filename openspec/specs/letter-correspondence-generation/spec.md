@@ -195,12 +195,16 @@ Filinq SHALL offer `POST /api/correspondence/send` with a template id, a recipie
 
 #### Scenario: An officer sends a letter to a citizen
 
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceSendTest.php::testALetterGoesToTheRecipientAndIsLoggedAsSent (phpunit) — the send is a service rule with no rendered surface; the test asserts one message goes to the recipient's address and the entry is logged as sent with the address, the time and the sender -->
+
 - **GIVEN** an approved template "Uitnodiging gesprek" and a recipient with email address `j.jansen@example.nl`
 - **WHEN** the officer sends the letter by email
 - **THEN** one message goes to `j.jansen@example.nl` with the composed body
 - **AND** the correspondence object has status `sent` with the address, the time and the officer
 
 #### Scenario: The PDF goes along
+
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceSendTest.php::testThePdfGoesAlong (phpunit) — the test asserts the PDF of the same letter is rendered once and attached to the message when attachPdf is set -->
 
 - **GIVEN** the same template and recipient
 - **WHEN** the officer sends the letter with the PDF attached
@@ -212,12 +216,15 @@ Filinq SHALL refuse the send with 422 and a message naming the cause when the re
 
 #### Scenario: The recipient has no email address
 
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceSendTest.php::testARecipientWithoutAnAddressIsRefused (phpunit) — the test asserts the refusal is 422 with the no-address message, nothing is sent and nothing is logged -->
+
 - **GIVEN** a recipient without an email address
 - **WHEN** the officer sends a letter by email
 - **THEN** the answer is 422 with "Deze ontvanger heeft geen e-mailadres" and no message is sent
 
 #### Scenario: The mail server fails
 
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceSendTest.php::testAFailingMailServerIsLoggedAsFailed (phpunit) — the test asserts the answer status is failed, the entry holds the mailer's reason and no sentTo or sentAt, so the letter is not recorded as sent -->
 
 - **GIVEN** a mail server that refuses the message
 - **WHEN** the officer sends a letter by email
