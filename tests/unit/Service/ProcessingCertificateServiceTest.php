@@ -32,13 +32,14 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The processing certificate attests the recorded run: types and counts, never values.
  */
 #[CoversClass(ProcessingCertificateService::class)]
-#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesTrait(ReadsStoredObjectRows::class)]
 #[UsesClass(SealedArtifact::class)]
 #[UsesClass(SealedFileWriter::class)]
 #[UsesClass(WaarmerkRefusedException::class)]

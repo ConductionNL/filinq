@@ -36,6 +36,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,7 +46,7 @@ use RuntimeException;
  * Characterization of listing and downloading file versions.
  */
 #[CoversClass(VersionController::class)]
-#[UsesClass(AnswersNotAuthenticated::class)]
+#[UsesTrait(AnswersNotAuthenticated::class)]
 #[UsesClass(ComparisonException::class)]
 class VersionControllerListingTraceTest extends TestCase {
 

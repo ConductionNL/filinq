@@ -47,6 +47,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -71,7 +72,7 @@ use RuntimeException;
 #[UsesClass(VeraPdfProcess::class)]
 #[UsesClass(VeraPdfReportParser::class)]
 #[UsesClass(VeraPdfService::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\ResolvesOwnFile::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\Filinq\Controller\ResolvesOwnFile::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\OwnFileResolver::class)]
 class AccessibilityConformanceControllerTest extends TestCase {
 	use SubjectErasureDoubles;

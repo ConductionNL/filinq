@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -35,7 +36,7 @@ use RuntimeException;
  * Reading, finding and saving erasure rows in the register.
  */
 #[CoversClass(SubjectErasureStore::class)]
-#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesTrait(ReadsStoredObjectRows::class)]
 #[UsesClass(DocumentObjectServiceResolver::class)]
 #[UsesClass(SlugSearch::class)]
 class SubjectErasureStoreTest extends TestCase {

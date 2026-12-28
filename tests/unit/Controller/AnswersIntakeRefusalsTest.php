@@ -28,11 +28,12 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-#[CoversClass(AnswersIntakeRefusals::class)]
+#[CoversTrait(AnswersIntakeRefusals::class)]
 #[UsesClass(IntakeRefusedException::class)]
 class AnswersIntakeRefusalsTest extends TestCase {
 
