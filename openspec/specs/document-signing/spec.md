@@ -422,6 +422,8 @@ per ADR-066.
 
 #### Scenario: Forty decisions on nine cases, one folder
 
+@e2e exclude covered by tests/unit/Service/SigningFolderServiceTest.php::testFortyDecisionsOnNineCasesArriveInOneFolder and testTheFolderIsOrderedByDeadlineThenAge (phpunit)
+
 - GIVEN a wethouder with pending signer records on forty documents across nine cases
 - WHEN they open the signing folder
 - THEN all forty are listed in one folder, ordered by deadline and then by age
