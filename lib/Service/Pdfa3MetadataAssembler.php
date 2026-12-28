@@ -273,15 +273,24 @@ class Pdfa3MetadataAssembler {
 			return '';
 		}
 
+		return $this->buildExtensionSchema(tags: array_column($fields, 'tag')) . $this->valueBlock(fields: $fields);
+	}//end buildMdtoXmpRdf()
+
+	/**
+	 * The description that holds the archival field values.
+	 *
+	 * @param array<int,array{tag: string, text: string}> $fields The fields.
+	 *
+	 * @return string RDF/XML description.
+	 */
+	private function valueBlock(array $fields): string {
 		$xml = '   <rdf:Description rdf:about="" xmlns:docudesk="https://www.docudesk.app/ns/mdto/1.0/">' . "\n";
 		foreach ($fields as $field) {
 			$xml .= $this->fieldXml(field: $field);
 		}
 
-		$xml .= '   </rdf:Description>' . "\n";
-
-		return $this->buildExtensionSchema(tags: array_column($fields, 'tag')) . $xml;
-	}//end buildMdtoXmpRdf()
+		return $xml . '   </rdf:Description>' . "\n";
+	}//end valueBlock()
 
 	/**
 	 * One archival field as an XMP element.
