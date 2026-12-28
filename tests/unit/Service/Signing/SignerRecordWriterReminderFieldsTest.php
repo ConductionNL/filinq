@@ -27,6 +27,10 @@ use PHPUnit\Framework\TestCase;
  * puts the request's document name and deadline on every record it saves.
  *
  * @covers \OCA\Filinq\Service\Signing\SignerRecordWriter
+ * @uses \OCA\Filinq\Service\Signing\PortalAddress
+ * @uses \OCA\Filinq\Service\Signing\RecipientRole
+ * @uses \OCA\Filinq\Service\Signing\SignerEntries
+ * @uses \OCA\Filinq\Service\Signing\SigningRecordReader
  *
  * @spec openspec/specs/document-signing/spec.md#requirement-a-pending-signer-is-reminded-until-they-sign-req-scr-001
  */
