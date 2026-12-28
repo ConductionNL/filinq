@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every entity mix through suggestFor(), compared with JSON recorded from the
@@ -68,10 +69,10 @@ class PartySuggestForGoldenTest extends TestCase {
 	 * @param int $fileId The file id.
 	 * @param mixed $entities The detected entities.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testSuggestion(int $fileId, mixed $entities): void {
 		$logger = new class extends AbstractLogger {
 			/**

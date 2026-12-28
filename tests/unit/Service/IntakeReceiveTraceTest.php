@@ -37,11 +37,11 @@ use OCA\Filinq\Service\Support\IntakeRouting;
 use OCA\Filinq\Service\Support\IntakeSignals;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
-
 
 /**
  * Every path through receive(), compared with JSON recorded from the
@@ -86,10 +86,10 @@ class IntakeReceiveTraceTest extends TestCase {
 	 * @param array<string, mixed> $delivery The event's arguments.
 	 * @param bool                 $seen     Whether the source reference was delivered before.
 	 *
-	 * @dataProvider deliveries
 	 *
 	 * @return void
 	 */
+	#[DataProvider('deliveries')]
 	public function testTrace(array $delivery, bool $seen): void {
 		$logger = new class extends AbstractLogger {
 			/**

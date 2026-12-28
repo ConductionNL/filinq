@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -86,10 +87,10 @@ class CorrespondenceLogGoldenTest extends TestCase {
 	 * @param string $format The configured default format.
 	 * @param mixed $answer The save answer.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testLog(array $options, array $outcome, string $format, mixed $answer): void {
 		$logger = new class extends AbstractLogger {
 			/**

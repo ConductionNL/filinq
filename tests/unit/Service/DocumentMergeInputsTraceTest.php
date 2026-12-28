@@ -41,6 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each request's folder lookups and outcome, compared with JSON recorded from
@@ -105,10 +106,10 @@ class DocumentMergeInputsTraceTest extends TestCase {
 	 * @param array<int, mixed> $inputs The requested inputs.
 	 * @param array<string, mixed> $extra The options (queue, merge) or the job fields (resume).
 	 *
-	 * @dataProvider requests
 	 *
 	 * @return void
 	 */
+	#[DataProvider('requests')]
 	public function testTraceMatchesTheRecordedOne(string $entry, ?string $session, array $inputs, array $extra): void {
 		$service = $this->service(session: $session);
 

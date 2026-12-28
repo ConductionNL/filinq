@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pins the whole descriptor, the ignored events and the failure log of each listener.
@@ -87,7 +88,6 @@ class MountedLeafListenersTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider listeners
 	 *
 	 * @param class-string $class The listener.
 	 * @param string $id The leaf id.
@@ -96,6 +96,7 @@ class MountedLeafListenersTest extends TestCase {
 	 * @param string $group The group.
 	 * @param array<int, string> $surfaces The surfaces.
 	 */
+	#[DataProvider('listeners')]
 	public function testRegistersTheWholeDescriptor(string $class, string $id, string $label, string $icon, string $group, array $surfaces): void {
 		$event = new RegisterLeafProvidersEvent();
 		$this->listener(class: $class)->handle($event);
@@ -114,11 +115,11 @@ class MountedLeafListenersTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider listeners
 	 *
 	 * @param class-string $class The listener.
 	 * @param string $id The leaf id.
 	 */
+	#[DataProvider('listeners')]
 	public function testIgnoresOtherEventsAndLogsAFailedRegistration(string $class, string $id): void {
 		$quiet = $this->createMock(LoggerInterface::class);
 		$quiet->expects($this->never())->method('warning');

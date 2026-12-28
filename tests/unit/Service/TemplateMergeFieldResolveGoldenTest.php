@@ -24,6 +24,7 @@ use OCA\Filinq\Service\TemplateMergeFieldService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every template and data pair through resolve(), compared with JSON recorded
@@ -65,10 +66,10 @@ class TemplateMergeFieldResolveGoldenTest extends TestCase {
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $data The data.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testResolve(array $template, array $data): void {
 		$trace = (new TemplateMergeFieldService())->resolve($template, $data);
 

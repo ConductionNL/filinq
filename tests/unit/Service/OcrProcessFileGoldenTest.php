@@ -35,6 +35,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every setting, session and file through processFile(), compared with JSON
@@ -76,10 +77,10 @@ class OcrProcessFileGoldenTest extends TestCase {
 	 * @param string $file The file's mime type, or 'folder' / 'none'.
 	 * @param string $read What OCR reads, or 'fails'.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testProcessFile(string $enabled, bool $tesseract, ?string $user, string $file, string $read): void {
 		$logger = new class extends AbstractLogger {
 			/**

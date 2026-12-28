@@ -22,6 +22,7 @@ namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 use OCA\Filinq\Service\VeraPdf\VeraPdfReportParser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every rule summary list through parse(), compared with JSON recorded from
@@ -74,10 +75,10 @@ class VeraPdfFailedRulesGoldenTest extends TestCase {
 	 * @param array<int, mixed> $summaries The rule summaries.
 	 * @param bool $compliant What the result itself says.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testVerdict(array $summaries, bool $compliant): void {
 		$report = ['report' => ['jobs' => [[
 			'validationResult' => [[

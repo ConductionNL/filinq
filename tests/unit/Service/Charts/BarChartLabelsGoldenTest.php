@@ -47,6 +47,7 @@ use OCA\Filinq\Service\Charts\ThousandsFormatter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Bar charts with the most labelled categories and one more, and short and
@@ -103,10 +104,10 @@ class BarChartLabelsGoldenTest extends TestCase {
 	 * @param array<string, mixed> $data The chart data.
 	 * @param array<string, mixed> $options The options.
 	 *
-	 * @dataProvider charts
 	 *
 	 * @return void
 	 */
+	#[DataProvider('charts')]
 	public function testSvg(array $data, array $options): void {
 		$svg = (new ChartSvgRenderer())->render(type: 'bar', data: $data, options: $options);
 		$trace = ['sha1' => sha1($svg), 'texts' => substr_count($svg, '<text'), 'rects' => substr_count($svg, '<rect')];

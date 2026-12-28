@@ -32,6 +32,7 @@ use OCA\Filinq\Service\Pdfa3ConversionService;
 use OCA\Filinq\Service\StripsFileExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pins what each conversion service makes of a file name.
@@ -72,10 +73,10 @@ class StripsFileExtensionTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider services
 	 *
 	 * @param class-string $class The service.
 	 */
+	#[DataProvider('services')]
 	public function testStripsOnlyTheLastExtension(string $class): void {
 		$method = new \ReflectionMethod($class, 'stripExtension');
 		$service = (new \ReflectionClass($class))->newInstanceWithoutConstructor();

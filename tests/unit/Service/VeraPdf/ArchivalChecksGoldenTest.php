@@ -25,6 +25,7 @@ use OCP\Files\File;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The calls findings() makes and the findings it returns, compared with the
@@ -74,10 +75,10 @@ class ArchivalChecksGoldenTest extends TestCase {
 	 * @param string               $validator   missing, unavailable, throws or available.
 	 * @param array<string, mixed> $report      The stored report.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testFindings(string $conformance, string $fonts, string $mime, string $validator, array $report=[]): void {
 		$service = null;
 		if ($validator !== 'missing') {

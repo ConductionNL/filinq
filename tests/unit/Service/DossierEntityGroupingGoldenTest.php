@@ -26,6 +26,7 @@ use OCA\Filinq\Service\DossierPlaceholderRanker;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each file's grouped entities and log lines, compared with JSON recorded
@@ -66,9 +67,8 @@ class DossierEntityGroupingGoldenTest extends TestCase {
 	 * @param array<string, string> $map  The caller's placeholder map.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider files
 	 */
+	#[DataProvider('files')]
 	public function testGroupingMatchesTheRecordedOne(mixed $rows, array $map): void {
 		$logger = new class extends AbstractLogger {
 			/**

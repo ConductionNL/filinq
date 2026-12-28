@@ -25,6 +25,7 @@ use OCA\Filinq\Service\Signing\GuardianEntryPreparer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Roles, guardian fields, links and the minor check of a signer list.
@@ -155,9 +156,8 @@ class GuardianEntryPreparerTest extends TestCase {
 	 * @param string                           $message The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusals(array $signers, string $message): void {
 		try {
 			$this->prepare($signers);

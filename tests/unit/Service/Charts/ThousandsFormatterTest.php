@@ -20,6 +20,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Charts;
 use OCA\Filinq\Service\Charts\ThousandsFormatter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Dutch number formatting: dot thousands, comma decimals.
@@ -53,10 +54,10 @@ class ThousandsFormatterTest extends TestCase {
 	 * @param int    $decimals Decimal places.
 	 * @param string $expected Expected text.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testFormat(float $value, int $decimals, string $expected): void {
 		$this->assertSame($expected, (new ThousandsFormatter())->format(value: $value, decimals: $decimals));
 	}//end testFormat()

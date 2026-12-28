@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each lookup's queries and answer, compared with JSON recorded from the
@@ -85,10 +86,10 @@ class EntityCatalogueFindTraceTest extends TestCase {
 	 * @param array<int, array<string, mixed>> $relations The stored relations.
 	 * @param string $fails What fails: '', 'db' or 'mapper'.
 	 *
-	 * @dataProvider lookups
 	 *
 	 * @return void
 	 */
+	#[DataProvider('lookups')]
 	public function testTraceMatchesTheRecordedOne(?array $scope, string $uuid, array|false $row, array $relations, string $fails): void {
 		$catalogue = new EntityCatalogue(
 			db: $this->db(row: $row, fails: ($fails === 'db')),

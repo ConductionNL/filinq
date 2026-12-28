@@ -24,6 +24,7 @@ use OCA\Filinq\Service\Charts\ChartRenderError;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every payload through normalize(), compared with JSON recorded from the
@@ -69,10 +70,10 @@ class ChartDataNormalizeGoldenTest extends TestCase {
 	 * @param array<mixed> $data The payload.
 	 * @param int $maxPoints The point budget.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testNormalize(array $data, int $maxPoints): void {
 		$result = (new ChartDataNormalizer())->normalize($data, $maxPoints);
 		$trace = $result instanceof ChartRenderError ? ['error' => [$result->message, $result->parameters]] : ['result' => $result];

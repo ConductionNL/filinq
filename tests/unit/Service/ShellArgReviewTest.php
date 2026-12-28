@@ -31,18 +31,20 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * exec() is replaced in the OCA\Filinq\Service namespace, so every case runs in
  * its own process: the replacement cannot be taken back once defined.
- *
- * @runTestsInSeparateProcesses
- * @preserveGlobalState disabled
  */
 #[CoversClass(TesseractCommand::class)]
 #[UsesClass(OcrSettings::class)]
 #[CoversClass(OcrService::class)]
 #[UsesClass(SessionUserFile::class)]
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class ShellArgReviewTest extends TestCase {
 
 	/**
@@ -83,10 +85,10 @@ class ShellArgReviewTest extends TestCase {
 	 * @param string $lang The languages.
 	 * @param int $dpi The DPI.
 	 *
-	 * @dataProvider hostile
 	 *
 	 * @return void
 	 */
+	#[DataProvider('hostile')]
 	public function testExactCommandLine(string $path, string $lang, int $dpi): void {
 		$conf = (new TesseractCommand(logger: new NullLogger()))->confidence(filePath: $path, languages: $lang, dpi: $dpi);
 

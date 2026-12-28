@@ -22,6 +22,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * ValidSign never produces an artifact, and a malformed config reads as unconfigured.
@@ -71,10 +72,10 @@ class ValidSignProviderArtifactTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $context The signing context.
 	 *
-	 * @dataProvider supportedContexts
 	 *
 	 * @return void
 	 */
+	#[DataProvider('supportedContexts')]
 	public function testSupportedLevelsStillProduceNothing(array $context): void {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('ValidSign cannot yet produce a signed artifact');

@@ -24,6 +24,7 @@ use OCA\Filinq\Tests\Unit\Support\RecordsCalls;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The part each writeShape() call writes back, or the refusal, compared with
@@ -82,10 +83,10 @@ class OdpWriteShapeGoldenTest extends TestCase {
 	 * @param string $region The region.
 	 * @param string $text   The replacement text.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testWriteShape(string $xml, string $slide, string $shape, string $region, string $text): void {
 		$io    = $this->recorder(
 			PackagePartIo::class,

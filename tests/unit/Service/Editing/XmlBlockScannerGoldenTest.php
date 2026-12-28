@@ -21,6 +21,7 @@ use OCA\Filinq\Service\Editing\XmlBlockScanner;
 use OCA\Filinq\Tests\Unit\Support\RecordsCalls;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The offset/length pairs spans() and spansForTags() return, compared with
@@ -66,10 +67,10 @@ class XmlBlockScannerGoldenTest extends TestCase {
 	 * @param string             $xml  The XML.
 	 * @param array<int, string> $tags The tags.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testSpans(string $xml, array $tags): void {
 		$scanner = new XmlBlockScanner();
 		$this->traceCall(fn () => $scanner->spans(xml: $xml, tag: $tags[0]));

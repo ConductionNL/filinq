@@ -51,6 +51,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The calls every collaborator of SigningService sees when a request is
@@ -126,10 +127,10 @@ class SigningServiceActingUserTraceTest extends TestCase {
 	 * @param string               $call Which entry point runs.
 	 * @param array<string, mixed> $args The arguments.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTrace(string $uid, string $call, array $args): void {
 		$service = $this->service(uid: $uid);
 		$this->traceCall(

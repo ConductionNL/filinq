@@ -29,6 +29,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Cancel and resume outcomes, and what each writes.
@@ -138,10 +139,10 @@ class BatchLifecycleServiceTest extends TestCase {
 	 *
 	 * @param string $status The finished status.
 	 *
-	 * @dataProvider finishedStatuses
 	 *
 	 * @return void
 	 */
+	#[DataProvider('finishedStatuses')]
 	public function testCancellingAFinishedBatchIsRefused(string $status): void {
 		$this->state->method('getBatch')->willReturn(self::batch(status: $status));
 		$this->state->expects(self::never())->method('updateBatch');
@@ -289,10 +290,10 @@ class BatchLifecycleServiceTest extends TestCase {
 	 *
 	 * @param string $status The status.
 	 *
-	 * @dataProvider notResumableStatuses
 	 *
 	 * @return void
 	 */
+	#[DataProvider('notResumableStatuses')]
 	public function testResumeOfABatchNotErroredOrCancelledIsRefused(string $status): void {
 		$this->state->method('getBatch')->willReturn(self::batch(status: $status));
 		$this->state->expects(self::never())->method('updateBatch');

@@ -29,6 +29,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each document's verification, compared with JSON recorded from the
@@ -78,10 +79,10 @@ class SigningVerificationGoldenTest extends TestCase {
 	 * @param string $secret The configured signing secret.
 	 * @param string $userId The user asking.
 	 *
-	 * @dataProvider documents
 	 *
 	 * @return void
 	 */
+	#[DataProvider('documents')]
 	public function testVerificationMatchesTheRecordedOne(string $content, string $secret, string $userId): void {
 		$file = $this->createMock(File::class);
 		$file->method('getContent')->willReturn($content);

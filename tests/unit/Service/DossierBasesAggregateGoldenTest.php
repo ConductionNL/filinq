@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each dossier's rows and totals, compared with JSON recorded from the
@@ -91,10 +92,10 @@ class DossierBasesAggregateGoldenTest extends TestCase {
 	 *
 	 * @param array<int, mixed> $perFile The per-file rows.
 	 *
-	 * @dataProvider dossiers
 	 *
 	 * @return void
 	 */
+	#[DataProvider('dossiers')]
 	public function testAggregateMatchesTheRecordedOne(array $perFile): void {
 		$service = new LegalBasesSummaryService(
 			logger: new NullLogger(),

@@ -24,6 +24,7 @@ use OCA\Filinq\Service\Wizard\WizardConditions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every wizard and answer set through translate(), compared with JSON
@@ -68,10 +69,10 @@ class WizardTranslateGoldenTest extends TestCase {
 	 * @param array<string, mixed> $wizard The wizard.
 	 * @param array<string, mixed> $answers The answers.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testTranslate(array $wizard, array $answers): void {
 		$trace = (new WizardAnswers(new WizardConditions()))->translate($wizard, $answers);
 

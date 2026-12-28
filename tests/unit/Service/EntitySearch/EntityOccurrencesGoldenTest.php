@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The whole answer for three callers, compared with JSON recorded from the
@@ -90,10 +91,10 @@ class EntityOccurrencesGoldenTest extends TestCase {
 	 * @param array<string, mixed> $options Case options.
 	 * @param string               $golden  The recorded answer's file name.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testAnswerMatchesTheRecordedOne(string $userId, array $options, string $golden): void {
 		$relations = $this->relations();
 		if (($options['empty'] ?? false) === true) {

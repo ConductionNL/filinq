@@ -26,6 +26,7 @@ use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every path through check(), compared with JSON recorded from the
@@ -70,10 +71,10 @@ class DownloadAgreementCheckTraceTest extends TestCase {
 	 * @param array<string, mixed>|string|null $acceptance The stored acceptance, or 'unreadable'.
 	 * @param bool                             $translated Whether a translator is present.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testTrace(array|string|null $agreement, array|string|null $acceptance, bool $translated): void {
 		$repository = $this->createMock(DownloadAgreementRepository::class);
 		$repository->method('forDocument')->willReturnCallback(

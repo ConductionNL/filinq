@@ -29,6 +29,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every option set through generatePdfFromHtml(), compared with JSON recorded
@@ -74,10 +75,10 @@ class PdfGeneratePdfGoldenTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $options The PDF options.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testFingerprint(array $options): void {
 		$logger = new class extends AbstractLogger {
 			/**

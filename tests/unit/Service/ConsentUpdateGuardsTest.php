@@ -35,6 +35,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every refusal updateConsentStatus makes, and what it saves when it does not refuse.
@@ -418,9 +419,8 @@ class ConsentUpdateGuardsTest extends TestCase {
 	 * @param bool   $allowed Whether the move is declared.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider transitionProvider
 	 */
+	#[DataProvider('transitionProvider')]
 	public function testEveryStatusTransition(string $field, string $from, string $to, bool $allowed): void {
 		$world = ['stored' => [$field => $from, 'documentId' => 'd-1']];
 		$data = [$field => $to, 'evidence' => 'Form 12'];

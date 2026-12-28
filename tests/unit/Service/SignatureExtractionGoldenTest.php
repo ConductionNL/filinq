@@ -27,6 +27,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The signature records for each PDF, compared with JSON recorded from the
@@ -71,10 +72,10 @@ class SignatureExtractionGoldenTest extends TestCase {
 	 *
 	 * @param string $pdf The PDF content.
 	 *
-	 * @dataProvider pdfs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('pdfs')]
 	public function testRecordsMatchTheRecordedOnes(string $pdf): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
