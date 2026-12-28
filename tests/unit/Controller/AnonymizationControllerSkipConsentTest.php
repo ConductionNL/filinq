@@ -62,6 +62,16 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Filinq\Service\AnonymizeRequestService
  * @covers \OCA\Filinq\Service\SkipRelationConsentGate
  * @covers \OCA\Filinq\Service\SkipRelationConsentClassifier
+ * @uses   \OCA\Filinq\Controller\Support\AnonymizationServices
+ * @uses   \OCA\Filinq\Controller\Support\OutputFormatChoice
+ * @uses   \OCA\Filinq\Controller\Support\SanitizeChoice
+ * @uses   \OCA\Filinq\Kernel\AnonymizeCall
+ * @uses   \OCA\Filinq\Service\AnonymizeOptions
+ * @uses   \OCA\Filinq\Service\AnonymizeRequestRules
+ * @uses   \OCA\Filinq\Service\AnonymizeRequestValidator
+ * @uses   \OCA\Filinq\Service\Conversion\SubfolderPlacement
+ * @uses   \OCA\Filinq\Service\Support\AnonymizeRefusals
+ * @uses   \OCA\Filinq\Service\UnredactedEntitiesValidator
  *
  * @psalm-suppress PropertyNotSetInConstructor
  *
