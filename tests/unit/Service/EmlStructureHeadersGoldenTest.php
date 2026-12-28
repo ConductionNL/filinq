@@ -21,6 +21,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\EmlStructureReader;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every header shape through headers(), compared with JSON recorded from the
@@ -66,10 +67,10 @@ class EmlStructureHeadersGoldenTest extends TestCase {
 	 *
 	 * @param mixed $headers The headers property, or 'absent'.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testHeaders(mixed $headers): void {
 		$structure = new \stdClass();
 		if ($headers !== 'absent') {

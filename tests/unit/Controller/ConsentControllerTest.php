@@ -541,6 +541,8 @@ class ConsentControllerTest extends TestCase {
 	 * SigningController::errorResponse() fix (filinq#100 / Wilco #6).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-endpoint-hardening/spec.md#REQ-DDSTR-009
 	 */
 	public function testErrorResponseNeverLeaksExceptionText(): void {
 		$sensitiveUuid = '11111111-2222-3333-4444-555555555555';
@@ -564,6 +566,8 @@ class ConsentControllerTest extends TestCase {
 	 * existence-probing oracle) — signing-trust-rebuild REQ-DDSTR-009.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-endpoint-hardening/spec.md#REQ-DDSTR-009
 	 */
 	public function testNonOwnerProbeAndNotFoundAreByteIdentical(): void {
 		$this->mockCrudService->method('getConsentConfig')
@@ -611,6 +615,8 @@ class ConsentControllerTest extends TestCase {
 	 * — client errors are not masked as a generic 500 (REQ-DDSTR-009).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-endpoint-hardening/spec.md#REQ-DDSTR-009
 	 */
 	public function testErrorResponseHonoursExceptionStatusCode(): void {
 		$this->mockCrudService->method('getConsentConfig')

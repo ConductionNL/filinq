@@ -24,6 +24,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\ReadsStoredObjectRows;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pins what each ReadsStoredObjectRows reading makes of an OpenRegister row.
@@ -203,12 +204,12 @@ class ReadsStoredObjectRowsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider readings
 	 *
 	 * @param string $variant The recorded variant.
 	 * @param string $method The trait method under test.
 	 * @param bool $blankUuid Whether the caller adds a blank uuid.
 	 */
+	#[DataProvider('readings')]
 	public function testEveryRowReadsAsRecorded(string $variant, string $method, bool $blankUuid): void {
 		$reader = new class {
 			use ReadsStoredObjectRows;

@@ -19,6 +19,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\TableCellFormatter;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Cell values per column format.
@@ -91,10 +92,10 @@ class TableCellFormatterTest extends TestCase {
 	 * @param string $format   The column format.
 	 * @param string $expected Expected text.
 	 *
-	 * @dataProvider cells
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cells')]
 	public function testFormat($value, string $format, string $expected): void {
 		$this->assertSame($expected, (new TableCellFormatter())->format(value: $value, format: $format));
 	}//end testFormat()

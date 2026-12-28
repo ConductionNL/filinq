@@ -311,6 +311,7 @@ class SettingsService implements SettingsServiceInterface {
 		'enable_inbound_classification',
 		'signing_enabled',
 		'signing_provider',
+		'signing_provider_config',
 		'signing_default_level',
 		'libresign_qualified',
 		'signing_request_expiry_days',

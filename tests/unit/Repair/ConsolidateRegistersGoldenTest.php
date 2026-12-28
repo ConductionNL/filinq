@@ -24,6 +24,7 @@ use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once __DIR__.'/ConsolidateRegistersTest.php';
 
@@ -69,10 +70,10 @@ class ConsolidateRegistersGoldenTest extends TestCase {
 	 * @param array<int, array<int, array<int, string>>> $sources The source tables.
 	 * @param array<int, array<int, string>>             $targets The target tables.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testRun(array $sources, array $targets): void {
 		$tables = [];
 		foreach ($sources as $register => $schemas) {

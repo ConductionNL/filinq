@@ -85,6 +85,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 	 * @param IRootFolder $rootFolder Root folder for per-user file access checks.
 	 * @param IUserSession $userSession User session for authentication.
 	 * @param OutputLayoutMoverInterface|null $layoutMover Moves a folder-flow copy into the output subfolder.
+	 * @param SkipRelationConsentGate|null $skipConsents Finds the consent records that block skip-marked relations; none, no check.
 	 *
 	 * @return void
 	 */
@@ -95,6 +96,7 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 		private readonly IRootFolder $rootFolder,
 		private readonly IUserSession $userSession,
 		private readonly ?OutputLayoutMoverInterface $layoutMover=null,
+		private readonly ?SkipRelationConsentGate $skipConsents=null,
 	) {
 		$this->validator = new AnonymizeRequestValidator($l10n);
 
@@ -219,6 +221,20 @@ class AnonymizeRequestService implements AnonymizeRequestServiceInterface {
 		];
 
 	}//end checkUnredactedProhibitions()
+
+	/**
+	 * Refuse a run while a skip-marked relation of the file still waits on a consent objection window.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null The 422 payload with `blockingConsents`, or null when clear.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#requirement-the-anonymise-endpoint-must-reject-calls-when-any-skip-marked-relation-has-a-blocking-consent-record
+	 */
+	public function checkSkipRelationConsents(int $fileId): ?array {
+		return $this->skipConsents?->refusal(fileId: $fileId, l10n: $this->l10n);
+
+	}//end checkSkipRelationConsents()
 
 	/**
 	 * Run the defence-in-depth backstop and perform the anonymisation.

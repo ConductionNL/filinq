@@ -221,6 +221,17 @@
 	border: 1px solid var(--dd-badge-border-color, var(--color-primary-element));
 }
 
+/* The default and primary variants take their backgrounds from theme tokens
+   that turn dark in a dark theme, under the fixed dark-blue ink above. Pin
+   them to light tints as well, as the other variants are. */
+.cn-status-badge--default {
+	--color-background-dark: var(--dd-bg-default-light, #ededed);
+}
+
+.cn-status-badge--primary {
+	--color-primary-element-light: var(--dd-bg-primary-light, #dbe7f5);
+}
+
 .cn-status-badge--success {
 	--dd-badge-border-color: #8abc75;
 	--color-success-light: var(--dd-bg-success-light, #bdffa0);

@@ -68,6 +68,8 @@ tool. The declared filters MUST be: `template` → `category`, `namespace`, `for
 - **AND** no `mcp-unknown-filter`, `mcp-unknown-verb`, `mcp-unknown-key` or
   `mcp-bad-scope` error is raised
 
+@e2e exclude covered by tests/unit/Settings/McpRegisterImportTest.php::testTheRegisterImportsCleanly and ::testTheValidatorRefusesWhatTheScenarioNames (phpunit) — the import check is OpenRegister's annotation validator (a verbatim test copy in tests/stubs/OpenRegister/Mcp when OpenRegister is absent); every annotated schema returns zero errors, the second test proves the four named error kinds are raised for a broken annotation, and the first goes red when a filter names no property
+
 #### Scenario: Every declared filter resolves to a property
 - **WHEN** each declared `search.filters` entry is cross-checked against its schema's
   `properties` map
@@ -224,15 +226,17 @@ primitive that would undo the redaction it records).
 
 ### Requirement: Two curated tools act on existing documents
 Filinq MUST expose exactly two further curated `#[McpTool]` methods via the
-`IMcpScannableServices` path: `filinq.convertDocument`, which MUST produce a new
+`IMcpScannableServices` path: `filinq.convertDocumentToPdf`, which MUST produce a new
 file and MUST NOT mutate its input; and `filinq.editDocument`, which by default
 modifies the source file in place under the guards this change requires, and which
 MUST also support a mode that writes a sibling file and leaves the source
 untouched. No further curated tool is added by this change.
 
 #### Scenario: The extended curated surface is enumerated
+
+<!-- @e2e exclude covered by tests/unit/Mcp/McpCuratedSurfaceTest.php::testTheExtendedCuratedSurfaceIsEnumerated (phpunit) — reading FilinqScannableServices as the scanner does, the three curated tools are present and no tool name ends in .create, .update or .delete -->
 - **WHEN** an agent lists Filinq's tool surface
-- **THEN** `filinq.convertDocument` and `filinq.editDocument` MUST be present
+- **THEN** `filinq.convertDocumentToPdf` and `filinq.editDocument` MUST be present
   in addition to `filinq.generateCorrespondence`
 - **AND** the derived schema surface MUST be unchanged — still sixteen read-only
   tools, and no tool name ending in `.create`, `.update` or `.delete`
@@ -251,7 +255,7 @@ untouched. No further curated tool is added by this change.
 - **AND** a restorable prior version of that file MUST exist
 
 ### Requirement: Both curated tools declare honest ADR-063 descriptor hints
-`filinq.convertDocument` MUST declare `scope: "create"`, `readOnlyHint: false`,
+`filinq.convertDocumentToPdf` MUST declare `scope: "create"`, `readOnlyHint: false`,
 `destructiveHint: false`. `filinq.editDocument` MUST declare `scope: "update"`,
 `readOnlyHint: false`, and **`destructiveHint: true`**, because it modifies a
 user's existing file in place. Both MUST declare `idempotentHint: false` and an
@@ -259,6 +263,8 @@ agent-facing `description`. The hints MUST describe what the tool does, not what
 would be convenient for grant resolution.
 
 #### Scenario: A curated tool is classified for grants
+
+<!-- @e2e exclude covered by tests/unit/Mcp/McpCuratedSurfaceTest.php::testBothDocumentToolsDeclareHonestWriteHints (phpunit) — the tool descriptors declare readOnlyHint false and a non-read scope, so a grant resolver classifies both as write; the default-deny resolution itself lives in Hermiq -->
 - **WHEN** Hermiq's grant resolver classifies either tool
 - **THEN** it MUST resolve as write
 - **AND** it MUST be default-denied in the absence of an explicit exact-id grant
@@ -274,8 +280,11 @@ MUST NOT expose the batch correspondence path. The refusals declared by
 `filinq-mcp-adoption` are extended, never relaxed.
 
 #### Scenario: The curated surface is audited for refused capabilities
+
+<!-- @e2e exclude covered by tests/unit/Mcp/McpCuratedSurfaceTest.php::testSigningIsUnexposedApartFromStartSigningRequest and tests/unit/Mcp/McpCuratedSurfaceTest.php::testNoCuratedToolGeneratesInBatch (phpunit) — the audit enumerates the attribute through reflection, no screen involved -->
 - **WHEN** the set of `#[McpTool]`-annotated methods is enumerated
-- **THEN** no signing service and no batch generation method MUST carry the attribute
+- **THEN** the only signing method that carries the attribute is `SigningService::startSigningRequest`, which starts a request and never signs, declines or cancels
+- **AND** no `decline`, `bulkSign` or `cancelRequest` method, no class under `Service/Signing/` and no batch generation method carries the attribute
 
 #### Scenario: An agent asks to edit a document awaiting signature
 

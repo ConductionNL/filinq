@@ -335,7 +335,8 @@ export default {
 }
 
 .anonymiser-backend-warning__link {
-	color: var(--color-primary);
+	/* The note card's own text colour keeps AA on its error and warning tints in light and dark; the underline marks the link. */
+	color: inherit;
 	text-decoration: underline;
 }
 

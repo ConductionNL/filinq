@@ -29,6 +29,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every register list through fetchAvailableRegisters(), compared with JSON
@@ -69,10 +70,10 @@ class RegisterDiscoveryFetchGoldenTest extends TestCase {
 	 * @param mixed $registers The serialized registers.
 	 * @param array<int|string, mixed> $schemas The schemas by id.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testFetch(mixed $registers, array $schemas): void {
 		$logger = new class extends AbstractLogger {
 			/**

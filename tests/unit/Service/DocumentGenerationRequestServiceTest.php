@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
 use OCA\Filinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for DocumentGenerationRequestService.
@@ -469,9 +470,8 @@ class DocumentGenerationRequestServiceTest extends TestCase {
 	 * @param string               $mentions What the message must name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invalidRequestProvider
 	 */
+	#[DataProvider('invalidRequestProvider')]
 	public function testInvalidRequestsAreRefused(array $request, string $mentions): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->expectExceptionMessage($mentions);

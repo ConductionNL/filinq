@@ -665,6 +665,7 @@ class ProhibitionGateService {
 		$threshold = $this->getHighConfidenceThreshold();
 
 		$requestValues = $this->requestValueSet(entities: $request['entities']);
+		$requestIds = $this->requestIdSet(entities: $request['entities']);
 
 		$missing = [];
 		foreach ($matches as $match) {
@@ -676,7 +677,11 @@ class ProhibitionGateService {
 				continue;
 			}
 
-			// High-confidence match — must be in entities[].
+			// High-confidence match — must be in entities[], by its id or by its text.
+			if (isset($requestIds[(int)$match['entityId']]) === true) {
+				continue;
+			}
+
 			$entityValue = (string)($match['entityValue'] ?? '');
 			if (isset($requestValues[mb_strtolower($entityValue)]) === true) {
 				continue;
@@ -729,6 +734,28 @@ class ProhibitionGateService {
 		return $values;
 
 	}//end requestValueSet()
+
+	/**
+	 * The entity ids a request names, as a set for fast lookup.
+	 *
+	 * The gate compares them with the matches of this file only, so an id the file holds no
+	 * relation for covers nothing.
+	 *
+	 * @param array<int, array<string, mixed>> $entities The request's entities[].
+	 *
+	 * @return array<int, bool> Entity id => true.
+	 */
+	private function requestIdSet(array $entities): array {
+		$ids = [];
+		foreach ($entities as $ent) {
+			$id = (int)($ent['entityId'] ?? 0);
+			if ($id > 0) {
+				$ids[$id] = true;
+			}
+		}
+
+		return $ids;
+	}//end requestIdSet()
 
 	/**
 	 * Try to get the canonical name of an OR Entity record.

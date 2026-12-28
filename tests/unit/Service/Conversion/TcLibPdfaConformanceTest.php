@@ -27,6 +27,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
 use OCA\Filinq\Service\Conversion\TcLibPdfaRenderer;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Validates tc-lib-pdf output against veraPDF's PDF/A-3b profile.
@@ -53,9 +54,8 @@ class TcLibPdfaConformanceTest extends TestCase {
 	 * @param string $html The document.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider documents
 	 */
+	#[DataProvider('documents')]
 	public function testOutputPassesVeraPdf3b(string $html): void {
 		$bin = (string) getenv('VERAPDF_BIN');
 		if ($bin === '') {

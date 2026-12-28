@@ -869,6 +869,8 @@ to the leaf.
 
 #### Scenario: Consent notification linked via the email leaf
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentRequestSenderTest.php::testAPartyWithAnEmailAddressGetsOneMailBoundToTheConsentObject (phpunit) — the sender has no rendered surface; the test asserts the mail is handed over bound to the consent object (uuid, register, schema) and the record becomes sent. The comms-tab rendering is CnEmailTab, not asserted here -->
+
 - GIVEN a consent record with `notificationStatus='pending'` and a resolvable contact channel
 - WHEN the objection-period notification is sent
 - THEN the message SHALL be linked to the consent object via the email leaf's link-table

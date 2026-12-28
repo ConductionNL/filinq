@@ -182,6 +182,41 @@ class PortalContributionProvider {
 	private const VIEW_DOCUMENT_ENDPOINT = '/apps/filinq/api/portal/signing/viewDocument';
 
 	/**
+	 * Instance-local relative endpoint the data subject's `consent` action resolves to.
+	 *
+	 * Targets `PortalConsentReceiverController::consent` (portal-consent-actions).
+	 *
+	 * @var string
+	 */
+	private const CONSENT_ENDPOINT = '/apps/filinq/api/portal/consent/consent';
+
+	/**
+	 * Instance-local relative endpoint the data subject's `object` action resolves to.
+	 *
+	 * Targets `PortalConsentReceiverController::object` (portal-consent-actions).
+	 *
+	 * @var string
+	 */
+	private const OBJECT_ENDPOINT = '/apps/filinq/api/portal/consent/object';
+
+	/**
+	 * The consent statuses in which the subject may still answer; a consent in any other is read only.
+	 *
+	 * @var list<string>
+	 */
+	private const ANSWERABLE_CONSENT_STATUSES = ['pending', 'no_response'];
+
+	/**
+	 * The data subject's actions: id, English label, endpoint and the fields each posts.
+	 *
+	 * @var list<array{id: string, label: string, endpoint: string, fields: list<string>}>
+	 */
+	private const SUBJECT_ACTS = [
+		['id' => 'consent', 'label' => 'Give consent', 'endpoint' => self::CONSENT_ENDPOINT, 'fields' => []],
+		['id' => 'object', 'label' => 'Object', 'endpoint' => self::OBJECT_ENDPOINT, 'fields' => ['reason']],
+	];
+
+	/**
 	 * Minimum eIDAS-aligned portal trust required to sign or decline.
 	 *
 	 * An advanced-electronic-signature-grade act requires a
@@ -403,14 +438,17 @@ class PortalContributionProvider {
 	 * The audiences this provider contributes to (contract v2, preferred).
 	 *
 	 * The registry probes for this method first. Filinq serves WOO-affected
-	 * data subjects (`data-subject`) and external document signers (`signer`).
+	 * data subjects (`data-subject`), external document signers (`signer`) and
+	 * a client portal's contact who is asked to sign (`client`), the last two
+	 * scoped by the same admitted `signerEmail` claim.
 	 *
 	 * @return array<int, string> The audience identifiers.
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/client-audience-signing/specs/portal-signing-surface/spec.md
 	 */
 	public function getAudiences(): array {
-		return ['data-subject', 'signer'];
+		return ['data-subject', 'signer', 'client'];
 	}//end getAudiences()
 
 	/**
@@ -434,7 +472,7 @@ class PortalContributionProvider {
 	 * audience, organisation, trust level low|substantial|high). Returns null
 	 * for any audience Filinq does not serve (fail-closed; the registry
 	 * already filters by audience, but a provider must not rely on that). This
-	 * wave declares read collections only — no create or endpoint actions.
+	 * wave declares read collections plus the subject's own consent and objection actions.
 	 *
 	 * @param array<string, mixed> $subject The resolved portal subject.
 	 *
@@ -449,7 +487,9 @@ class PortalContributionProvider {
 			return $this->dataSubjectContribution();
 		}
 
-		if ($audience === 'signer') {
+		// A client's contact signs the same way an invited signer does: the
+		// rows stay scoped by the admitted signerEmail claim, never the organisation.
+		if ($audience === 'signer' || $audience === 'client') {
 			return $this->signerContribution();
 		}
 
@@ -491,7 +531,7 @@ class PortalContributionProvider {
 				],
 				$this->subjectDocumentsCollection(),
 			],
-			'actions' => [],
+			'actions' => $this->subjectActions(),
 			'notifications' => [],
 		];
 
@@ -805,6 +845,49 @@ class PortalContributionProvider {
 		return $actions;
 
 	}//end signerActions()
+
+	/**
+	 * The actions on the `data-subject` manifest: give consent or object, on the subject's own consent.
+	 *
+	 * Contract-v2 A6 endpoint row actions, gated `minTrust: substantial` like the
+	 * consents they act on and offered only on a consent still awaiting an answer.
+	 * `rowField` is the body key the portal stamps the proven row's id under;
+	 * `scopeClaim` rides in the signed X-Portal-Subject assertion. The receiver
+	 * (`PortalConsentReceiverController`) reads exactly `consentId` and the
+	 * `contactId` claim.
+	 *
+	 * @return array<int, array<string, mixed>> The actions.
+	 *
+	 * @spec openspec/changes/portal-consent-actions/specs/portal-consent-actions/spec.md
+	 */
+	private function subjectActions(): array {
+		return array_map(fn (array $act): array => $this->subjectAct(act: $act), self::SUBJECT_ACTS);
+
+	}//end subjectActions()
+
+	/**
+	 * One data-subject endpoint row action.
+	 *
+	 * @param array{id: string, label: string, endpoint: string, fields: list<string>} $act The action id, English label, endpoint and posted fields.
+	 *
+	 * @return array<string, mixed> The action.
+	 *
+	 * @spec openspec/changes/portal-consent-actions/specs/portal-consent-actions/spec.md
+	 */
+	private function subjectAct(array $act): array {
+		return [
+			'id' => $act['id'],
+			'label' => $this->translate(text: $act['label']),
+			'endpoint' => $act['endpoint'],
+			'method' => 'POST',
+			'minTrust' => 'substantial',
+			'fields' => $act['fields'],
+			'rowField' => 'consentId',
+			'scopeClaim' => 'contactId',
+			'rowWhen' => ['field' => 'consentStatus', 'in' => self::ANSWERABLE_CONSENT_STATUSES],
+		];
+
+	}//end subjectAct()
 
 	/**
 	 * A label in the language of the current call, or as written without a translator.

@@ -25,6 +25,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Editing;
 use OCA\Filinq\Service\Editing\EditorEditPlan;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Anchored edits become text-to-match replacements, or are refused by name.
@@ -97,10 +98,10 @@ class EditorEditPlanTest extends TestCase {
 	 * @param array<string, mixed> $edit    The edit.
 	 * @param string               $message The expected message start.
 	 *
-	 * @dataProvider refusedProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedProvider')]
 	public function testAnEditThatIsNotACleanReplacementIsRefused(array $edit, string $message): void {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage($message);

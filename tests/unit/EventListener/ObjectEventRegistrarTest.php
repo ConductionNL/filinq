@@ -29,6 +29,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * Which listeners the object-event registrar wires, at register and at boot.
@@ -161,11 +163,11 @@ class ObjectEventRegistrarTest extends TestCase {
 	 * With OpenRegister's filtered subscription, boot subscribes the dossier listener
 	 * narrowed to the filinq register and dossier schema, without the fallback.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testBootSubscribesFilteredWhenOpenRegisterOffersIt(): void {
 		require_once __DIR__ . '/../../fixtures/openregister/ObjectEventSubscription.php';
 
@@ -194,11 +196,11 @@ class ObjectEventRegistrarTest extends TestCase {
 	 * With OpenRegister's app-declared webhook events, boot hands it the four
 	 * document events, each with its envelope method.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testBootDeclaresTheFourDocumentEventsForWebhooks(): void {
 		require_once __DIR__ . '/../../fixtures/openregister/ObjectEventSubscription.php';
 		require_once __DIR__ . '/../../fixtures/openregister/AppWebhookEvents.php';

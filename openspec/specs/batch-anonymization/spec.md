@@ -102,7 +102,7 @@ The system SHALL accept multiple files in a single upload request to `POST /api/
 
 #### Scenario: Batch upload requires authentication
 
-@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+@e2e exclude API-only refusal answered by the Nextcloud framework for any non-public endpoint; covered by PHPUnit tests/unit/Controller/BatchAnonymizationControllerAnonymousAccessTest.php (testBatchUploadIsNotAPublicPage, testNoBatchEndpointIsAPublicPage)
 
 - **WHEN** an unauthenticated request hits `POST /api/anonymization/batch/upload`
 - **THEN** the system returns HTTP 401
@@ -148,7 +148,7 @@ The system SHALL provide `GET /api/anonymization/batch/{batchId}/status` returni
 
 #### Scenario: TTL is reset on status poll
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+@e2e exclude cache keep-alive with no screen of its own; covered by PHPUnit tests/unit/Service/BatchStateServiceKeepAliveTest.php (testGetBatchResetsTtlOnRead)
 
 - **WHEN** a user polls batch status at time T (within the 2-hour TTL window)
 - **THEN** the cache TTL is reset to 2 hours from time T

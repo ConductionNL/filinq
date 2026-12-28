@@ -26,6 +26,7 @@ use OCA\Filinq\Kernel\Contracts\ReportRenderServiceInterface;
 use PHPUnit\Framework\TestCase;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @coversNothing
@@ -126,10 +127,10 @@ class PortalDocumentTemplatesSeedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider documents
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-render-returns-the-pdf/specs/report-render-api/spec.md#scenario-each-portal-document-has-a-default-template
 	 */
+	#[DataProvider('documents')]
 	public function testThePortalDocumentHasADefaultTemplateThatShowsItsData(string $slug, array $data, array $expected): void {
 		$template = $this->defaultTemplate(slug: $slug);
 		$this->assertNotNull(actual: $template, message: 'no namespace-wide default template for '.$slug);

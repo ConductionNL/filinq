@@ -136,6 +136,8 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *                                           and attaches found regions to the entity rows.
 	 * @param ReviewRenditionService|null $renditions The review rendition detection runs on;
 	 *                                                null leaves detection on the source only.
+	 * @param EntityIdExpander|null $idExpander Turns an entity named by its id into its recorded
+	 *                                          occurrences; null leaves such an entry as it is.
 	 *
 	 * @return void
 	 *
@@ -157,6 +159,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		private readonly ?DetectionProviderResolver $detectionResolver=null,
 		private readonly ?ImageRedactionService $images=null,
 		private readonly ?ReviewRenditionService $renditions=null,
+		private readonly ?EntityIdExpander $idExpander=null,
 	) {
 
 	}//end __construct()
@@ -883,6 +886,8 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	private function runAnonymize(AnonymizeRun $run): array {
+		// An entity named by its id is redacted through the occurrences the file records for it.
+		$run = ($this->idExpander?->expandRun(run: $run) ?? $run);
 		$fileId = $run->fileId;
 
 		// A document the reviewer withheld in full leaves no copy at all, not

@@ -33,6 +33,7 @@ use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SigningAuditServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
 use OCA\Filinq\Kernel\SigningAuditActor;
+use OCA\Filinq\Service\Signing\SigningDocumentLock;
 use OCA\Filinq\Kernel\SigningAuditEvent;
 use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Service\Signing\SigningRecordReader;
@@ -72,6 +73,7 @@ class SigningExpirationJob extends TimedJob {
 	 * @param IAppConfig $config App config
 	 * @param LoggerInterface $logger Logger
 	 * @param SigningServiceInterface $signingService Signing service (emits the cross-app conclusion event)
+	 * @param SigningDocumentLock|null $documentLock Releases the document lock of an expired request
 	 *
 	 * @return void
 	 */
@@ -82,6 +84,7 @@ class SigningExpirationJob extends TimedJob {
 		private readonly IAppConfig $config,
 		private readonly LoggerInterface $logger,
 		private readonly SigningServiceInterface $signingService,
+		private readonly ?SigningDocumentLock $documentLock = null,
 	) {
 		parent::__construct(time: $time);
 		// Run every hour to enforce deadline expiry.
@@ -281,6 +284,7 @@ class SigningExpirationJob extends TimedJob {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $sweep['register'], schema: $sweep['schema'])),
 			_rbac: false
 		);
+		$this->documentLock?->release(request: $request);
 		$this->expirePendingSigners(request: $request);
 
 		return $request;

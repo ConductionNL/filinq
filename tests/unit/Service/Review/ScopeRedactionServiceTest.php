@@ -29,6 +29,7 @@ use OCA\Filinq\Service\Review\ScopeRedactionService;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Filinq\Service\Review\ScopeRedactionService
@@ -318,12 +319,12 @@ class ScopeRedactionServiceTest extends TestCase {
 	}//end notAPage()
 
 	/**
-	 * @dataProvider notAPage
 	 *
 	 * @param mixed $value The entered page.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('notAPage')]
 	public function testAPageMustBeANumberFromOne(mixed $value): void {
 		$this->expectException(ScopeDecisionRefusedException::class);
 		$this->expectExceptionMessageMatches('/ must be a page number from 1\.$/');

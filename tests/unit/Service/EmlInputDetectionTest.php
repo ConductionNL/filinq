@@ -24,6 +24,7 @@ use OCA\Filinq\Service\EmlPdfAssemblyService;
 use OCA\Filinq\Service\EntityDetectionService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * isEmlInput() for nodes with and without a MIME type and a name.
@@ -113,10 +114,10 @@ class EmlInputDetectionTest extends TestCase {
 	 * @param mixed $node The node.
 	 * @param bool $expected Whether it is an EML input.
 	 *
-	 * @dataProvider nodes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('nodes')]
 	public function testClassification(mixed $node, bool $expected): void {
 		$service = new EmlAnonymizationService(
 			logger: $this->createMock(LoggerInterface::class),

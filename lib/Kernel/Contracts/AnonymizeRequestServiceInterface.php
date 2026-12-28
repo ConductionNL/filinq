@@ -97,6 +97,17 @@ interface AnonymizeRequestServiceInterface {
 	public function checkUnredactedProhibitions(array $unredactedEntities): ?array;
 
 	/**
+	 * Refuse a run while a skip-marked relation of the file still waits on a consent objection window.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}|null The 422 payload with `blockingConsents`, or null when clear.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#requirement-the-anonymise-endpoint-must-reject-calls-when-any-skip-marked-relation-has-a-blocking-consent-record
+	 */
+	public function checkSkipRelationConsents(int $fileId): ?array;
+
+	/**
 	 * Run the defence-in-depth backstop and perform the anonymisation.
 	 *
 	 * `ConversionFailedException` propagates to the caller by design — the

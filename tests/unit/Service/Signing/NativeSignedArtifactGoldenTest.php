@@ -27,6 +27,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each signing context's artifact, compared with JSON recorded from the
@@ -80,10 +81,10 @@ class NativeSignedArtifactGoldenTest extends TestCase {
 	 * @param array<string, mixed> $context The signing context.
 	 * @param string $secret The configured signing secret.
 	 *
-	 * @dataProvider contexts
 	 *
 	 * @return void
 	 */
+	#[DataProvider('contexts')]
 	public function testArtifactMatchesTheRecordedOne(array $context, string $secret): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(

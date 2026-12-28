@@ -28,6 +28,7 @@ use OCA\Filinq\Service\MultiFormatOutputProducer;
 use OCA\Filinq\Service\Support\DocumentOutput;
 use OCA\Filinq\Service\TemplateService;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * requestedFormats() answers, compared with the outcomes of the implementation
@@ -73,10 +74,10 @@ class MultiFormatRequestedFormatsTest extends TestCase {
 	 * @param array<string, mixed> $options The generation options.
 	 * @param array<int, string>|string $expected The formats, or "<code> <message>".
 	 *
-	 * @dataProvider requests
 	 *
 	 * @return void
 	 */
+	#[DataProvider('requests')]
 	public function testOutcome(array $options, array|string $expected): void {
 		$producer = new MultiFormatOutputProducer(
 			output: new DocumentOutput(storage: $this->createMock(DocumentStorageService::class), log: $this->createMock(GeneratedDocumentLogger::class)),

@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
 use Throwable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every path through anonymize(), compared with JSON recorded from the
@@ -71,10 +72,10 @@ class EmlAnonymizeTraceTest extends TestCase {
 	 * @param string               $name  The source file name; '-' for a node without getName().
 	 * @param array<string, mixed> $world How the doubles answer.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testTrace(string $name, array $world): void {
 		$logger = new class extends AbstractLogger {
 			/**

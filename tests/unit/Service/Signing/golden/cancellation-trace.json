@@ -123,7 +123,7 @@
         ],
         "thrown": [
             "OCA\\Filinq\\Exception\\SigningCancellationRefusedException",
-            "Only the person who created this signing request can withdraw it: alice. Administrators cannot withdraw it on their behalf.",
+            "Only the person who created this signing request can withdraw it.",
             null
         ]
     },

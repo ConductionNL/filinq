@@ -32,6 +32,7 @@ use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for resolving a folder from an id or a path.
@@ -97,9 +98,8 @@ class FolderFileEnumeratorResolveTest extends TestCase {
 	 * @param int         $code       The expected code.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusal(?int $folderId, ?string $folderPath, string $message, int $code): void {
 		$user = $this->createMock(Folder::class);
 		$user->method('getById')->willReturn([]);

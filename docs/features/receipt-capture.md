@@ -60,6 +60,7 @@ number.
 | `not-reconciled` | Excluding VAT plus VAT does not make the total. |
 | `model-only` | A field was filled by the language model and not found in the text. |
 | `possible-duplicate` | An earlier extraction has the same supplier identifier and invoice number. |
+| `unsupported-type` | The file is neither text, PDF nor an image, so nothing could be read. The extraction names the type in `unsupportedType`. |
 
 When `callbackEvent` is true, Filinq first sends the
 `nl.conduction.filinq.extraction.completed` event it always sent, unchanged,

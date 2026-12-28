@@ -105,29 +105,33 @@ adding a second caller cannot accidentally introduce a second, laxer rule.
 - **WHEN** it is processed
 - **THEN** the authorisation refusal MUST take precedence, so an unauthorised caller cannot use error messages to learn which request ids exist
 
-### Requirement: A blocked cancellation MUST name the creator
+### Requirement: A blocked cancellation MUST NOT reveal who created the request or whether it exists
 
-When cancellation is refused because the actor is not the creator, the refusal MUST
-name the creator.
+When cancellation is refused because the actor is not the creator, the refusal MUST read
+exactly the same as the refusal for a request id that does not exist: one sentence that
+names no user. Naming the creator would tell a caller who made a request that is not
+theirs, and a body that differs from the "does not exist" body would let anyone probe
+request ids.
 
-An absent creator — someone who has left the organisation or is on long leave —
+An absent creator, someone who has left the organisation or is on long leave,
 permanently blocks cancellation of their requests. That is the accepted consequence
-of the creator-only rule, not a defect. But a bare "not permitted" leaves the user
-concluding the feature is broken, when what they actually need is to know who to
-ask.
+of the creator-only rule, not a defect. The refusal still says that only the person who
+created the request can withdraw it, so the user knows the feature works as designed
+and can ask whoever sent the request. The attempt log records the actor, the request id
+and `refused-not-creator`.
 
 The system MUST NOT provide an administrative override for this case. An escape
 hatch for an absent creator is a separate change with its own authorisation
 argument; adding one here on operational grounds is how the administrator path
 returns through the back door.
 
-#### Scenario: The refusal says who can do it
+#### Scenario: Not yours and not there read the same
 
-<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testAnAdministratorIsRefused + ::testWriteAccessToTheDocumentDoesNotConferCancellation (phpunit) — the tests assert the refusal names alice as the creator who can withdraw it -->
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningCancellationServiceTest.php::testAnAdministratorIsRefused + ::testWriteAccessToTheDocumentDoesNotConferCancellation + tests/unit/Controller/SigningControllerCancelTraceTest.php::testAForgedBodyDoesNotMakeAnotherUserTheInitiator (phpunit) — the tests assert the refusal is the same sentence and names no user -->
 
 - **GIVEN** a signing request created by `alice`
-- **WHEN** `bob` attempts to cancel it
-- **THEN** the refusal MUST name `alice` as the only user who can cancel it
+- **WHEN** `bob` attempts to cancel it, and also attempts to cancel an id that does not exist
+- **THEN** both answers MUST be 403 with the same body, which names no user
 
 #### Scenario: No administrative override exists
 

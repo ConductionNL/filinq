@@ -115,4 +115,36 @@ class AccessibilityConformanceServiceTest extends TestCase {
 		$this->assertSame(['fileId' => 12, 'compliant' => true, 'id' => 'r-1'], $this->service()->store(report: $report));
 
 	}//end testAReportIsStoredAsItIs()
+
+	/**
+	 * A report carries the audit fields and references only: no document content.
+	 *
+	 * @return void
+	 */
+	public function testAReportCarriesTheAuditFieldsAndNoDocumentContent(): void {
+		$this->veraPdf->method('validateUaBytes')->willReturn(
+			[
+				'compliant' => false,
+				'failedRuleCount' => 1,
+				'failedRules' => [['clause' => '7.1', 'testNumber' => 3, 'ruleId' => 'ISO14289-1_7.1-3', 'description' => 'Figure tags']],
+				'validatorVersion' => 'veraPDF 1.30.2',
+			]
+		);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new \DateTime('2026-12-23T10:00:00+00:00'));
+		$service = new AccessibilityConformanceService($this->veraPdf, $this->createMock(AccessibilityGuidance::class), $this->reports, $time);
+
+		$report = $service->checkBytes(bytes: '%PDF-1.7 Jan de Vries BSN 123', fileId: 12, trigger: AccessibilityConformanceService::TRIGGER_ATTACH);
+
+		$this->assertSame('ua1', $report['flavour']);
+		$this->assertFalse($report['compliant']);
+		$this->assertSame(1, $report['failedCheckCount']);
+		$this->assertSame([['clause' => '7.1', 'testNumber' => 3, 'checkpoint' => 'ISO14289-1_7.1-3']], $report['failedChecks']);
+		$this->assertSame('veraPDF 1.30.2', $report['validatorVersion']);
+		$this->assertSame('2026-12-23T10:00:00+00:00', $report['validatedAt']);
+		$this->assertSame('attach', $report['trigger']);
+		$this->assertStringNotContainsString('Jan de Vries', (string) json_encode($report));
+		$this->assertStringNotContainsString('Figure tags', (string) json_encode($report));
+
+	}//end testAReportCarriesTheAuditFieldsAndNoDocumentContent()
 }//end class

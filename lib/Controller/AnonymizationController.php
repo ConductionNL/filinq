@@ -484,7 +484,8 @@ class AnonymizationController extends Controller {
 			return $accessError;
 		}
 
-		return $this->anonymizeRequest->checkUnredactedProhibitions(unredactedEntities: $unredactedEntities);
+		return ($this->anonymizeRequest->checkUnredactedProhibitions(unredactedEntities: $unredactedEntities)
+			?? $this->anonymizeRequest->checkSkipRelationConsents(fileId: $fileId));
 
 	}//end accessOrProhibitionRefusal()
 

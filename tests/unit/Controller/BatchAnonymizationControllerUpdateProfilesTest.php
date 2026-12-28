@@ -41,6 +41,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * updateProfiles() validates the anonymise/keep lists and hands exactly those
@@ -130,10 +131,10 @@ class BatchAnonymizationControllerUpdateProfilesTest extends TestCase {
 	}//end invalidPayloads()
 
 	/**
-	 * @dataProvider invalidPayloads
 	 *
 	 * @param array<string, mixed> $params The request parameters
 	 */
+	#[DataProvider('invalidPayloads')]
 	public function testANonListIsRefusedWith400(array $params): void {
 		$controller = $this->controller($params);
 		$this->profiles->expects($this->never())->method('saveProfile');
@@ -178,9 +179,7 @@ class BatchAnonymizationControllerUpdateProfilesTest extends TestCase {
 
 	}//end failureCodes()
 
-	/**
-	 * @dataProvider failureCodes
-	 */
+	#[DataProvider('failureCodes')]
 	public function testAStoreFailureIsLoggedAndAnsweredWithItsHttpCode(int $code, int $expected): void {
 		$controller = $this->controller(['anonymize' => ['PERSON'], 'keep' => ['ORG']]);
 		$exception = new RuntimeException('disk full', $code);

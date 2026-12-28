@@ -1,0 +1,14 @@
+{
+  "change": "portal-consent-actions",
+  "project": "filinq",
+  "repo": "ConductionNL/filinq",
+  "created": "2026-12-27",
+  "tracking_issue": 3174,
+  "feature_branch": "feature/3174/portal-consent-actions",
+  "tasks": [
+    {"id": "1", "title": "Declare consent and object as endpoint row actions in PortalContributionProvider", "status": "done", "spec_ref": "portal-consent-actions"},
+    {"id": "2", "title": "Receiver that verifies the assertion and calls the consent update path", "status": "done", "spec_ref": "portal-consent-actions"},
+    {"id": "3", "title": "Deadline and ownership checks, with tests", "status": "done", "spec_ref": "portal-consent-actions"},
+    {"id": "4", "title": "Unit tests for every scenario", "status": "done", "spec_ref": "portal-consent-actions"}
+  ]
+}
