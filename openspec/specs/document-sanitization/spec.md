@@ -42,6 +42,7 @@ never a success claim.
 - WHEN the user runs the sanitize action
 - THEN a sanitized derivative appears beside the source
 - AND the source file's bytes are unchanged
+- @e2e tests/e2e/spec-coverage/document-sanitization.spec.ts
 
 #### Scenario: Inaccessible file yields 404
 
@@ -178,7 +179,6 @@ valid seal).
 - GIVEN a PDF with an active waarmerk
 - WHEN the user starts the sanitize action on it
 - THEN a warning explains the derivative will not carry the seal and must be re-sealed
-- @e2e tests/e2e/spec-coverage/document-sanitization.spec.ts
 
 #### Scenario: Seal action shows the sanitized state
 
