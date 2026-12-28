@@ -33,15 +33,25 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 class SignerRecordWriter {
 
 	/**
+	 * The request's document name and deadline, copied onto every record so a reminder can name them.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $reminder = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService Owns the register bindings and the ObjectService.
+	 * @param array<string, mixed>     $request         The request being stored; its document name and deadline go onto each record.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
+		array $request = [],
 	) {
+		$this->reminder = $this->reminderFieldsOf(request: $request);
 
 	}//end __construct()
 
@@ -65,7 +75,6 @@ class SignerRecordWriter {
 	 *
 	 * @param string $requestId The id of the saved signing request.
 	 * @param SignerEntries $entries The signer entries, their guardian fields and guardian-to-signer links.
-	 * @param array<string, mixed> $request The request being stored; its document name and deadline are copied onto each record.
 	 *
 	 * @return list<string> The signer record ids, in entry order.
 	 *
@@ -74,7 +83,7 @@ class SignerRecordWriter {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
 	 */
-	public function persistSigners(string $requestId, SignerEntries $entries, array $request = []): array {
+	public function persistSigners(string $requestId, SignerEntries $entries): array {
 		$store = ['objects' => $this->settingsService->getObjectService()] + $this->records()->signerBinding();
 
 		$signers       = $entries->entries;
@@ -83,8 +92,7 @@ class SignerRecordWriter {
 		$guardiansLast = array_diff_key($signers, $links) + array_intersect_key($signers, $links);
 
 		foreach ($guardiansLast as $index => $signerData) {
-			$entry        = ['index' => $index, 'data' => (array)$signerData, 'requestId' => $requestId, 'request' => $request];
-			$signerRecord = $this->recordOf(entry: $entry, entries: $entries);
+			$signerRecord = $this->recordOf(entry: ['index' => $index, 'data' => (array)$signerData, 'requestId' => $requestId], entries: $entries);
 			if (isset($links[$index]) === true) {
 				$signerRecord['guardianForSignerId'] = $ids[$links[$index]];
 			}
@@ -114,8 +122,7 @@ class SignerRecordWriter {
 		$signerData = $entry['data'];
 		$identity   = ['userId' => $signerData['userId'] ?? '', 'displayName' => $signerData['displayName'] ?? ''];
 		$base       = ['signingRequestId' => $entry['requestId']] + $identity + ['order' => $signerData['order'] ?? $entry['index'], 'status' => 'PENDING'];
-		$reminder   = $this->reminderFieldsOf(request: ($entry['request'] ?? []));
-		$record     = array_merge($base, $reminder, ($entries->fields[$entry['index']] ?? []), $this->contactOf(signerData: $signerData));
+		$record     = array_merge($base, $this->reminder, ($entries->fields[$entry['index']] ?? []), $this->contactOf(signerData: $signerData));
 
 		// An accept-only recipient (signing-accept-only-recipient D1).
 		if (RecipientRole::accepts(recipient: $signerData) === true) {

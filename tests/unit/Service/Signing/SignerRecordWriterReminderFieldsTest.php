@@ -65,7 +65,7 @@ class SignerRecordWriterReminderFieldsTest extends TestCase {
 			entries: [['userId' => 'alice', 'displayName' => 'Alice'], ['userId' => 'bob', 'displayName' => 'Bob']],
 			prepared: ['fields' => [], 'links' => []]
 		);
-		(new SignerRecordWriter(settingsService: $settings))->persistSigners(requestId: 'req-1', entries: $entries, request: $request);
+		(new SignerRecordWriter(settingsService: $settings, request: $request))->persistSigners(requestId: 'req-1', entries: $entries);
 	}//end persist()
 
 	/**
