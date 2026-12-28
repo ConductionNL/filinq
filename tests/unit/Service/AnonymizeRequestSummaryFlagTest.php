@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * @link     https://www.filinq.app
  *
  * @covers \OCA\Filinq\Service\AnonymizeRequestValidator
+ * @uses   \OCA\Filinq\Service\AnonymizeRequestRules
+ * @uses   \OCA\Filinq\Service\UnredactedEntitiesValidator
  *
  * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#scenario-flag-default-is-false
  */

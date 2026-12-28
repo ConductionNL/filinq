@@ -41,6 +41,9 @@ use PHPUnit\Framework\TestCase;
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(SigningDeclineRecord::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(IdentityEvidence::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Kernel\SigningAuditActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(SigningAuditEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Kernel\SigningAuditSubject::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(SigningAct::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(SigningGuards::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(SigningOutputs::class)]
