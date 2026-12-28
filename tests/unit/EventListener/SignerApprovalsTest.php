@@ -20,14 +20,14 @@ namespace OCA\Filinq\Tests\Unit\EventListener;
 
 use OCA\Filinq\EventListener\SignerApprovals;
 use OCA\OpenRegister\Db\Task;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Tests for SignerApprovals.
- *
- * @covers \OCA\Filinq\EventListener\SignerApprovals
  */
+#[CoversClass(SignerApprovals::class)]
 class SignerApprovalsTest extends TestCase {
 
 	/**

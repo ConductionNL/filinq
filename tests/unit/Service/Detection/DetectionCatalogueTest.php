@@ -27,14 +27,13 @@ use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Detection\DetectionCatalogue
- */
+#[CoversClass(DetectionCatalogue::class)]
 class DetectionCatalogueTest extends TestCase {
 
 	/**

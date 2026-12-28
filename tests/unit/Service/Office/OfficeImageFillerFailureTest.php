@@ -24,14 +24,14 @@ use OCA\Filinq\Service\Charts\TemplateImageResolver;
 use OCA\Filinq\Service\Office\OfficeImageFiller;
 use OCP\ITempManager;
 use PhpOffice\PhpWord\TemplateProcessor;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An image that cannot be decoded or placed leaves a visible warning instead.
- *
- * @covers \OCA\Filinq\Service\Office\OfficeImageFiller
  */
+#[CoversClass(OfficeImageFiller::class)]
 class OfficeImageFillerFailureTest extends TestCase {
 
 	/**

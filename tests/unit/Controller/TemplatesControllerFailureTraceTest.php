@@ -32,16 +32,17 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the template CRUD endpoints' failure answers.
- *
- * @covers \OCA\Filinq\Controller\TemplatesController
- * @uses   \OCA\Filinq\Controller\TemplateRequestHandler
  */
+#[CoversClass(TemplatesController::class)]
+#[UsesClass(TemplateRequestHandler::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\TemplateLockController::class)]
 class TemplatesControllerFailureTraceTest extends TestCase {
 

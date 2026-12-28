@@ -21,12 +21,12 @@ namespace OCA\Filinq\Tests\Unit\Service\Wizard;
 
 use OCA\Filinq\Service\Wizard\WizardAnswers;
 use OCA\Filinq\Service\Wizard\WizardConditions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Wizard\WizardAnswers
- * @uses   \OCA\Filinq\Service\Wizard\WizardConditions
- */
+#[CoversClass(WizardAnswers::class)]
+#[UsesClass(WizardConditions::class)]
 class WizardAnswersTest extends TestCase {
 
 	/**

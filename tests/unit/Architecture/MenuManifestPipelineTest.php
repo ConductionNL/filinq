@@ -24,13 +24,13 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Source-level assertions on src/: the menu pipeline lives in the library, and the orphaned navigation components are gone.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class MenuManifestPipelineTest extends TestCase {
 
 	/**

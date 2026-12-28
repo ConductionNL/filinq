@@ -28,21 +28,23 @@ use Exception;
 use OCA\Filinq\Controller\TemplateRequestHandler;
 use OCA\Filinq\Controller\TemplatesController;
 use OCA\Filinq\Exception\RegisterNotConfiguredException;
+use OCA\Filinq\Integration\TemplateLeafRow;
 use OCA\Filinq\Kernel\Contracts\TemplateServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The templates that apply to one host object.
- *
- * @covers \OCA\Filinq\Controller\TemplatesController
- * @uses   \OCA\Filinq\Integration\TemplateLeafRow
  */
+#[CoversClass(TemplatesController::class)]
+#[UsesClass(TemplateLeafRow::class)]
 class TemplatesControllerForObjectTest extends TestCase {
 
 	/**

@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\ChartPalette;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -28,9 +29,8 @@ use ReflectionMethod;
  * The noisy inputs have products with 255 one float step below a half, where
  * PHP 8.3's round() and PHP 8.4's round() disagree. The expected bytes are the
  * PHP 8.3 results.
- *
- * @covers \OCA\Filinq\Service\Charts\ChartPalette
  */
+#[CoversClass(ChartPalette::class)]
 final class ChartPaletteChannelRoundingTest extends TestCase {
 
 	/**

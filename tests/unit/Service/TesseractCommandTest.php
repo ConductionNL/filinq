@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\TesseractCommand;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -27,9 +28,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The hOCR confidence mean, and answers that hold with or without tesseract installed.
- *
- * @covers \OCA\Filinq\Service\TesseractCommand
  */
+#[CoversClass(TesseractCommand::class)]
 class TesseractCommandTest extends TestCase {
 
 	/**

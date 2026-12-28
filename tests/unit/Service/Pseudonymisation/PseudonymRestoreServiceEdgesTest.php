@@ -25,6 +25,8 @@ use OCA\Filinq\Service\Redaction\AnonymizationLinkReader;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,10 +34,9 @@ use RuntimeException;
 
 /**
  * Tests for PseudonymRestoreService's failure branches.
- *
- * @covers \OCA\Filinq\Service\Pseudonymisation\PseudonymRestoreService
- * @uses \OCA\Filinq\Exception\PseudonymRestoreRefusedException
  */
+#[CoversClass(PseudonymRestoreService::class)]
+#[UsesClass(PseudonymRestoreRefusedException::class)]
 class PseudonymRestoreServiceEdgesTest extends TestCase {
 
 	/**

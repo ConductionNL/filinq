@@ -24,16 +24,16 @@ use OCA\Filinq\Kernel\Contracts\EditorPageSupportInterface;
 use OCA\Filinq\Kernel\Contracts\ReadableFileResolverInterface;
 use OCP\Files\File;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The editor page reads a document back as the agent does; anything unreadable is a uniform 404.
  *
- * @covers \OCA\Filinq\Controller\DocumentTextController
- *
  * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
+#[CoversClass(DocumentTextController::class)]
 class DocumentTextControllerTest extends TestCase {
 
 	/**

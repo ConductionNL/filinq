@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\SavedObjectReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the id of a saved object in every shape saveObject() answers.
- *
- * @covers \OCA\Filinq\Service\SavedObjectReader
  */
+#[CoversClass(SavedObjectReader::class)]
 class SavedObjectReaderTest extends TestCase {
 
 	/**

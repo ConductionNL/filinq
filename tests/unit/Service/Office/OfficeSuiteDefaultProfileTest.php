@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Office;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
 
@@ -33,9 +34,8 @@ use Symfony\Component\Yaml\Yaml;
  * `profiles:` key. So "neither suite runs by default" holds exactly when the
  * base file carries no suite at all and every suite in the overlay names a
  * profile.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OfficeSuiteDefaultProfileTest extends TestCase {
 
 	/**

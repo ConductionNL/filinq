@@ -30,6 +30,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress PropertyNotSetInConstructor
  * @phpstan-extends TestCase
  */
+#[UsesClass(ActingUser::class)]
 class BatchDocumentJobTest extends TestCase {
 
 	/**
@@ -224,8 +226,6 @@ class BatchDocumentJobTest extends TestCase {
 	 * applies that user's read rights, and the job leaves the session as it found it.
 	 *
 	 * @return void
-	 *
-	 * @uses \OCA\Filinq\BackgroundJob\ActingUser
 	 */
 	public function testRunRendersEveryObjectAsTheOwner(): void {
 		$owner = $this->createMock(IUser::class);

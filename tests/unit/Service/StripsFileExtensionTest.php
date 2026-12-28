@@ -22,6 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\Conversion\EmlBackend;
+use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
+use OCA\Filinq\Service\Conversion\MpdfBackend;
+use OCA\Filinq\Service\Conversion\OfficeAppBackend;
+use OCA\Filinq\Service\Conversion\PhpWordBackend;
+use OCA\Filinq\Service\EmlAnonymizationService;
+use OCA\Filinq\Service\Pdfa3ConversionService;
+use OCA\Filinq\Service\StripsFileExtension;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -33,16 +42,15 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\StripsFileExtension
- * @covers \OCA\Filinq\Service\Conversion\EmlBackend
- * @covers \OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend
- * @covers \OCA\Filinq\Service\Conversion\MpdfBackend
- * @covers \OCA\Filinq\Service\Conversion\OfficeAppBackend
- * @covers \OCA\Filinq\Service\Conversion\PhpWordBackend
- * @covers \OCA\Filinq\Service\EmlAnonymizationService
- * @covers \OCA\Filinq\Service\Pdfa3ConversionService
  */
+#[CoversClass(StripsFileExtension::class)]
+#[CoversClass(EmlBackend::class)]
+#[CoversClass(LibreOfficeHeadlessBackend::class)]
+#[CoversClass(MpdfBackend::class)]
+#[CoversClass(OfficeAppBackend::class)]
+#[CoversClass(PhpWordBackend::class)]
+#[CoversClass(EmlAnonymizationService::class)]
+#[CoversClass(Pdfa3ConversionService::class)]
 class StripsFileExtensionTest extends TestCase {
 
 	/**

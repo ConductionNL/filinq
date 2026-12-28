@@ -30,6 +30,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,11 +45,10 @@ use RuntimeException;
  * `OCP\Files\Mount\IMountPoint` is not loadable in the unit environment, so the
  * node double carries `getMountPoint()` as an added method returning a plain
  * object with `getMountType()`; the probe reads it by duck typing.
- *
- * @covers \OCA\Filinq\Service\NextcloudMountCapabilityProbe
- * @uses   \OCA\Filinq\Service\DomainDirectory
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
  */
+#[CoversClass(NextcloudMountCapabilityProbe::class)]
+#[UsesClass(DomainDirectory::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
 class NextcloudMountCapabilityProbeTest extends TestCase {
 
 	/**

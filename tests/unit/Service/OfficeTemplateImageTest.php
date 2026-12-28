@@ -29,6 +29,8 @@ use OCP\ITempManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PhpOffice\PhpWord\TemplateProcessor;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
@@ -36,10 +38,9 @@ use ZipArchive;
 /**
  * An `${image:key}` placeholder becomes the generating user's image, and a
  * file the user cannot read becomes the marker text plus a warning.
- *
- * @covers \OCA\Filinq\Service\Office\OfficeImageFiller
- * @uses   \OCA\Filinq\Service\Charts\TemplateImageResolver
  */
+#[CoversClass(OfficeImageFiller::class)]
+#[UsesClass(TemplateImageResolver::class)]
 class OfficeTemplateImageTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../../sample-documents/chart-template.docx';

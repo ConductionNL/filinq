@@ -24,6 +24,8 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use Exception;
+use OCA\Filinq\Controller\AnswersNotAuthenticated;
+use OCA\Filinq\Controller\Support\MissingRecord;
 use OCA\Filinq\Controller\TemplateRequestHandler;
 use OCA\Filinq\Controller\TemplateVersionsController;
 use OCA\Filinq\Kernel\Contracts\TemplateServiceInterface;
@@ -32,18 +34,19 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of template version listing and restore.
- *
- * @covers \OCA\Filinq\Controller\TemplateVersionsController
- * @uses   \OCA\Filinq\Controller\TemplateRequestHandler
- * @uses   \OCA\Filinq\Controller\AnswersNotAuthenticated
- * @uses   \OCA\Filinq\Controller\Support\MissingRecord
  */
+#[CoversClass(TemplateVersionsController::class)]
+#[UsesClass(TemplateRequestHandler::class)]
+#[UsesClass(AnswersNotAuthenticated::class)]
+#[UsesClass(MissingRecord::class)]
 class TemplateVersionsControllerHistoryTraceTest extends TestCase {
 
 	private TemplateVersionServiceInterface&MockObject $versions;

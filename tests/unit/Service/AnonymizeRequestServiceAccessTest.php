@@ -22,21 +22,24 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\AnonymizeRequestService;
+use OCA\Filinq\Service\AnonymizeRequestValidator;
+use OCA\Filinq\Service\UnredactedEntitiesValidator;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Without a session nothing is reachable; a folder is not a file.
- *
- * @covers \OCA\Filinq\Service\AnonymizeRequestService
- * @uses \OCA\Filinq\Service\AnonymizeRequestValidator
- * @uses \OCA\Filinq\Service\UnredactedEntitiesValidator
  */
+#[CoversClass(AnonymizeRequestService::class)]
+#[UsesClass(AnonymizeRequestValidator::class)]
+#[UsesClass(UnredactedEntitiesValidator::class)]
 class AnonymizeRequestServiceAccessTest extends TestCase {
 
 	/**

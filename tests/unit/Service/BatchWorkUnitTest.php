@@ -24,14 +24,21 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\AnonymizeOptions;
+use OCA\Filinq\Service\BatchAnonymizeRequest;
+use OCA\Filinq\Service\BatchAnonymizeRun;
 use OCA\Filinq\Service\BatchAnonymizeService;
 use OCA\Filinq\Service\BatchBackgroundPath;
+use OCA\Filinq\Service\BatchLifecycleService;
+use OCA\Filinq\Service\BatchRetryPolicy;
 use OCA\Filinq\Service\BatchRouting;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\BatchWorkUnit;
 use OCA\Filinq\Service\Conversion\OutputLayoutMover;
 use OCA\Filinq\Service\Redaction\AnonymizationLinkReader;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,17 +46,16 @@ use RuntimeException;
 
 /**
  * One work unit of a batch, against a stateful store double.
- *
- * @covers \OCA\Filinq\Service\BatchWorkUnit
- * @uses   \OCA\Filinq\Service\BatchAnonymizeService
- * @uses   \OCA\Filinq\Service\BatchBackgroundPath
- * @uses   \OCA\Filinq\Service\BatchAnonymizeRun
- * @uses   \OCA\Filinq\Service\BatchAnonymizeRequest
- * @uses   \OCA\Filinq\Service\BatchLifecycleService
- * @uses   \OCA\Filinq\Service\BatchRetryPolicy
- * @uses   \OCA\Filinq\Service\AnonymizeOptions
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
  */
+#[CoversClass(BatchWorkUnit::class)]
+#[UsesClass(BatchAnonymizeService::class)]
+#[UsesClass(BatchBackgroundPath::class)]
+#[UsesClass(BatchAnonymizeRun::class)]
+#[UsesClass(BatchAnonymizeRequest::class)]
+#[UsesClass(BatchLifecycleService::class)]
+#[UsesClass(BatchRetryPolicy::class)]
+#[UsesClass(AnonymizeOptions::class)]
+#[UsesClass(ConversionFailedException::class)]
 class BatchWorkUnitTest extends TestCase {
 
 	/**

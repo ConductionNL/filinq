@@ -23,6 +23,9 @@ use OCA\Filinq\Exception\MergeRefusedException;
 use OCA\Filinq\Service\DocumentMergeService;
 use OCA\Filinq\Service\MergeCoverRenderer;
 use OCA\Filinq\Service\MergeJobRepository;
+use OCA\Filinq\Service\MergePlan;
+use OCA\Filinq\Service\MergeRun;
+use OCA\Filinq\Service\MergeSelection;
 use OCA\Filinq\Service\Pdfa3ConversionService;
 use OCA\Filinq\Service\PdfConversionService;
 use OCA\Filinq\Service\PdfDocumentFactory;
@@ -33,6 +36,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,16 +49,15 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *
  * anna is the session user and reads files 1 and 2; bob reads file 3;
  * mallory, who only ever appears as a forged value, reads every file.
- *
- * @covers \OCA\Filinq\Service\DocumentMergeService
- * @covers \OCA\Filinq\Service\Support\PdfConversions
- * @covers \OCA\Filinq\Service\Support\MergeParts
- * @uses   \OCA\Filinq\Exception\MergeRefusedException
- * @uses   \OCA\Filinq\Service\MergeSelection
- * @uses   \OCA\Filinq\Service\MergePlan
- * @uses   \OCA\Filinq\Service\MergeRun
- * @uses   \OCA\Filinq\Service\PdfDocumentFactory
  */
+#[CoversClass(DocumentMergeService::class)]
+#[CoversClass(PdfConversions::class)]
+#[CoversClass(MergeParts::class)]
+#[UsesClass(MergeRefusedException::class)]
+#[UsesClass(MergeSelection::class)]
+#[UsesClass(MergePlan::class)]
+#[UsesClass(MergeRun::class)]
+#[UsesClass(PdfDocumentFactory::class)]
 class DocumentMergeInputsTraceTest extends TestCase {
 
 	/** @var array<int, string> The users whose folder was opened, in order. */

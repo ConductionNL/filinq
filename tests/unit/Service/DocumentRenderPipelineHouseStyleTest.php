@@ -25,24 +25,27 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\Charts\SvgRasterizer;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentRenderPipeline;
+use OCA\Filinq\Service\HuisstijlProfileMapper;
 use OCA\Filinq\Service\HuisstijlProfileSync;
 use OCA\Filinq\Service\PdfService;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\Support\HuisstijlReader;
 use OCA\Filinq\Service\Support\PdfRendering;
 use OCA\Filinq\Service\TemplateRenderer;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Filinq\Service\DocumentRenderPipeline
- * @uses   \OCA\Filinq\Service\HuisstijlProfileMapper
- * @uses \OCA\Filinq\Service\Support\HuisstijlReader
- * @uses   \OCA\Filinq\Service\Support\PdfRendering
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- */
+#[CoversClass(DocumentRenderPipeline::class)]
+#[UsesClass(HuisstijlProfileMapper::class)]
+#[UsesClass(HuisstijlReader::class)]
+#[UsesClass(PdfRendering::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class DocumentRenderPipelineHouseStyleTest extends TestCase {
 
 	private HuisstijlProfileSync&MockObject $sync;

@@ -26,14 +26,14 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Portal;
 
 use OCA\Filinq\Portal\PortalAssertionVerifier;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The reason each guard logs.
- *
- * @covers \OCA\Filinq\Portal\PortalAssertionVerifier
  */
+#[CoversClass(PortalAssertionVerifier::class)]
 class PortalAssertionVerifierReasonTraceTest extends TestCase {
 
 	private const SECRET = 'filinq-test-secret-0123456789';

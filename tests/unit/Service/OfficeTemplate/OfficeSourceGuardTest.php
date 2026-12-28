@@ -23,14 +23,14 @@ namespace OCA\Filinq\Tests\Unit\Service\OfficeTemplate;
 
 use OCA\Filinq\Exception\OfficeSourceRefusedException;
 use OCA\Filinq\Service\OfficeTemplate\OfficeSourceGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/OfficeFixtures.php';
 
-/**
- * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeSourceGuard
- * @uses   \OCA\Filinq\Exception\OfficeSourceRefusedException
- */
+#[CoversClass(OfficeSourceGuard::class)]
+#[UsesClass(OfficeSourceRefusedException::class)]
 class OfficeSourceGuardTest extends TestCase {
 
 	private OfficeSourceGuard $guard;

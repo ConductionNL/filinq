@@ -31,15 +31,15 @@ use OCA\Filinq\Repair\ConsolidateRegisters;
 use OCA\Filinq\Repair\ConsolidateRegistersDecisions;
 use OCA\Filinq\Repair\ConsolidateRegistersGateway;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the column agreement of one pair.
- *
- * @covers \OCA\Filinq\Repair\ConsolidateRegisters
  */
+#[CoversClass(ConsolidateRegisters::class)]
 class ConsolidateRegistersColumnsTraceTest extends TestCase {
 
 	private const UNREADABLE = 'ConsolidateRegisters: could not read the columns of one of the tables; refusing the pair. '

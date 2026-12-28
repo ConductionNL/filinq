@@ -20,14 +20,14 @@ namespace OCA\Filinq\Tests\Unit\Repair;
 use OCA\Filinq\Repair\MovePoliciesToTheEngine;
 use OCA\Filinq\Service\Redaction\EnginePolicyMove;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A failure to move the term lists is reported as a warning and the profile still moves.
- *
- * @covers \OCA\Filinq\Repair\MovePoliciesToTheEngine
  */
+#[CoversClass(MovePoliciesToTheEngine::class)]
 class MovePoliciesToTheEngineCoverageTest extends TestCase {
 
 	/**

@@ -34,14 +34,14 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * `SigningFolderController`.
- *
- * @covers \OCA\Filinq\Controller\SigningFolderController
  */
+#[CoversClass(SigningFolderController::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\RedactionOutputController::class)]
 class SigningFolderControllerTest extends TestCase {
 

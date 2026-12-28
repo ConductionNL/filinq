@@ -20,7 +20,28 @@
 
 namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
+use OCA\Filinq\Service\Charts\BarChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianFrame;
+use OCA\Filinq\Service\Charts\ChartDataNormalizer;
+use OCA\Filinq\Service\Charts\ChartInput;
+use OCA\Filinq\Service\Charts\ChartLabelFormatter;
+use OCA\Filinq\Service\Charts\ChartLegendRenderer;
+use OCA\Filinq\Service\Charts\ChartPalette;
+use OCA\Filinq\Service\Charts\ChartRequest;
+use OCA\Filinq\Service\Charts\ChartScale;
 use OCA\Filinq\Service\Charts\ChartSvgRenderer;
+use OCA\Filinq\Service\Charts\LineChartRenderer;
+use OCA\Filinq\Service\Charts\PieChartRenderer;
+use OCA\Filinq\Service\Charts\SvgBox;
+use OCA\Filinq\Service\Charts\SvgPoint;
+use OCA\Filinq\Service\Charts\SvgPrimitives;
+use OCA\Filinq\Service\Charts\SvgSize;
+use OCA\Filinq\Service\Charts\SvgText;
+use OCA\Filinq\Service\Charts\SvgTextStyle;
+use OCA\Filinq\Service\Charts\ThousandsFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,29 +55,28 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/template-charts/spec.md
  *
- * @covers \OCA\Filinq\Service\Charts\BarChartRenderer
- * @uses \OCA\Filinq\Service\Charts\CartesianChartRenderer
- * @uses \OCA\Filinq\Service\Charts\CartesianFrame
- * @uses \OCA\Filinq\Service\Charts\ChartDataNormalizer
- * @uses \OCA\Filinq\Service\Charts\ChartInput
- * @uses \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses \OCA\Filinq\Service\Charts\ChartLegendRenderer
- * @uses \OCA\Filinq\Service\Charts\ChartPalette
- * @uses \OCA\Filinq\Service\Charts\ChartRequest
- * @uses \OCA\Filinq\Service\Charts\ChartScale
- * @uses \OCA\Filinq\Service\Charts\ChartSvgRenderer
- * @uses \OCA\Filinq\Service\Charts\LineChartRenderer
- * @uses \OCA\Filinq\Service\Charts\PieChartRenderer
- * @uses \OCA\Filinq\Service\Charts\SvgBox
- * @uses \OCA\Filinq\Service\Charts\SvgPoint
- * @uses \OCA\Filinq\Service\Charts\SvgPrimitives
- * @uses \OCA\Filinq\Service\Charts\SvgSize
- * @uses \OCA\Filinq\Service\Charts\SvgText
- * @uses \OCA\Filinq\Service\Charts\SvgTextStyle
- * @uses \OCA\Filinq\Service\Charts\ThousandsFormatter
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(BarChartRenderer::class)]
+#[UsesClass(CartesianChartRenderer::class)]
+#[UsesClass(CartesianFrame::class)]
+#[UsesClass(ChartDataNormalizer::class)]
+#[UsesClass(ChartInput::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ChartLegendRenderer::class)]
+#[UsesClass(ChartPalette::class)]
+#[UsesClass(ChartRequest::class)]
+#[UsesClass(ChartScale::class)]
+#[UsesClass(ChartSvgRenderer::class)]
+#[UsesClass(LineChartRenderer::class)]
+#[UsesClass(PieChartRenderer::class)]
+#[UsesClass(SvgBox::class)]
+#[UsesClass(SvgPoint::class)]
+#[UsesClass(SvgPrimitives::class)]
+#[UsesClass(SvgSize::class)]
+#[UsesClass(SvgText::class)]
+#[UsesClass(SvgTextStyle::class)]
+#[UsesClass(ThousandsFormatter::class)]
 class BarChartRendererHorizontalTest extends TestCase {
 
 	/**

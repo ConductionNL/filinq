@@ -26,16 +26,16 @@ use OCA\Filinq\Service\SigningActorResolver;
 use OCA\Filinq\Service\SigningFolderService;
 use OCA\Filinq\Service\SigningMandateService;
 use OCA\Filinq\Service\SigningService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
 
 /**
- * @covers \OCA\Filinq\Service\SigningFolderService
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(SigningFolderService::class)]
 class SigningFolderServiceEdgeTest extends TestCase {
 
 	/**

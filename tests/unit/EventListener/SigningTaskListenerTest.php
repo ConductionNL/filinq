@@ -30,45 +30,38 @@ namespace OCA\Filinq\Tests\Unit\EventListener;
 
 use OCA\Filinq\Event\SignerChainCompletedEvent;
 use OCA\Filinq\Event\SignerStepApprovedEvent;
+use OCA\Filinq\Event\SignerStepDecisionEvent;
 use OCA\Filinq\Event\SignerStepPendingEvent;
 use OCA\Filinq\Event\SignerStepRejectedEvent;
+use OCA\Filinq\EventListener\SignerApprovals;
 use OCA\Filinq\EventListener\SignerEventTranslator;
 use OCA\Filinq\EventListener\SignerSequenceTasks;
+use OCA\Filinq\EventListener\SignerStepDecision;
+use OCA\Filinq\EventListener\SignerStepTask;
 use OCA\Filinq\EventListener\SigningTaskListener;
-use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Kernel\Contracts\ActiveSigningProviderInterface;
+use OCA\Filinq\Service\SettingsService;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskSequence;
 use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCA\OpenRegister\Event\TaskTransitionedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for SigningTaskListener.
- *
- * @covers \OCA\Filinq\EventListener\SigningTaskListener
- *
- * @uses \OCA\Filinq\EventListener\SignerEventTranslator
- * @uses \OCA\Filinq\Event\SignerStepPendingEvent
- * @uses \OCA\Filinq\Event\SignerStepApprovedEvent
- * @uses \OCA\Filinq\Event\SignerStepRejectedEvent
- * @uses \OCA\Filinq\Event\SignerChainCompletedEvent
- * @uses \OCA\Filinq\EventListener\SignerStepDecision
- * @uses \OCA\Filinq\EventListener\SignerStepTask
- * @uses \OCA\Filinq\EventListener\SignerApprovals
- * @uses \OCA\Filinq\EventListener\SignerSequenceTasks
- * @uses   \OCA\Filinq\Event\SignerStepDecisionEvent
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\EventListener
@@ -76,6 +69,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(SigningTaskListener::class)]
+#[UsesClass(SignerEventTranslator::class)]
+#[UsesClass(SignerStepPendingEvent::class)]
+#[UsesClass(SignerStepApprovedEvent::class)]
+#[UsesClass(SignerStepRejectedEvent::class)]
+#[UsesClass(SignerChainCompletedEvent::class)]
+#[UsesClass(SignerStepDecision::class)]
+#[UsesClass(SignerStepTask::class)]
+#[UsesClass(SignerApprovals::class)]
+#[UsesClass(SignerSequenceTasks::class)]
+#[UsesClass(SignerStepDecisionEvent::class)]
 final class SigningTaskListenerTest extends TestCase {
 
 	/**

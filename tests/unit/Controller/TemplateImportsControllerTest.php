@@ -28,13 +28,13 @@ use OCA\Filinq\Service\OfficeTemplate\TemplateImportService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Filinq\Controller\TemplateImportsController
- * @uses   \OCA\Filinq\Controller\TemplateRequestHandler
- */
+#[CoversClass(TemplateImportsController::class)]
+#[UsesClass(TemplateRequestHandler::class)]
 class TemplateImportsControllerTest extends TestCase {
 
 	/**

@@ -21,18 +21,19 @@ namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\IntakeRepository;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\VeraPdf\ConformanceReportRepository;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
-/**
- * @covers \OCA\Filinq\Service\VeraPdf\ConformanceReportRepository
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- */
+#[CoversClass(ConformanceReportRepository::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class ConformanceReportRepositoryTest extends TestCase {
 
 	/**

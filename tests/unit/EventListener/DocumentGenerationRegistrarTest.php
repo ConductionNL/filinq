@@ -18,26 +18,26 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\EventListener;
 
 use OCA\Filinq\Event\DocumentGenerationRequestedEvent;
+use OCA\Filinq\Event\DocumentStampRequestedEvent;
 use OCA\Filinq\EventListener\DocumentGenerationRegistrar;
-use OCA\Filinq\EventListener\VendorRenderedListener;
-use OCA\Filinq\EventListener\WatchedFileArrivedListener;
 use OCA\Filinq\EventListener\DocumentGenerationRequestedListener;
 use OCA\Filinq\EventListener\DocumentStampRequestedListener;
 use OCA\Filinq\EventListener\EditorRelayScriptListener;
-use OCA\Filinq\Event\DocumentStampRequestedEvent;
+use OCA\Filinq\EventListener\VendorRenderedListener;
+use OCA\Filinq\EventListener\WatchedFileArrivedListener;
 use OCA\Filinq\Flow\FilinqFlowNodeListener;
+use OCA\Filinq\Flow\RegisterFlowOperationsListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
-use OCA\Filinq\Flow\RegisterFlowOperationsListener;
 use OCP\WorkflowEngine\Events\LoadSettingsScriptsEvent;
 use OCP\WorkflowEngine\Events\RegisterOperationsEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which listeners the document-generation registrar wires.
- *
- * @covers \OCA\Filinq\EventListener\DocumentGenerationRegistrar
  */
+#[CoversClass(DocumentGenerationRegistrar::class)]
 class DocumentGenerationRegistrarTest extends TestCase {
 
 	/**

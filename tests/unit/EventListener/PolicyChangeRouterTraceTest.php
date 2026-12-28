@@ -32,17 +32,18 @@ use OCA\Filinq\EventListener\PolicyChangeRouter;
 use OCA\Filinq\Kernel\Contracts\MetadataServiceInterface;
 use OCA\Filinq\Kernel\Contracts\PolicyRetroactiveServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the policy change router.
- *
- * @covers \OCA\Filinq\EventListener\PolicyChangeRouter
- * @uses   \OCA\Filinq\EventListener\ObjectChange
- * @uses   \OCA\Filinq\EventListener\ObjectEventServices
  */
+#[CoversClass(PolicyChangeRouter::class)]
+#[UsesClass(ObjectChange::class)]
+#[UsesClass(ObjectEventServices::class)]
 class PolicyChangeRouterTraceTest extends TestCase {
 
 	private const PROHIBITION = ['matchRules' => [['field' => 'x']], 'reason' => 'privacy'];

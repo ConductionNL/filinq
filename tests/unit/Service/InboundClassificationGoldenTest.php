@@ -26,6 +26,8 @@ use OCA\Filinq\Service\InboundClassificationService;
 use OCA\Filinq\Service\Support\ClassificationMatchers;
 use OCA\Filinq\Tests\Unit\Support\RecordsCalls;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,11 +36,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * The calls classify() makes and the record it saves, compared with the
  * recorded JSON.
  *
- * @covers \OCA\Filinq\Service\InboundClassificationService
- * @uses   \OCA\Filinq\Service\Support\ClassificationMatchers
- *
  * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#2-2
  */
+#[CoversClass(InboundClassificationService::class)]
+#[UsesClass(ClassificationMatchers::class)]
 class InboundClassificationGoldenTest extends TestCase {
 	use RecordsCalls;
 

@@ -29,16 +29,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\EventListener\ManagedHuisstijlWriteGuard
- * @uses   \OCA\Filinq\Service\HuisstijlWriteGate
- * @uses   \OCA\Filinq\Service\HuisstijlProfileMapper
- */
+#[CoversClass(ManagedHuisstijlWriteGuard::class)]
+#[UsesClass(HuisstijlWriteGate::class)]
+#[UsesClass(HuisstijlProfileMapper::class)]
 class ManagedHuisstijlWriteGuardTest extends TestCase {
 
 	/**

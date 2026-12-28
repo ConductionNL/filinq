@@ -23,20 +23,22 @@ namespace OCA\Filinq\Tests\Unit\Service\Sanitization;
 use JsonSerializable;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Sanitization\SanitizationRecordRepository;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Sanitization records are written as system rows and found by file.
- *
- * @covers \OCA\Filinq\Service\Sanitization\SanitizationRecordRepository
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(SanitizationRecordRepository::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class SanitizationRecordRepositoryTest extends TestCase {
 
 	/**

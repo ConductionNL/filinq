@@ -19,14 +19,15 @@ namespace OCA\Filinq\Tests\Unit\Service\Waarmerk;
 
 use OCA\Filinq\Exception\WaarmerkRefusedException;
 use OCA\Filinq\Service\Waarmerk\WaarmerkCms;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Detached CMS sign/verify round trip with a runtime-generated certificate.
- *
- * @covers \OCA\Filinq\Service\Waarmerk\WaarmerkCms
- * @uses \OCA\Filinq\Exception\WaarmerkRefusedException
  */
+#[CoversClass(WaarmerkCms::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
 class WaarmerkCmsTest extends TestCase {
 
 	/**

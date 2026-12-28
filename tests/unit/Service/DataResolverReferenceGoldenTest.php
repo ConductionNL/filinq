@@ -22,24 +22,27 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use Exception;
 use JsonSerializable;
 use OCA\Filinq\Service\DataResolverService;
+use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\ListReferenceResolver;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use Stringable;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every reference set through resolve(), compared with JSON recorded from the
  * implementation before resolveReference() was split.
- *
- * @covers \OCA\Filinq\Service\DataResolverService
- * @uses   \OCA\Filinq\Service\ListReferenceResolver
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
  */
+#[CoversClass(DataResolverService::class)]
+#[UsesClass(ListReferenceResolver::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
 class DataResolverReferenceGoldenTest extends TestCase {
 
 	private const U1 = '11111111-1111-4111-8111-111111111111';

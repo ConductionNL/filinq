@@ -24,17 +24,19 @@ namespace OCA\Filinq\Tests\Unit\Service\Review;
 use OCA\Filinq\Service\AnonymizationPersistenceService;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
+use OCA\Filinq\Service\ObjectResultExtractor;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\AnonymizationPersistenceService
- * @uses   \OCA\Filinq\Service\ObjectResultExtractor
- * @uses \OCA\Filinq\Service\SlugSearch
- */
+#[CoversClass(AnonymizationPersistenceService::class)]
+#[UsesClass(ObjectResultExtractor::class)]
+#[UsesClass(SlugSearch::class)]
 class AnonymizationLinkImageRedactionTest extends TestCase {
 
 	/**

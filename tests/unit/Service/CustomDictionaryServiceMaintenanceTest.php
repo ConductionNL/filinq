@@ -26,6 +26,8 @@ use OCA\Filinq\Service\CustomDictionaryPayloadNormaliser;
 use OCA\Filinq\Service\CustomDictionaryRepository;
 use OCA\Filinq\Service\CustomDictionaryService;
 use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\App\IAppManager;
@@ -33,23 +35,23 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Updating, deleting, listing and adding/removing terms of a dictionary, over
  * the real repository, access gate and normaliser with OpenRegister faked.
- *
- * @covers \OCA\Filinq\Service\CustomDictionaryService
- * @uses   \OCA\Filinq\Service\CustomDictionaryRepository
- * @uses   \OCA\Filinq\Service\CustomDictionaryAccessGate
- * @uses   \OCA\Filinq\Service\CustomDictionaryPayloadNormaliser
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(CustomDictionaryService::class)]
+#[UsesClass(CustomDictionaryRepository::class)]
+#[UsesClass(CustomDictionaryAccessGate::class)]
+#[UsesClass(CustomDictionaryPayloadNormaliser::class)]
+#[UsesClass(SlugSearch::class)]
 class CustomDictionaryServiceMaintenanceTest extends TestCase {
 
 	/**

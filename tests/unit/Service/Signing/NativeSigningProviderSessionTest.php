@@ -18,23 +18,27 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Signing;
 
 use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Service\Signing\AssertionCanonicalizer;
+use OCA\Filinq\Service\Signing\FieldPlacementRenderer;
 use OCA\Filinq\Service\Signing\NativeSigningProvider;
+use OCA\Filinq\Service\Signing\SessionRowMatcher;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Session status, cancellation and persistence edges of the native provider.
- *
- * @covers \OCA\Filinq\Service\Signing\NativeSigningProvider
- * @uses   \OCA\Filinq\Service\Signing\SessionRowMatcher
- * @uses   \OCA\Filinq\Service\Signing\AssertionCanonicalizer
- * @uses   \OCA\Filinq\Service\Signing\FieldPlacementRenderer
  */
+#[CoversClass(NativeSigningProvider::class)]
+#[UsesClass(SessionRowMatcher::class)]
+#[UsesClass(AssertionCanonicalizer::class)]
+#[UsesClass(FieldPlacementRenderer::class)]
 class NativeSigningProviderSessionTest extends TestCase {
 
 	/**

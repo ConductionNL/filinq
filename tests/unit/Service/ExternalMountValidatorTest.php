@@ -29,13 +29,13 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\ExternalMountValidator;
 use OCA\Filinq\Service\MountCapabilityProbe;
 use OCA\Filinq\Service\UploadPolicyService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `ExternalMountValidator`.
- *
- * @covers \OCA\Filinq\Service\ExternalMountValidator
  */
+#[CoversClass(ExternalMountValidator::class)]
 class ExternalMountValidatorTest extends TestCase {
 
 	/**

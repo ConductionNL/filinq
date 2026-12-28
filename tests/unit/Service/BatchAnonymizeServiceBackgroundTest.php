@@ -24,7 +24,9 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\AnonymizeOptions;
 use OCA\Filinq\Service\BatchAnonymizeRequest;
+use OCA\Filinq\Service\BatchAnonymizeRun;
 use OCA\Filinq\Service\BatchAnonymizeService;
 use OCA\Filinq\Service\BatchBackgroundPath;
 use OCA\Filinq\Service\BatchRequestService;
@@ -32,23 +34,25 @@ use OCA\Filinq\Service\BatchRouting;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\Conversion\OutputLayoutMover;
 use OCA\Filinq\Service\Redaction\AnonymizationLinkReader;
+use OCA\Filinq\Service\UnredactedEntitiesValidator;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the anonymize step does with a batch above the synchronous cap, and with a resumed one.
- *
- * @covers \OCA\Filinq\Service\BatchAnonymizeService
- * @covers \OCA\Filinq\Service\BatchBackgroundPath
- * @covers \OCA\Filinq\Service\BatchRequestService::resolveHttpStatus
- * @uses   \OCA\Filinq\Service\BatchAnonymizeRun
- * @uses   \OCA\Filinq\Service\BatchAnonymizeRequest
- * @uses   \OCA\Filinq\Service\AnonymizeOptions
- * @uses   \OCA\Filinq\Service\BatchRequestService
- * @uses   \OCA\Filinq\Service\UnredactedEntitiesValidator
  */
+#[CoversClass(BatchAnonymizeService::class)]
+#[CoversClass(BatchBackgroundPath::class)]
+#[CoversClass(BatchRequestService::class)]
+#[UsesClass(BatchAnonymizeRun::class)]
+#[UsesClass(BatchAnonymizeRequest::class)]
+#[UsesClass(AnonymizeOptions::class)]
+#[UsesClass(BatchRequestService::class)]
+#[UsesClass(UnredactedEntitiesValidator::class)]
 class BatchAnonymizeServiceBackgroundTest extends TestCase {
 
 	/**

@@ -23,16 +23,17 @@ use OCA\Filinq\EventListener\SignerSequenceTasks;
 use OCA\Filinq\EventListener\SignerStepTask;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskSequence;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Which earlier positions are proven, and which proofs fail closed.
- *
- * @covers \OCA\Filinq\EventListener\SignerSequenceTasks
- * @uses   \OCA\Filinq\EventListener\SignerStepTask
  */
+#[CoversClass(SignerSequenceTasks::class)]
+#[UsesClass(SignerStepTask::class)]
 final class SignerSequenceTasksGoldenTest extends TestCase {
 
 	/**

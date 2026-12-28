@@ -26,16 +26,16 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Controller\SettingsController
- * @uses   \OCA\Filinq\Controller\Support\AppConfiguration
- * @uses   \OCA\Filinq\Controller\Support\SettingsBackends
- */
+#[CoversClass(SettingsController::class)]
+#[UsesClass(AppConfiguration::class)]
+#[UsesClass(SettingsBackends::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 class SettingsControllerIntegrityScanTest extends TestCase {
 

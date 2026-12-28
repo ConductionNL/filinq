@@ -21,9 +21,12 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Integration;
 
+use OCA\Filinq\Integration\TemplateLeafRow;
 use OCA\Filinq\Integration\TemplatesLeafProvider;
 use OCA\Filinq\Service\TemplateService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -35,10 +38,9 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Integration\TemplatesLeafProvider
- * @uses   \OCA\Filinq\Integration\TemplateLeafRow
  */
+#[CoversClass(TemplatesLeafProvider::class)]
+#[UsesClass(TemplateLeafRow::class)]
 class TemplatesLeafProviderTest extends TestCase {
 
 	/**

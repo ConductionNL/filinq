@@ -26,12 +26,11 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeSourceStore
- */
+#[CoversClass(OfficeSourceStore::class)]
 class OfficeSourceStoreTest extends TestCase {
 
 	private IRootFolder&MockObject $root;

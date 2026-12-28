@@ -23,6 +23,7 @@ use OCA\Filinq\Service\Office\OfficeSuiteCapabilityService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -32,9 +33,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Every answer through probe() and probeDiscovery(), compared with JSON
  * recorded from the implementation before the shared fetch was split out.
- *
- * @covers \OCA\Filinq\Service\Office\OfficeSuiteCapabilityService
  */
+#[CoversClass(OfficeSuiteCapabilityService::class)]
 class OfficeSuiteProbeGoldenTest extends TestCase {
 
 	/**

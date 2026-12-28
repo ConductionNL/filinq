@@ -18,41 +18,50 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use OCA\Filinq\Service\Editing\AgentArtefactMarker;
+use OCA\Filinq\Service\Editing\AgentFileRequest;
+use OCA\Filinq\Service\Editing\BlockStyleCodec;
+use OCA\Filinq\Service\Editing\ChartCodec;
 use OCA\Filinq\Service\Editing\DocumentCodecs;
 use OCA\Filinq\Service\Editing\DocumentGuard;
 use OCA\Filinq\Service\Editing\EditSessionService;
 use OCA\Filinq\Service\Editing\GuardedWriter;
+use OCA\Filinq\Service\Editing\OdpPresentationCodec;
+use OCA\Filinq\Service\Editing\OdsSpreadsheetCodec;
 use OCA\Filinq\Service\Editing\PackageCodec;
+use OCA\Filinq\Service\Editing\PackageMetadataCodec;
 use OCA\Filinq\Service\Editing\PackagePartIo;
+use OCA\Filinq\Service\Editing\PptxPresentationCodec;
 use OCA\Filinq\Service\Editing\PresentationCodec;
 use OCA\Filinq\Service\Editing\SpreadsheetCodec;
+use OCA\Filinq\Service\Editing\XlsxSpreadsheetCodec;
 use OCP\Files\IRootFolder;
 use OCP\Files\Lock\ILockManager;
 use OCP\Files\NotPermittedException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A storage failure while resolving the file is reported with the file id and the cause.
- *
- * @covers \OCA\Filinq\Service\Editing\EditSessionService
- * @uses   \OCA\Filinq\Service\Editing\OdsSpreadsheetCodec
- * @uses   \OCA\Filinq\Service\Editing\AgentFileRequest
- * @uses   \OCA\Filinq\Service\Editing\DocumentCodecs
- * @uses   \OCA\Filinq\Service\Editing\GuardedWriter
- * @uses   \OCA\Filinq\Service\Editing\PackageCodec
- * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
- * @uses   \OCA\Filinq\Service\Editing\PresentationCodec
- * @uses   \OCA\Filinq\Service\Editing\SpreadsheetCodec
- * @uses \OCA\Filinq\Service\Editing\BlockStyleCodec
- * @uses \OCA\Filinq\Service\Editing\ChartCodec
- * @uses \OCA\Filinq\Service\Editing\OdpPresentationCodec
- * @uses \OCA\Filinq\Service\Editing\PackageMetadataCodec
- * @uses \OCA\Filinq\Service\Editing\PptxPresentationCodec
- * @uses \OCA\Filinq\Service\Editing\XlsxSpreadsheetCodec
  */
+#[CoversClass(EditSessionService::class)]
+#[UsesClass(OdsSpreadsheetCodec::class)]
+#[UsesClass(AgentFileRequest::class)]
+#[UsesClass(DocumentCodecs::class)]
+#[UsesClass(GuardedWriter::class)]
+#[UsesClass(PackageCodec::class)]
+#[UsesClass(PackagePartIo::class)]
+#[UsesClass(PresentationCodec::class)]
+#[UsesClass(SpreadsheetCodec::class)]
+#[UsesClass(BlockStyleCodec::class)]
+#[UsesClass(ChartCodec::class)]
+#[UsesClass(OdpPresentationCodec::class)]
+#[UsesClass(PackageMetadataCodec::class)]
+#[UsesClass(PptxPresentationCodec::class)]
+#[UsesClass(XlsxSpreadsheetCodec::class)]
 class EditSessionServiceResolveFailureTest extends TestCase {
 
 	/**

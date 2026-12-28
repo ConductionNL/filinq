@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use OCA\Filinq\Service\Editing\EditorDeliveryRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The declared editors are read from configuration, and a broken file declares none.
  *
- * @covers \OCA\Filinq\Service\Editing\EditorDeliveryRegistry
- *
  * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
  */
+#[CoversClass(EditorDeliveryRegistry::class)]
 class EditorDeliveryRegistryTest extends TestCase {
 
 	/**

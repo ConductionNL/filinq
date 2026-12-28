@@ -20,12 +20,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\OcrService;
+use OCA\Filinq\Service\OcrSettings;
 use OCA\Filinq\Service\SessionUserFile;
 use OCA\Filinq\Service\TesseractCommand;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -35,12 +38,11 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 /**
  * exec() is replaced in the OCA\Filinq\Service namespace, so every case runs in
  * its own process: the replacement cannot be taken back once defined.
- *
- * @covers \OCA\Filinq\Service\TesseractCommand
- * @uses \OCA\Filinq\Service\OcrSettings
- * @covers \OCA\Filinq\Service\OcrService
- * @uses \OCA\Filinq\Service\SessionUserFile
  */
+#[CoversClass(TesseractCommand::class)]
+#[UsesClass(OcrSettings::class)]
+#[CoversClass(OcrService::class)]
+#[UsesClass(SessionUserFile::class)]
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 class ShellArgReviewTest extends TestCase {

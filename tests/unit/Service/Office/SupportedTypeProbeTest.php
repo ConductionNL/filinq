@@ -28,13 +28,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Office;
 
 use OCA\Filinq\Service\Office\SupportedTypeProbe;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SupportedTypeProbe.
- *
- * @covers \OCA\Filinq\Service\Office\SupportedTypeProbe
  */
+#[CoversClass(SupportedTypeProbe::class)]
 class SupportedTypeProbeTest extends TestCase {
 
 	private SupportedTypeProbe $probe;

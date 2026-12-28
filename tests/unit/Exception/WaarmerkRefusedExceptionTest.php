@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Exception;
 
 use OCA\Filinq\Exception\WaarmerkRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The refusal carries its message, HTTP status (also as code), details and cause.
- *
- * @covers \OCA\Filinq\Exception\WaarmerkRefusedException
  */
+#[CoversClass(WaarmerkRefusedException::class)]
 class WaarmerkRefusedExceptionTest extends TestCase {
 
 	/**

@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Middleware\Support;
 
 use OCA\Filinq\Middleware\Support\StandardProtocolPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A request path is matched on its part after the app root; an app-relative path as it is.
- *
- * @covers \OCA\Filinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(StandardProtocolPaths::class)]
 class StandardProtocolPathsTest extends TestCase {
 
 	/**

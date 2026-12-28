@@ -20,8 +20,18 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
+use OCA\Filinq\Service\AnonymiserBackendStateClient;
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\AnonymizeOptions;
+use OCA\Filinq\Service\AnonymizeRun;
 use OCA\Filinq\Service\DocumentAnonymizeRunner;
+use OCA\Filinq\Service\EntityDetectionService;
+use OCA\Filinq\Service\OpenRegisterServiceLocator;
+use OCA\Filinq\Service\ProhibitionGateService;
+use OCA\Filinq\Service\ProhibitionOverrideCommitter;
+use OCA\Filinq\Service\ProhibitionPolicyService;
+use OCA\Filinq\Service\Redaction\FourEyesPolicy;
+use OCA\Filinq\Service\RelationSkipDecisionService;
 use OCA\Filinq\Service\Review\ImageRedactionService;
 use OCA\Filinq\Service\Review\ImageSeamGateway;
 use OCA\Filinq\Service\Review\PageScopeBurner;
@@ -31,6 +41,8 @@ use OCA\Filinq\Service\Review\ScopeRedactionService;
 use OCA\Filinq\Tests\Unit\Service\BuildsAnonymizationService;
 use OCP\App\IAppManager;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,22 +55,21 @@ use Psr\Container\ContainerInterface;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\AnonymizationService
- * @covers \OCA\Filinq\Service\Review\ImageRedactionService
- * @covers \OCA\Filinq\Service\Review\PageScopeBurner
- * @uses   \OCA\Filinq\Service\Review\ScopeDecisionRefusedException
- * @uses \OCA\Filinq\Service\AnonymiserBackendStateClient
- * @uses \OCA\Filinq\Service\AnonymizeOptions
- * @uses \OCA\Filinq\Service\AnonymizeRun
- * @uses \OCA\Filinq\Service\EntityDetectionService
- * @uses \OCA\Filinq\Service\OpenRegisterServiceLocator
- * @uses \OCA\Filinq\Service\ProhibitionGateService
- * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
- * @uses \OCA\Filinq\Service\ProhibitionPolicyService
- * @uses \OCA\Filinq\Service\RelationSkipDecisionService
- * @uses \OCA\Filinq\Service\Redaction\FourEyesPolicy
  */
+#[CoversClass(AnonymizationService::class)]
+#[CoversClass(ImageRedactionService::class)]
+#[CoversClass(PageScopeBurner::class)]
+#[UsesClass(ScopeDecisionRefusedException::class)]
+#[UsesClass(AnonymiserBackendStateClient::class)]
+#[UsesClass(AnonymizeOptions::class)]
+#[UsesClass(AnonymizeRun::class)]
+#[UsesClass(EntityDetectionService::class)]
+#[UsesClass(OpenRegisterServiceLocator::class)]
+#[UsesClass(ProhibitionGateService::class)]
+#[UsesClass(ProhibitionOverrideCommitter::class)]
+#[UsesClass(ProhibitionPolicyService::class)]
+#[UsesClass(RelationSkipDecisionService::class)]
+#[UsesClass(FourEyesPolicy::class)]
 class AnonymizationServicePageScopeTest extends TestCase {
 
 	use BuildsAnonymizationService;

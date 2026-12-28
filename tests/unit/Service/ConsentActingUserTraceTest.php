@@ -24,9 +24,12 @@ use OCA\Filinq\Service\ConsentPolicyReferentValidator;
 use OCA\Filinq\Service\ConsentRecordWriter;
 use OCA\Filinq\Service\ConsentScopeValidator;
 use OCA\Filinq\Service\ConsentService;
+use OCA\Filinq\Service\ConsentStatusChange;
 use OCA\Filinq\Service\ConsentUpdateHandler;
 use OCA\Filinq\Service\ObjectionDeadlineChecker;
+use OCA\Filinq\Service\ObjectResultExtractor;
 use OCA\Filinq\Service\PolicyMatchService;
+use OCA\Filinq\Service\RegisterObjectRef;
 use OCA\Filinq\Service\Support\ConsentRecordRules;
 use OCA\Filinq\Service\Support\OpenRegisterAccess;
 use OCA\Filinq\Tests\Unit\Support\RecordsCalls;
@@ -34,6 +37,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -50,20 +55,19 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * still follow the session user, never the payload. A payload id never
  * replaces the consent id the update was addressed to.
  *
- * @covers \OCA\Filinq\Service\ConsentService
- * @covers \OCA\Filinq\Service\ConsentRecordWriter
- * @uses   \OCA\Filinq\Service\ConsentScopeValidator
- * @uses   \OCA\Filinq\Service\ConsentNotesHelper
- * @uses   \OCA\Filinq\Service\ConsentPolicyReferentValidator
- * @uses   \OCA\Filinq\Service\ObjectResultExtractor
- * @uses   \OCA\Filinq\Service\RegisterObjectRef
- * @uses   \OCA\Filinq\Service\ConsentStatusChange
- * @uses   \OCA\Filinq\Service\Support\ConsentRecordRules
- * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
- * @uses   \OCA\Filinq\Kernel\ConsentUpdate
- *
  * @spec openspec/specs/consent-management/spec.md
  */
+#[CoversClass(ConsentService::class)]
+#[CoversClass(ConsentRecordWriter::class)]
+#[UsesClass(ConsentScopeValidator::class)]
+#[UsesClass(ConsentNotesHelper::class)]
+#[UsesClass(ConsentPolicyReferentValidator::class)]
+#[UsesClass(ObjectResultExtractor::class)]
+#[UsesClass(RegisterObjectRef::class)]
+#[UsesClass(ConsentStatusChange::class)]
+#[UsesClass(ConsentRecordRules::class)]
+#[UsesClass(OpenRegisterAccess::class)]
+#[UsesClass(ConsentUpdate::class)]
 class ConsentActingUserTraceTest extends TestCase {
 	use RecordsCalls;
 

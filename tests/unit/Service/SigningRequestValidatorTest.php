@@ -18,18 +18,21 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\Signing\FieldPlacementCheck;
+use OCA\Filinq\Service\Signing\FieldValueChecker;
 use OCA\Filinq\Service\Signing\SigningProviderFactory;
 use OCA\Filinq\Service\SigningRequestValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A signing request names its document, by id and by name.
- *
- * @covers \OCA\Filinq\Service\SigningRequestValidator
- * @uses \OCA\Filinq\Service\Signing\FieldPlacementCheck
- * @uses \OCA\Filinq\Service\Signing\FieldValueChecker
  */
+#[CoversClass(SigningRequestValidator::class)]
+#[UsesClass(FieldPlacementCheck::class)]
+#[UsesClass(FieldValueChecker::class)]
 class SigningRequestValidatorTest extends TestCase {
 
 	/**

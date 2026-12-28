@@ -19,11 +19,15 @@ namespace OCA\Filinq\Tests\Unit\Service\Waarmerk;
 
 use OCA\Filinq\Exception\WaarmerkRefusedException;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\ReadsStoredObjectRows;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\SystemContextSeam;
 use OCA\Filinq\Service\Waarmerk\WaarmerkStore;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,14 +35,13 @@ use RuntimeException;
 
 /**
  * The write-once waarmerk records.
- *
- * @covers \OCA\Filinq\Service\Waarmerk\WaarmerkStore
- * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
- * @uses   \OCA\Filinq\Service\SystemContextSeam
- * @uses   \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
  */
+#[CoversClass(WaarmerkStore::class)]
+#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
+#[UsesClass(SystemContextSeam::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
 class WaarmerkStoreTest extends TestCase {
 
 	/**

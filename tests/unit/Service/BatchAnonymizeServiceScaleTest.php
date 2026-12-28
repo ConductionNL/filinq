@@ -23,25 +23,29 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\AnonymizeOptions;
+use OCA\Filinq\Service\BatchAnonymizeRequest;
+use OCA\Filinq\Service\BatchAnonymizeRun;
 use OCA\Filinq\Service\BatchAnonymizeService;
 use OCA\Filinq\Service\BatchQaDraw;
 use OCA\Filinq\Service\BatchQaSampler;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\Conversion\OutputLayoutMover;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Cancellation between files, and the QA sample marked on completion.
- *
- * @covers \OCA\Filinq\Service\BatchAnonymizeService
- * @uses   \OCA\Filinq\Service\BatchAnonymizeRun
- * @uses   \OCA\Filinq\Service\BatchAnonymizeRequest
- * @uses   \OCA\Filinq\Service\BatchQaSampler
- * @uses   \OCA\Filinq\Service\BatchQaDraw
- * @uses   \OCA\Filinq\Service\AnonymizeOptions
  */
+#[CoversClass(BatchAnonymizeService::class)]
+#[UsesClass(BatchAnonymizeRun::class)]
+#[UsesClass(BatchAnonymizeRequest::class)]
+#[UsesClass(BatchQaSampler::class)]
+#[UsesClass(BatchQaDraw::class)]
+#[UsesClass(AnonymizeOptions::class)]
 class BatchAnonymizeServiceScaleTest extends TestCase {
 
 	/**

@@ -21,17 +21,19 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
+use OCA\Filinq\Service\Editing\OdsCellRunSplitter;
 use OCA\Filinq\Service\Editing\OdsSpreadsheetCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Every write in tests/fixtures/ods/write-cell-golden.json yields its recorded XML byte for byte.
- *
- * @covers \OCA\Filinq\Service\Editing\OdsSpreadsheetCodec
- * @uses   \OCA\Filinq\Service\Editing\OdsCellRunSplitter
  */
+#[CoversClass(OdsSpreadsheetCodec::class)]
+#[UsesClass(OdsCellRunSplitter::class)]
 class OdsWriteCellGoldenTest extends TestCase {
 
 	/**

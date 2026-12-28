@@ -17,21 +17,27 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
+use OCA\Filinq\Service\Editing\BlockStyleCodec;
+use OCA\Filinq\Service\Editing\OdfBlockStyleCodec;
+use OCA\Filinq\Service\Editing\OoxmlBlockStyleCodec;
 use OCA\Filinq\Service\Editing\PackageCodec;
+use OCA\Filinq\Service\Editing\PackagePartIo;
+use OCA\Filinq\Service\Editing\XmlBlockScanner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use ZipArchive;
 
 /**
  * A style edit restyles the block and, for ODF, adds the automatic style it points at.
- *
- * @covers \OCA\Filinq\Service\Editing\PackageCodec
- * @uses   \OCA\Filinq\Service\Editing\XmlBlockScanner
- * @uses   \OCA\Filinq\Service\Editing\BlockStyleCodec
- * @uses   \OCA\Filinq\Service\Editing\OdfBlockStyleCodec
- * @uses   \OCA\Filinq\Service\Editing\OoxmlBlockStyleCodec
- * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
  */
+#[CoversClass(PackageCodec::class)]
+#[UsesClass(XmlBlockScanner::class)]
+#[UsesClass(BlockStyleCodec::class)]
+#[UsesClass(OdfBlockStyleCodec::class)]
+#[UsesClass(OoxmlBlockStyleCodec::class)]
+#[UsesClass(PackagePartIo::class)]
 class PackageCodecStyleEditTest extends TestCase {
 
 	/**

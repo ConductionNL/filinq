@@ -22,14 +22,14 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Flow;
 
 use OCA\Filinq\Flow\FlowOutputGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for FlowOutputGuard.
- *
- * @covers \OCA\Filinq\Flow\FlowOutputGuard
  */
+#[CoversClass(FlowOutputGuard::class)]
 class FlowOutputGuardTest extends TestCase {
 
 	/**

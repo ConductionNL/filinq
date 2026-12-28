@@ -42,15 +42,15 @@ use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * `ScanIntakeController`.
- *
- * @covers \OCA\Filinq\Controller\ScanIntakeController
- * @covers \OCA\Filinq\Controller\Support\ScanSetupServices
  */
+#[CoversClass(ScanIntakeController::class)]
+#[CoversClass(ScanSetupServices::class)]
 class ScanIntakeControllerTest extends TestCase {
 
 	/**

@@ -57,9 +57,6 @@ spl_autoload_register(
 	}
 );
 
-/**
- * @covers \OCA\Filinq\EventListener\DocumentDownloadedListener
- */
 #[CoversClass(DocumentDownloadedListener::class)]
 class DocumentDownloadedListenerTest extends TestCase {
 

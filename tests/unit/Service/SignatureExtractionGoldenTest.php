@@ -23,6 +23,8 @@ use OCA\Filinq\Service\Signing\AssertionCanonicalizer;
 use OCA\Filinq\Service\SigningVerificationService;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -30,10 +32,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * The signature records for each PDF, compared with JSON recorded from the
  * implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\SigningVerificationService
- * @uses   \OCA\Filinq\Service\Signing\AssertionCanonicalizer
  */
+#[CoversClass(SigningVerificationService::class)]
+#[UsesClass(AssertionCanonicalizer::class)]
 class SignatureExtractionGoldenTest extends TestCase {
 
 	private const SECRET = 'golden-verification-secret';

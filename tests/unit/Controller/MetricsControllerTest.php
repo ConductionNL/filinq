@@ -20,6 +20,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\MetricsController;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -27,9 +28,8 @@ use RuntimeException;
 /**
  * The metrics endpoint renders this app's manifest through OpenRegister's
  * engine, and answers 503 with a comment line when that engine is absent.
- *
- * @covers \OCA\Filinq\Controller\MetricsController
  */
+#[CoversClass(MetricsController::class)]
 class MetricsControllerTest extends TestCase {
 
 	/**

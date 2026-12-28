@@ -27,13 +27,16 @@ require_once __DIR__ . '/Wizard/WizardDoubles.php';
 use OCA\Filinq\Exception\WizardRefused;
 use OCA\Filinq\Service\Charts\SvgRasterizer;
 use OCA\Filinq\Service\DataResolverService;
+use OCA\Filinq\Service\DocumentGenerationRecord;
 use OCA\Filinq\Service\DocumentJobStore;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentRenderPipeline;
 use OCA\Filinq\Service\DocumentService;
 use OCA\Filinq\Service\DocumentStorageService;
 use OCA\Filinq\Service\GeneratedDocumentLogger;
+use OCA\Filinq\Service\HuisstijlProfileMapper;
 use OCA\Filinq\Service\PdfService;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\Support\DocumentOutput;
 use OCA\Filinq\Service\Support\DocumentProduction;
 use OCA\Filinq\Service\Support\PdfRendering;
@@ -49,6 +52,8 @@ use OCA\Filinq\Tests\Unit\Service\Wizard\WizardObjectStore;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -56,24 +61,23 @@ use Psr\Log\LoggerInterface;
 /**
  * Finishing produces, files and logs the stored HTML through the direct path,
  * and never renders it through Twig again.
- *
- * @covers \OCA\Filinq\Service\DocumentService
- * @uses   \OCA\Filinq\Service\DocumentRenderPipeline
- * @uses   \OCA\Filinq\Service\GeneratedDocumentLogger
- * @uses   \OCA\Filinq\Service\DocumentGenerationRecord
- * @uses   \OCA\Filinq\Service\Support\DocumentOutput
- * @uses   \OCA\Filinq\Service\Support\DocumentProduction
- * @uses   \OCA\Filinq\Service\Support\PdfRendering
- * @uses   \OCA\Filinq\Service\Support\TemplateSources
- * @uses   \OCA\Filinq\Service\Wizard\WizardGenerationGate
- * @uses   \OCA\Filinq\Service\Wizard\WizardRepository
- * @uses   \OCA\Filinq\Service\Wizard\WizardAnswers
- * @uses   \OCA\Filinq\Service\Wizard\WizardConditions
- * @uses \OCA\Filinq\Exception\WizardRefused
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(DocumentService::class)]
+#[UsesClass(DocumentRenderPipeline::class)]
+#[UsesClass(GeneratedDocumentLogger::class)]
+#[UsesClass(DocumentGenerationRecord::class)]
+#[UsesClass(DocumentOutput::class)]
+#[UsesClass(DocumentProduction::class)]
+#[UsesClass(PdfRendering::class)]
+#[UsesClass(TemplateSources::class)]
+#[UsesClass(WizardGenerationGate::class)]
+#[UsesClass(WizardRepository::class)]
+#[UsesClass(WizardAnswers::class)]
+#[UsesClass(WizardConditions::class)]
+#[UsesClass(WizardRefused::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(HuisstijlProfileMapper::class)]
+#[UsesClass(SlugSearch::class)]
 class DocumentServiceGenerateFromHtmlTest extends TestCase {
 
 	/**

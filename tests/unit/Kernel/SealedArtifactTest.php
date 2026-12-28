@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Kernel;
 
 use OCA\Filinq\Kernel\SealedArtifact;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,9 +31,8 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Kernel\SealedArtifact
  */
+#[CoversClass(SealedArtifact::class)]
 class SealedArtifactTest extends TestCase {
 
 	/**

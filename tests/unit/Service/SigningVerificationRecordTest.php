@@ -22,12 +22,11 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\SigningVerificationService;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The public verdict of a stored verification record: fail-closed, tri-state, honest about identity.
- *
- * @covers \OCA\Filinq\Service\SigningVerificationService
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
@@ -35,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(SigningVerificationService::class)]
 class SigningVerificationRecordTest extends TestCase {
 
 	/**

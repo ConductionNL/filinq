@@ -21,12 +21,12 @@ namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 
 use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Service\VeraPdf\VeraPdfProcess;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\VeraPdf\VeraPdfProcess
- * @uses   \OCA\Filinq\Exception\VeraPdfException
- */
+#[CoversClass(VeraPdfProcess::class)]
+#[UsesClass(VeraPdfException::class)]
 class VeraPdfProcessTest extends TestCase {
 
 	/**

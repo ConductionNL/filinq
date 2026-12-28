@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -28,9 +29,8 @@ use RecursiveIteratorIterator;
  * OpenRegister derives the archiefactiedatum, lists what is due and destroys
  * it; no class in lib/ writes that date, adds a bewaartermijn to a date, or
  * calls OpenRegister's destruction and certificate machinery itself.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RetentionArchitectureTest extends TestCase {
 
 	/**

@@ -22,12 +22,18 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Exception\EntitySearchRefusedException;
+use OCA\Filinq\Exception\LegalHoldRefusedException;
+use OCA\Filinq\Exception\PseudonymRestoreRefusedException;
+use OCA\Filinq\Exception\SubjectErasureRefusedException;
 use OCA\Filinq\Service\EntitySearch\EntitySearchGate;
 use OCA\Filinq\Service\LegalHold\LegalHoldAuthority;
 use OCA\Filinq\Service\Pseudonymisation\PseudonymRestoreGate;
 use OCA\Filinq\Service\SubjectErasure\SubjectErasureAuthority;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -39,16 +45,15 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\EntitySearch\EntitySearchGate
- * @covers \OCA\Filinq\Service\LegalHold\LegalHoldAuthority
- * @covers \OCA\Filinq\Service\SubjectErasure\SubjectErasureAuthority
- * @covers \OCA\Filinq\Service\Pseudonymisation\PseudonymRestoreGate
- * @uses   \OCA\Filinq\Exception\EntitySearchRefusedException
- * @uses   \OCA\Filinq\Exception\LegalHoldRefusedException
- * @uses   \OCA\Filinq\Exception\SubjectErasureRefusedException
- * @uses   \OCA\Filinq\Exception\PseudonymRestoreRefusedException
  */
+#[CoversClass(EntitySearchGate::class)]
+#[CoversClass(LegalHoldAuthority::class)]
+#[CoversClass(SubjectErasureAuthority::class)]
+#[CoversClass(PseudonymRestoreGate::class)]
+#[UsesClass(EntitySearchRefusedException::class)]
+#[UsesClass(LegalHoldRefusedException::class)]
+#[UsesClass(SubjectErasureRefusedException::class)]
+#[UsesClass(PseudonymRestoreRefusedException::class)]
 class GroupAuthorityGatesTest extends TestCase {
 
 	/**

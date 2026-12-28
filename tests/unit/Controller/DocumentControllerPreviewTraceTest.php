@@ -34,16 +34,16 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the two preview endpoints.
- *
- * @covers \OCA\Filinq\Controller\DocumentController
- * @covers \OCA\Filinq\Controller\Support\ControllerFeedback
  */
+#[CoversClass(DocumentController::class)]
+#[CoversClass(ControllerFeedback::class)]
 class DocumentControllerPreviewTraceTest extends TestCase {
 
 	private DocumentServiceInterface&MockObject $documents;

@@ -17,16 +17,18 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\MergedPdfDocument;
 use OCA\Filinq\Service\PdfDocumentFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Appending no bytes is refused before anything is read; every page of a PDF is appended.
- *
- * @covers \OCA\Filinq\Service\PdfDocumentFactory
- * @uses   \OCA\Filinq\Service\MergedPdfDocument
  */
+#[CoversClass(PdfDocumentFactory::class)]
+#[UsesClass(MergedPdfDocument::class)]
 class PdfDocumentFactoryCoverageTest extends TestCase {
 
 	/**

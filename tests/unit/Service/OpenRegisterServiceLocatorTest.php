@@ -19,14 +19,14 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Residual entities and the last verification, from a FileService that may or may not offer them.
- *
- * @covers \OCA\Filinq\Service\OpenRegisterServiceLocator
  */
+#[CoversClass(OpenRegisterServiceLocator::class)]
 class OpenRegisterServiceLocatorTest extends TestCase {
 
 	/**

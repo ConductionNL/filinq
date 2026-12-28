@@ -23,14 +23,14 @@ namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 use OCA\Filinq\Service\VeraPdf\ConformanceService;
 use OCA\Filinq\Service\VeraPdf\Pdfa3OutputVerifier;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pdfa3OutputVerifier, the verdict-storage warning.
- *
- * @covers \OCA\Filinq\Service\VeraPdf\Pdfa3OutputVerifier
  */
+#[CoversClass(Pdfa3OutputVerifier::class)]
 class Pdfa3OutputVerifierCoverageTest extends TestCase {
 
 	/**

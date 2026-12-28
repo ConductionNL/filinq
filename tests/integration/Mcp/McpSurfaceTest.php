@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Integration\Mcp;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -49,9 +50,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/mcp-generation-tools/spec.md#requirement-assistant-document-operations-map-onto-the-existing-surface-without-duplication-req-ddmgt-001
  * @spec openspec/specs/mcp-generation-tools/spec.md#requirement-the-adoption-baselines-refusals-remain-binding-req-ddmgt-006
  * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-2.2
- *
- * @coversNothing
  */
+#[CoversNothing]
 class McpSurfaceTest extends TestCase
 {
 

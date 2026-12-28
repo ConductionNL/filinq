@@ -22,13 +22,13 @@ use OCA\Filinq\BackgroundJob\AttachedPdfUaCheck;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The attach check runs the conformance check across organisations with the attach trigger.
- *
- * @covers \OCA\Filinq\BackgroundJob\AttachedPdfUaCheck
  */
+#[CoversClass(AttachedPdfUaCheck::class)]
 class AttachedPdfUaCheckTest extends TestCase {
 
 	/**

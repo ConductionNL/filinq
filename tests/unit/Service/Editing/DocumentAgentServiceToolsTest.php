@@ -19,9 +19,9 @@ namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use OCA\Filinq\Service\DocumentGenerationRecord;
 use OCA\Filinq\Service\Editing\AgentArtefactMarker;
-use OCA\Filinq\Service\Editing\EditorSessionProbe;
 use OCA\Filinq\Service\Editing\AgentFileRequest;
 use OCA\Filinq\Service\Editing\DocumentAgentService;
+use OCA\Filinq\Service\Editing\EditorSessionProbe;
 use OCA\Filinq\Service\Editing\EditSessionService;
 use OCA\Filinq\Service\GeneratedDocumentLogger;
 use OCA\Filinq\Service\PdfConversionService;
@@ -31,6 +31,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,12 +40,11 @@ use RuntimeException;
 
 /**
  * Each tool runs as the signed-in user, forwards its arguments and records writes.
- *
- * @covers \OCA\Filinq\Service\Editing\DocumentAgentService
- * @uses   \OCA\Filinq\Service\Editing\AgentFileRequest
- * @uses   \OCA\Filinq\Service\Support\AgentArtefacts
- * @uses   \OCA\Filinq\Service\DocumentGenerationRecord
  */
+#[CoversClass(DocumentAgentService::class)]
+#[UsesClass(AgentFileRequest::class)]
+#[UsesClass(AgentArtefacts::class)]
+#[UsesClass(DocumentGenerationRecord::class)]
 class DocumentAgentServiceToolsTest extends TestCase {
 
 	/**

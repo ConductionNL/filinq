@@ -24,16 +24,16 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Filinq\Service\OrganisationSettingsInput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only the schema's fields reach the store, each inside the schema's range.
  *
- * @covers \OCA\Filinq\Service\OrganisationSettingsInput
- *
  * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
  */
+#[CoversClass(OrganisationSettingsInput::class)]
 class OrganisationSettingsInputTest extends TestCase {
 
 	private const MAX = ['name' => 10, 'notes' => 20];

@@ -27,18 +27,18 @@ use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\Detection\DetectionResult;
 use OCA\Filinq\Service\Detection\LlmDetectionProvider;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\Filinq\Service\Detection\DetectionProviderResolver
- * @uses   \OCA\Filinq\Service\Detection\DetectionResult
- * @uses   \OCA\Filinq\Service\Detection\DefaultDetectionProvider
- * @uses   \OCA\Filinq\Service\Detection\DetectionRequest
- */
+#[CoversClass(DetectionProviderResolver::class)]
+#[UsesClass(DetectionResult::class)]
+#[UsesClass(DefaultDetectionProvider::class)]
+#[UsesClass(DetectionRequest::class)]
 class DetectionProviderResolverTest extends TestCase {
 
 	/**

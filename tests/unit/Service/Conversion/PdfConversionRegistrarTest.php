@@ -26,16 +26,17 @@ use OCA\Filinq\Service\Conversion\PhpWordBackend;
 use OCA\Filinq\Service\Conversion\TcLibPdfBackend;
 use OCA\Filinq\Service\PdfConversionService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The PDF conversion service factory and its backend order.
- *
- * @covers \OCA\Filinq\Service\Conversion\PdfConversionRegistrar
- * @uses   \OCA\Filinq\Service\PdfConversionService
  */
+#[CoversClass(PdfConversionRegistrar::class)]
+#[UsesClass(PdfConversionService::class)]
 class PdfConversionRegistrarTest extends TestCase {
 
 	/**

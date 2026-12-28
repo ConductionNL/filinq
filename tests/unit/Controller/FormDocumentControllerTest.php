@@ -21,10 +21,12 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\FormDocumentController;
-use OCA\Filinq\Controller\FormDocumentRefused;
 use OCA\Filinq\Controller\FormDocumentFiling;
+use OCA\Filinq\Controller\FormDocumentRefused;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,10 +34,9 @@ use RuntimeException;
 
 /**
  * The form routes answer the service's result, its refusal or a 500.
- *
- * @covers \OCA\Filinq\Controller\FormDocumentController
- * @uses \OCA\Filinq\Controller\FormDocumentRefused
  */
+#[CoversClass(FormDocumentController::class)]
+#[UsesClass(FormDocumentRefused::class)]
 class FormDocumentControllerTest extends TestCase {
 
 	/**
