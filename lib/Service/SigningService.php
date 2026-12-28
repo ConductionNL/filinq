@@ -245,7 +245,19 @@ class SigningService implements SigningServiceInterface {
 	}//end createRequest()
 
 	/**
-	 * Write the CREATED audit entry and mail the first turn.
+	 * A declined request is terminal: let its document go and emit the conclusion for a delegated request.
+	 *
+	 * @param array<string, mixed> $request The declined request.
+	 *
+	 * @return void
+	 */
+	private function concludeDeclined(array $request): void {
+		$this->outputs->documentLock?->release(request: $request);
+		$this->outputs->emitter->emitIfDelegated(request: $request, status: 'declined');
+	}//end concludeDeclined()
+
+	/**
+	 * Lock the document, write the CREATED audit entry and mail the first turn.
 	 *
 	 * @param array<string, array<string, mixed>> $drafted The request as drafted (`request`) and as stored (`created`)
 	 * @param array<int, string>                  $by      The initiator user id, display name and start path
@@ -254,6 +266,7 @@ class SigningService implements SigningServiceInterface {
 	 */
 	private function announceCreated(array $drafted, array $by): void {
 		$created = $drafted['created'];
+		$this->outputs->documentLock?->lock(request: $drafted['request']);
 		$this->newParts()->logCreated(
 			request: $drafted['request'],
 			by: [
@@ -753,7 +766,7 @@ class SigningService implements SigningServiceInterface {
 
 		// Cross-app delegated-signing contract: a declined request is terminal —
 		// emit SigningConcludedEvent (status=declined) for a delegated request.
-		$this->outputs->emitter->emitIfDelegated(request: $request, status: 'declined');
+		$this->concludeDeclined(request: $request);
 		$this->completion()->mailDeclined(request: $request + ['id' => $requestId], decline: [$signer, $actorDisplayName, $reason]);
 
 		$this->declines()->logDeclined(act: $act, declined: ['reason' => $reason, 'identityEvidence' => $signer['identityEvidence']]);

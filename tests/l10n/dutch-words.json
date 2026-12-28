@@ -1,0 +1,10 @@
+{
+	"_comment": "Words that are Dutch and not English, for the Dutch-key check in check-l10n.js. Keep it short and distinctive: a word that is also English or a product name does not belong here.",
+	"words": [
+		"het", "een", "niet", "wordt", "worden", "naar", "voor", "zijn", "geen", "alle", "dit", "deze",
+		"ook", "nog", "kan", "moet", "hebben", "jouw", "je", "ik", "mijn", "uw",
+		"toevoegen", "verwijderen", "opslaan", "annuleren", "zoeken", "bewerken", "bestand", "bestanden",
+		"ondertekenen", "handtekening", "grondslagen", "grondslag", "aanvraag", "verzoek", "melding",
+		"meldingen", "instellingen", "gebruiker", "gebruikers", "ondertekend", "afgerond", "wijzigen"
+	]
+}
