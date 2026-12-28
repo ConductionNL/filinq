@@ -166,6 +166,10 @@ class PolicyRetroactiveServiceTest extends TestCase {
 	public function testStandingConsentMutationOnlyInvalidatesCache(): void {
 		$this->mockPolicyMatcher->expects($this->once())->method('invalidateCache');
 		$this->mockObjectService->expects($this->never())->method('searchObjectsBySlug');
+		// The sweep reads in-flight records with findAll; a standing consent must not read or write any.
+		foreach (['findAll', 'saveObject', 'saveObjects', 'updateObject', 'deleteObject', 'deleteObjects'] as $call) {
+			$this->mockObjectService->expects($this->never())->method($call);
+		}
 
 		$this->makeService()->applyStandingConsentMutation();
 
