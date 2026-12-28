@@ -30,6 +30,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every path through create() and batch(), compared with JSON recorded from
@@ -116,10 +117,10 @@ class PrintJobCreateTraceTest extends TestCase {
 	 * @param array<string, mixed> $params   The request parameters.
 	 * @param int|null             $failure  The code the service fails with, or null.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testTrace(string $action, bool $loggedIn, array $params, ?int $failure): void {
 		$logger = new class extends AbstractLogger {
 			/**

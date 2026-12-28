@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every configuration and search answer through all(), compared with JSON
@@ -63,10 +64,10 @@ class DomainDirectoryAllGoldenTest extends TestCase {
 	 * @param array<string, string> $settings The app settings.
 	 * @param mixed $answer The search answer.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testAll(array $settings, mixed $answer): void {
 		$logger = new class extends AbstractLogger {
 			/**

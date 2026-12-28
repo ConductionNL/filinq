@@ -29,6 +29,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Unit tests for ReportRenderController::render() and ::renderBatch(),
@@ -138,9 +139,8 @@ class ReportRenderControllerTest extends TestCase {
 	 * @param string $header The Authorization header the request carries.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider missingTokenProvider
 	 */
+	#[DataProvider('missingTokenProvider')]
 	public function testRenderRejectsAMissingToken(string $header): void {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->with('Authorization')->willReturn($header);
@@ -387,9 +387,8 @@ class ReportRenderControllerTest extends TestCase {
 	 * @param array<string, mixed> $params   The request parameters.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider requestNamedUserProvider
 	 */
+	#[DataProvider('requestNamedUserProvider')]
 	public function testARequestNamingAStorageUserIsRefused(string $endpoint, array $params): void {
 		$params += ['templateSlug' => 'report-card', 'items' => [['data' => []]]];
 		$this->request->method('getParam')

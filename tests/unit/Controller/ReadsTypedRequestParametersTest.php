@@ -25,6 +25,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\ReadsTypedRequestParameters;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\Filinq\Controller\ReadsTypedRequestParameters
@@ -93,9 +94,7 @@ class ReadsTypedRequestParametersTest extends TestCase {
 
 	}//end booleans()
 
-	/**
-	 * @dataProvider booleans
-	 */
+	#[DataProvider('booleans')]
 	public function testBooleanParsing(mixed $sent, bool $expected): void {
 		$host = $this->host(['flag' => $sent]);
 
@@ -115,9 +114,7 @@ class ReadsTypedRequestParametersTest extends TestCase {
 
 	}//end nonStrings()
 
-	/**
-	 * @dataProvider nonStrings
-	 */
+	#[DataProvider('nonStrings')]
 	public function testANonStringForAStringParameterRefusesTheWholeRequest(mixed $sent): void {
 		$host = $this->host(['ok' => 'fine', 'path' => $sent]);
 

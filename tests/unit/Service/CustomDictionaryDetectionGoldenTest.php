@@ -27,6 +27,7 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The relation rows and catalogue calls of one run, compared with JSON
@@ -79,10 +80,10 @@ class CustomDictionaryDetectionGoldenTest extends TestCase {
 	 *
 	 * @param array<int, array{0: int, 1: int, 2: string}> $chunks The chunks.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testRunMatchesTheRecordedOne(array $chunks): void {
 		$warning = $this->runner($chunks)->run(fileId: 77, entityTypeWhitelist: null);
 		$trace = ['warning' => $warning, 'calls' => $this->calls];

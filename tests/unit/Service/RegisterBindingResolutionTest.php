@@ -32,6 +32,7 @@ use OCA\Filinq\Service\Support\RegisterSetup;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * An administrator binds each register/schema pair in the admin settings UI and
@@ -117,9 +118,8 @@ class RegisterBindingResolutionTest extends TestCase {
 	 * @param string $keyPrefix Config key prefix it reads.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider bindingProvider
 	 */
+	#[DataProvider('bindingProvider')]
 	public function testAccessorReturnsTheConfiguredPair(string $method, string $keyPrefix): void {
 		$this->withConfig('bound');
 
@@ -138,9 +138,8 @@ class RegisterBindingResolutionTest extends TestCase {
 	 * @param string $keyPrefix Config key prefix it reads.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider bindingProvider
 	 */
+	#[DataProvider('bindingProvider')]
 	public function testAccessorReturnsNullWhenTheRegisterIsUnset(string $method, string $keyPrefix): void {
 		$this->withConfig('bound', [$keyPrefix . '_register']);
 
@@ -159,9 +158,8 @@ class RegisterBindingResolutionTest extends TestCase {
 	 * @param string $keyPrefix Config key prefix it reads.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider bindingProvider
 	 */
+	#[DataProvider('bindingProvider')]
 	public function testAccessorReturnsNullWhenTheSchemaIsUnset(string $method, string $keyPrefix): void {
 		$this->withConfig('bound', [$keyPrefix . '_schema']);
 
@@ -179,9 +177,8 @@ class RegisterBindingResolutionTest extends TestCase {
 	 * @param string $resolverMethod Accessor on OpenRegisterResolver.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider resolverProvider
 	 */
+	#[DataProvider('resolverProvider')]
 	public function testResolverReturnsTheBindingWhenConfigured(
 		string $settingsMethod,
 		string $resolverMethod,
@@ -205,9 +202,8 @@ class RegisterBindingResolutionTest extends TestCase {
 	 * @param string $resolverMethod Accessor on OpenRegisterResolver.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider resolverProvider
 	 */
+	#[DataProvider('resolverProvider')]
 	public function testResolverThrowsWhenTheBindingIsUnset(
 		string $settingsMethod,
 		string $resolverMethod,

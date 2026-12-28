@@ -37,6 +37,7 @@ use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The calls the group manager, OpenRegister and the update handler see when a
@@ -94,10 +95,10 @@ class ConsentActingUserTraceTest extends TestCase {
 	 * @param string               $scope The stored consent's scope.
 	 * @param array<string, mixed> $data  The update payload.
 	 *
-	 * @dataProvider updates
 	 *
 	 * @return void
 	 */
+	#[DataProvider('updates')]
 	public function testUpdateTrace(?string $uid, string $scope, array $data): void {
 		$stored = ['scope' => $scope, 'consentStatus' => 'pending', 'documentId' => 'doc-1', 'entityType' => 'PERSON', 'entityText' => 'Jan'];
 		if ($scope === 'entity') {
@@ -139,10 +140,10 @@ class ConsentActingUserTraceTest extends TestCase {
 	 * @param array<string, mixed>             $extra    The request extras.
 	 * @param string                           $document The document id.
 	 *
-	 * @dataProvider requests
 	 *
 	 * @return void
 	 */
+	#[DataProvider('requests')]
 	public function testCreateTrace(array $existing, array $extra, string $document = 'doc-1'): void {
 		$service = $this->service(stored: [], existing: $existing);
 		$this->traceCall(fn () => $service->createConsentRequest(documentId: $document, entityType: 'PERSON', entityText: 'Jan', register: 'filinq', schema: 'publicationConsent', extra: $extra));

@@ -32,6 +32,7 @@ use OCA\Filinq\BackgroundJob\JobQueue;
 use OCA\Filinq\Kernel\JobQueueInterface;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class JobQueueTest extends TestCase {
 	/**
@@ -59,9 +60,8 @@ class JobQueueTest extends TestCase {
 	 * @param string $class The job class.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider jobProvider
 	 */
+	#[DataProvider('jobProvider')]
 	public function testAJobIsQueuedAsItsClass(string $name, string $class): void {
 		$jobList = $this->createMock(originalClassName: IJobList::class);
 		$jobList->expects($this->once())->method('add')->with($class, ['id' => 7]);

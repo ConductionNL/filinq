@@ -30,6 +30,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every path through updateStatus(), compared with JSON recorded from the
@@ -76,10 +77,10 @@ class PrintJobStatusTraceTest extends TestCase {
 	 * @param array<string, mixed> $params  The request parameters.
 	 * @param array<string, mixed> $world   How the service answers.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testTrace(?string $uid, bool $isAdmin, array $params, array $world): void {
 		$logger = new class extends AbstractLogger {
 			/**

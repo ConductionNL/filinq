@@ -28,6 +28,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use setasign\Fpdi\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Real mPDF and FPDI on a generated three-page fixture whose second page is
@@ -191,10 +192,10 @@ class PdfStampServiceTest extends TestCase {
 	}//end refusals()
 
 	/**
-	 * @dataProvider refusals
 	 *
 	 * @spec openspec/specs/pdf-page-stamping/spec.md#REQ-PST-001
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusals(string $pdf, string $text, string $code, int $limit): void {
 		try {
 			$this->service(limit: $limit)->stamp(pdf: $pdf, text: $text);

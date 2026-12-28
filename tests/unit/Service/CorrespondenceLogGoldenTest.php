@@ -40,6 +40,7 @@ use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 use Stringable;
 use OCA\Filinq\Tests\Support\LegacyObjectArgs;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every request, outcome and save answer through logCorrespondence(),
@@ -84,10 +85,10 @@ class CorrespondenceLogGoldenTest extends TestCase {
 	 * @param string $format The configured default format.
 	 * @param mixed $answer The save answer.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testLog(array $options, array $outcome, string $format, mixed $answer): void {
 		$logger = new class extends AbstractLogger {
 			/**

@@ -23,6 +23,7 @@ use OCA\Filinq\Service\TesseractCommand;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The hOCR confidence mean, and answers that hold with or without tesseract installed.
@@ -59,10 +60,10 @@ class TesseractCommandTest extends TestCase {
 	 * @param string $content The hOCR.
 	 * @param float $expected The mean.
 	 *
-	 * @dataProvider hocr
 	 *
 	 * @return void
 	 */
+	#[DataProvider('hocr')]
 	public function testAverageConfidence(string $content, float $expected): void {
 		$this->assertSame($expected, (new TesseractCommand(logger: new NullLogger()))->averageConfidence(hocrContent: $content));
 	}//end testAverageConfidence()

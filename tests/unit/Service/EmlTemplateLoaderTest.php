@@ -20,6 +20,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\EmlTemplateLoader;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A shipped template loads; a missing one or a path out of the root is refused.
@@ -56,10 +57,10 @@ class EmlTemplateLoaderTest extends TestCase {
 	 *
 	 * @param string $name The template name.
 	 *
-	 * @dataProvider refused
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refused')]
 	public function testMissingOrEscapingNamesAreRefused(string $name): void {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Template not found or outside template root: ' . $name);

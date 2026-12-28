@@ -41,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 /**
  * What the prohibition gate, the review guard and the runner receive when the
@@ -146,10 +148,10 @@ class AnonymizeEntryPointsTraceTest extends TestCase {
 	 * @param string               $outputFormat The output format.
 	 * @param string               $userId       The acting user.
 	 *
-	 * @dataProvider requestCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('requestCases')]
 	public function testRequestServiceTrace(array $request, array $params, string $outputFormat, string $userId): void {
 		$service = new AnonymizeRequestService(
 			new NullLogger(),
@@ -172,10 +174,10 @@ class AnonymizeEntryPointsTraceTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $callOptions The per-batch options.
 	 *
-	 * @dataProvider batchCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('batchCases')]
 	public function testBatchServiceTrace(array $callOptions): void {
 		$service = new BatchAnonymizeService(
 			$this->anonymizer(),
@@ -195,11 +197,10 @@ class AnonymizeEntryPointsTraceTest extends TestCase {
 	 *
 	 * @param bool $summary Whether the summary-producing entry point is called.
 	 *
-	 * @testWith [false]
-	 *           [true]
-	 *
 	 * @return void
 	 */
+	#[TestWith([false])]
+	#[TestWith([true])]
 	public function testDefaultsTrace(bool $summary): void {
 		$entities = [['text' => 'Jan', 'type' => 'PERSON']];
 		$anonymizer = $this->anonymizer();
