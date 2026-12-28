@@ -26,6 +26,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each edit set's resolution or refusal, compared with JSON recorded from the
@@ -74,10 +75,10 @@ class EditResolutionGoldenTest extends TestCase {
 	 *
 	 * @param array<int|string, mixed> $edits The edit set.
 	 *
-	 * @dataProvider editSets
 	 *
 	 * @return void
 	 */
+	#[DataProvider('editSets')]
 	public function testResolutionMatchesTheRecordedOne(array $edits): void {
 		$method = new ReflectionMethod(PackageCodec::class, 'resolveEdits');
 		try {

@@ -43,6 +43,7 @@ use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 use Throwable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The guarded session's trace per scenario, compared with a recorded one.
@@ -93,9 +94,8 @@ class GuardedWriterSessionTraceTest extends TestCase {
 	 * @param array<string, mixed> $world   How the doubles answer.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider scenarios
 	 */
+	#[DataProvider('scenarios')]
 	public function testTrace(string $mode, string $version, array $world): void {
 		$logger = new class extends AbstractLogger {
 			/**

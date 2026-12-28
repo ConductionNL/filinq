@@ -22,6 +22,7 @@ use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\Signing\GuardianAgePolicy;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The guardian consent age and the under-age test.
@@ -68,10 +69,10 @@ class GuardianAgePolicyTest extends TestCase {
 	 * @param array<string, mixed> $data     Request data.
 	 * @param int                  $expected Expected age.
 	 *
-	 * @dataProvider ages
 	 *
 	 * @return void
 	 */
+	#[DataProvider('ages')]
 	public function testAppliedAge(array $toggles, array $data, int $expected): void {
 		$this->assertSame($expected, $this->policy(toggles: $toggles)->appliedAge(data: $data));
 	}//end testAppliedAge()

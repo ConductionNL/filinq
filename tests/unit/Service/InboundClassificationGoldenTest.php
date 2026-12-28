@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The calls classify() makes and the record it saves, compared with the
@@ -77,10 +78,10 @@ class InboundClassificationGoldenTest extends TestCase {
 	 * @param array<int, array<string, mixed>>|null $entities      The detected entities.
 	 * @param array<string, mixed>|null             $correspondent The ranked correspondent.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testClassify(array $data, ?array $active, ?array $entities, ?array $correspondent): void {
 		$service = new InboundClassificationService(
 			classifier: $this->recorder(DocumentTypeClassifier::class, ['classify' => ['type' => 'brief', 'confidence' => 0.6]]),

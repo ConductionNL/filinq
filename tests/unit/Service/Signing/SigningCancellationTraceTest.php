@@ -31,6 +31,7 @@ use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 use Throwable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every path through cancel(), compared with JSON recorded from the
@@ -73,10 +74,10 @@ class SigningCancellationTraceTest extends TestCase {
 	 * @param array<string, mixed>|string|null $request  What getRequest() gives, or 'throw'.
 	 * @param string                           $provider How the provider answers: ok, unsupported or fails.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testTrace(string $uid, array|string|null $request, string $provider): void {
 		$trace = ['lookups' => [], 'providers' => [], 'cancelled' => [], 'transitioned' => [], 'logs' => []];
 

@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every outcome of readEmittedPdf(), compared with JSON recorded from the
@@ -95,10 +96,10 @@ class LibreOfficeReadEmittedPdfGoldenTest extends TestCase {
 	 * @param string $setup What lies in the sandbox.
 	 * @param string $extension The extension asked for.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testOutcome(string $setup, string $extension): void {
 		$base = sys_get_temp_dir() . '/filinq_read_golden_' . bin2hex(random_bytes(6));
 		$this->tmpDir = $base;

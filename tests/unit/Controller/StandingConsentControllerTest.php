@@ -41,6 +41,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for the standing-consent CRUD endpoints.
@@ -182,9 +183,8 @@ class StandingConsentControllerTest extends TestCase {
 	 * @param string   $method The service method the endpoint would reach.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpointProvider
 	 */
+	#[DataProvider('endpointProvider')]
 	public function testAnonymousCallerIsRefusedBeforeTheService(callable $call, string $method): void {
 		$this->crudService->expects($this->never())->method('requirePolicyPermission');
 		$this->crudService->expects($this->never())->method($method);

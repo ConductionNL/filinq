@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pins the scope contract and the policyMatch referent lookup.
@@ -215,11 +216,11 @@ class ConsentPolicyReferentValidatorTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider entityScopeViolations
 	 *
 	 * @param array<string, mixed> $data Consent data.
 	 * @param string $message Expected message.
 	 */
+	#[DataProvider('entityScopeViolations')]
 	public function testEntityScopeContract(array $data, string $message): void {
 		$validator = $this->validator(bySchema: []);
 		$this->assertRejects(message: $message, call: fn () => $validator->validatePublicationConsentData(data: $data));

@@ -31,6 +31,7 @@ use OCA\Filinq\Service\Support\RegisterSetup;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Locks the keys, order, defaults, reads and types of getFeatureToggles().
@@ -65,10 +66,10 @@ class SettingsFeatureTogglesGoldenTest extends TestCase {
 	 *
 	 * @param string|null $stored The value every key holds, or null for unset.
 	 *
-	 * @dataProvider storedProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('storedProvider')]
 	public function testFeatureTogglesMatchGolden(?string $stored): void {
 		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(

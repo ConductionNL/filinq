@@ -25,6 +25,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every definition through validate(), compared with JSON recorded from the
@@ -70,10 +71,10 @@ class ChartCodecValidateGoldenTest extends TestCase {
 	 *
 	 * @param array<mixed> $chart The definition.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testValidate(array $chart): void {
 		$codec = new ChartCodec();
 		try {

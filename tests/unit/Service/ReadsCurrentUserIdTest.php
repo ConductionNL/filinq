@@ -36,6 +36,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pins what each class reads as the current user id.
@@ -96,10 +97,10 @@ class ReadsCurrentUserIdTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider classes
 	 *
 	 * @param class-string $class The class.
 	 */
+	#[DataProvider('classes')]
 	public function testReadsTheSessionUserOrNothing(string $class): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('ann');

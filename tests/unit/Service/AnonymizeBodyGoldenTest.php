@@ -26,6 +26,7 @@ use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each body's first refusal or normalised request, compared with JSON
@@ -85,10 +86,10 @@ class AnonymizeBodyGoldenTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params The request body.
 	 *
-	 * @dataProvider bodies
 	 *
 	 * @return void
 	 */
+	#[DataProvider('bodies')]
 	public function testResultMatchesTheRecordedOne(array $params): void {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(

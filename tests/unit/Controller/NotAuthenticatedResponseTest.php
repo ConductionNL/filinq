@@ -48,6 +48,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every endpoint that checks for a session user answers 401 without one.
@@ -140,12 +141,12 @@ class NotAuthenticatedResponseTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider endpoints
 	 *
 	 * @param class-string $class The controller.
 	 * @param string $method The endpoint.
 	 * @param bool $translated Whether the message goes through l10n.
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnswersNotAuthenticatedWithoutASessionUser(string $class, string $method, bool $translated): void {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);

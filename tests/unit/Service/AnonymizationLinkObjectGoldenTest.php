@@ -29,6 +29,7 @@ use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -94,10 +95,10 @@ class AnonymizationLinkObjectGoldenTest extends TestCase {
 	 * @param mixed $searchResult What the slug search answers.
 	 * @param array<string, mixed> $resultInfo The run result.
 	 *
-	 * @dataProvider runs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('runs')]
 	public function testLinkMatchesTheRecordedOne(mixed $searchResult, array $resultInfo): void {
 		if ($searchResult === ['entity']) {
 			$searchResult = [new class {
@@ -236,10 +237,10 @@ class AnonymizationLinkObjectGoldenTest extends TestCase {
 	 * @param string $expected 'saved' or 'refused'.
 	 * @param int $fileId The source file id.
 	 *
-	 * @dataProvider mappingRefLookups
 	 *
 	 * @return void
 	 */
+	#[DataProvider('mappingRefLookups')]
 	public function testMappingRefLookup(mixed $searchResult, string $expected, int $fileId = 7): void {
 		$objectService = new class($searchResult) {
 			/** @var array<int, array<string, mixed>> */

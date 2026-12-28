@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(ScopeRedactionService::class)]
 #[CoversClass(ScopeDecisionRefusedException::class)]
@@ -319,12 +320,12 @@ class ScopeRedactionServiceTest extends TestCase {
 	}//end notAPage()
 
 	/**
-	 * @dataProvider notAPage
 	 *
 	 * @param mixed $value The entered page.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('notAPage')]
 	public function testAPageMustBeANumberFromOne(mixed $value): void {
 		$this->expectException(ScopeDecisionRefusedException::class);
 		$this->expectExceptionMessageMatches('/ must be a page number from 1\.$/');

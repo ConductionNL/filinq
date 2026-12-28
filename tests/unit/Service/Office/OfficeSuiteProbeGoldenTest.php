@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every answer through probe() and probeDiscovery(), compared with JSON
@@ -81,10 +82,10 @@ class OfficeSuiteProbeGoldenTest extends TestCase {
 	 * @param string $url The URL.
 	 * @param mixed $answer The answer.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testVerdict(string $method, string $url, mixed $answer): void {
 		$logger = new class extends AbstractLogger {
 			/**

@@ -28,6 +28,7 @@ use OCP\Files\File;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The calls checkFile() and checkConversion() make and the report they
@@ -69,10 +70,10 @@ class ConformanceReportGoldenTest extends TestCase {
 	 * @param array<string, mixed> $verdict   veraPDF's verdict.
 	 * @param bool                 $saveFails Whether storing the report fails.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testReport(string $call, array $args, array $verdict, bool $saveFails=false): void {
 		$save    = static fn (array $report): array => $report + ['id' => 'r-1'];
 		if ($saveFails === true) {

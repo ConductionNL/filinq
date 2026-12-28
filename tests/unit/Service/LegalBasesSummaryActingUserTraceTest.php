@@ -40,6 +40,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The calls the session, the file tree, OpenRegister and the PDF writer see
@@ -97,10 +98,10 @@ class LegalBasesSummaryActingUserTraceTest extends TestCase {
 	 * @param string      $call      Which entry point runs.
 	 * @param string      $dossier   The dossier id.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTrace(?string $uid, bool $installed, string $call, string $dossier): void {
 		$service = $this->service(uid: $uid, installed: $installed);
 		$file    = $this->recorder(File::class, ['getName' => 'besluit.pdf', 'getId' => 77, 'getPath' => '/alice/files/besluit.pdf']);

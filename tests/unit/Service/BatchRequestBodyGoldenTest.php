@@ -22,6 +22,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\BatchRequestService;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Each batch body's first refusal or normalised request, compared with JSON
@@ -69,9 +70,8 @@ class BatchRequestBodyGoldenTest extends TestCase {
 	 * @param array<string, mixed> $params The request body.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider bodies
 	 */
+	#[DataProvider('bodies')]
 	public function testResultMatchesTheRecordedOne(array $params): void {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(

@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionProperty;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(ConformanceController::class)]
 #[CoversClass(DocumentProductionController::class)]
@@ -78,10 +79,10 @@ final class ControllerAppIdTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider controllers
 	 *
 	 * @param class-string<Controller> $class The controller.
 	 */
+	#[DataProvider('controllers')]
 	public function testRegistersUnderTheAppId(string $class): void {
 		$args = [];
 		foreach ((new ReflectionClass($class))->getConstructor()->getParameters() as $parameter) {

@@ -35,6 +35,7 @@ use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Pins who each gate admits, for every shape of the group setting.
@@ -97,13 +98,13 @@ class GroupAuthorityGatesTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider gates
 	 *
 	 * @param class-string $class The gate.
 	 * @param string $method The assert method.
 	 * @param string $key The config key.
 	 * @param string $default The config default.
 	 */
+	#[DataProvider('gates')]
 	public function testAdmitsAsBefore(string $class, string $method, string $key, string $default): void {
 		$gate = [$class, $method, $key, $default];
 		$cases = [

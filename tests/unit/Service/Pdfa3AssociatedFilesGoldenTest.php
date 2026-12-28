@@ -25,6 +25,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every attachment list, metadata and size cap through buildAssociatedFiles(),
@@ -67,10 +68,10 @@ class Pdfa3AssociatedFilesGoldenTest extends TestCase {
 	 * @param array<string, mixed> $metadata The metadata.
 	 * @param string $cap The configured cap.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testFiles(array $attachments, array $metadata, string $cap): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -74,10 +75,10 @@ class DataResolverReferenceGoldenTest extends TestCase {
 	 * @param array<int, array<string, mixed>> $refs The data references.
 	 * @param string $depth The configured depth.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testResolve(array $refs, string $depth): void {
 		$logger = new class extends AbstractLogger {
 			/**

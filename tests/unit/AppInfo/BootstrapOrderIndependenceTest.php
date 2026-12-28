@@ -22,6 +22,7 @@ namespace OCA\Filinq\Tests\Unit\AppInfo;
 
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * `OC_App::getEnabledApps()` sorts the app list, and
@@ -98,9 +99,8 @@ class BootstrapOrderIndependenceTest extends TestCase {
 	 * @param string $class Registrar class whose register() is inspected.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider registerTimeRegistrarProvider
 	 */
+	#[DataProvider('registerTimeRegistrarProvider')]
 	public function testRegisterTimeCodeDoesNotProbeForOpenRegister(string $class): void {
 		$source = $this->methodSource($class, 'register');
 
