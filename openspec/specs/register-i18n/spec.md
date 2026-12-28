@@ -161,15 +161,47 @@ API responses MUST respect language preferences via headers and query parameters
 
 ### Requirement: REQ-I18N-05 Translation Surface Definition (Priority: Must)
 
-Filinq MUST have a small, well-defined translation surface limited to template metadata and field labels.
+Filinq MUST have a well-defined translation surface, listed once in this spec and matching the register.
 
-#### Scenario: Identify translatable fields
-- GIVEN the Filinq data model
-- WHEN the translatable surface is defined
-- THEN only template title, description, field label, and helpText are translatable
-- AND template content (HTML/Twig) is NOT translatable via this mechanism
-- AND consent records are NOT translatable
+#### Scenario: The translatable surface is stated once
+<!-- @e2e exclude covered by tests/unit/Settings/RegisterTranslatableSurfaceTest.php (phpunit) - the surface is a property of the register file, not a screen; the test fails when the register marks a property the list below does not name, or the list names one the register does not mark -->
+- GIVEN the register marks properties `translatable`
+- WHEN this spec is read
+- THEN it lists exactly the schemas and properties the register marks, in the list below
+- AND a consent record (`publicationConsent`) marks none: it is what one person stated, so it is stored once
 - AND `filinq` register report data is NOT translatable
+
+The translatable surface (the register is the intent; `template.content` is translatable too, while a
+generated document stays a single-language artifact):
+
+- `base`: `name`, `description`
+- `batchCorrespondenceJob`: `templateName`
+- `correspondence`: `templateName`
+- `customDictionary`: `label`, `description`
+- `customDictionaryTerm`: `label`
+- `documentFinalityRule`: `reasonTemplate`
+- `documentRelease`: `documentName`
+- `documentVersion`: `documentName`, `finalReason`, `unfrozenReason`
+- `dossier`: `name`, `description`
+- `huisstijl`: `name`
+- `intakeDefaultRule`: `name`
+- `intakeDocument`: `subject`, `rejectReason`, `detachReason`
+- `pageLayout`: `name`, `header`, `footer`, `firstPageHeader`, `firstPageFooter`
+- `periodicDocument`: `name`
+- `prohibitionOverrideAudit`: `reason`
+- `publicationProhibition`: `primaryName`, `reason`, `notes`
+- `signerRecord`: `displayName`, `declineReason`
+- `signingRequest`: `documentName`
+- `signingSession`: `documentName`
+- `template`: `name`, `description`, `content`, `category`
+- `templateVersion`: `name`, `description`, `changelog`
+- `uploadPolicy`: `name`
+
+#### Scenario: A new translatable property is noticed
+<!-- @e2e exclude covered by tests/unit/Settings/RegisterTranslatableSurfaceTest.php (phpunit) - a register-file rule with no rendered surface -->
+- GIVEN a property gains `translatable: true`
+- WHEN the unit tests run
+- THEN a test fails until the list above names it
 
 #### Scenario: Template content language variants
 - GIVEN a template needs to generate documents in Dutch and English
@@ -180,7 +212,7 @@ Filinq MUST have a small, well-defined translation surface limited to template m
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
-| I18N-040 | Translatable fields limited to template metadata and field labels | MUST | Planned |
+| I18N-040 | The translatable surface is the list above, and the register matches it exactly | MUST | Planned |
 | I18N-041 | Template content (HTML/Twig) NOT translatable via register-i18n | MUST | Planned |
 | I18N-042 | Consent records and report data NOT translatable | MUST | Planned |
 
