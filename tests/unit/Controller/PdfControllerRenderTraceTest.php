@@ -172,6 +172,41 @@ class PdfControllerRenderTraceTest extends TestCase {
 	}//end testOtherCodesAnswer500()
 
 	/**
+	 * A request without a template field answers 400 and renders nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-missing-template-field
+	 */
+	public function testAMissingTemplateFieldAnswers400(): void {
+		$this->pdf->expects($this->never())->method('renderPdf');
+
+		$response = $this->controller(params: ['data' => ['title' => 'Hello']])->render();
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Template content is required'], actual: $response->getData());
+
+	}//end testAMissingTemplateFieldAnswers400()
+
+	/**
+	 * The page options of the request reach the PDF service unchanged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-custom-page-options-via-api
+	 */
+	public function testThePageOptionsOfTheRequestReachTheService(): void {
+		$this->pdf->expects($this->once())->method('renderPdf')
+			->with('<p>x</p>', [], ['format' => 'A3', 'orientation' => 'L'])
+			->willReturn('%PDF');
+
+		$response = $this->controller(params: ['template' => '<p>x</p>', 'options' => ['format' => 'A3', 'orientation' => 'L']])->render();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+
+	}//end testThePageOptionsOfTheRequestReachTheService()
+
+	/**
 	 * The controller over a request with $params.
 	 *
 	 * @param array<string, mixed> $params The request parameters.
