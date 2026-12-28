@@ -147,7 +147,7 @@ class FileUploadService implements FileUploadServiceInterface {
 	 *
 	 * @throws Exception If the upload fails
 	 * @throws \OCA\Filinq\Exception\UploadRefusedException If the administered policy refuses the file
-	 * @throws ValidationBlockedException If a validation check set to `blocking` fails; the file is removed again
+	 * @throws \OCA\Filinq\Exception\ValidationBlockedException If a validation check set to `blocking` fails; the file is removed again
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
