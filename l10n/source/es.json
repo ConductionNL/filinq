@@ -1,5 +1,8 @@
 {
     "translations": {
+        "Anonymisation decisions": "Decisiones de anonimización",
+        "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "No se pudo crear la solicitud de consentimiento de publicación. Tu decisión de no anonimizar esta entidad se mantiene: desactívala y vuelve a activarla para reintentarlo.",
+        "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.": "«%1$s» no puede publicarse sin anonimizar: se aplica la regla de prohibición «%2$s», así que se anonimizará de todos modos.",
         "Found in an image on page {page}": "Encontrado en una imagen en la página {page}",
         "_{done} of {total} document reached._::_{done} of {total} documents reached._": [
             "{done} de {total} documento alcanzado.",

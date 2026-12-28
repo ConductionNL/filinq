@@ -157,6 +157,9 @@ class RegistrationBootstrap {
 
 		// The nightly integrity scan's findings (whole-collection-integrity-scan REQ-DIS-02).
 		$context->registerNotifierService('OCA\\Filinq\\Notification\\IntegrityScanNotifier');
+
+		// A skip decision a prohibition reversed or whose consent request failed (consent-management).
+		$context->registerNotifierService('OCA\\Filinq\\Notification\\SkipDecisionNotifier');
 	}//end registerNotifiers()
 
 	/**
