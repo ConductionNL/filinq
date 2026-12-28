@@ -231,11 +231,9 @@ class TemplateService implements TemplateServiceInterface {
 				id: $id,
 				options: (new RegisterOptions())->find(register: $config['register'], schema: $config['schema'])
 			);
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			throw new Exception(message: 'Template not found', code: 404);
 		} catch (Exception $e) {
-			// OpenRegister's RBAC refuses a read with a 403.
-			if ($e->getCode() === 403) {
+			// An unknown id raises DoesNotExistException; OpenRegister's RBAC refuses a read with a 403.
+			if ($e instanceof \OCP\AppFramework\Db\DoesNotExistException || $e->getCode() === 403) {
 				throw new Exception(message: 'Template not found', code: 404);
 			}
 
