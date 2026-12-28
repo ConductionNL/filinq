@@ -171,15 +171,16 @@ The service MUST honour these at request time (no restart needed for config chan
 
 ### Requirement: LibreOffice headless invocations MUST be serialised
 
-LibreOffice's `--headless` mode has known issues with concurrent invocations (user-profile lock contention). The LibreOffice backend MUST acquire a Nextcloud locking primitive (e.g. `ILockingProvider` keyed by `soffice:headless:convert`) before invoking `soffice`, and release it after. Failure to acquire the lock within a reasonable timeout MUST be treated as a backend failure (cascade proceeds to the next backend).
+LibreOffice's `--headless` mode has known issues with concurrent invocations (user-profile lock contention). The LibreOffice backend MUST acquire a Nextcloud locking primitive (e.g. `ILockingProvider` keyed by `soffice:headless:convert`) before invoking `soffice`, and release it after. Failure to acquire the lock (the provider refuses at once, it does not wait) MUST be treated as a backend failure (cascade proceeds to the next backend).
 
 #### Scenario: Concurrent calls serialise
 
 - **GIVEN** two simultaneous conversions both reach the LibreOffice backend
 - **WHEN** both attempt to call `soffice` at the same time
 - **THEN** one of them holds the lock and runs first
-- **AND** the second waits up to the configured timeout
+- **AND** the second is refused at once, because Nextcloud's locking provider throws instead of waiting, and the cascade falls through to the next backend
 - **AND** within the lock, only one `soffice` process runs at a time
+- @e2e exclude server-side locking with no screen; covered by PHPUnit tests/unit/Service/Conversion/LibreOfficeSerialisedRunTest.php::testSofficeRunsOnlyWhileTheExclusiveLockIsHeld and ::testAFailedRunStillReleasesTheLock, and for the refused second call tests/unit/Service/Conversion/LibreOfficeHeadlessBackendTest.php::testConvertThrowsOnLockContention
 
 ### Requirement: PhpWord backend MUST support the formats PhpWord can read
 
