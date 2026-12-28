@@ -24,6 +24,8 @@ use OCA\Filinq\Service\EmlAnonymizationService;
 use OCA\Filinq\Service\EmlAnonymizeRequest;
 use OCA\Filinq\Service\EmlPdfAssemblyService;
 use OCA\Filinq\Service\EntityDetectionService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
@@ -33,11 +35,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Every path through anonymize(), compared with JSON recorded from the
  * implementation before its parameters were bundled.
- *
- * @covers \OCA\Filinq\Service\EmlAnonymizationService
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
- * @uses   \OCA\Filinq\Service\EmlAnonymizeRequest
  */
+#[CoversClass(EmlAnonymizationService::class)]
+#[UsesClass(ConversionFailedException::class)]
+#[UsesClass(EmlAnonymizeRequest::class)]
 class EmlAnonymizeTraceTest extends TestCase {
 
 	/**

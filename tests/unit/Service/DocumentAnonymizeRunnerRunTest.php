@@ -36,6 +36,8 @@ use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\ReplacementVerificationService;
 use OCA\Filinq\Service\Support\AnonymisationRecords;
 use OCA\Filinq\Service\Support\AnonymisedOutputs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,17 +46,16 @@ use Psr\Log\NullLogger;
 /**
  * Unit tests for DocumentAnonymizeRunner::run(): the EML branch, the
  * consent tail and how failures surface.
- *
- * @covers \OCA\Filinq\Service\DocumentAnonymizeRunner
- * @uses \OCA\Filinq\Exception\ConversionFailedException
- * @uses \OCA\Filinq\Service\EmlAnonymizeRequest
- * @uses \OCA\Filinq\Service\EntityDetectionService
- * @uses \OCA\Filinq\Service\ReplacementVerificationService
- * @uses \OCA\Filinq\Service\Support\AnonymisationRecords
- * @uses \OCA\Filinq\Service\Support\AnonymisedOutputs
- * @uses \OCA\Filinq\Service\AnonymizationResultParser
- * @uses \OCA\Filinq\Exception\RedactionNotReviewedException
  */
+#[CoversClass(DocumentAnonymizeRunner::class)]
+#[UsesClass(ConversionFailedException::class)]
+#[UsesClass(EmlAnonymizeRequest::class)]
+#[UsesClass(EntityDetectionService::class)]
+#[UsesClass(ReplacementVerificationService::class)]
+#[UsesClass(AnonymisationRecords::class)]
+#[UsesClass(AnonymisedOutputs::class)]
+#[UsesClass(AnonymizationResultParser::class)]
+#[UsesClass(RedactionNotReviewedException::class)]
 class DocumentAnonymizeRunnerRunTest extends TestCase {
 
 	/** @var OpenRegisterServiceLocator&MockObject */

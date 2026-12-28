@@ -18,18 +18,20 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use OCA\Filinq\Service\Editing\ChartCodec;
+use OCA\Filinq\Service\Editing\ChartXmlBuilder;
 use OCA\Filinq\Service\Editing\PackagePartIo;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use ZipArchive;
 
 /**
  * A package whose parts lack the element a chart is appended into is refused, not patched blindly.
- *
- * @covers \OCA\Filinq\Service\Editing\ChartCodec
- * @uses   \OCA\Filinq\Service\Editing\ChartXmlBuilder
- * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
  */
+#[CoversClass(ChartCodec::class)]
+#[UsesClass(ChartXmlBuilder::class)]
+#[UsesClass(PackagePartIo::class)]
 class ChartCodecCorruptPackageTest extends TestCase {
 
 	/**

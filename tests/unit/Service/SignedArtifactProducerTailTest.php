@@ -22,6 +22,8 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\FinalDocumentService;
 use OCA\Filinq\Service\SignedArtifactProducer;
+use OCA\Filinq\Service\Signing\RecipientRole;
+use OCA\Filinq\Service\Signing\RecipientSplit;
 use OCA\Filinq\Service\Signing\SigningProviderFactory;
 use OCA\Filinq\Service\Signing\SigningProviderInterface;
 use OCP\Files\File;
@@ -29,16 +31,17 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A signature is refused loudly when the document cannot be found, read or stored.
- *
- * @covers \OCA\Filinq\Service\SignedArtifactProducer
- * @uses \OCA\Filinq\Service\Signing\RecipientRole
- * @uses \OCA\Filinq\Service\Signing\RecipientSplit
  */
+#[CoversClass(SignedArtifactProducer::class)]
+#[UsesClass(RecipientRole::class)]
+#[UsesClass(RecipientSplit::class)]
 class SignedArtifactProducerTailTest extends TestCase {
 
 	/**

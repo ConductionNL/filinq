@@ -22,20 +22,24 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use DOMDocument;
+use OCA\Filinq\Service\Editing\OdsCellRunSplitter;
+use OCA\Filinq\Service\Editing\OdsSpreadsheetCodec;
 use OCA\Filinq\Service\Editing\PackagePartIo;
 use OCA\Filinq\Service\Editing\SpreadsheetCodec;
+use OCA\Filinq\Service\Editing\XlsxSpreadsheetCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Over tests/fixtures/ods/planning-runs.ods: a header row, a run of 3 empty rows,
  * a data row, a run of 2 identical filled rows, a last row and Calc's trailing empty run.
- *
- * @covers \OCA\Filinq\Service\Editing\OdsSpreadsheetCodec
- * @uses   \OCA\Filinq\Service\Editing\OdsCellRunSplitter
- * @uses   \OCA\Filinq\Service\Editing\SpreadsheetCodec
- * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
- * @uses   \OCA\Filinq\Service\Editing\XlsxSpreadsheetCodec
  */
+#[CoversClass(OdsSpreadsheetCodec::class)]
+#[UsesClass(OdsCellRunSplitter::class)]
+#[UsesClass(SpreadsheetCodec::class)]
+#[UsesClass(PackagePartIo::class)]
+#[UsesClass(XlsxSpreadsheetCodec::class)]
 class OdsRepeatedRowsTest extends TestCase {
 
 	/**

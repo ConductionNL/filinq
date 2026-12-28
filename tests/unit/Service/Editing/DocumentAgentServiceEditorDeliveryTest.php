@@ -24,15 +24,19 @@ namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use OCA\Filinq\Service\DocumentGenerationRecord;
 use OCA\Filinq\Service\Editing\AgentArtefactMarker;
+use OCA\Filinq\Service\Editing\AgentFileRequest;
 use OCA\Filinq\Service\Editing\DocumentAgentService;
-use OCA\Filinq\Service\Editing\EditSessionService;
+use OCA\Filinq\Service\Editing\EditorEditPlan;
 use OCA\Filinq\Service\Editing\EditorSessionProbe;
+use OCA\Filinq\Service\Editing\EditSessionService;
 use OCA\Filinq\Service\GeneratedDocumentLogger;
 use OCA\Filinq\Service\PdfConversionService;
 use OCA\Filinq\Service\Support\AgentArtefacts;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,14 +45,14 @@ use RuntimeException;
 /**
  * An open document is edited through its editor; a closed one keeps the direct path.
  *
- * @covers \OCA\Filinq\Service\Editing\DocumentAgentService
- * @uses   \OCA\Filinq\Service\Editing\EditorEditPlan
- * @uses   \OCA\Filinq\Service\Editing\AgentFileRequest
- * @uses   \OCA\Filinq\Service\Support\AgentArtefacts
- * @uses   \OCA\Filinq\Service\DocumentGenerationRecord
  *
  * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
  */
+#[CoversClass(DocumentAgentService::class)]
+#[UsesClass(EditorEditPlan::class)]
+#[UsesClass(AgentFileRequest::class)]
+#[UsesClass(AgentArtefacts::class)]
+#[UsesClass(DocumentGenerationRecord::class)]
 class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 
 	/**

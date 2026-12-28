@@ -19,6 +19,7 @@
 declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Pseudonymisation;
+use OCA\Filinq\Kernel\Contracts\DocumentSanitizationServiceInterface;
 use OCA\Filinq\Service\AnonymisationRunRecords;
 use OCA\Filinq\Service\AnonymisedPdfOutputService;
 use OCA\Filinq\Service\AnonymizationPersistenceService;
@@ -35,7 +36,6 @@ use OCA\Filinq\Service\Pseudonymisation\PseudonymPairs;
 use OCA\Filinq\Service\Redaction\RedactionVerdictRecorder;
 use OCA\Filinq\Service\RedactionAccessibilityService;
 use OCA\Filinq\Service\ReplacementVerificationService;
-use OCA\Filinq\Kernel\Contracts\DocumentSanitizationServiceInterface;
 use OCA\Filinq\Service\Sanitization\AnonymisationSanitizationRecorder;
 use OCA\Filinq\Service\Sanitization\FinalArtifactSanitizer;
 use OCA\Filinq\Service\Sanitization\SanitizationRecordRepository;
@@ -45,6 +45,7 @@ use OCP\Files\File;
 use OCP\IAppConfig;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -58,9 +59,8 @@ use Psr\Log\NullLogger;
  * @author   Conduction Development Team <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @uses \OCA\Filinq\Service\Sanitization\FinalArtifactSanitizer
  */
+#[UsesClass(FinalArtifactSanitizer::class)]
 class DocumentAnonymizeRunnerSanitizationTest extends TestCase {
 	use PseudonymDoubles;
 

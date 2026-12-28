@@ -23,9 +23,17 @@
 
 namespace OCA\Filinq\Tests\Unit\Settings;
 
+use OCA\Filinq\Service\Charts\CartesianChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianFrame;
+use OCA\Filinq\Service\Charts\ChartLabelFormatter;
+use OCA\Filinq\Service\Charts\ChartLegendRenderer;
 use OCA\Filinq\Service\Charts\ChartSvgRenderer;
+use OCA\Filinq\Service\Charts\PieChartRenderer;
+use OCA\Filinq\Service\Charts\TableCellFormatter;
 use OCA\Filinq\Service\Charts\TableHtmlRenderer;
 use OCA\Filinq\Service\TemplateRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -34,18 +42,17 @@ use Psr\Log\LoggerInterface;
  * the complaint block dossiq sends: number, subject, the verdict in words,
  * the explanation and the ombudsman, and never a BSN.
  *
- * @covers \OCA\Filinq\Service\TemplateRenderer
- * @uses   \OCA\Filinq\Service\Charts\ChartSvgRenderer
- * @uses   \OCA\Filinq\Service\Charts\TableHtmlRenderer
- * @uses \OCA\Filinq\Service\Charts\CartesianChartRenderer
- * @uses \OCA\Filinq\Service\Charts\CartesianFrame
- * @uses \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses \OCA\Filinq\Service\Charts\ChartLegendRenderer
- * @uses \OCA\Filinq\Service\Charts\PieChartRenderer
- * @uses \OCA\Filinq\Service\Charts\TableCellFormatter
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(TemplateRenderer::class)]
+#[UsesClass(ChartSvgRenderer::class)]
+#[UsesClass(TableHtmlRenderer::class)]
+#[UsesClass(CartesianChartRenderer::class)]
+#[UsesClass(CartesianFrame::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ChartLegendRenderer::class)]
+#[UsesClass(PieChartRenderer::class)]
+#[UsesClass(TableCellFormatter::class)]
 class ComplaintReplyTemplateTest extends TestCase {
 
 	/**

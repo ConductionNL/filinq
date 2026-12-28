@@ -25,18 +25,20 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
 use OCA\Filinq\Service\Review\CertaintyThresholds;
+use OCA\Filinq\Service\Review\CheckedGateModeRule;
 use OCA\Filinq\Service\Review\ReviewSettingsRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Both review save rules run: the gate mode always, certain-from when the thresholds are wired.
  *
- * @covers \OCA\Filinq\Service\Review\ReviewSettingsRules
- * @uses   \OCA\Filinq\Service\Review\CheckedGateModeRule
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(ReviewSettingsRules::class)]
+#[UsesClass(CheckedGateModeRule::class)]
 class ReviewSettingsRulesTest extends TestCase {
 
 	/**

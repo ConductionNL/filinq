@@ -23,9 +23,12 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\EffectiveSettings;
+use OCA\Filinq\Service\SignerAuth\AssuranceLevel;
 use OCA\Filinq\Service\SignerAuth\SignerAuthSettings;
 use OCA\Filinq\Service\WooProfileService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,11 +39,10 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\SignerAuth\SignerAuthSettings
- * @covers \OCA\Filinq\Service\WooProfileService
- * @uses \OCA\Filinq\Service\SignerAuth\AssuranceLevel
  */
+#[CoversClass(SignerAuthSettings::class)]
+#[CoversClass(WooProfileService::class)]
+#[UsesClass(AssuranceLevel::class)]
 class AcrMappingAndProfileTest extends TestCase {
 
 	/**

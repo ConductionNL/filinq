@@ -28,6 +28,8 @@ use OCA\Filinq\Service\MetadataService;
 use OCA\Filinq\Service\SettingsService;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -35,10 +37,9 @@ use Throwable;
 
 /**
  * The enrichment run's log lines and its system write.
- *
- * @covers \OCA\Filinq\EventListener\EnrichmentRunner
- * @uses   \OCA\Filinq\EventListener\ObjectEventServices
  */
+#[CoversClass(EnrichmentRunner::class)]
+#[UsesClass(ObjectEventServices::class)]
 class EnrichmentRunnerLogTest extends TestCase {
 
 	/**

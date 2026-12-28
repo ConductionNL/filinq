@@ -24,15 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the register declares about a synced external document: both bridge
  * schemas in the filinq register, and the processing-status lifecycle in the
  * dialect OpenRegister reads, with exactly the REQ-DDZGW-004 transitions.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ExternalDocumentLifecycleTest extends TestCase {
 
 	/**

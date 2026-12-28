@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Support;
 
 use OCA\Filinq\Service\Support\LanguageMapText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A language map with no non-empty scalar text reads as the empty string.
- *
- * @covers \OCA\Filinq\Service\Support\LanguageMapText
  */
+#[CoversClass(LanguageMapText::class)]
 class LanguageMapTextCoverageTest extends TestCase {
 
 	/**

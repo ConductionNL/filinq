@@ -25,15 +25,25 @@ namespace OCA\Filinq\Tests\Unit\Service\Validation;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentValidationService;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\Validation\AccessibilityChecks;
+use OCA\Filinq\Service\Validation\ArchivalChecks;
+use OCA\Filinq\Service\Validation\DocumentFileInspector;
 use OCA\Filinq\Service\Validation\PdfUaChecks;
+use OCA\Filinq\Service\Validation\ValidationProfileResolver;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceState;
 use OCA\Filinq\Service\VeraPdf\AccessibilityGuidance;
 use OCA\Filinq\Service\VeraPdf\ConformanceGuidance;
+use OCA\Filinq\Service\VeraPdf\VeraPdfProcess;
+use OCA\Filinq\Service\VeraPdf\VeraPdfReportParser;
+use OCA\Filinq\Service\VeraPdf\VeraPdfService;
 use OCA\Filinq\Tests\Unit\Service\SubjectErasure\SubjectErasureDoubles;
 use OCA\Filinq\Tests\Unit\Service\VeraPdf\VeraPdfDoubles;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -45,24 +55,23 @@ use Psr\Log\NullLogger;
  *   embedded.
  * - pdfua1-conformant.pdf: LibreOffice Writer's PDF/UA export of a short
  *   fictional decision (embedded DejaVu Sans, nl-NL, a title).
- *
- * @covers \OCA\Filinq\Service\Validation\PdfUaChecks
- * @covers \OCA\Filinq\Service\DocumentValidationService
- * @covers \OCA\Filinq\Service\VeraPdf\VeraPdfService
- * @covers \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
- * @covers \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService
- * @covers \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceState
- * @uses   \OCA\Filinq\Service\Validation\AccessibilityChecks
- * @uses   \OCA\Filinq\Service\VeraPdf\VeraPdfProcess
- * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityGuidance
- * @uses   \OCA\Filinq\Service\VeraPdf\ConformanceGuidance
- * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\Validation\ArchivalChecks
- * @uses \OCA\Filinq\Service\Validation\DocumentFileInspector
- * @uses \OCA\Filinq\Service\Validation\ValidationProfileResolver
  */
+#[CoversClass(PdfUaChecks::class)]
+#[CoversClass(DocumentValidationService::class)]
+#[CoversClass(VeraPdfService::class)]
+#[CoversClass(VeraPdfReportParser::class)]
+#[CoversClass(AccessibilityConformanceService::class)]
+#[CoversClass(AccessibilityConformanceState::class)]
+#[UsesClass(AccessibilityChecks::class)]
+#[UsesClass(VeraPdfProcess::class)]
+#[UsesClass(AccessibilityGuidance::class)]
+#[UsesClass(ConformanceGuidance::class)]
+#[UsesClass(AccessibilityConformanceReportRepository::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(ArchivalChecks::class)]
+#[UsesClass(DocumentFileInspector::class)]
+#[UsesClass(ValidationProfileResolver::class)]
 class PdfUaFixturesTest extends TestCase {
 	use SubjectErasureDoubles;
 	use VeraPdfDoubles;

@@ -19,14 +19,14 @@ namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use ArrayIterator;
 use OCA\Filinq\Service\Charts\TableDataNormalizer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Collections, derived columns and column normalisation.
- *
- * @covers \OCA\Filinq\Service\Charts\TableDataNormalizer
  */
+#[CoversClass(TableDataNormalizer::class)]
 class TableDataNormalizerTest extends TestCase {
 
 	/**

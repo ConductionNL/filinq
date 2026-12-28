@@ -18,9 +18,12 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\EntitySearch;
 
 use OCA\Filinq\Exception\EntitySearchRefusedException;
+use OCA\Filinq\Service\AdmitsConfiguredGroups;
 use OCA\Filinq\Service\EntitySearch\EntitySearchGate;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -28,12 +31,11 @@ use RuntimeException;
  * Admins and configured group members search; an unreadable configuration
  * refuses everyone, admins included.
  *
- * @covers \OCA\Filinq\Service\EntitySearch\EntitySearchGate
- * @uses   \OCA\Filinq\Exception\EntitySearchRefusedException
- * @uses   \OCA\Filinq\Service\AdmitsConfiguredGroups
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(EntitySearchGate::class)]
+#[UsesClass(EntitySearchRefusedException::class)]
+#[UsesClass(AdmitsConfiguredGroups::class)]
 class EntitySearchGateTest extends TestCase {
 
 	/**

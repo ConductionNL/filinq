@@ -19,13 +19,13 @@ namespace OCA\Filinq\Tests\Unit\Service\OfficeTemplate;
 
 use OCA\Filinq\Service\OfficeTemplate\OfficeFillRun;
 use PhpOffice\PhpWord\TemplateProcessor;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The alias a tag is filled from.
- *
- * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeFillRun
  */
+#[CoversClass(OfficeFillRun::class)]
 class OfficeFillRunTest extends TestCase {
 
 	/**

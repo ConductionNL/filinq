@@ -38,15 +38,15 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Regression guard against folder-layout helper leaking into the per-document path.
  *
  * @internal
- *
- * @coversNothing  This is a structural / source-level guard, not a behaviour test.
  */
+#[CoversNothing]
 final class AnonymizationServiceSingleFileRegressionTest extends TestCase {
 	/**
 	 * Path to AnonymizationService source, resolved from this test file's

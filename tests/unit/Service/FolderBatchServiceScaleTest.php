@@ -30,6 +30,9 @@ use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\ConfidentialityLabelService;
 use OCA\Filinq\Service\Conversion\OutputLayoutResolver;
 use OCA\Filinq\Service\FolderBatchService;
+use OCA\Filinq\Service\FolderFileEnumerator;
+use OCA\Filinq\Service\FolderReference;
+use OCA\Filinq\Service\Support\AppConfigFlag;
 use OCA\Filinq\Service\Support\BatchQueue;
 use OCA\Filinq\Service\Support\FolderEnumerationSources;
 use OCP\BackgroundJob\IJobList;
@@ -39,23 +42,24 @@ use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * How a folder batch is routed by its (recursive) size, and what a recursive batch records.
- *
- * @covers \OCA\Filinq\Service\FolderBatchService
- * @covers \OCA\Filinq\Service\FolderFileEnumerator
- * @uses   \OCA\Filinq\Service\BatchRouting
- * @uses   \OCA\Filinq\Service\Support\BatchQueue
- * @uses   \OCA\Filinq\Service\Support\FolderEnumerationSources
- * @uses   \OCA\Filinq\Service\FolderReference
- * @uses   \OCA\Filinq\BackgroundJob\JobQueue
- * @uses   \OCA\Filinq\Service\Conversion\OutputLayoutResolver
- * @uses \OCA\Filinq\Service\Support\AppConfigFlag
  */
+#[CoversClass(FolderBatchService::class)]
+#[CoversClass(FolderFileEnumerator::class)]
+#[UsesClass(BatchRouting::class)]
+#[UsesClass(BatchQueue::class)]
+#[UsesClass(FolderEnumerationSources::class)]
+#[UsesClass(FolderReference::class)]
+#[UsesClass(JobQueue::class)]
+#[UsesClass(OutputLayoutResolver::class)]
+#[UsesClass(AppConfigFlag::class)]
 class FolderBatchServiceScaleTest extends TestCase {
 
 	/**

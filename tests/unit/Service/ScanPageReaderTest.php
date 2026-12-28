@@ -26,6 +26,8 @@ use OCA\Filinq\Service\MergedPdfDocument;
 use OCA\Filinq\Service\OcrService;
 use OCA\Filinq\Service\PdfDocumentFactory;
 use OCA\Filinq\Service\ScanPageReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,11 +36,10 @@ use RuntimeException;
 /**
  * The reader cuts a real PDF into single pages with the real FPDI factory, asks
  * the OCR toolchain (a double) for the text, and never leaves temp files behind.
- *
- * @covers \OCA\Filinq\Service\ScanPageReader
- * @uses   \OCA\Filinq\Service\PdfDocumentFactory
- * @uses   \OCA\Filinq\Service\MergedPdfDocument
  */
+#[CoversClass(ScanPageReader::class)]
+#[UsesClass(PdfDocumentFactory::class)]
+#[UsesClass(MergedPdfDocument::class)]
 class ScanPageReaderTest extends TestCase {
 
 	/**

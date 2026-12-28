@@ -24,12 +24,15 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
 use JsonSerializable;
+use OCA\Filinq\Service\OpenRegisterAppImport;
 use OCA\Filinq\Service\SettingsInitializer;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\RegisterService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -38,10 +41,9 @@ use Psr\Log\LoggerInterface;
  * initialize() back-fills the templateVersion register and schema keys from
  * OpenRegister, preferring the register the templates live in, and never lets
  * a failure there abort initialisation.
- *
- * @covers \OCA\Filinq\Service\SettingsInitializer
- * @uses \OCA\Filinq\Service\OpenRegisterAppImport
  */
+#[CoversClass(SettingsInitializer::class)]
+#[UsesClass(OpenRegisterAppImport::class)]
 class SettingsInitializerCoverageTest extends TestCase {
 
 	/**

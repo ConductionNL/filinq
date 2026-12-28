@@ -74,9 +74,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Grounds {
 		}
 	}
 
-	/**
-	 * @covers \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
-	 */
+	#[\PHPUnit\Framework\Attributes\CoversClass(RefusalGroundsResolver::class)]
 	class RefusalGroundsResolverTest extends TestCase {
 
 		/**

@@ -21,16 +21,17 @@ namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\ChartDataNormalizer;
 use OCA\Filinq\Service\Charts\ChartRenderError;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every payload through normalize(), compared with JSON recorded from the
  * implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\Charts\ChartDataNormalizer
- * @uses   \OCA\Filinq\Service\Charts\ChartRenderError
  */
+#[CoversClass(ChartDataNormalizer::class)]
+#[UsesClass(ChartRenderError::class)]
 class ChartDataNormalizeGoldenTest extends TestCase {
 
 	/**

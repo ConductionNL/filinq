@@ -29,17 +29,18 @@ namespace OCA\Filinq\Tests\Unit\Service\OfficeTemplate;
 use OCA\Filinq\Exception\OfficeSourceRefusedException;
 use OCA\Filinq\Service\OfficeTemplate\MergeTagReader;
 use OCA\Filinq\Service\OfficeTemplate\OfficeSourceGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The four fixture files the change names, through the guard.
  *
- * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeSourceGuard
- * @uses \OCA\Filinq\Exception\OfficeSourceRefusedException
- * @uses \OCA\Filinq\Service\OfficeTemplate\MergeTagReader
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(OfficeSourceGuard::class)]
+#[UsesClass(OfficeSourceRefusedException::class)]
+#[UsesClass(MergeTagReader::class)]
 class OfficeSampleFilesTest extends TestCase {
 
 	/**

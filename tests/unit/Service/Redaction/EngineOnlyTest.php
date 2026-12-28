@@ -19,15 +19,15 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Redaction;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * A source scan: two verifiers that can disagree are worse than one.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class EngineOnlyTest extends TestCase {
 
 	/**

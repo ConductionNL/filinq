@@ -25,6 +25,8 @@ use OCA\Filinq\Service\OfficeTemplate\TemplatesRegisterObjects;
 use OCA\Filinq\Service\Support\OpenRegisterAccess;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,10 +34,9 @@ use RuntimeException;
 
 /**
  * Reads templates-register objects: a failing find is a 404, an unavailable OpenRegister is not.
- *
- * @covers \OCA\Filinq\Service\OfficeTemplate\TemplatesRegisterObjects
- * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
  */
+#[CoversClass(TemplatesRegisterObjects::class)]
+#[UsesClass(OpenRegisterAccess::class)]
 class TemplatesRegisterObjectsTest extends TestCase {
 
 	/**

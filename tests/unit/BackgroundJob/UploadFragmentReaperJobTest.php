@@ -34,6 +34,7 @@ use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -41,9 +42,8 @@ use ReflectionClass;
 
 /**
  * `UploadFragmentReaperJob`.
- *
- * @covers \OCA\Filinq\BackgroundJob\UploadFragmentReaperJob
  */
+#[CoversClass(UploadFragmentReaperJob::class)]
 class UploadFragmentReaperJobTest extends TestCase {
 
 	/**

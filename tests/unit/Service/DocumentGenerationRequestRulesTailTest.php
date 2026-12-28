@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\DocumentGenerationRequestRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * storeFile given as text is read as a switch.
- *
- * @covers \OCA\Filinq\Service\DocumentGenerationRequestRules
  */
+#[CoversClass(DocumentGenerationRequestRules::class)]
 class DocumentGenerationRequestRulesTailTest extends TestCase {
 
 	/**

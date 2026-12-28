@@ -23,16 +23,17 @@ namespace OCA\Filinq\Tests\Unit\Service\EmailIngestion;
 use OCA\Filinq\Service\EmailIngestion\EmailMessageReader;
 use OCA\Filinq\Service\EmailIngestion\EmailThreadHeaders;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * A file without a stream is read whole; a parser without the structured reader is no parser.
- *
- * @covers \OCA\Filinq\Service\EmailIngestion\EmailMessageReader
- * @uses \OCA\Filinq\Service\EmailIngestion\EmailThreadHeaders
  */
+#[CoversClass(EmailMessageReader::class)]
+#[UsesClass(EmailThreadHeaders::class)]
 class EmailMessageReaderTest extends TestCase {
 
 	private const EML = "Message-ID: <m-1@example.org>\r\nSubject: Verzoek\r\n\r\nTekst";

@@ -30,13 +30,13 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Intake\IntakeOcrQueue
- * @uses   \OCA\Filinq\Service\Intake\IntakeReadingProgress
- */
+#[CoversClass(IntakeOcrQueue::class)]
+#[UsesClass(IntakeReadingProgress::class)]
 class IntakeOcrQueueTest extends TestCase {
 
 	/**

@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\AppInfo;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,9 +32,8 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @coversNothing
  */
+#[CoversNothing]
 class InfoXmlTest extends TestCase {
 
 	/**

@@ -20,12 +20,11 @@ namespace OCA\Filinq\Tests\Unit\Service\Redaction;
 
 use OCA\Filinq\Service\Redaction\EngineRedactionProfile;
 use OCA\Filinq\Service\Redaction\EngineTermRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\Filinq\Service\Redaction\EngineRedactionProfile
- */
+#[CoversClass(EngineRedactionProfile::class)]
 class OpenRegisterRedactionPolicyContractTest extends TestCase {
 
 	/**

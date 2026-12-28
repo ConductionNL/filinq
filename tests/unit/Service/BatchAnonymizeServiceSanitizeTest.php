@@ -20,6 +20,9 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\AnonymizeOptions;
+use OCA\Filinq\Service\AnonymizeRun;
+use OCA\Filinq\Service\BatchAnonymizeRequest;
+use OCA\Filinq\Service\BatchAnonymizeRun;
 use OCA\Filinq\Service\BatchAnonymizeService;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\Conversion\OutputLayoutMover;
@@ -28,6 +31,8 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,16 +48,15 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @covers \OCA\Filinq\Service\BatchAnonymizeService
- * @uses   \OCA\Filinq\Service\AnonymizeOptions
- * @uses   \OCA\Filinq\Service\AnonymizeRun
- * @uses   \OCA\Filinq\Service\BatchAnonymizeRequest
- * @uses   \OCA\Filinq\Service\BatchAnonymizeRun
- * @uses   \OCA\Filinq\Service\Conversion\OutputLayoutMover
- * @uses   \OCA\Filinq\Service\Conversion\OutputLayoutResolver
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(BatchAnonymizeService::class)]
+#[UsesClass(AnonymizeOptions::class)]
+#[UsesClass(AnonymizeRun::class)]
+#[UsesClass(BatchAnonymizeRequest::class)]
+#[UsesClass(BatchAnonymizeRun::class)]
+#[UsesClass(OutputLayoutMover::class)]
+#[UsesClass(OutputLayoutResolver::class)]
 class BatchAnonymizeServiceSanitizeTest extends TestCase {
 
 	/** @var BatchAnonymizeService */

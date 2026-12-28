@@ -31,17 +31,18 @@ use OCA\Filinq\Event\SigningProvenance;
 use OCA\Filinq\EventListener\DocumentSigningRequestedListener;
 use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the signing-request listener.
- *
- * @covers \OCA\Filinq\EventListener\DocumentSigningRequestedListener
- * @uses   \OCA\Filinq\Event\DocumentSigningRequestedEvent
- * @uses   \OCA\Filinq\Event\SigningProvenance
  */
+#[CoversClass(DocumentSigningRequestedListener::class)]
+#[UsesClass(DocumentSigningRequestedEvent::class)]
+#[UsesClass(SigningProvenance::class)]
 class DocumentSigningRequestedListenerTraceTest extends TestCase {
 
 	private const SIGNERS = [['userId' => 'bob', 'order' => 1], ['email' => 'guardian@example.org', 'guardianOf' => 'kim']];

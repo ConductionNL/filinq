@@ -25,8 +25,11 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use Exception;
 use OCA\Filinq\Service\CustomDictionaryRepository;
 use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +42,9 @@ use Psr\Log\LoggerInterface;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\CustomDictionaryRepository
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(CustomDictionaryRepository::class)]
+#[UsesClass(SlugSearch::class)]
 class CustomDictionaryRepositoryTest extends TestCase {
 
 	/**

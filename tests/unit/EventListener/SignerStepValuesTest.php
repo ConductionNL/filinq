@@ -20,14 +20,14 @@ namespace OCA\Filinq\Tests\Unit\EventListener;
 
 use OCA\Filinq\EventListener\SignerStepDecision;
 use OCA\Filinq\EventListener\SignerStepTask;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SignerStepTask and SignerStepDecision carry their values unchanged.
- *
- * @covers \OCA\Filinq\EventListener\SignerStepTask
- * @covers \OCA\Filinq\EventListener\SignerStepDecision
  */
+#[CoversClass(SignerStepTask::class)]
+#[CoversClass(SignerStepDecision::class)]
 final class SignerStepValuesTest extends TestCase {
 
 	/**

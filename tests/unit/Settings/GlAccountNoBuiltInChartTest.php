@@ -24,15 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Filinq ships no chart of accounts: the register an install imports seeds no
  * glAccountMappingRule or glAccountBooking objects. Demo data (the mock register)
  * is opt-in and not part of an install.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class GlAccountNoBuiltInChartTest extends TestCase {
 
 	/**

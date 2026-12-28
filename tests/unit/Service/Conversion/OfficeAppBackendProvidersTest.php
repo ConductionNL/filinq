@@ -22,16 +22,16 @@ use OCP\Files\Conversion\IConversionManager;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Which inputs the office-app backend accepts, by the registered conversion providers.
- *
- * @covers \OCA\Filinq\Service\Conversion\OfficeAppBackend
  */
+#[CoversClass(OfficeAppBackend::class)]
 class OfficeAppBackendProvidersTest extends TestCase {
 
 	/**

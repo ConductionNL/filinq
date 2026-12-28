@@ -35,13 +35,13 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Filinq\Service\ConsentScopeValidator;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ConsentScopeValidator.
  *
  * @internal
- * @coversDefaultClass \OCA\Filinq\Service\ConsentScopeValidator
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(ConsentScopeValidator::class)]
 final class ConsentScopeValidatorTest extends TestCase {
 	/**
 	 * Create a ConsentScopeValidator with a no-op IGroupManager stub.

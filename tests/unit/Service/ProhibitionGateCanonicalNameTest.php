@@ -22,19 +22,20 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\ProhibitionGateService;
 use OCA\Filinq\Service\ProhibitionOverrideAuthority;
+use OCA\Filinq\Service\ProhibitionOverrideCommitter;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\ProhibitionGateService
- * @uses   \OCA\Filinq\Service\OpenRegisterServiceLocator
- * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
- */
+#[CoversClass(ProhibitionGateService::class)]
+#[UsesClass(OpenRegisterServiceLocator::class)]
+#[UsesClass(ProhibitionOverrideCommitter::class)]
 class ProhibitionGateCanonicalNameTest extends TestCase {
 
 	/**

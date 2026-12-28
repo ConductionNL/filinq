@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
 use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Service\Conversion\BackendFailure;
 use OCA\Filinq\Service\Conversion\PhpWordBackend;
 use OCA\Filinq\Service\Conversion\PhpWordIo;
 use OCA\Filinq\Service\PdfService;
@@ -26,6 +27,8 @@ use OCP\Files\Folder;
 use OCP\IAppConfig;
 use OCP\ITempManager;
 use PhpOffice\PhpWord\PhpWord;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,11 +37,10 @@ use RuntimeException;
 /**
  * What PhpWordBackend refuses, and which PhpWord reader each extension gets.
  *
- * @covers \OCA\Filinq\Service\Conversion\PhpWordBackend
- *
- * @uses \OCA\Filinq\Exception\ConversionFailedException
- * @uses \OCA\Filinq\Service\Conversion\BackendFailure
  */
+#[CoversClass(PhpWordBackend::class)]
+#[UsesClass(ConversionFailedException::class)]
+#[UsesClass(BackendFailure::class)]
 class PhpWordBackendFailuresTest extends TestCase {
 
 	/**

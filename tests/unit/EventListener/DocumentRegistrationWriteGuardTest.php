@@ -40,15 +40,15 @@ use OCA\Filinq\EventListener\DocumentRegistrationWriteGuard;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * `DocumentRegistrationWriteGuard`.
- *
- * @covers \OCA\Filinq\EventListener\DocumentRegistrationWriteGuard
  */
+#[CoversClass(DocumentRegistrationWriteGuard::class)]
 class DocumentRegistrationWriteGuardTest extends TestCase {
 
 	/**

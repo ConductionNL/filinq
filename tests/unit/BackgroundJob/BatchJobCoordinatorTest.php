@@ -28,6 +28,7 @@ use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\BatchWorkUnit;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,9 +37,8 @@ use RuntimeException;
 
 /**
  * Which batch the coordinator picks, with which budget, and when it does nothing.
- *
- * @covers \OCA\Filinq\BackgroundJob\BatchJobCoordinator
  */
+#[CoversClass(BatchJobCoordinator::class)]
 class BatchJobCoordinatorTest extends TestCase {
 
 	/**

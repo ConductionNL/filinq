@@ -18,7 +18,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Comparison;
 
 use OCA\Filinq\Service\Comparison\RedactionAnnotator;
+use OCA\Filinq\Service\Comparison\RedactionMatchSet;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -27,10 +30,9 @@ use RuntimeException;
 /**
  * The status, the hunk annotations and the completeness list, recorded on the
  * implementation before annotate() was split.
- *
- * @covers \OCA\Filinq\Service\Comparison\RedactionAnnotator
- * @uses \OCA\Filinq\Service\Comparison\RedactionMatchSet
  */
+#[CoversClass(RedactionAnnotator::class)]
+#[UsesClass(RedactionMatchSet::class)]
 class RedactionAnnotatorTest extends TestCase {
 
 	/**

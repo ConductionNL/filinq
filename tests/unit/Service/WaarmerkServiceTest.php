@@ -20,6 +20,8 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use DateTime;
 use OCA\Filinq\Exception\WaarmerkRefusedException;
 use OCA\Filinq\Kernel\SealedArtifact;
+use OCA\Filinq\Middleware\Support\ApiPathAliases;
+use OCA\Filinq\Middleware\Support\StandardProtocolPaths;
 use OCA\Filinq\Service\Waarmerk\WaarmerkCertificate;
 use OCA\Filinq\Service\Waarmerk\WaarmerkCms;
 use OCA\Filinq\Service\Waarmerk\WaarmerkKeyResolver;
@@ -31,22 +33,23 @@ use OCA\Filinq\Service\WaarmerkService;
 use OCA\Filinq\Tests\Unit\Service\Waarmerk\WaarmerkKeyPair;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Sealing, the write-once record, revocation and fail-closed verification.
- *
- * @covers \OCA\Filinq\Service\WaarmerkService
- * @covers \OCA\Filinq\Service\Waarmerk\WaarmerkVerifier
- * @uses   \OCA\Filinq\Kernel\SealedArtifact
- * @uses   \OCA\Filinq\Service\Waarmerk\WaarmerkCertificate
- * @uses   \OCA\Filinq\Service\Waarmerk\WaarmerkCms
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
- * @uses \OCA\Filinq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Filinq\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(WaarmerkService::class)]
+#[CoversClass(WaarmerkVerifier::class)]
+#[UsesClass(SealedArtifact::class)]
+#[UsesClass(WaarmerkCertificate::class)]
+#[UsesClass(WaarmerkCms::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
+#[UsesClass(ApiPathAliases::class)]
+#[UsesClass(StandardProtocolPaths::class)]
 class WaarmerkServiceTest extends TestCase {
 
 	/**

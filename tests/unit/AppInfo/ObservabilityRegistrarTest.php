@@ -18,11 +18,14 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\AppInfo;
 
 use Closure;
+use OCA\Filinq\AppInfo\MetricsEngineFactory;
 use OCA\Filinq\AppInfo\ObservabilityRegistrar;
 use OCA\OpenRegister\AppHost\Observability\MetricsEngine;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,10 +34,9 @@ require_once __DIR__ . '/../../stubs/OpenRegisterObservabilityStubs.php';
 
 /**
  * The engine is registered under its own name, built only when asked for.
- *
- * @covers \OCA\Filinq\AppInfo\ObservabilityRegistrar
- * @uses   \OCA\Filinq\AppInfo\MetricsEngineFactory
  */
+#[CoversClass(ObservabilityRegistrar::class)]
+#[UsesClass(MetricsEngineFactory::class)]
 class ObservabilityRegistrarTest extends TestCase {
 
 	/**

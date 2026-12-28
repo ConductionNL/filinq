@@ -35,13 +35,13 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use DateTimeImmutable;
 use OCA\Filinq\Service\DocumentDownloadRecorder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `DocumentDownloadRecorder`.
- *
- * @covers \OCA\Filinq\Service\DocumentDownloadRecorder
  */
+#[CoversClass(DocumentDownloadRecorder::class)]
 class DocumentDownloadRecorderTest extends TestCase {
 
 	/**

@@ -25,6 +25,7 @@ namespace OCA\Filinq\Tests\Unit\Controller\Support;
 
 use OCA\Filinq\Controller\Support\OperationAnswer;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +40,8 @@ use RuntimeException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Controller\Support\OperationAnswer
  */
+#[CoversClass(OperationAnswer::class)]
 class OperationAnswerTest extends TestCase {
 
 	/**

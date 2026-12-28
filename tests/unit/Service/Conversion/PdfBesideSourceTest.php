@@ -22,16 +22,17 @@ use OCA\Filinq\Service\Conversion\BackendFailure;
 use OCA\Filinq\Service\Conversion\PdfBesideSource;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Writing the PDF next to its source, and the single-backend failure value.
- *
- * @covers \OCA\Filinq\Service\Conversion\PdfBesideSource
- * @covers \OCA\Filinq\Service\Conversion\BackendFailure
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
  */
+#[CoversClass(PdfBesideSource::class)]
+#[CoversClass(BackendFailure::class)]
+#[UsesClass(ConversionFailedException::class)]
 class PdfBesideSourceTest extends TestCase {
 
 	/**

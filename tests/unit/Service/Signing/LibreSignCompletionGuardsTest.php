@@ -18,7 +18,9 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Signing;
 
+use OCA\Filinq\Kernel\SigningAuditActor;
 use OCA\Filinq\Kernel\SigningAuditEvent;
+use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\SignedArtifactProducer;
 use OCA\Filinq\Service\Signing\LibreSignCompletion;
@@ -27,17 +29,17 @@ use OCA\Filinq\Service\Signing\SigningProviderInterface;
 use OCA\Filinq\Service\SigningAuditService;
 use OCA\Filinq\Service\SigningConclusionEmitter;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Signing\LibreSignCompletion
- * @uses   \OCA\Filinq\Kernel\SigningAuditActor
- * @uses   \OCA\Filinq\Kernel\SigningAuditEvent
- * @uses   \OCA\Filinq\Kernel\SigningAuditSubject
- */
+#[CoversClass(LibreSignCompletion::class)]
+#[UsesClass(SigningAuditActor::class)]
+#[UsesClass(SigningAuditEvent::class)]
+#[UsesClass(SigningAuditSubject::class)]
 class LibreSignCompletionGuardsTest extends TestCase {
 
 	/**

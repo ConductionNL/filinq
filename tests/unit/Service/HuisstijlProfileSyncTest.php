@@ -26,24 +26,25 @@ use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\HuisstijlProfileMapper;
 use OCA\Filinq\Service\HuisstijlProfileSync;
 use OCA\Filinq\Service\HuisstijlWriteGate;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
-use OCP\IUser;
 use OCP\IURLGenerator;
+use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\HuisstijlProfileSync
- * @uses   \OCA\Filinq\Service\HuisstijlProfileMapper
- * @uses   \OCA\Filinq\Service\HuisstijlWriteGate
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- */
+#[CoversClass(HuisstijlProfileSync::class)]
+#[UsesClass(HuisstijlProfileMapper::class)]
+#[UsesClass(HuisstijlWriteGate::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class HuisstijlProfileSyncTest extends TestCase {
 
 	private ContainerInterface&MockObject $container;

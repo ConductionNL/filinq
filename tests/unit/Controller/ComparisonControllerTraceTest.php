@@ -33,16 +33,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the comparison endpoint.
- *
- * @covers \OCA\Filinq\Controller\ComparisonController
- * @uses   \OCA\Filinq\Exception\ComparisonException
  */
+#[CoversClass(ComparisonController::class)]
+#[UsesClass(ComparisonException::class)]
 class ComparisonControllerTraceTest extends TestCase {
 
 	private const LEFT = ['fileId' => 1, 'versionTimestamp' => 100];

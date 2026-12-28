@@ -19,15 +19,15 @@ namespace OCA\Filinq\Tests\Unit\Service\Signing;
 
 use OCA\Filinq\Service\Signing\ValidSignProvider;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * ValidSign never produces an artifact, and a malformed config reads as unconfigured.
- *
- * @covers \OCA\Filinq\Service\Signing\ValidSignProvider
  */
+#[CoversClass(ValidSignProvider::class)]
 class ValidSignProviderArtifactTest extends TestCase {
 
 	/**

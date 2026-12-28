@@ -26,13 +26,13 @@ use Exception;
 use OCA\Filinq\Service\BatchRouting;
 use OCA\Filinq\Service\BatchStateService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which path a batch of a given size takes.
- *
- * @covers \OCA\Filinq\Service\BatchRouting
  */
+#[CoversClass(BatchRouting::class)]
 class BatchRoutingTest extends TestCase {
 
 	/**

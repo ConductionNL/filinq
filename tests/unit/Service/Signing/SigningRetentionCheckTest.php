@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Signing;
 
 use OCA\Filinq\Service\Signing\SigningRetentionCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The signing register's retention against the Archiefwet 1995 minimum.
- *
- * @covers \OCA\Filinq\Service\Signing\SigningRetentionCheck
  */
+#[CoversClass(SigningRetentionCheck::class)]
 class SigningRetentionCheckTest extends TestCase {
 
 	/**

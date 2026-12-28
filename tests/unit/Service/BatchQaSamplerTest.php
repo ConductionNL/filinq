@@ -24,15 +24,15 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\BatchQaDraw;
 use OCA\Filinq\Service\BatchQaSampler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The sample is sized by rate, drawn from succeeded files only, and
  * reproducible from the stored seed.
- *
- * @covers \OCA\Filinq\Service\BatchQaSampler
- * @covers \OCA\Filinq\Service\BatchQaDraw
  */
+#[CoversClass(BatchQaSampler::class)]
+#[CoversClass(BatchQaDraw::class)]
 class BatchQaSamplerTest extends TestCase {
 
 	/**

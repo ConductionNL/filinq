@@ -22,6 +22,7 @@ use OCA\Filinq\Kernel\SealedArtifact;
 use OCA\Filinq\Service\OpenRegisterResolver;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\ReadableFileResolver;
+use OCA\Filinq\Service\ReadsStoredObjectRows;
 use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\SigningAuditService;
 use OCA\Filinq\Service\SigningEvidenceService;
@@ -31,17 +32,18 @@ use OCA\Filinq\Service\WaarmerkService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One sealed evidence document for a finished signing transaction.
- *
- * @covers \OCA\Filinq\Service\SigningEvidenceService
- * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
- * @uses   \OCA\Filinq\Kernel\SealedArtifact
- * @uses   \OCA\Filinq\Service\Waarmerk\SealedFileWriter
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
  */
+#[CoversClass(SigningEvidenceService::class)]
+#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesClass(SealedArtifact::class)]
+#[UsesClass(SealedFileWriter::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
 class SigningEvidenceServiceTest extends TestCase {
 
 	/**

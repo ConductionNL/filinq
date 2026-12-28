@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Kernel\SignerAcrMapping;
 use OCA\Filinq\Service\BulkJobStatus;
 use OCA\Filinq\Service\ConsentOfficers;
 use OCA\Filinq\Service\Editing\DocumentKind;
@@ -31,8 +32,8 @@ use OCA\Filinq\Service\Pdfa3Job;
 use OCA\Filinq\Service\ProhibitionMatchRun;
 use OCA\Filinq\Service\ScanDelivery;
 use OCA\Filinq\Service\SeparatorRule;
-use OCA\Filinq\Kernel\SignerAcrMapping;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,18 +44,17 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\BulkJobStatus
- * @covers \OCA\Filinq\Service\ConsentOfficers
- * @covers \OCA\Filinq\Service\Editing\DocumentKind
- * @covers \OCA\Filinq\Service\Editing\DocumentListing
- * @covers \OCA\Filinq\Service\OcrOptions
- * @covers \OCA\Filinq\Service\Pdfa3Job
- * @covers \OCA\Filinq\Service\ProhibitionMatchRun
- * @covers \OCA\Filinq\Service\ScanDelivery
- * @covers \OCA\Filinq\Service\SeparatorRule
- * @covers \OCA\Filinq\Kernel\SignerAcrMapping
  */
+#[CoversClass(BulkJobStatus::class)]
+#[CoversClass(ConsentOfficers::class)]
+#[CoversClass(DocumentKind::class)]
+#[CoversClass(DocumentListing::class)]
+#[CoversClass(OcrOptions::class)]
+#[CoversClass(Pdfa3Job::class)]
+#[CoversClass(ProhibitionMatchRun::class)]
+#[CoversClass(ScanDelivery::class)]
+#[CoversClass(SeparatorRule::class)]
+#[CoversClass(SignerAcrMapping::class)]
 class ValueCarriersTest extends TestCase {
 
 	/**

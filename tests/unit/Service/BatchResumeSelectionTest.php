@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\BatchResumeSelection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which batches resume, and which files a resume queues again.
- *
- * @covers \OCA\Filinq\Service\BatchResumeSelection
  */
+#[CoversClass(BatchResumeSelection::class)]
 class BatchResumeSelectionTest extends TestCase {
 
 	/**

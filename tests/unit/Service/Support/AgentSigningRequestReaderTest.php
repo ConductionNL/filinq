@@ -14,13 +14,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Support;
 
 use OCA\Filinq\Service\Support\AgentSigningRequestReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An agent's signing request is read as the tool describes it.
- *
- * @covers \OCA\Filinq\Service\Support\AgentSigningRequestReader
  */
+#[CoversClass(AgentSigningRequestReader::class)]
 class AgentSigningRequestReaderTest extends TestCase {
 
 	/**

@@ -25,21 +25,29 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\EventListener;
 
+use OCA\Filinq\Event\SignerStepApprovedEvent;
+use OCA\Filinq\Event\SignerStepDecisionEvent;
+use OCA\Filinq\Event\SignerStepRejectedEvent;
+use OCA\Filinq\EventListener\SignerApprovals;
 use OCA\Filinq\EventListener\SignerEventTranslator;
 use OCA\Filinq\EventListener\SignerSequenceTasks;
+use OCA\Filinq\EventListener\SignerStepDecision;
+use OCA\Filinq\EventListener\SignerStepTask;
 use OCA\Filinq\EventListener\SigningTaskListener;
 use OCA\Filinq\Kernel\Contracts\ActiveSigningProviderInterface;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use stdClass;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Golden for completed sequence tasks.
@@ -50,17 +58,16 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @covers \OCA\Filinq\EventListener\SigningTaskListener
- * @covers \OCA\Filinq\EventListener\SignerEventTranslator
- * @uses   \OCA\Filinq\Event\SignerStepApprovedEvent
- * @uses   \OCA\Filinq\Event\SignerStepRejectedEvent
- * @uses   \OCA\Filinq\EventListener\SignerStepDecision
- * @uses   \OCA\Filinq\EventListener\SignerStepTask
- * @uses   \OCA\Filinq\EventListener\SignerApprovals
- * @uses   \OCA\Filinq\Event\SignerStepDecisionEvent
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(SigningTaskListener::class)]
+#[CoversClass(SignerEventTranslator::class)]
+#[UsesClass(SignerStepApprovedEvent::class)]
+#[UsesClass(SignerStepRejectedEvent::class)]
+#[UsesClass(SignerStepDecision::class)]
+#[UsesClass(SignerStepTask::class)]
+#[UsesClass(SignerApprovals::class)]
+#[UsesClass(SignerStepDecisionEvent::class)]
 class SigningTaskDecisionGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/signing-task-decision.json';

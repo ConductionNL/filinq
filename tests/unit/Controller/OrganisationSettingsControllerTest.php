@@ -28,6 +28,8 @@ use OCA\Filinq\Exception\OrganisationSettingsDeniedException;
 use OCA\Filinq\Service\OrganisationSettingsService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,11 +38,11 @@ use RuntimeException;
 /**
  * The controller passes only the schema's fields and maps each refusal to its status.
  *
- * @covers \OCA\Filinq\Controller\OrganisationSettingsController
- * @uses   \OCA\Filinq\Exception\OrganisationSettingsDeniedException
  *
  * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
  */
+#[CoversClass(OrganisationSettingsController::class)]
+#[UsesClass(OrganisationSettingsDeniedException::class)]
 class OrganisationSettingsControllerTest extends TestCase {
 
 	/**

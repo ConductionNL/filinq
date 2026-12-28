@@ -22,18 +22,21 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\AnonymizationPersistenceService;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
+use OCA\Filinq\Service\ObjectResultExtractor;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
+use OCA\Filinq\Service\SavedObjectReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
 /**
  * Pins the id, payload and source-metadata readers on every shape they accept.
- *
- * @covers \OCA\Filinq\Service\AnonymizationPersistenceService
- * @uses \OCA\Filinq\Service\SavedObjectReader
- * @uses \OCA\Filinq\Service\ObjectResultExtractor
  */
+#[CoversClass(AnonymizationPersistenceService::class)]
+#[UsesClass(SavedObjectReader::class)]
+#[UsesClass(ObjectResultExtractor::class)]
 class AnonymizationPersistenceReadersTest extends TestCase {
 
 	/**

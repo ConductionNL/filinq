@@ -28,6 +28,8 @@ use OCA\Filinq\Service\PdfStampService;
 use OCA\Filinq\Service\PdfStreamReaderFactory;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,13 +39,12 @@ use setasign\Fpdi\PdfParser\StreamReader;
 /**
  * The real event and the real stamping service: the stamped PDF lands in the
  * result slot, a refusal lands as a code, and nothing is thrown at the caller.
- *
- * @covers \OCA\Filinq\EventListener\DocumentStampRequestedListener
- * @covers \OCA\Filinq\Event\DocumentStampRequestedEvent
- * @covers \OCA\Filinq\Service\PdfStampService
- * @uses   \OCA\Filinq\Service\PdfStreamReaderFactory
- * @uses   \OCA\Filinq\Exception\PdfStampRefusal
  */
+#[CoversClass(DocumentStampRequestedListener::class)]
+#[CoversClass(DocumentStampRequestedEvent::class)]
+#[CoversClass(PdfStampService::class)]
+#[UsesClass(PdfStreamReaderFactory::class)]
+#[UsesClass(PdfStampRefusal::class)]
 class DocumentStampRequestedListenerTest extends TestCase {
 
 	/**

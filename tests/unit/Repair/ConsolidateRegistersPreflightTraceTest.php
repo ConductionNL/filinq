@@ -29,15 +29,15 @@ use OCA\Filinq\Repair\ConsolidateRegisters;
 use OCA\Filinq\Repair\ConsolidateRegistersDecisions;
 use OCA\Filinq\Repair\ConsolidateRegistersGateway;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the preflight checks.
- *
- * @covers \OCA\Filinq\Repair\ConsolidateRegisters
  */
+#[CoversClass(ConsolidateRegisters::class)]
 class ConsolidateRegistersPreflightTraceTest extends TestCase {
 
 	private ConsolidateRegistersGateway&MockObject $gateway;

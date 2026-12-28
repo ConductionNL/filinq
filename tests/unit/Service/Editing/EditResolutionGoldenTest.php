@@ -17,7 +17,12 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
+use OCA\Filinq\Service\Editing\BlockStyleCodec;
 use OCA\Filinq\Service\Editing\PackageCodec;
+use OCA\Filinq\Service\Editing\PackagePartIo;
+use OCA\Filinq\Service\Editing\XmlBlockScanner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
@@ -26,12 +31,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Each edit set's resolution or refusal, compared with JSON recorded from the
  * implementation before resolveEdits() was split.
- *
- * @covers \OCA\Filinq\Service\Editing\PackageCodec
- * @uses   \OCA\Filinq\Service\Editing\BlockStyleCodec
- * @uses   \OCA\Filinq\Service\Editing\XmlBlockScanner
- * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
  */
+#[CoversClass(PackageCodec::class)]
+#[UsesClass(BlockStyleCodec::class)]
+#[UsesClass(XmlBlockScanner::class)]
+#[UsesClass(PackagePartIo::class)]
 class EditResolutionGoldenTest extends TestCase {
 
 	/**

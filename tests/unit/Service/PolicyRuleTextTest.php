@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\PolicyRuleText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the PolicyRuleText trait
- *
- * @covers \OCA\Filinq\Service\PolicyRuleText
  */
+#[CoversClass(PolicyRuleText::class)]
 class PolicyRuleTextTest extends TestCase {
 
 	/**

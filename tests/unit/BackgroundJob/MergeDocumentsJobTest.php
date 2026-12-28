@@ -25,6 +25,7 @@ use OCA\Filinq\Kernel\Contracts\DocumentMergeServiceInterface;
 use OCA\Filinq\Kernel\Contracts\MergeJobRepositoryInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -33,9 +34,8 @@ use RuntimeException;
 
 /**
  * Every queued merge is resumed; one failure does not stop the others.
- *
- * @covers \OCA\Filinq\BackgroundJob\MergeDocumentsJob
  */
+#[CoversClass(MergeDocumentsJob::class)]
 class MergeDocumentsJobTest extends TestCase {
 
 	/**

@@ -28,6 +28,7 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,14 +36,13 @@ use Psr\Log\LoggerInterface;
 /**
  * Signing completion mints a verification record over the stored signed bytes.
  *
- * @covers \OCA\Filinq\Service\SignedArtifactProducer
- *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(SignedArtifactProducer::class)]
 class SignedArtifactVerificationRecordTest extends TestCase {
 
 	/**

@@ -26,26 +26,29 @@ use OCA\Filinq\Service\BridgeRecordReader;
 use OCA\Filinq\Service\BridgeSourceBadges;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\SessionUserFile;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\StoredRecordFields;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Files the caller can open get the vendor of their bridge source, in two
  * queries per page; guessed file ids and files without a record get nothing.
- *
- * @covers \OCA\Filinq\Service\BridgeSourceBadges
- * @uses   \OCA\Filinq\Service\SessionUserFile
- * @uses   \OCA\Filinq\Service\BridgeRecordReader
- * @uses   \OCA\Filinq\Service\StoredRecordFields
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(BridgeSourceBadges::class)]
+#[UsesClass(SessionUserFile::class)]
+#[UsesClass(BridgeRecordReader::class)]
+#[UsesClass(StoredRecordFields::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class BridgeSourceBadgesTest extends TestCase {
 
 	/**

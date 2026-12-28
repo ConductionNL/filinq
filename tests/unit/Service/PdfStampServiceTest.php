@@ -25,6 +25,8 @@ use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\PdfStampService;
 use OCA\Filinq\Service\PdfStreamReaderFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use setasign\Fpdi\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
@@ -34,11 +36,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Real mPDF and FPDI on a generated three-page fixture whose second page is
  * landscape. The stamping document uses core fonts without compression so
  * the stamped text can be read back from the bytes.
- *
- * @covers \OCA\Filinq\Service\PdfStampService
- * @uses   \OCA\Filinq\Exception\PdfStampRefusal
- * @uses   \OCA\Filinq\Service\PdfStreamReaderFactory
  */
+#[CoversClass(PdfStampService::class)]
+#[UsesClass(PdfStampRefusal::class)]
+#[UsesClass(PdfStreamReaderFactory::class)]
 class PdfStampServiceTest extends TestCase {
 
 	/**

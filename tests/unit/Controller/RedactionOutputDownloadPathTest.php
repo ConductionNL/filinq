@@ -40,32 +40,36 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\RedactionOutputController;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\ReadsStoredObjectRows;
 use OCA\Filinq\Service\Redaction\DownloadAgreementGate;
 use OCA\Filinq\Service\Redaction\DownloadAgreementRepository;
 use OCA\Filinq\Service\Redaction\PublicationListComposer;
+use OCA\Filinq\Service\Redaction\ReadFailureLog;
 use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The download-agreement endpoints over the real gate and the real store.
- *
- * @covers \OCA\Filinq\Controller\RedactionOutputController
- * @covers \OCA\Filinq\Service\Redaction\DownloadAgreementGate
- * @covers \OCA\Filinq\Service\Redaction\DownloadAgreementRepository
- * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\Redaction\ReadFailureLog
  */
+#[CoversClass(RedactionOutputController::class)]
+#[CoversClass(DownloadAgreementGate::class)]
+#[CoversClass(DownloadAgreementRepository::class)]
+#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(ReadFailureLog::class)]
 class RedactionOutputDownloadPathTest extends TestCase {
 
 	/**

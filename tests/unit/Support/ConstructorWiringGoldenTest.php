@@ -21,7 +21,50 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Support;
 
+use OCA\Filinq\Event\FinancialExtractionCompletedEvent;
+use OCA\Filinq\Event\GlAccountSuggestedEvent;
+use OCA\Filinq\Event\IntakeDocumentReceivedEvent;
+use OCA\Filinq\Event\Support\IntakeArrival;
+use OCA\Filinq\Event\Support\RequestOrigin;
+use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\BaseLabelResolver;
+use OCA\Filinq\Service\ConsentRecordWriter;
+use OCA\Filinq\Service\ConsentService;
+use OCA\Filinq\Service\DocumentAnonymizeRunner;
+use OCA\Filinq\Service\DocumentService;
+use OCA\Filinq\Service\DossierEntityCollector;
+use OCA\Filinq\Service\DossierObjectRepository;
+use OCA\Filinq\Service\DossierPlaceholderRanker;
+use OCA\Filinq\Service\DossierSummaryDataService;
+use OCA\Filinq\Service\EmlAttachmentRenderer;
+use OCA\Filinq\Service\EntityConsolidationService;
+use OCA\Filinq\Service\FinancialExtractionService;
+use OCA\Filinq\Service\FolderBatchService;
+use OCA\Filinq\Service\FolderFileEnumerator;
+use OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap;
+use OCA\Filinq\Service\Grounds\RefusalGroundsResolver;
+use OCA\Filinq\Service\IntakeService;
+use OCA\Filinq\Service\LegalBasesSummaryService;
+use OCA\Filinq\Service\Signing\FieldValueChecker;
+use OCA\Filinq\Service\SigningService;
+use OCA\Filinq\Service\Support\AnonymisationRecords;
+use OCA\Filinq\Service\Support\AnonymisedOutputs;
+use OCA\Filinq\Service\Support\BatchQueue;
+use OCA\Filinq\Service\Support\ConsentRecordRules;
+use OCA\Filinq\Service\Support\DocumentOutput;
+use OCA\Filinq\Service\Support\DocumentProduction;
+use OCA\Filinq\Service\Support\DossierSummaryParts;
+use OCA\Filinq\Service\Support\FolderEnumerationSources;
+use OCA\Filinq\Service\Support\IntakeFiling;
+use OCA\Filinq\Service\Support\IntakeRouting;
+use OCA\Filinq\Service\Support\IntakeSignals;
+use OCA\Filinq\Service\Support\OpenRegisterAccess;
+use OCA\Filinq\Service\Support\SigningGuards;
+use OCA\Filinq\Service\Support\SigningOutputs;
+use OCA\Filinq\Service\Support\TemplateSources;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -36,49 +79,48 @@ use ReflectionParameter;
  * how often, so the wiring is the same whatever shape the constructor has
  * and whichever property or bundle holds a collaborator. RECORD_GOLDEN=1 rewrites
  * the golden file.
- *
- * @covers \OCA\Filinq\Service\DossierSummaryDataService
- * @covers \OCA\Filinq\Service\EmlAttachmentRenderer
- * @covers \OCA\Filinq\Service\DocumentService
- * @covers \OCA\Filinq\Service\IntakeService
- * @covers \OCA\Filinq\Service\EntityConsolidationService
- * @covers \OCA\Filinq\Service\LegalBasesSummaryService
- * @covers \OCA\Filinq\Service\FolderBatchService
- * @covers \OCA\Filinq\Service\FinancialExtractionService
- * @covers \OCA\Filinq\Service\DocumentAnonymizeRunner
- * @covers \OCA\Filinq\Service\AnonymizationService
- * @covers \OCA\Filinq\Event\IntakeDocumentReceivedEvent
- * @covers \OCA\Filinq\Event\FinancialExtractionCompletedEvent
- * @covers \OCA\Filinq\Event\GlAccountSuggestedEvent
- * @covers \OCA\Filinq\Service\SigningService
- * @covers \OCA\Filinq\Service\ConsentRecordWriter
- * @covers \OCA\Filinq\Service\ConsentService
- * @uses \OCA\Filinq\Event\Support\IntakeArrival
- * @uses \OCA\Filinq\Event\Support\RequestOrigin
- * @uses \OCA\Filinq\Service\BaseLabelResolver
- * @uses \OCA\Filinq\Service\DossierEntityCollector
- * @uses \OCA\Filinq\Service\DossierObjectRepository
- * @uses \OCA\Filinq\Service\DossierPlaceholderRanker
- * @uses \OCA\Filinq\Service\FolderFileEnumerator
- * @uses \OCA\Filinq\Service\Support\AnonymisationRecords
- * @uses \OCA\Filinq\Service\Support\AnonymisedOutputs
- * @uses \OCA\Filinq\Service\Support\BatchQueue
- * @uses \OCA\Filinq\Service\Support\DocumentOutput
- * @uses \OCA\Filinq\Service\Support\DocumentProduction
- * @uses \OCA\Filinq\Service\Support\FolderEnumerationSources
- * @uses \OCA\Filinq\Service\Support\IntakeFiling
- * @uses \OCA\Filinq\Service\Support\IntakeRouting
- * @uses \OCA\Filinq\Service\Support\OpenRegisterAccess
- * @uses \OCA\Filinq\Service\Support\TemplateSources
- * @uses \OCA\Filinq\Service\Support\DossierSummaryParts
- * @uses \OCA\Filinq\Service\Support\SigningGuards
- * @uses \OCA\Filinq\Service\Support\SigningOutputs
- * @uses \OCA\Filinq\Service\Support\ConsentRecordRules
- * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsLegacyMap
- * @uses \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
- * @uses \OCA\Filinq\Service\Signing\FieldValueChecker
- * @uses \OCA\Filinq\Service\Support\IntakeSignals
  */
+#[CoversClass(DossierSummaryDataService::class)]
+#[CoversClass(EmlAttachmentRenderer::class)]
+#[CoversClass(DocumentService::class)]
+#[CoversClass(IntakeService::class)]
+#[CoversClass(EntityConsolidationService::class)]
+#[CoversClass(LegalBasesSummaryService::class)]
+#[CoversClass(FolderBatchService::class)]
+#[CoversClass(FinancialExtractionService::class)]
+#[CoversClass(DocumentAnonymizeRunner::class)]
+#[CoversClass(AnonymizationService::class)]
+#[CoversClass(IntakeDocumentReceivedEvent::class)]
+#[CoversClass(FinancialExtractionCompletedEvent::class)]
+#[CoversClass(GlAccountSuggestedEvent::class)]
+#[CoversClass(SigningService::class)]
+#[CoversClass(ConsentRecordWriter::class)]
+#[CoversClass(ConsentService::class)]
+#[UsesClass(IntakeArrival::class)]
+#[UsesClass(RequestOrigin::class)]
+#[UsesClass(BaseLabelResolver::class)]
+#[UsesClass(DossierEntityCollector::class)]
+#[UsesClass(DossierObjectRepository::class)]
+#[UsesClass(DossierPlaceholderRanker::class)]
+#[UsesClass(FolderFileEnumerator::class)]
+#[UsesClass(AnonymisationRecords::class)]
+#[UsesClass(AnonymisedOutputs::class)]
+#[UsesClass(BatchQueue::class)]
+#[UsesClass(DocumentOutput::class)]
+#[UsesClass(DocumentProduction::class)]
+#[UsesClass(FolderEnumerationSources::class)]
+#[UsesClass(IntakeFiling::class)]
+#[UsesClass(IntakeRouting::class)]
+#[UsesClass(OpenRegisterAccess::class)]
+#[UsesClass(TemplateSources::class)]
+#[UsesClass(DossierSummaryParts::class)]
+#[UsesClass(SigningGuards::class)]
+#[UsesClass(SigningOutputs::class)]
+#[UsesClass(ConsentRecordRules::class)]
+#[UsesClass(RefusalGroundsLegacyMap::class)]
+#[UsesClass(RefusalGroundsResolver::class)]
+#[UsesClass(FieldValueChecker::class)]
+#[UsesClass(IntakeSignals::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\DossierSummaryPartsFactory::class)]
 class ConstructorWiringGoldenTest extends TestCase {
 

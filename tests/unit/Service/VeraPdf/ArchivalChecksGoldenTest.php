@@ -22,6 +22,7 @@ use OCA\Filinq\Service\Validation\ArchivalChecks;
 use OCA\Filinq\Service\VeraPdf\ConformanceService;
 use OCA\Filinq\Tests\Unit\Support\RecordsCalls;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -30,10 +31,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * The calls findings() makes and the findings it returns, compared with the
  * recorded JSON.
  *
- * @covers \OCA\Filinq\Service\Validation\ArchivalChecks
- *
  * @spec openspec/changes/archive/2026-09-29-verapdf-validation/tasks.md#task-2.4
  */
+#[CoversClass(ArchivalChecks::class)]
 class ArchivalChecksGoldenTest extends TestCase {
 	use RecordsCalls;
 

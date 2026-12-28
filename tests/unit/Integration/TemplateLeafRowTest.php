@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Integration;
 
 use OCA\Filinq\Integration\TemplateLeafRow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A template becomes a four-field leaf row.
- *
- * @covers \OCA\Filinq\Integration\TemplateLeafRow
  */
+#[CoversClass(TemplateLeafRow::class)]
 class TemplateLeafRowTest extends TestCase {
 
 	/**

@@ -34,14 +34,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Controller\IntakeController
- * @uses   \OCA\Filinq\Controller\Support\IntakeHandling
- * @uses   \OCA\Filinq\Exception\IntakeRefusedException
- * @uses   \OCA\Filinq\Service\Intake\IntakeNotificationReach
- */
+#[CoversClass(IntakeController::class)]
+#[UsesClass(IntakeHandling::class)]
+#[UsesClass(IntakeRefusedException::class)]
+#[UsesClass(IntakeNotificationReach::class)]
 class IntakeRegistryDecisionControllerTest extends TestCase {
 
 	/**

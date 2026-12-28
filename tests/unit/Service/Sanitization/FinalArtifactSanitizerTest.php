@@ -25,6 +25,7 @@ use OCA\Filinq\Kernel\Contracts\DocumentSanitizationServiceInterface;
 use OCA\Filinq\Service\Sanitization\FinalArtifactSanitizer;
 use OCP\Files\File;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -37,9 +38,8 @@ use Psr\Log\NullLogger;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\Sanitization\FinalArtifactSanitizer
  */
+#[CoversClass(FinalArtifactSanitizer::class)]
 class FinalArtifactSanitizerTest extends TestCase {
 
 	/**

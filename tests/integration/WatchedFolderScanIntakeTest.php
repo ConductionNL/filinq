@@ -29,6 +29,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -47,9 +48,8 @@ use Psr\Container\ContainerInterface;
  *
  * Without a booted instance, the integriq class or `NC_INTEGRATION_USER` the test
  * is skipped, and it says why. It runs in the nightly against the dev stack.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class WatchedFolderScanIntakeTest extends TestCase {
 
 	/**

@@ -34,15 +34,15 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the consent update endpoint.
- *
- * @covers \OCA\Filinq\Controller\ConsentController
  */
+#[CoversClass(ConsentController::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\ConsentAccess::class)]
 class ConsentControllerUpdateTraceTest extends TestCase {
 

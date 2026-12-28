@@ -20,8 +20,11 @@ namespace OCA\Filinq\Tests\Unit\Service\Redaction;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\IntakeRepository;
 use OCA\Filinq\Service\Redaction\AnonymizationLinkReader;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -30,11 +33,10 @@ use RuntimeException;
 
 /**
  * No id means no lookup; a failed lookup means "no link", logged.
- *
- * @covers \OCA\Filinq\Service\Redaction\AnonymizationLinkReader
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(AnonymizationLinkReader::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class AnonymizationLinkReaderTest extends TestCase {
 
 	/**

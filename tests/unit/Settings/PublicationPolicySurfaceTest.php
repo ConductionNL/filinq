@@ -26,14 +26,14 @@ namespace OCA\Filinq\Tests\Unit\Settings;
 
 use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\PolicyCrudService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The install register declares the prohibition schema with its documented
  * properties, and scope=entity consent has exactly one create path.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class PublicationPolicySurfaceTest extends TestCase {
 
 	/**

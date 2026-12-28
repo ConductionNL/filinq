@@ -14,13 +14,13 @@ namespace OCA\Filinq\Tests\Unit\Event;
 
 use OCA\Filinq\Event\VendorRenderSettledEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for VendorRenderSettledEvent.
- *
- * @covers \OCA\Filinq\Event\VendorRenderSettledEvent
  */
+#[CoversClass(VendorRenderSettledEvent::class)]
 class VendorRenderSettledEventTest extends TestCase {
 
 	/**

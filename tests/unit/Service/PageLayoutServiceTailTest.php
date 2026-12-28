@@ -22,13 +22,12 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\PageLayoutService;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\PageLayoutService
- */
+#[CoversClass(PageLayoutService::class)]
 class PageLayoutServiceTailTest extends TestCase {
 
 	/**

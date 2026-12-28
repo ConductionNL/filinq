@@ -22,12 +22,11 @@ namespace OCA\Filinq\Tests\Unit\Service\Validation;
 
 use OCA\Filinq\Service\Validation\ValidationProfileResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Filinq\Service\Validation\ValidationProfileResolver
- */
+#[CoversClass(ValidationProfileResolver::class)]
 class ValidationProfileResolverTest extends TestCase {
 
 	/**

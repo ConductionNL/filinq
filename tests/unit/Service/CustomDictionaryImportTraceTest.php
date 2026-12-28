@@ -23,6 +23,9 @@ use OCA\Filinq\Service\CustomDictionaryAccessGate;
 use OCA\Filinq\Service\CustomDictionaryPayloadNormaliser;
 use OCA\Filinq\Service\CustomDictionaryRepository;
 use OCA\Filinq\Service\CustomDictionaryService;
+use OCA\Filinq\Service\DictionaryTermImport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -33,12 +36,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Every path through importTerms(), compared with JSON recorded from the
  * implementation before it was split.
  *
- * @covers \OCA\Filinq\Service\CustomDictionaryService
- * @uses   \OCA\Filinq\Service\CustomDictionaryPayloadNormaliser
- * @uses   \OCA\Filinq\Service\DictionaryTermImport
  *
  * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
+#[CoversClass(CustomDictionaryService::class)]
+#[UsesClass(CustomDictionaryPayloadNormaliser::class)]
+#[UsesClass(DictionaryTermImport::class)]
 class CustomDictionaryImportTraceTest extends TestCase {
 
 	/**

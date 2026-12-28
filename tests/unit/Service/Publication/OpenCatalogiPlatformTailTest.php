@@ -23,13 +23,12 @@ use OCA\Filinq\Service\Publication\OpenCatalogiPlatform;
 use OCP\App\IAppManager;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Publication\OpenCatalogiPlatform
- */
+#[CoversClass(OpenCatalogiPlatform::class)]
 class OpenCatalogiPlatformTailTest extends TestCase {
 
 	/**

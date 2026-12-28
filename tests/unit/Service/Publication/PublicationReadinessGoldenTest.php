@@ -28,19 +28,21 @@ use DateTimeImmutable;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\PolicyMatchService;
+use OCA\Filinq\Service\Publication\PdfUaReadinessCheck;
 use OCA\Filinq\Service\Publication\PublicationReadiness;
 use OCA\Filinq\Service\Publication\PublicationStore;
 use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
 use OCA\Filinq\Service\RedactionAccessibilityService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Allowed and refused outcomes of PublicationReadiness.
- *
- * @covers \OCA\Filinq\Service\Publication\PublicationReadiness
- * @uses \OCA\Filinq\Service\Publication\PdfUaReadinessCheck
  */
+#[CoversClass(PublicationReadiness::class)]
+#[UsesClass(PdfUaReadinessCheck::class)]
 class PublicationReadinessGoldenTest extends TestCase {
 
 	private const CONFIG = ['register' => 'filinq', 'schema' => 'consent'];

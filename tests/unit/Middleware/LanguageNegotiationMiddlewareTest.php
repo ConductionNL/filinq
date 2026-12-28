@@ -26,6 +26,7 @@ use OCA\Filinq\Middleware\LanguageNegotiationMiddleware;
 use OCA\OpenRegister\Service\LanguageService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,9 +44,8 @@ use Psr\Log\LoggerInterface;
  * @link     https://conduction.nl
  *
  * @SuppressWarnings(PHPMD)
- *
- * @covers \OCA\Filinq\Middleware\LanguageNegotiationMiddleware
  */
+#[CoversClass(LanguageNegotiationMiddleware::class)]
 final class LanguageNegotiationMiddlewareTest extends TestCase {
 
 	private LanguageService $languageService;

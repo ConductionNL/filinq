@@ -25,11 +25,10 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\SigningSourceTally;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\SigningSourceTally
- */
+#[CoversClass(SigningSourceTally::class)]
 final class SigningSourceTallyTest extends TestCase {
 
 	/**

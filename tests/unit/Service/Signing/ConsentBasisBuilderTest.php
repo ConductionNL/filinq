@@ -20,15 +20,16 @@ namespace OCA\Filinq\Tests\Unit\Service\Signing;
 use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\Signing\ConsentBasisBuilder;
 use OCA\Filinq\Service\Signing\GuardianAgePolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The guardian consent basis recorded for under-age signers.
- *
- * @covers \OCA\Filinq\Service\Signing\ConsentBasisBuilder
- * @uses   \OCA\Filinq\Service\Signing\GuardianAgePolicy
  */
+#[CoversClass(ConsentBasisBuilder::class)]
+#[UsesClass(GuardianAgePolicy::class)]
 class ConsentBasisBuilderTest extends TestCase {
 
 	/**

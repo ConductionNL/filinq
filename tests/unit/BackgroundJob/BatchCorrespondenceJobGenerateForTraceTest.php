@@ -27,8 +27,11 @@ namespace OCA\Filinq\Tests\Unit\BackgroundJob;
 
 use Exception;
 use OCA\Filinq\BackgroundJob\BatchCorrespondenceJob;
+use OCA\Filinq\BackgroundJob\BatchTally;
 use OCA\Filinq\Kernel\Contracts\CorrespondenceServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +39,9 @@ use ReflectionMethod;
 
 /**
  * Characterization of BatchCorrespondenceJob::generateFor().
- *
- * @covers \OCA\Filinq\BackgroundJob\BatchCorrespondenceJob
- * @uses   \OCA\Filinq\BackgroundJob\BatchTally
  */
+#[CoversClass(BatchCorrespondenceJob::class)]
+#[UsesClass(BatchTally::class)]
 class BatchCorrespondenceJobGenerateForTraceTest extends TestCase {
 
 	private CorrespondenceServiceInterface&MockObject $correspondence;

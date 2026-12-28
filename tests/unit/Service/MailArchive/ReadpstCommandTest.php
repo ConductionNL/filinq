@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\MailArchive;
 
 use OCA\Filinq\Service\MailArchive\ReadpstCommand;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the readpst command line is asked, and how its exit code is read.
- *
- * @covers \OCA\Filinq\Service\MailArchive\ReadpstCommand
  */
+#[CoversClass(ReadpstCommand::class)]
 class ReadpstCommandTest extends TestCase {
 
 	/**

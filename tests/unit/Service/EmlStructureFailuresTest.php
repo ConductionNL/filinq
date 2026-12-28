@@ -31,6 +31,8 @@ use OCA\Filinq\Service\EntityDetectionService;
 use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -44,12 +46,11 @@ use RuntimeException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\Conversion\EmlBackend
- * @covers \OCA\Filinq\Service\EmlAnonymizationService
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
- * @uses   \OCA\Filinq\Service\EmlAnonymizeRequest
  */
+#[CoversClass(EmlBackend::class)]
+#[CoversClass(EmlAnonymizationService::class)]
+#[UsesClass(ConversionFailedException::class)]
+#[UsesClass(EmlAnonymizeRequest::class)]
 class EmlStructureFailuresTest extends TestCase {
 
 	/**

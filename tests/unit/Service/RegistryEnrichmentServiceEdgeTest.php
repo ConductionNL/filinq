@@ -18,23 +18,25 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use DateTime;
+use OCA\Filinq\Service\DetectedEntityRow;
 use OCA\Filinq\Service\FileEntityStatsService;
+use OCA\Filinq\Service\Intake\RegistryAnswer;
 use OCA\Filinq\Service\IntakeDefaultRuleService;
 use OCA\Filinq\Service\RegistryEnrichmentService;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\RegistryEnrichmentService
- * @uses   \OCA\Filinq\Service\Intake\RegistryAnswer
- * @uses \OCA\Filinq\Service\DetectedEntityRow
- */
+#[CoversClass(RegistryEnrichmentService::class)]
+#[UsesClass(RegistryAnswer::class)]
+#[UsesClass(DetectedEntityRow::class)]
 class RegistryEnrichmentServiceEdgeTest extends TestCase {
 
 	/**

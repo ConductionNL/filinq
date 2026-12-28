@@ -22,6 +22,8 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\FinalDocumentService;
 use OCA\Filinq\Service\SignatureVerificationLinkService;
 use OCA\Filinq\Service\SignedArtifactProducer;
+use OCA\Filinq\Service\Signing\RecipientRole;
+use OCA\Filinq\Service\Signing\RecipientSplit;
 use OCA\Filinq\Service\Signing\SigningProviderFactory;
 use OCA\Filinq\Service\Signing\SigningProviderInterface;
 use OCA\Filinq\Service\VerificationQrPlacement;
@@ -33,6 +35,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,16 +46,15 @@ use RuntimeException;
  * A PDF gets the QR code to its verification page before it is signed, so
  * the code is part of the signed bytes; nothing else changes the signing.
  *
- * @covers \OCA\Filinq\Service\SignedArtifactProducer
- * @uses \OCA\Filinq\Service\Signing\RecipientRole
- * @uses \OCA\Filinq\Service\Signing\RecipientSplit
- *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(SignedArtifactProducer::class)]
+#[UsesClass(RecipientRole::class)]
+#[UsesClass(RecipientSplit::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\VerificationQrPlacement::class)]
 class SignedArtifactVerificationQrTest extends TestCase {
 

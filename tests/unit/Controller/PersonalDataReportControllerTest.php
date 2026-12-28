@@ -31,9 +31,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Controller\PersonalDataReportController
- */
 #[CoversClass(PersonalDataReportController::class)]
 class PersonalDataReportControllerTest extends TestCase {
 

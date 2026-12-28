@@ -31,9 +31,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Controller\WaitingWorkController
- */
 #[CoversClass(WaitingWorkController::class)]
 class WaitingWorkControllerTest extends TestCase {
 

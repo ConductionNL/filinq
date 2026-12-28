@@ -23,17 +23,17 @@ use DateTimeImmutable;
 use Exception;
 use OCA\Filinq\BackgroundJob\DocumentDraftExpiryJob;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * With a fixed clock: a draft untouched for 31 days goes, one of 29 days stays.
- *
- * @covers \OCA\Filinq\BackgroundJob\DocumentDraftExpiryJob
  */
+#[CoversClass(DocumentDraftExpiryJob::class)]
 class DocumentDraftExpiryJobTest extends TestCase {
 
 	/**

@@ -20,16 +20,17 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\Wizard\WizardBindingCheck;
 use OCA\Filinq\Service\Wizard\WizardDefinitionValidator;
 use OCA\Filinq\Service\Wizard\WizardQuestionCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Errors and warnings for a whole wizard definition.
  *
- * @covers \OCA\Filinq\Service\Wizard\WizardDefinitionValidator
- *
- * @uses \OCA\Filinq\Service\Wizard\WizardQuestionCheck
- * @uses \OCA\Filinq\Service\Wizard\WizardBindingCheck
  */
+#[CoversClass(WizardDefinitionValidator::class)]
+#[UsesClass(WizardQuestionCheck::class)]
+#[UsesClass(WizardBindingCheck::class)]
 class WizardDefinitionValidatorTest extends TestCase {
 
 	/**
