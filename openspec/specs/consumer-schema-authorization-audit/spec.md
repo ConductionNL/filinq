@@ -67,6 +67,8 @@ IDORs** once the gate stopped accepting a `401` as a guard.
 - **THEN** the request MUST be refused
 - **AND** the refusal MUST NOT reveal whether the id exists
 
+Tested by `tests/unit/Service/TemplateServiceReadRefusalTest.php`: a template that OpenRegister's rights refuse reads exactly like an unknown id (404, the same message) on the template preview path, and the read never opts out of those rights.
+
 #### Scenario: A 401 does not satisfy the requirement
 
 - **GIVEN** an endpoint whose only check is that a session user exists
