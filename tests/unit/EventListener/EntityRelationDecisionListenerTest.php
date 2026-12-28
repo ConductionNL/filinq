@@ -25,6 +25,9 @@ namespace OCA\Filinq\Tests\Unit\EventListener;
 require_once __DIR__ . '/FakeEntityRelationDecisionUpdatedEvent.php';
 
 use OCA\Filinq\EventListener\EntityRelationDecisionListener;
+use OCA\Filinq\Exception\PolicyRejectedException;
+use OCA\Filinq\Service\SkipDecision;
+use OCA\Filinq\Service\SkipDecisionFailures;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
 use OCP\App\IAppManager;
@@ -62,6 +65,8 @@ class EntityRelationDecisionListenerTest extends TestCase {
 
 	private EntityRelationDecisionListener $listener;
 
+	private SkipDecisionFailures $failures;
+
 	/**
 	 * Build the listener with all collaborators mocked.
 	 *
@@ -73,13 +78,15 @@ class EntityRelationDecisionListenerTest extends TestCase {
 		$this->consentCrud = $this->createMock(ConsentCrudService::class);
 		$this->appManager = $this->createMock(IAppManager::class);
 		$this->container = $this->createMock(ContainerInterface::class);
+		$this->failures = $this->createMock(SkipDecisionFailures::class);
 
 		$this->listener = new EntityRelationDecisionListener(
 			$this->consentService,
 			$this->consentCrud,
 			$this->appManager,
 			$this->container,
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			$this->failures
 		);
 	}//end setUp()
 
@@ -284,6 +291,56 @@ class EntityRelationDecisionListenerTest extends TestCase {
 
 		$this->addToAssertionCount(1);
 	}//end testAFailureNeverEscapes()
+
+	/**
+	 * A prohibition refusal is handed on as a rejection: the skip is reversed and the
+	 * operator told which rule and entity, never as a plain failure.
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-prohibition-rejection-reverses-the-patch
+	 *
+	 * @return void
+	 */
+	public function testAProhibitionRefusalReversesTheSkip(): void {
+		$this->consentCrud->method('getConsentConfig')
+			->willReturn(['register' => 'filinq', 'schema' => 'publicationConsent']);
+		$this->withEntity('PERSON', 'Anneke Jansen', 'entity-uuid-1');
+		$refusal = new PolicyRejectedException(ruleUuid: 'rule-1', ruleName: 'Geen namen van minderjarigen');
+		$this->consentService->method('createConsentRequest')->willThrowException($refusal);
+		$relation = $this->makeRelation(42, 7);
+
+		$this->failures->expects($this->once())->method('rejected')->with(
+			$this->callback(static fn (SkipDecision $decision): bool => $decision->relation === $relation
+				&& $decision->actingUser === null
+				&& $decision->entityText === 'Anneke Jansen'),
+			$refusal
+		);
+		$this->failures->expects($this->never())->method('failed');
+
+		$this->listener->handle($this->makeEvent(true, $relation));
+	}//end testAProhibitionRefusalReversesTheSkip()
+
+	/**
+	 * Any other failure leaves the skip standing and asks the operator to retry.
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-generic-exception-preserves-the-patch
+	 *
+	 * @return void
+	 */
+	public function testAnOperationalFailureKeepsTheSkipAndAsksForARetry(): void {
+		$this->consentCrud->method('getConsentConfig')
+			->willReturn(['register' => 'filinq', 'schema' => 'publicationConsent']);
+		$this->withEntity('PERSON', 'Anneke Jansen', 'entity-uuid-1');
+		$this->consentService->method('createConsentRequest')
+			->willThrowException(new RuntimeException('database connection lost'));
+		$relation = $this->makeRelation(42, 7);
+
+		$this->failures->expects($this->once())->method('failed')->with(
+			$this->callback(static fn (SkipDecision $decision): bool => $decision->relation === $relation && $decision->entityText === '')
+		);
+		$this->failures->expects($this->never())->method('rejected');
+
+		$this->listener->handle($this->makeEvent(true, $relation));
+	}//end testAnOperationalFailureKeepsTheSkipAndAsksForARetry()
 
 	/**
 	 * A relation with no fileId has no document to attach a record to.
