@@ -96,6 +96,7 @@ use RuntimeException;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningDelegationInput::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRecordReader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRequestReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRecordSteps::class)]
 class SigningDelegationTest extends TestCase {
 	use \OCA\Filinq\Tests\Unit\Service\SignerAuth\AssuranceGateHarness;
 
