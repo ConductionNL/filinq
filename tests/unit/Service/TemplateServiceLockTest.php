@@ -18,6 +18,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use DateTime;
@@ -153,6 +155,27 @@ class TemplateServiceLockTest extends TestCase {
 	}//end minutesAgo()
 
 	/**
+	 * A template nobody holds is locked by the caller, from now, and the change is stored once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-acquire-on-an-unlocked-template
+	 */
+	public function testAnUnlockedTemplateIsLockedByTheCaller(): void {
+		$before = new DateTime();
+
+		$locked = $this->service(['id' => 'tpl-1'])->acquireLock('tpl-1', 'alice');
+
+		$this->assertSame('alice', $locked['lockedBy']);
+		$at = DateTime::createFromFormat(DATE_ATOM, $locked['lockedAt']);
+		$this->assertNotFalse($at, 'lockedAt is an ISO-8601 time');
+		$this->assertGreaterThanOrEqual($before->getTimestamp(), $at->getTimestamp());
+		$this->assertLessThanOrEqual(time(), $at->getTimestamp());
+		$this->assertCount(1, $this->saved);
+
+	}//end testAnUnlockedTemplateIsLockedByTheCaller()
+
+	/**
 	 * An unknown template is a 404.
 	 *
 	 * @return void
@@ -233,6 +256,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * The holder releases their own lock.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-release-by-the-holder
 	 */
 	public function testTheHolderReleasesTheirOwnLock(): void {
 		$own = $this->service(['id' => 'tpl-1', 'lockedBy' => 'alice', 'lockedAt' => $this->minutesAgo(1)])->releaseLock('tpl-1', 'alice');

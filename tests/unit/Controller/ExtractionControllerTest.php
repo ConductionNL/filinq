@@ -269,6 +269,7 @@ class ExtractionControllerTest extends TestCase {
 	/**
 	 * A photo sent as the file field is stored for the signed-in user and answers 201.
 	 *
+	 * @spec openspec/specs/receipt-photo-capture/spec.md#scenario-an-employee-photographs-a-parking-receipt
 	 * @return void
 	 */
 	public function testACapturedPhotoAnswersCreated(): void {

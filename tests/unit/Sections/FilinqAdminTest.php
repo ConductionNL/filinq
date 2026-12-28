@@ -112,6 +112,8 @@ class FilinqAdminTest extends TestCase {
 	 * Test that the icon is resolved from this app's own image directory
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-admin-settings-section-icon
 	 */
 	public function testGetIconResolvesTheAppDarkIcon(): void {
 		$this->urlGenerator->expects($this->once())

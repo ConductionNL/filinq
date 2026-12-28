@@ -179,6 +179,8 @@ class FinalDocumentServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-a-besluit-becomes-final
 	 */
 	public function testFinalisingRecordsWhoWhenWhyAndTheChecksum(): void {
 		$stored = $this->service()->finalise(fileId: 4711, reason: 'Het besluit is genomen');
@@ -198,6 +200,8 @@ class FinalDocumentServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-the-editor-refuses-and-explains
 	 */
 	public function testAFinalVersionRefusesAWriteAndSaysWhoFrozeIt(): void {
 		$refusal = $this->service(rows: [$this->finalRecord()])
@@ -300,6 +304,8 @@ class FinalDocumentServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-a-file-changed-outside-the-product-is-reported
 	 */
 	public function testAFileChangedOnTheStorageIsReported(): void {
 		$report = $this->service(rows: [$this->finalRecord()], content: 'tampered')

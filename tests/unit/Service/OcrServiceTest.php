@@ -304,6 +304,8 @@ class OcrServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#scenario-default-language-selection
+	 *
+	 * @spec openspec/specs/filinq-or-adoption/spec.md#scenario-ocr-languages-come-from-settings
 	 */
 	public function testGetOcrLanguagesReturnsDefault(): void {
 		// Canonical key returns '' (unset) -> falls back to the legacy key, which
@@ -325,6 +327,8 @@ class OcrServiceTest extends TestCase {
 	 * Test getOcrLanguages returns custom config
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-or-adoption/spec.md#scenario-ocr-languages-come-from-settings
 	 */
 	public function testGetOcrLanguagesReturnsCustomConfig(): void {
 		// Canonical key carries the admin override; legacy fallback never reached.

@@ -9,7 +9,7 @@ status: in-progress
 - [verapdf-validation](../../changes/verapdf-validation/) _(active)_ — adds veraPDF output verification after conversion: `X-Docudesk-Pdfa3-Verified` header, persisted `conformanceReport` (`trigger: "conversion"`), report mode by default and a `filinq.pdfa3.strict_verify` fail-loud mode (REQ-DDVPV-006) (kind: code)
 
 ## Purpose
-Converts HTML and existing PDFs into genuine PDF/A-3b archival documents via the vendored mPDF/FPDI stack: real XMP `pdfaid` identification, embedded fonts and ICC output intent for rendered content, caller-supplied embedded attachments plus an auto-generated MDTO metadata sidecar, and MDTO/archival metadata mapped into a `filinq:` XMP namespace. Conversion is guarded (size caps, wall-clock budget, output validation) and fails loud with typed `Pdfa3ConversionException` reasons rather than silently returning non-compliant bytes; the capability is reachable via `POST /api/pdfa3/convert` (IDOR-safe) and from Filinq's own PDF/A generation endpoint.
+Converts HTML and existing PDFs into genuine PDF/A-3b archival documents via the vendored mPDF/FPDI stack: real XMP `pdfaid` identification, embedded fonts and ICC output intent for rendered content, caller-supplied embedded attachments plus an auto-generated MDTO metadata sidecar, and MDTO/archival metadata mapped into the custom `docudesk:` XMP namespace (the prefix and URI kept from before the Filinq rename, see `Pdfa3MetadataAssembler`). Conversion is guarded (size caps, wall-clock budget, output validation) and fails loud with typed `Pdfa3ConversionException` reasons rather than silently returning non-compliant bytes; the capability is reachable via `POST /api/pdfa3/convert` (IDOR-safe) and from Filinq's own PDF/A generation endpoint.
 
 ## Requirements
 
@@ -79,7 +79,7 @@ provide an XML attachment.
 
 Standard fields (`title`, `author`, `creator`, `subject`, `keywords`) MUST
 use mPDF's dedicated setters. Every other metadata key MUST be folded into a
-`filinq:`-namespaced custom XMP RDF block via `SetAdditionalXmpRdf()`
+`docudesk:`-namespaced custom XMP RDF block via `SetAdditionalXmpRdf()`. The namespace keeps its pre-rename prefix and URI on purpose: an archival consumer matches the fields by that URI, so renaming it would declare a different vocabulary
 rather than being dropped or silently merged into `/Keywords`.
 
 #### Scenario: Archival fields appear in the custom XMP namespace
@@ -87,8 +87,9 @@ rather than being dropped or silently merged into `/Keywords`.
 - **GIVEN** metadata `{title: "Beschikking", identifier: "ZAAK-1",
   caseReference: "BEK-42"}`
 - **WHEN** conversion runs
-- **THEN** the output's XMP contains `<filinq:identifier>ZAAK-1</filinq:identifier>`
-  and `<filinq:caseReference>BEK-42</filinq:caseReference>`
+- **THEN** the output's XMP contains `<docudesk:identifier>ZAAK-1</docudesk:identifier>`
+  and `<docudesk:caseReference>BEK-42</docudesk:caseReference>`
+<!-- @e2e exclude covered by tests/unit/Service/Pdfa3ConversionServiceTest.php::testConvertHtmlMapsMdtoMetadataIntoXmpAndSidecar (phpunit) — the service has no rendered surface; the test converts real HTML with identifier and caseReference metadata and asserts both elements in the returned PDF/A-3 bytes -->
 
 ### Requirement: Conversion MUST fail loud rather than pass through a non-compliant file
 

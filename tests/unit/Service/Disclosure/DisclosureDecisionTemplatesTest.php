@@ -165,6 +165,8 @@ final class DisclosureDecisionTemplatesTest extends TestCase {
 	 * The letter cites 2 and 3 with their grounds in words; the inventory lists 1 to 3 the same way.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-workflow/spec.md#scenario-a-ground-is-printed-in-words
 	 */
 	public function testTheLetterAndTheInventoryAgree(): void {
 		$letter = $this->render('woo-besluit');
