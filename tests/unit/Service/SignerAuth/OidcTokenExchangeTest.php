@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\SignerAuth;
 
+require_once __DIR__ . '/OidcBrokerHarness.php';
+
 use OCA\Filinq\Service\SignerAuth\BrokerCredentialResolver;
 use OCA\Filinq\Service\SignerAuth\OidcTokenExchange;
 use OCA\Filinq\Service\SignerAuth\SignerAuthSettings;
