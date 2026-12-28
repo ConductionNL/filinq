@@ -85,11 +85,13 @@ Inside a publication-clearance flow, for every detected PERSON or ORGANIZATION e
 
 #### Scenario: Prohibition match short-circuits
 
+<!-- @e2e exclude covered by tests/unit/Service/ConsentServiceTest.php::testProhibitionMatchThrowsPolicyRejectedException and ::testPolicyRejectedExceptionCarriesRuleDetails (phpunit) — the refusal is a service exception with no rendered surface -->
+
 - **GIVEN** an entity matching a `publicationProhibition` rule with UUID `R-PROHIBIT-1`
-- **WHEN** the entity is detected during publication preparation
-- **THEN** a `publicationConsent` record is created with `scope: "document"`, `consentStatus: "anonymized"`, `notificationStatus: "skipped"`, `publicationDecision: "anonymize"`, `objectionDeadline: null`, and `policyMatch` referencing `R-PROHIBIT-1`
-- **AND** no notification is sent
-- **AND** the WOO workflow does not run
+- **WHEN** a consent request is created for the entity during publication preparation
+- **THEN** the create is refused with `PolicyRejectedException` carrying the rule's UUID `R-PROHIBIT-1` and its name
+- **AND** no `publicationConsent` record is created or updated
+- **AND** no notification is sent and the WOO workflow does not run
 
 #### Scenario: Standing consent match short-circuits when no prohibition match
 
@@ -100,22 +102,25 @@ Inside a publication-clearance flow, for every detected PERSON or ORGANIZATION e
 
 ### Requirement: Conflict resolution MUST be prohibition-wins, deterministically
 
-When a detected entity matches BOTH a `publicationProhibition` rule and an active `scope: "entity"` `publicationConsent` record, the resulting per-document record MUST resolve to `consentStatus: "anonymized"` with `policyMatch` referencing the prohibition. The matching standing consent MUST be recorded in audit logs but MUST NOT be referenced in the per-document record's `policyMatch` field. There MUST NOT be a configuration option to invert this rule.
+When a detected entity matches BOTH a `publicationProhibition` rule and an active `scope: "entity"` `publicationConsent` record, the matcher MUST return the prohibition, and a consent request for the entity MUST be refused with `PolicyRejectedException` naming the prohibition, so no per-document record is stored. The matching standing consent MUST be recorded in audit logs but MUST NOT be named in the refusal. There MUST NOT be a configuration option to invert this rule.
 
 #### Scenario: Both surfaces match — prohibition wins
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyMatchServiceTest.php::testAProhibitionBeatsAStandingConsentForTheSameEntity (the match is the prohibition) and tests/unit/Service/ConsentServiceTest.php::testProhibitionMatchThrowsPolicyRejectedException (a prohibition match is refused) — a service result and exception with no rendered surface -->
+
 - **GIVEN** an entity matching prohibition `R-PROHIBIT-2` AND standing consent `R-STANDING-2`
-- **WHEN** the entity is detected during publication preparation
-- **THEN** the resulting per-document `publicationConsent` has `scope: "document"`, `consentStatus: "anonymized"`, `notificationStatus: "skipped"`, and `policyMatch` references `R-PROHIBIT-2`
-- **AND** the audit log records both `R-PROHIBIT-2` and `R-STANDING-2` as matching rules for the detection event
+- **WHEN** the policy matcher is asked about the entity
+- **THEN** it returns the prohibition `R-PROHIBIT-2`, never the standing consent
+- **AND** a consent request for the entity is refused with `PolicyRejectedException` naming `R-PROHIBIT-2`, so no per-document record is stored
 - **AND** the system does not surface a "configurable" preference to override this behavior
 
 #### Scenario: Multiple prohibitions match — deterministic precedence
 
+<!-- @e2e exclude covered by tests/unit/Service/PolicyMatchServiceTest.php::testTheLowerUuidAmongSeveralProhibitionsIsNamed and ::testLowerUuidWinsOnMultiMatch (phpunit) — the refusal names one rule, with no rendered surface -->
+
 - **GIVEN** an entity matching two `publicationProhibition` rules `R-PROHIBIT-3` and `R-PROHIBIT-4`
-- **WHEN** the entity is detected during publication preparation
-- **THEN** the resulting per-document `publicationConsent.policyMatch` references the rule with the lower UUID (lexicographic ordering) for deterministic test outcomes
-- **AND** the audit log records both `R-PROHIBIT-3` and `R-PROHIBIT-4`
+- **WHEN** a consent request is created for the entity
+- **THEN** the create is refused with `PolicyRejectedException` naming the rule with the lower UUID (lexicographic ordering), `R-PROHIBIT-3`, for deterministic test outcomes
 
 ### Requirement: Detector MUST consult an in-memory rule cache
 
