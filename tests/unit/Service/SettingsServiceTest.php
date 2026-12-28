@@ -1259,4 +1259,30 @@ class SettingsServiceTest extends TestCase {
 		$this->assertSame('0', $result['enable_keyword_extraction']);
 
 	}//end testDisablingKeywordExtractionStoresZero()
+
+	/**
+	 * With OpenRegister installed but failing to list its registers, the settings still load:
+	 * the register list is empty, no error reaches the caller, and the other settings are there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-settings-page-resilient-to-openregister-failures
+	 */
+	public function testSettingsStillLoadWhenOpenRegisterCannotListItsRegisters(): void {
+		$this->mockOpenRegister->method('isInstalled')->willReturn(true);
+		$this->mockDiscoveryService->method('loadObjectTypeConfiguration')->willReturn([]);
+		$this->mockDiscoveryService->method('fetchAvailableRegisters')
+			->willThrowException(new RuntimeException('internal error'));
+		$this->mockConfig->method('getValueString')->willReturn('1');
+		$this->mockOcrService->method('isTesseractAvailable')->willReturn(false);
+		$this->mockOcrService->method('getTesseractVersion')->willReturn(null);
+
+		$result = $this->settingsService->getAllSettings();
+
+		$this->assertSame([], $result['availableRegisters']);
+		$this->assertArrayHasKey('enable_keyword_extraction', $result);
+		$this->assertArrayHasKey('publication_objection_period_days', $result);
+		$this->assertSame([], $this->settingsService->getAvailableRegisters());
+
+	}//end testSettingsStillLoadWhenOpenRegisterCannotListItsRegisters()
 }//end class
