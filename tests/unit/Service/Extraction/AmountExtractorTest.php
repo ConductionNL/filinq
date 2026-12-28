@@ -121,6 +121,21 @@ class AmountExtractorTest extends TestCase {
 	}//end testSingleSeparatorKindIsReadByTheDigitsAfterIt()
 
 	/**
+	 * Commas and dots follow the same rule when only one kind is present:
+	 * repeated thousands, and a digit count other than two after the last one.
+	 *
+	 * @return void
+	 */
+	public function testCommaAndDotAreReadTheSameWayWhenAlone(): void {
+		$this->assertSame(1234567.0, $this->extractor->parseAmount('1.234.567'));
+		$this->assertSame(125.0, $this->extractor->parseAmount('12,5'));
+		$this->assertSame(125.0, $this->extractor->parseAmount('12.5'));
+		$this->assertSame(12.5, $this->extractor->parseAmount('12,50'));
+		$this->assertSame(12.5, $this->extractor->parseAmount('12.50'));
+
+	}//end testCommaAndDotAreReadTheSameWayWhenAlone()
+
+	/**
 	 * A currency mark without digits is no amount.
 	 *
 	 * @return void
