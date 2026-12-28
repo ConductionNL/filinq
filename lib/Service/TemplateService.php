@@ -194,27 +194,7 @@ class TemplateService implements TemplateServiceInterface {
 	 * @spec openspec/specs/template-management/spec.md
 	 */
 	public function getTemplate(string $id): array {
-		$objectService = $this->getObjectService();
-		$config = $this->registerResolver->getRegisterAndSchema();
-
-		// OpenRegister's find() raises DoesNotExistException for an unknown id; map it to a
-		// 404 so the controller returns Not Found instead of a generic 500.
-		try {
-			$result = $objectService->find(
-				id: $id,
-				options: (new RegisterOptions())->find(register: $config['register'], schema: $config['schema'])
-			);
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			throw new Exception(message: 'Template not found', code: 404);
-		} catch (Exception $e) {
-			// OpenRegister's RBAC refuses a read with a 403. Answer it as for an unknown id,
-			// so the refusal does not reveal that the template exists.
-			if ($e->getCode() === 403) {
-				throw new Exception(message: 'Template not found', code: 404);
-			}
-
-			throw $e;
-		}
+		$result = $this->readTemplate(id: $id);
 
 		if (empty($result) === true) {
 			throw new Exception(message: 'Template not found', code: 404);
@@ -228,6 +208,40 @@ class TemplateService implements TemplateServiceInterface {
 
 		return $this->withVersion(id: $id, template: $result);
 	}//end getTemplate()
+
+	/**
+	 * Read one template through OpenRegister, under its rights.
+	 *
+	 * An unknown id and a refused read both answer 404 "Template not found", so the
+	 * refusal does not reveal that the template exists.
+	 *
+	 * @param string $id The template UUID
+	 *
+	 * @return mixed What OpenRegister found
+	 *
+	 * @throws Exception 404 for an unknown or unreadable template, other errors as raised
+	 *
+	 * @spec openspec/specs/consumer-schema-authorization-audit/spec.md
+	 */
+	private function readTemplate(string $id) {
+		$config = $this->registerResolver->getRegisterAndSchema();
+
+		try {
+			return $this->getObjectService()->find(
+				id: $id,
+				options: (new RegisterOptions())->find(register: $config['register'], schema: $config['schema'])
+			);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+			throw new Exception(message: 'Template not found', code: 404);
+		} catch (Exception $e) {
+			// OpenRegister's RBAC refuses a read with a 403.
+			if ($e->getCode() === 403) {
+				throw new Exception(message: 'Template not found', code: 404);
+			}
+
+			throw $e;
+		}
+	}//end readTemplate()
 
 	/**
 	 * Put the version the template is on at the top level of the template.

@@ -79,22 +79,32 @@ class TemplateServiceReadRefusalTest extends TestCase {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objectService);
-
-		$settings = $this->createMock(SettingsService::class);
-		$settings->method('getAllSettings')->willReturn(
-			['configuration' => ['template_register' => 'reg-t', 'template_schema' => 'sch-t']]
-		);
+		$container->method('get')->willReturn($this->objectService);
 
 		return new TemplateService(
 			new OpenRegisterAccess($apps, $container),
-			new OpenRegisterResolver($settings),
+			new OpenRegisterResolver($this->settings()),
 			$this->createMock(TemplateVersionService::class),
 			$this->createMock(IUserSession::class),
 			$this->createMock(IAppConfig::class)
 		);
 
 	}//end service()
+
+	/**
+	 * Settings naming the template register and schema.
+	 *
+	 * @return SettingsService
+	 */
+	private function settings(): SettingsService {
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getAllSettings')->willReturn(
+			['configuration' => ['template_register' => 'reg-t', 'template_schema' => 'sch-t']]
+		);
+
+		return $settings;
+
+	}//end settings()
 
 	/**
 	 * What reading a template fails with: its message and code.
