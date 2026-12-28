@@ -71,7 +71,10 @@ final class SigningTurn {
 			return;
 		}
 
-		$waitingFor = self::unsignedBefore(positions: $positions, signerId: $signerId, signers: $signers);
+		$waitingFor = self::unsignedAmong(
+			ids: self::placedBefore(positions: $positions, signerId: $signerId),
+			signers: $signers
+		);
 
 		if ($waitingFor !== []) {
 			// 409, as the accept act's order check: the request is fine, the
@@ -85,28 +88,47 @@ final class SigningTurn {
 	}//end assertTurn()
 
 	/**
-	 * The names of the signers placed before this one who have not signed.
+	 * The ids of the signers placed before the given one.
 	 *
-	 * @param array<string, int>                  $positions Each signer's place.
-	 * @param string                              $signerId  The signer who wants to sign.
-	 * @param array<string, array<string, mixed>> $signers   Every signer record, by id.
+	 * @param array<string, int> $positions Each signer's place.
+	 * @param string             $signerId  The signer who wants to sign.
 	 *
-	 * @return list<string> The names, in order of place.
+	 * @return list<string> The ids, in order of place.
 	 */
-	private static function unsignedBefore(array $positions, string $signerId, array $signers): array {
-		$names = [];
+	private static function placedBefore(array $positions, string $signerId): array {
+		$before = [];
 		foreach ($positions as $otherId => $position) {
-			if ($position >= $positions[$signerId] || (string)$otherId === $signerId || isset($signers[$otherId]) === false) {
-				continue;
-			}
-
-			if ((string)($signers[$otherId]['status'] ?? '') !== 'SIGNED') {
-				$names[] = self::nameOf(signerId: (string)$otherId, signer: ($signers[$otherId] ?? []));
+			if ($position < $positions[$signerId] && (string)$otherId !== $signerId) {
+				$before[] = (string)$otherId;
 			}
 		}
 
-		return $names;
-	}//end unsignedBefore()
+		return $before;
+	}//end placedBefore()
+
+	/**
+	 * The names of those of the given signers who have not signed.
+	 *
+	 * @param list<string>                        $ids     The signer ids to look at, in order of place.
+	 * @param array<string, array<string, mixed>> $signers Every signer record, by id.
+	 *
+	 * @return list<string> The names, in order of place.
+	 */
+	private static function unsignedAmong(array $ids, array $signers): array {
+		$known    = array_filter(
+			array: $ids,
+			callback: static fn (string $otherId): bool => isset($signers[$otherId]) === true
+		);
+		$unsigned = array_filter(
+			array: $known,
+			callback: static fn (string $otherId): bool => (string)($signers[$otherId]['status'] ?? '') !== 'SIGNED'
+		);
+
+		return array_map(
+			callback: static fn (string $otherId): string => self::nameOf(signerId: $otherId, signer: $signers[$otherId]),
+			array: array_values(array: $unsigned)
+		);
+	}//end unsignedAmong()
 
 	/**
 	 * The signers whose turn it is now, so each is told once.
