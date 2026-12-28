@@ -18,15 +18,17 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\ChartLabelFormatter;
+use OCA\Filinq\Service\Charts\ThousandsFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Value formats and label truncation.
- *
- * @covers \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses   \OCA\Filinq\Service\Charts\ThousandsFormatter
  */
+#[CoversClass(ChartLabelFormatter::class)]
+#[UsesClass(ThousandsFormatter::class)]
 class ChartLabelFormatterTest extends TestCase {
 
 	/**

@@ -22,6 +22,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\ScanProfileService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use RuntimeException;
 /**
  * Scan profiles are read from app config, matched to a path by the longest
  * watched folder, and declared with defaults filled in.
- *
- * @covers \OCA\Filinq\Service\ScanProfileService
  */
+#[CoversClass(ScanProfileService::class)]
 class ScanProfileServiceTest extends TestCase {
 
 	/**

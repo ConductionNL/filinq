@@ -17,13 +17,12 @@ namespace OCA\Filinq\Tests\Unit\Service\Publication;
 use OCA\Filinq\Service\Publication\OpenCatalogiPlatform;
 use OCP\App\IAppManager;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Publication\OpenCatalogiPlatform
- */
+#[CoversClass(OpenCatalogiPlatform::class)]
 class OpenCatalogiPlatformCategoryTest extends TestCase {
 
 	private function platform(bool $installed = true, ?object $tooi = null): OpenCatalogiPlatform {

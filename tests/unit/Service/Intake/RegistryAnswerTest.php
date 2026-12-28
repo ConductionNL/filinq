@@ -20,11 +20,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Intake;
 
 use OCA\Filinq\Service\Intake\RegistryAnswer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Intake\RegistryAnswer
- */
+#[CoversClass(RegistryAnswer::class)]
 class RegistryAnswerTest extends TestCase {
 
 	/**

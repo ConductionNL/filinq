@@ -22,6 +22,7 @@ namespace OCA\Filinq\Tests\Unit\EventListener;
 
 use OCA\Filinq\EventListener\BaseRefusalGroundGuard;
 use OCA\Filinq\EventListener\DossierCheckedOnListener;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -29,10 +30,9 @@ use ReflectionMethod;
 /**
  * OpenRegister's Register, Schema and ObjectEntity serve getSlug() through
  * Entity::__call; the listeners must read it the way the entity answers it.
- *
- * @covers \OCA\Filinq\EventListener\DossierCheckedOnListener
- * @covers \OCA\Filinq\EventListener\BaseRefusalGroundGuard
  */
+#[CoversClass(DossierCheckedOnListener::class)]
+#[CoversClass(BaseRefusalGroundGuard::class)]
 class MagicSlugGettersTest extends TestCase {
 
 	/**

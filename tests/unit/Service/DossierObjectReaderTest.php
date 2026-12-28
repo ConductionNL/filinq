@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\DossierObjectReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,9 +37,8 @@ use PHPUnit\Framework\TestCase;
  * something and a blank row a reader can see beats a 500 they cannot.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
- *
- * @covers \OCA\Filinq\Service\DossierObjectReader
  */
+#[CoversClass(DossierObjectReader::class)]
 class DossierObjectReaderTest extends TestCase {
 
 	/**

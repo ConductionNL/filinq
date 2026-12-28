@@ -25,13 +25,13 @@ use OCA\Filinq\Service\DataResolverService;
 use OCA\Filinq\Service\OfficeTemplate\OfficeSourceStore;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateReading;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The reading bundle exposes exactly what it was built with.
- *
- * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateReading
  */
+#[CoversClass(OfficeTemplateReading::class)]
 class OfficeTemplateReadingTest extends TestCase {
 
 	/**

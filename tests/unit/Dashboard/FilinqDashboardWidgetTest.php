@@ -20,8 +20,11 @@ namespace OCA\Filinq\Tests\Unit\Dashboard;
 
 use OCA\Filinq\Dashboard\AnonymizationWidget;
 use OCA\Filinq\Dashboard\FileEntitiesWidget;
+use OCA\Filinq\Dashboard\FilinqDashboardWidget;
 use OCP\IURLGenerator;
 use OCP\Util;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 foreach (['IWidget', 'IIconWidget'] as $ocpDashboardInterface) {
@@ -32,11 +35,9 @@ foreach (['IWidget', 'IIconWidget'] as $ocpDashboardInterface) {
 
 require_once __DIR__ . '/Stubs/RecordingOcpUtil.php';
 
-/**
- * @covers \OCA\Filinq\Dashboard\FilinqDashboardWidget
- * @uses   \OCA\Filinq\Dashboard\AnonymizationWidget
- * @uses   \OCA\Filinq\Dashboard\FileEntitiesWidget
- */
+#[CoversClass(FilinqDashboardWidget::class)]
+#[UsesClass(AnonymizationWidget::class)]
+#[UsesClass(FileEntitiesWidget::class)]
 class FilinqDashboardWidgetTest extends TestCase {
 
 	/**

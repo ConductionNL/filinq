@@ -36,17 +36,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Characterization of the declare-rule endpoint.
- *
- * @covers \OCA\Filinq\Controller\FinalDocumentController
- * @covers \OCA\Filinq\Controller\Support\FinalDocumentChanges
- * @covers \OCA\Filinq\Controller\Support\FinalityRules
  */
+#[CoversClass(FinalDocumentController::class)]
+#[CoversClass(FinalDocumentChanges::class)]
+#[CoversClass(FinalityRules::class)]
 class FinalDocumentControllerDeclareRuleTraceTest extends TestCase {
 
 	private const BODY = [

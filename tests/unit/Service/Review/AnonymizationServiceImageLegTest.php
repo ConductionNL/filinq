@@ -21,59 +21,89 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
+use OCA\Filinq\Service\AnonymisationRunRecords;
+use OCA\Filinq\Service\AnonymisedPdfOutputService;
+use OCA\Filinq\Service\AnonymiserBackendStateClient;
+use OCA\Filinq\Service\AnonymizationPersistenceService;
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\AnonymizeOptions;
+use OCA\Filinq\Service\AnonymizeRun;
+use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\DocumentAnonymizeRunner;
+use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\EffectiveSettings;
+use OCA\Filinq\Service\EmlAnonymizationService;
+use OCA\Filinq\Service\EntityDetectionService;
+use OCA\Filinq\Service\GrondslagenSummaryAttacher;
 use OCA\Filinq\Service\Ocr\OcrExtractionFallback;
+use OCA\Filinq\Service\Ocr\OcrResultRepository;
+use OCA\Filinq\Service\Ocr\OcrRunService;
 use OCA\Filinq\Service\OcrService;
+use OCA\Filinq\Service\OcrSettings;
+use OCA\Filinq\Service\OpenRegisterServiceLocator;
+use OCA\Filinq\Service\OpenRegisterTextExtractionCall;
+use OCA\Filinq\Service\ProhibitionGateService;
+use OCA\Filinq\Service\ProhibitionOverrideCommitter;
+use OCA\Filinq\Service\ProhibitionPolicyService;
+use OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder;
+use OCA\Filinq\Service\Redaction\FourEyesPolicy;
+use OCA\Filinq\Service\RelationSkipDecisionService;
+use OCA\Filinq\Service\ReplacementVerificationService;
 use OCA\Filinq\Service\Review\ImageRedactionService;
 use OCA\Filinq\Service\Review\ImageSeamGateway;
+use OCA\Filinq\Service\SessionUserFile;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\Support\AnonymisationRecords;
+use OCA\Filinq\Service\Support\AnonymisedOutputs;
+use OCA\Filinq\Service\TesseractCommand;
+use OCA\Filinq\Service\VeraPdf\ConformanceReportRepository;
 use OCA\Filinq\Tests\Unit\Service\BuildsAnonymizationService;
 use OCA\Filinq\Tests\Unit\Service\Ocr\OcrDoubles;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Service\FileExtractionOptions;
 use OCP\App\IAppManager;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Filinq\Service\AnonymizationService
- * @uses   \OCA\Filinq\Service\Review\ImageRedactionService
- * @uses \OCA\Filinq\Service\AnonymisationRunRecords
- * @uses \OCA\Filinq\Service\AnonymisedPdfOutputService
- * @uses \OCA\Filinq\Service\AnonymiserBackendStateClient
- * @uses \OCA\Filinq\Service\AnonymizationPersistenceService
- * @uses \OCA\Filinq\Service\AnonymizeOptions
- * @uses \OCA\Filinq\Service\AnonymizeRun
- * @uses \OCA\Filinq\Service\Detection\DetectionRequest
- * @uses \OCA\Filinq\Service\DocumentAnonymizeRunner
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\EffectiveSettings
- * @uses \OCA\Filinq\Service\EmlAnonymizationService
- * @uses \OCA\Filinq\Service\EntityDetectionService
- * @uses \OCA\Filinq\Service\GrondslagenSummaryAttacher
- * @uses \OCA\Filinq\Service\OcrService
- * @uses \OCA\Filinq\Service\Ocr\OcrExtractionFallback
- * @uses \OCA\Filinq\Service\Ocr\OcrResultRepository
- * @uses \OCA\Filinq\Service\Ocr\OcrRunService
- * @uses \OCA\Filinq\Service\OpenRegisterServiceLocator
- * @uses \OCA\Filinq\Service\OpenRegisterTextExtractionCall
- * @uses \OCA\Filinq\Service\ProhibitionGateService
- * @uses \OCA\Filinq\Service\ProhibitionOverrideCommitter
- * @uses \OCA\Filinq\Service\ProhibitionPolicyService
- * @uses \OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder
- * @uses \OCA\Filinq\Service\RelationSkipDecisionService
- * @uses \OCA\Filinq\Service\ReplacementVerificationService
- * @uses \OCA\Filinq\Service\SessionUserFile
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\Support\AnonymisationRecords
- * @uses \OCA\Filinq\Service\Support\AnonymisedOutputs
- * @uses \OCA\Filinq\Service\TesseractCommand
- * @uses \OCA\Filinq\Service\OcrSettings
- * @uses \OCA\Filinq\Service\VeraPdf\ConformanceReportRepository
- * @uses \OCA\Filinq\Service\Redaction\FourEyesPolicy
- */
+#[CoversClass(AnonymizationService::class)]
+#[UsesClass(ImageRedactionService::class)]
+#[UsesClass(AnonymisationRunRecords::class)]
+#[UsesClass(AnonymisedPdfOutputService::class)]
+#[UsesClass(AnonymiserBackendStateClient::class)]
+#[UsesClass(AnonymizationPersistenceService::class)]
+#[UsesClass(AnonymizeOptions::class)]
+#[UsesClass(AnonymizeRun::class)]
+#[UsesClass(DetectionRequest::class)]
+#[UsesClass(DocumentAnonymizeRunner::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(EffectiveSettings::class)]
+#[UsesClass(EmlAnonymizationService::class)]
+#[UsesClass(EntityDetectionService::class)]
+#[UsesClass(GrondslagenSummaryAttacher::class)]
+#[UsesClass(OcrService::class)]
+#[UsesClass(OcrExtractionFallback::class)]
+#[UsesClass(OcrResultRepository::class)]
+#[UsesClass(OcrRunService::class)]
+#[UsesClass(OpenRegisterServiceLocator::class)]
+#[UsesClass(OpenRegisterTextExtractionCall::class)]
+#[UsesClass(ProhibitionGateService::class)]
+#[UsesClass(ProhibitionOverrideCommitter::class)]
+#[UsesClass(ProhibitionPolicyService::class)]
+#[UsesClass(PseudonymMapRecorder::class)]
+#[UsesClass(RelationSkipDecisionService::class)]
+#[UsesClass(ReplacementVerificationService::class)]
+#[UsesClass(SessionUserFile::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(AnonymisationRecords::class)]
+#[UsesClass(AnonymisedOutputs::class)]
+#[UsesClass(TesseractCommand::class)]
+#[UsesClass(OcrSettings::class)]
+#[UsesClass(ConformanceReportRepository::class)]
+#[UsesClass(FourEyesPolicy::class)]
 class AnonymizationServiceImageLegTest extends TestCase {
 
 	use BuildsAnonymizationService;

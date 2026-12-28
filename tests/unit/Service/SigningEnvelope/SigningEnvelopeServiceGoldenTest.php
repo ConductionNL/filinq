@@ -25,21 +25,25 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\SigningEnvelope;
 
+use OCA\Filinq\Service\SigningEnvelope\EnvelopeCaller;
+use OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeDraft;
 use OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeRepository;
+use OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeRollUp;
 use OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeService;
 use OCA\Filinq\Service\SigningService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Allowed and refused outcomes of SigningEnvelopeService.
- *
- * @covers \OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeService
- * @uses   \OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeRollUp
- * @uses \OCA\Filinq\Service\SigningEnvelope\EnvelopeCaller
- * @uses \OCA\Filinq\Service\SigningEnvelope\SigningEnvelopeDraft
  */
+#[CoversClass(SigningEnvelopeService::class)]
+#[UsesClass(SigningEnvelopeRollUp::class)]
+#[UsesClass(EnvelopeCaller::class)]
+#[UsesClass(SigningEnvelopeDraft::class)]
 final class SigningEnvelopeServiceGoldenTest extends TestCase {
 
 	private const ENVELOPE = [

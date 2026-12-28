@@ -22,6 +22,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Kernel\JobQueueInterface;
 use OCA\Filinq\Service\DocumentJobStore;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use RuntimeException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Service\DocumentJobStore
  */
+#[CoversClass(DocumentJobStore::class)]
 class DocumentJobStoreTest extends TestCase {
 
 	/**

@@ -25,17 +25,17 @@ use OCP\DB\IResult;
 use OCP\DB\ISchemaWrapper;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
- * @covers \OCA\Filinq\Repair\RenameCollidingSchemaSlugs
- * @covers \OCA\Filinq\Migration\Version3000Date20261218000000
- *
  * @spec exclude No canonical spec covers the cross-app slug namespacing pass.
  */
+#[CoversClass(RenameCollidingSchemaSlugs::class)]
+#[CoversClass(Version3000Date20261218000000::class)]
 final class RenameCollidingSchemaSlugsTest extends TestCase {
 
 	/**

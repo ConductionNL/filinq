@@ -26,14 +26,14 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * What the resolver answers when there is no signer or no session.
- *
- * @covers \OCA\Filinq\Service\SigningActorResolver
  */
+#[CoversClass(SigningActorResolver::class)]
 class SigningActorResolverTest extends TestCase {
 
 	/**

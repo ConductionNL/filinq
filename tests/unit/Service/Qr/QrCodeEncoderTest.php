@@ -21,6 +21,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Qr;
 
 use InvalidArgumentException;
 use OCA\Filinq\Service\Qr\QrCodeEncoder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,14 +31,13 @@ use PHPUnit\Framework\TestCase;
  * (zxing-cpp) to exactly their texts, at error correction level M, when they
  * were recorded; version 8 also carries the version information blocks.
  *
- * @covers \OCA\Filinq\Service\Qr\QrCodeEncoder
- *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service\Qr
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(QrCodeEncoder::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Qr\QrErrorCorrection::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Qr\QrFormatBits::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Qr\QrMaskPenalty::class)]

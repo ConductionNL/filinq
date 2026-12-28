@@ -30,15 +30,15 @@ use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\ProhibitionGateService;
 use OCA\Filinq\Service\ProhibitionPolicyService;
 use OCA\Filinq\Service\RelationSkipDecisionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * What ProhibitionPolicyService::absoluteProhibitionViolations() reports.
- *
- * @covers \OCA\Filinq\Service\ProhibitionPolicyService
  */
+#[CoversClass(ProhibitionPolicyService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\ProhibitionBackstopScan::class)]
 final class ProhibitionBackstopGoldenTest extends TestCase {
 

@@ -23,6 +23,8 @@ use OCA\Filinq\Service\Charts\ChartRenderError;
 use OCA\Filinq\Service\Office\OfficeChartFiller;
 use PhpOffice\PhpWord\Element\Chart;
 use PhpOffice\PhpWord\TemplateProcessor;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ZipArchive;
@@ -30,11 +32,10 @@ use ZipArchive;
 /**
  * A `${chart:key}` placeholder becomes a native Word chart part, and a bad
  * context becomes a visible marker plus a warning.
- *
- * @covers \OCA\Filinq\Service\Office\OfficeChartFiller
- * @uses   \OCA\Filinq\Service\Charts\ChartDataNormalizer
- * @uses   \OCA\Filinq\Service\Charts\ChartRenderError
  */
+#[CoversClass(OfficeChartFiller::class)]
+#[UsesClass(ChartDataNormalizer::class)]
+#[UsesClass(ChartRenderError::class)]
 class OfficeTemplateChartTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/../../sample-documents/chart-template.docx';

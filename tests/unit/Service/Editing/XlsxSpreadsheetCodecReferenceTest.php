@@ -19,15 +19,16 @@ namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use OCA\Filinq\Service\Editing\PackagePartIo;
 use OCA\Filinq\Service\Editing\XlsxSpreadsheetCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * Where xlsx values live, and that a cell without an address is not invented one.
- *
- * @covers \OCA\Filinq\Service\Editing\XlsxSpreadsheetCodec
- * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
  */
+#[CoversClass(XlsxSpreadsheetCodec::class)]
+#[UsesClass(PackagePartIo::class)]
 class XlsxSpreadsheetCodecReferenceTest extends TestCase {
 
 	/**

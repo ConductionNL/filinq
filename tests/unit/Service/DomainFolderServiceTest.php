@@ -36,15 +36,15 @@ use OCA\Filinq\Service\DomainFolderService;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * `DomainFolderService`.
- *
- * @covers \OCA\Filinq\Service\DomainFolderService
  */
+#[CoversClass(DomainFolderService::class)]
 class DomainFolderServiceTest extends TestCase {
 
 	/**

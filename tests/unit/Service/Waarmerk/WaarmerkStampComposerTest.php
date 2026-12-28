@@ -18,21 +18,23 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Waarmerk;
 
 use OCA\Filinq\Exception\WaarmerkRefusedException;
+use OCA\Filinq\Service\MpdfHtmlWriter;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\TemplateRenderer;
 use OCA\Filinq\Service\Waarmerk\WaarmerkStampComposer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use setasign\Fpdi\Fpdi;
 
 /**
  * The stamp page is appended as the final page, with a local QR.
- *
- * @covers \OCA\Filinq\Service\Waarmerk\WaarmerkStampComposer
- * @uses   \OCA\Filinq\Service\PdfService
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
- * @uses \OCA\Filinq\Service\MpdfHtmlWriter
  */
+#[CoversClass(WaarmerkStampComposer::class)]
+#[UsesClass(PdfService::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
+#[UsesClass(MpdfHtmlWriter::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\PdfHouseStyle::class)]
 class WaarmerkStampComposerTest extends TestCase {
 

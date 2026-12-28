@@ -36,18 +36,19 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The watched folder decides the profile for a split without a named one.
  *
- * @covers \OCA\Filinq\Controller\ScanIntakeController
- * @uses \OCA\Filinq\Controller\Support\ScanSetupServices
- * @uses \OCA\Filinq\Service\ScanProfileService
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(ScanIntakeController::class)]
+#[UsesClass(ScanSetupServices::class)]
+#[UsesClass(ScanProfileService::class)]
 class ScanIntakeProfileFolderTest extends TestCase {
 
 	/**

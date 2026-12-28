@@ -21,13 +21,13 @@ use OCA\Filinq\Service\AnonymisationRunRecords;
 use OCA\Filinq\Service\AnonymizationPersistenceService;
 use OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder;
 use OCA\Filinq\Service\Redaction\RedactionVerdictRecorder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The link gets entity TYPES and counts, never a value (document-waarmerk-certification).
- *
- * @covers \OCA\Filinq\Service\AnonymisationRunRecords
  */
+#[CoversClass(AnonymisationRunRecords::class)]
 class AnonymisationRunRecordsEntityCountsTest extends TestCase {
 
 	/**

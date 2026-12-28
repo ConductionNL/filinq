@@ -20,10 +20,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use DateTime;
+use OCA\Filinq\Service\ClaimedRanges;
 use OCA\Filinq\Service\CustomDictionaryDetectionRunner;
 use OCA\Filinq\Service\CustomDictionaryMatchService;
 use OCA\Filinq\Service\CustomDictionaryService;
+use OCA\Filinq\Service\DictionaryMatchScan;
+use OCA\Filinq\Service\TermMatchRun;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -32,13 +37,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * The relation rows and catalogue calls of one run, compared with JSON
  * recorded from the implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\CustomDictionaryDetectionRunner
- * @uses   \OCA\Filinq\Service\CustomDictionaryMatchService
- * @uses   \OCA\Filinq\Service\DictionaryMatchScan
- * @uses   \OCA\Filinq\Service\ClaimedRanges
- * @uses   \OCA\Filinq\Service\TermMatchRun
  */
+#[CoversClass(CustomDictionaryDetectionRunner::class)]
+#[UsesClass(CustomDictionaryMatchService::class)]
+#[UsesClass(DictionaryMatchScan::class)]
+#[UsesClass(ClaimedRanges::class)]
+#[UsesClass(TermMatchRun::class)]
 class CustomDictionaryDetectionGoldenTest extends TestCase {
 
 	/**

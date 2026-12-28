@@ -14,12 +14,11 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\QpdfDecryptor;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\QpdfDecryptor
- */
+#[CoversClass(QpdfDecryptor::class)]
 class QpdfDecryptorTest extends TestCase {
 
 	/**

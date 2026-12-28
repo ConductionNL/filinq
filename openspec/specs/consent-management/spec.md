@@ -508,6 +508,8 @@ When the listener catches `PolicyRejectedException` from `createConsentRequest`,
 - **AND** a follow-up GET on the relation shows `skipAnonymization: false`
 - **AND** a Nextcloud notification appears for the acting user with the rule name + entity reference
 
+<!-- @e2e exclude covered by tests/unit/EventListener/EntityRelationDecisionListenerTest.php::testAProhibitionRefusalReversesTheSkip, tests/unit/Service/SkipDecisionFailuresTest.php::testARefusedSkipIsReversedAndTheRuleNamed and tests/unit/Notification/SkipDecisionNotifierTest.php::testAReversedSkipNamesTheEntityAndTheRule (phpunit) — the listener reacts to a server-side event with no screen of its own; the tests assert the refusal is handed on as a rejection, the skip is written back to false for the acting user, and the notification names the entity and the rule; they go red when the reversal or the notification is dropped -->
+
 #### Scenario: Reversal event does not re-trigger the prohibition handler
 
 <!-- @e2e exclude covered by tests/unit/EventListener/EntityRelationDecisionListenerTraceTest.php::testTrace (data set 'not activated') (phpunit) — the listener reacts to a server-side event with no screen of its own; the test asserts a reversal event creates no consent and writes no log line, and goes red when the direction check is changed -->
@@ -538,6 +540,8 @@ This contract differs from `PolicyRejectedException` because generic failures ar
 - **AND** a Nextcloud notification is emitted to the acting user
 - **AND** the relation's `skipAnonymization` remains `true` (NOT reversed)
 - **AND** no consent record exists for the entity (the operational failure left a gap that the operator can fix by retrying)
+
+<!-- @e2e exclude covered by tests/unit/EventListener/EntityRelationDecisionListenerTest.php::testAnOperationalFailureKeepsTheSkipAndAsksForARetry, tests/unit/EventListener/EntityRelationDecisionListenerTraceTest.php::testTrace (data set 'create fails') and tests/unit/Service/SkipDecisionFailuresTest.php::testAFailedRequestAsksForARetryAndKeepsTheSkip (phpunit) — a server-side event with no screen of its own; the tests assert the error log names the relation, the acting user is asked to retry and no relation is written, so the skip stays true -->
 
 ### Requirement: Notification dispatch MUST stay stubbed in v1
 

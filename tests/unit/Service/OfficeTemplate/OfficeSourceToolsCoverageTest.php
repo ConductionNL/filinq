@@ -23,13 +23,13 @@ use OCA\Filinq\Service\OfficeTemplate\MergeTagReader;
 use OCA\Filinq\Service\OfficeTemplate\OfficeSourceGuard;
 use OCA\Filinq\Service\OfficeTemplate\OfficeSourceStore;
 use OCA\Filinq\Service\OfficeTemplate\OfficeSourceTools;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The bundle hands out exactly the collaborators it was built with.
- *
- * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeSourceTools
  */
+#[CoversClass(OfficeSourceTools::class)]
 class OfficeSourceToolsCoverageTest extends TestCase {
 
 	/**

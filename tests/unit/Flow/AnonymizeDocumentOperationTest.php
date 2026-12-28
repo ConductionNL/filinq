@@ -24,10 +24,14 @@ namespace OCA\Filinq\Tests\Unit\Flow;
 
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Flow\FlowOperationOutcome;
+use OCA\Filinq\Flow\Operation\AbstractFileOperation;
 use OCA\Filinq\Flow\Operation\AnonymizeDocumentOperation;
 use OCA\Filinq\Kernel\Contracts\AnonymizationServiceInterface;
+use OCA\Filinq\Service\FileEntityStatsService;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -40,13 +44,12 @@ use RuntimeException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Flow\Operation\AnonymizeDocumentOperation
- * @uses   \OCA\Filinq\Flow\Operation\AbstractFileOperation
- * @uses   \OCA\Filinq\Flow\FlowOperationOutcome
- * @uses   \OCA\Filinq\Service\FileEntityStatsService
- * @uses   \OCA\Filinq\Exception\ProhibitionGateException
  */
+#[CoversClass(AnonymizeDocumentOperation::class)]
+#[UsesClass(AbstractFileOperation::class)]
+#[UsesClass(FlowOperationOutcome::class)]
+#[UsesClass(FileEntityStatsService::class)]
+#[UsesClass(ProhibitionGateException::class)]
 class AnonymizeDocumentOperationTest extends TestCase {
 	use FlowOperationDoubles;
 

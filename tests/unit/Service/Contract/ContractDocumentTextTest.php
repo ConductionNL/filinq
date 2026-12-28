@@ -28,13 +28,13 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which documents yield text, and that every failure yields none.
- *
- * @covers \OCA\Filinq\Service\Contract\ContractDocumentText
  */
+#[CoversClass(ContractDocumentText::class)]
 class ContractDocumentTextTest extends TestCase {
 
 	/**

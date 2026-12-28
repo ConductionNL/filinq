@@ -18,17 +18,19 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\MdtoRecordReader;
+use OCA\Filinq\Service\MdtoRestrictionSources;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * How the reader treats what OpenRegister answers.
- *
- * @covers \OCA\Filinq\Service\MdtoRecordReader
- * @uses \OCA\Filinq\Service\MdtoRestrictionSources
  */
+#[CoversClass(MdtoRecordReader::class)]
+#[UsesClass(MdtoRestrictionSources::class)]
 class MdtoRecordReaderTest extends TestCase {
 
 	/**

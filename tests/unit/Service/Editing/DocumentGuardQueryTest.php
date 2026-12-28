@@ -21,20 +21,22 @@ use JsonSerializable;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\Editing\DocumentGuard;
 use OCA\Filinq\Service\FinalDocumentService;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Absent schemas, odd result shapes and the delegated final-version refusal.
- *
- * @covers \OCA\Filinq\Service\Editing\DocumentGuard
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(DocumentGuard::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class DocumentGuardQueryTest extends TestCase {
 
 	/**

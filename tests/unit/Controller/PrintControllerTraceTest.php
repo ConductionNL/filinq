@@ -34,15 +34,15 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the print preview and PDF/A download endpoints.
- *
- * @covers \OCA\Filinq\Controller\PrintController
  */
+#[CoversClass(PrintController::class)]
 class PrintControllerTraceTest extends TestCase {
 
 	private const RECORD = [

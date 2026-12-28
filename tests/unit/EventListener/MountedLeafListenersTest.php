@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\EventListener;
 
+use OCA\Filinq\EventListener\MountedLeafListener;
 use OCA\Filinq\EventListener\RegisterDocumentIntakeLeafListener;
 use OCA\Filinq\EventListener\RegisterDocumentsLeafListener;
 use OCA\Filinq\EventListener\RegisterDownloadAllFilesLeafListener;
@@ -32,6 +33,7 @@ use OCA\OpenRegister\Event\RegisterLeafProvidersEvent;
 use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 use OCP\EventDispatcher\Event;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -45,15 +47,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\EventListener\MountedLeafListener
- * @covers \OCA\Filinq\EventListener\RegisterDocumentIntakeLeafListener
- * @covers \OCA\Filinq\EventListener\RegisterDocumentsLeafListener
- * @covers \OCA\Filinq\EventListener\RegisterDownloadAllFilesLeafListener
- * @covers \OCA\Filinq\EventListener\RegisterGenerateDocumentLeafListener
- * @covers \OCA\Filinq\EventListener\RegisterMergeToPdfLeafListener
- * @covers \OCA\Filinq\EventListener\RegisterSigningFolderLeafListener
  */
+#[CoversClass(MountedLeafListener::class)]
+#[CoversClass(RegisterDocumentIntakeLeafListener::class)]
+#[CoversClass(RegisterDocumentsLeafListener::class)]
+#[CoversClass(RegisterDownloadAllFilesLeafListener::class)]
+#[CoversClass(RegisterGenerateDocumentLeafListener::class)]
+#[CoversClass(RegisterMergeToPdfLeafListener::class)]
+#[CoversClass(RegisterSigningFolderLeafListener::class)]
 class MountedLeafListenersTest extends TestCase {
 
 	/**

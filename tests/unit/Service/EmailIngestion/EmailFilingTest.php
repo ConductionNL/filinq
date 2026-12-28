@@ -27,6 +27,8 @@ use OCA\Filinq\Service\PdfConversionService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +38,9 @@ use RuntimeException;
  * An email is moved into its dossier's folder under a free name; an unreadable
  * dossier, a failed move or a conversion failure each end the way the inbox
  * expects.
- *
- * @covers \OCA\Filinq\Service\EmailIngestion\EmailFiling
- * @uses   \OCA\Filinq\Service\EmailIngestion\EmailNotFiled
  */
+#[CoversClass(EmailFiling::class)]
+#[UsesClass(EmailNotFiled::class)]
 class EmailFilingTest extends TestCase {
 
 	/**

@@ -27,14 +27,14 @@ use OCA\Filinq\Service\SubjectErasure\SubjectErasureObligations;
 use OCA\Filinq\Service\SubjectErasure\SubjectErasureRecordStanding;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Every read that fails makes the document unerasable or held, never erasable.
- *
- * @covers \OCA\Filinq\Service\SubjectErasure\SubjectErasureObligations
  */
+#[CoversClass(SubjectErasureObligations::class)]
 class SubjectErasureObligationsFailureTest extends TestCase {
 
 	/**

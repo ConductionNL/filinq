@@ -22,10 +22,13 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\SignatureVerificationLinkService;
 use OCA\Filinq\Service\SigningVerificationService;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\SystemContextSeam;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,18 +37,17 @@ use RuntimeException;
 /**
  * Minting and finding verification records by token.
  *
- * @covers \OCA\Filinq\Service\SignatureVerificationLinkService
- * @uses   \OCA\Filinq\Service\SigningVerificationService
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\SystemContextSeam
- *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(SignatureVerificationLinkService::class)]
+#[UsesClass(SigningVerificationService::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(SystemContextSeam::class)]
 class SignatureVerificationLinkServiceTest extends TestCase {
 
 	/**

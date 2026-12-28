@@ -25,6 +25,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\PolicyRuleScope;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -33,10 +34,9 @@ use RuntimeException;
 /**
  * The organisation whose policy rules apply.
  *
- * @covers \OCA\Filinq\Service\PolicyRuleScope
- *
  * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-shared-nothing-isolation-across-all-filinq-object-families-req-ddmth-003
  */
+#[CoversClass(PolicyRuleScope::class)]
 class PolicyRuleScopeTest extends TestCase {
 
 	/**

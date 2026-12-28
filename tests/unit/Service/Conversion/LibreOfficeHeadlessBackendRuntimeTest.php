@@ -18,10 +18,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
 use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Service\Conversion\BackendFailure;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
+use OCA\Filinq\Service\Conversion\SofficeCommand;
+use OCA\Filinq\Service\Conversion\SofficeExport;
 use OCA\Filinq\Service\Conversion\SofficeProcessRunner;
 use OCP\IAppConfig;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,13 +35,12 @@ use RuntimeException;
 /**
  * How the LibreOffice backend finds soffice, releases its lock and cleans its sandbox.
  *
- * @covers \OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend
- *
- * @uses \OCA\Filinq\Service\Conversion\SofficeCommand
- * @uses \OCA\Filinq\Service\Conversion\SofficeExport
- * @uses \OCA\Filinq\Exception\ConversionFailedException
- * @uses \OCA\Filinq\Service\Conversion\BackendFailure
  */
+#[CoversClass(LibreOfficeHeadlessBackend::class)]
+#[UsesClass(SofficeCommand::class)]
+#[UsesClass(SofficeExport::class)]
+#[UsesClass(ConversionFailedException::class)]
+#[UsesClass(BackendFailure::class)]
 class LibreOfficeHeadlessBackendRuntimeTest extends TestCase {
 
 	/**

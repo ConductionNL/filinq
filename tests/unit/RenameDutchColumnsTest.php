@@ -46,6 +46,7 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -58,6 +59,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(RenameDutchColumns::class)]
 final class FakeResult implements IResult {
 	/**
 	 * @param array<int, mixed> $rows Rows this result yields.
@@ -225,9 +227,6 @@ final class FakeStatement implements IPreparedStatement {
 	}//end rowCount()
 }//end class
 
-/**
- * @covers \OCA\Filinq\Repair\RenameDutchColumns
- */
 class RenameDutchColumnsTest extends TestCase {
 	/** @var array<int, string> Every statement the step executed. */
 	private array $executed = [];

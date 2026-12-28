@@ -21,6 +21,8 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\PublicVerificationController;
+use OCA\Filinq\Middleware\Support\ApiPathAliases;
+use OCA\Filinq\Middleware\Support\StandardProtocolPaths;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\SignatureVerificationLinkService;
 use OCA\Filinq\Service\SigningVerificationService;
@@ -32,6 +34,8 @@ use OCP\AppFramework\Http\Template\PublicTemplateResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,18 +44,17 @@ use ReflectionMethod;
 /**
  * The public verify endpoint: no existence oracle, throttled on unknown tokens, fail-closed.
  *
- * @covers \OCA\Filinq\Controller\PublicVerificationController
- * @uses   \OCA\Filinq\Service\SignatureVerificationLinkService
- * @uses   \OCA\Filinq\Service\SigningVerificationService
- * @uses \OCA\Filinq\Middleware\Support\ApiPathAliases
- * @uses \OCA\Filinq\Middleware\Support\StandardProtocolPaths
- *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Controller
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(PublicVerificationController::class)]
+#[UsesClass(SignatureVerificationLinkService::class)]
+#[UsesClass(SigningVerificationService::class)]
+#[UsesClass(ApiPathAliases::class)]
+#[UsesClass(StandardProtocolPaths::class)]
 class PublicVerificationControllerTest extends TestCase {
 
 	/**

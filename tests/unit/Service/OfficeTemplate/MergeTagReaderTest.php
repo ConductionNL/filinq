@@ -23,14 +23,14 @@ namespace OCA\Filinq\Tests\Unit\Service\OfficeTemplate;
 
 use OCA\Filinq\Exception\OfficeSourceRefusedException;
 use OCA\Filinq\Service\OfficeTemplate\MergeTagReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/OfficeFixtures.php';
 
-/**
- * @covers \OCA\Filinq\Service\OfficeTemplate\MergeTagReader
- * @uses   \OCA\Filinq\Exception\OfficeSourceRefusedException
- */
+#[CoversClass(MergeTagReader::class)]
+#[UsesClass(OfficeSourceRefusedException::class)]
 class MergeTagReaderTest extends TestCase {
 
 	/**

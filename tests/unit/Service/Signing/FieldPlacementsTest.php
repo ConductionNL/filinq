@@ -19,13 +19,13 @@ namespace OCA\Filinq\Tests\Unit\Service\Signing;
 
 use InvalidArgumentException;
 use OCA\Filinq\Service\Signing\FieldPlacements;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Normalising the signature field placements of a signing request.
- *
- * @covers \OCA\Filinq\Service\Signing\FieldPlacements
  */
+#[CoversClass(FieldPlacements::class)]
 class FieldPlacementsTest extends TestCase {
 
 	/**

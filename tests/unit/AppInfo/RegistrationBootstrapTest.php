@@ -19,7 +19,10 @@ namespace OCA\Filinq\Tests\Unit\AppInfo;
 
 use Exception;
 use OCA\Filinq\AppInfo\InitializationGate;
+use OCA\Filinq\AppInfo\OpenRegisterAutoloader;
 use OCA\Filinq\AppInfo\RegistrationBootstrap;
+use OCA\Filinq\EventListener\ListenerRegistrar;
+use OCA\Filinq\EventListener\ObjectEventRegistrar;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\OpenRegister\AppHost\Bootstrap;
 use OCA\OpenRegister\AppHost\LeafRegistration;
@@ -27,6 +30,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,13 +41,12 @@ use RuntimeException;
 
 /**
  * Boot imports the settings only when the gate does not say they are current.
- *
- * @covers \OCA\Filinq\AppInfo\RegistrationBootstrap
- * @uses \OCA\Filinq\AppInfo\InitializationGate
- * @uses \OCA\Filinq\EventListener\ListenerRegistrar
- * @uses \OCA\Filinq\EventListener\ObjectEventRegistrar
- * @uses \OCA\Filinq\AppInfo\OpenRegisterAutoloader
  */
+#[CoversClass(RegistrationBootstrap::class)]
+#[UsesClass(InitializationGate::class)]
+#[UsesClass(ListenerRegistrar::class)]
+#[UsesClass(ObjectEventRegistrar::class)]
+#[UsesClass(OpenRegisterAutoloader::class)]
 class RegistrationBootstrapTest extends TestCase {
 
 	/**

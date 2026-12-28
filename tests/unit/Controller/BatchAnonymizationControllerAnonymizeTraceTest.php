@@ -25,6 +25,9 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\BatchAnonymizationController;
+use OCA\Filinq\Controller\Support\BatchRunChoices;
+use OCA\Filinq\Controller\Support\OutputFormatChoice;
+use OCA\Filinq\Controller\Support\SanitizeChoice;
 use OCA\Filinq\Kernel\Contracts\AnonymizationProfileServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchAnonymizeServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchExtractionServiceInterface;
@@ -39,6 +42,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,12 +51,11 @@ use RuntimeException;
 
 /**
  * Characterization of the batch anonymise endpoint.
- *
- * @covers \OCA\Filinq\Controller\BatchAnonymizationController
- * @uses \OCA\Filinq\Controller\Support\OutputFormatChoice
- * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
- * @uses \OCA\Filinq\Controller\Support\BatchRunChoices
  */
+#[CoversClass(BatchAnonymizationController::class)]
+#[UsesClass(OutputFormatChoice::class)]
+#[UsesClass(SanitizeChoice::class)]
+#[UsesClass(BatchRunChoices::class)]
 class BatchAnonymizationControllerAnonymizeTraceTest extends TestCase {
 
 	private const REQUEST = [

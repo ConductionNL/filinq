@@ -27,6 +27,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use Psr\Log\LoggerInterface;
  * Mandates are listed, declared and withdrawn as asked; a refusal about the
  * caller's own input is a 400 in its own words, anything else a logged 500
  * that names no detail.
- *
- * @covers \OCA\Filinq\Controller\SigningFolderController
  */
+#[CoversClass(SigningFolderController::class)]
 class SigningFolderControllerMandatesTest extends TestCase {
 
 	/**

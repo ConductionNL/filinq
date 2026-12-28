@@ -25,6 +25,8 @@ use OCA\Filinq\Controller\FormDocumentRefused;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -33,10 +35,9 @@ use RuntimeException;
 
 /**
  * A document reference is checked as the caller reads it, and a submitted form is filed from its values.
- *
- * @covers \OCA\Filinq\Controller\FormDocumentFiling
- * @uses \OCA\Filinq\Controller\FormDocumentRefused
  */
+#[CoversClass(FormDocumentFiling::class)]
+#[UsesClass(FormDocumentRefused::class)]
 class FormDocumentFilingTest extends TestCase {
 
 	/**

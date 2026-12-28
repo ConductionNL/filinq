@@ -24,15 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Exactly one class in lib/ implements prohibition matching, and both the
  * anonymise gate (ProhibitionPolicyService) and the publication-clearance flow
  * (ConsentService) consult it.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ProhibitionMatcherSharedTest extends TestCase {
 
 	/**

@@ -28,14 +28,14 @@ use OCA\Filinq\Service\OfficeTemplate\TextFragmentService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Filinq\Controller\TextFragmentsController
- * @uses   \OCA\Filinq\Controller\TemplateRequestHandler
- */
+#[CoversClass(TextFragmentsController::class)]
+#[UsesClass(TemplateRequestHandler::class)]
 class TextFragmentsControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;

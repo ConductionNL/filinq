@@ -18,9 +18,12 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
 use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Service\Conversion\BackendWalk;
 use OCA\Filinq\Service\Conversion\ConversionBackendInterface;
 use OCA\Filinq\Service\Conversion\PdfConversionCascade;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -28,11 +31,10 @@ use RuntimeException;
 
 /**
  * The backend cascade: skip, fall through, succeed or fail with every attempt.
- *
- * @covers \OCA\Filinq\Service\Conversion\PdfConversionCascade
- * @covers \OCA\Filinq\Service\Conversion\BackendWalk
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
  */
+#[CoversClass(PdfConversionCascade::class)]
+#[CoversClass(BackendWalk::class)]
+#[UsesClass(ConversionFailedException::class)]
 class PdfConversionCascadeTest extends TestCase {
 
 	/**

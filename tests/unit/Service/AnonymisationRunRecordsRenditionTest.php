@@ -29,16 +29,16 @@ use OCA\Filinq\Service\AnonymizationPersistenceService;
 use OCA\Filinq\Service\Pseudonymisation\PseudonymMapRecorder;
 use OCA\Filinq\Service\Redaction\RedactionVerdictRecorder;
 use OCA\Filinq\Service\Review\ReviewRenditionRepository;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The link records the rendition the review ran on, its six fields and nothing else.
  *
- * @covers \OCA\Filinq\Service\AnonymisationRunRecords
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(AnonymisationRunRecords::class)]
 class AnonymisationRunRecordsRenditionTest extends TestCase {
 
 	/**

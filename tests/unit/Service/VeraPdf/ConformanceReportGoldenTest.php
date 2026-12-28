@@ -25,6 +25,7 @@ use OCA\Filinq\Service\VeraPdf\VeraPdfService;
 use OCA\Filinq\Tests\Unit\Support\RecordsCalls;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,10 +35,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * return, compared with the recorded JSON. The checksum is compared as is;
  * validatedAt only has to be a timestamp, because the recorder masks times.
  *
- * @covers \OCA\Filinq\Service\VeraPdf\ConformanceService
- *
  * @spec openspec/changes/archive/2026-09-29-verapdf-validation/tasks.md#task-2.3
  */
+#[CoversClass(ConformanceService::class)]
 class ConformanceReportGoldenTest extends TestCase {
 	use RecordsCalls;
 

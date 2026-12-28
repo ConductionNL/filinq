@@ -27,15 +27,15 @@ namespace OCA\Filinq\Tests\Unit\Repair;
 use OCA\Filinq\Repair\MigrateAppConfigKeys;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tallies and warnings of the app config copy.
- *
- * @covers \OCA\Filinq\Repair\MigrateAppConfigKeys
  */
+#[CoversClass(MigrateAppConfigKeys::class)]
 class MigrateAppConfigKeysTraceTest extends TestCase {
 
 	/**

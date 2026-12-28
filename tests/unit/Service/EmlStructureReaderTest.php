@@ -18,11 +18,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\EmlStructureReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\EmlStructureReader
- */
+#[CoversClass(EmlStructureReader::class)]
 class EmlStructureReaderTest extends TestCase {
 
 	/**

@@ -28,16 +28,17 @@ use OCA\Filinq\Service\SubjectErasure\SubjectErasureCertifier;
 use OCA\Filinq\Service\SubjectErasure\SubjectErasureRules;
 use OCA\Filinq\Service\SubjectErasure\SubjectErasureStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Issuing the erasure certificate.
- *
- * @covers \OCA\Filinq\Service\SubjectErasure\SubjectErasureCertifier
- * @uses   \OCA\Filinq\Service\SubjectErasure\SubjectErasureRules
  */
+#[CoversClass(SubjectErasureCertifier::class)]
+#[UsesClass(SubjectErasureRules::class)]
 class SubjectErasureCertifierTest extends TestCase {
 
 	/**

@@ -33,9 +33,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Controller\DocumentAuditController
- */
 #[CoversClass(DocumentAuditController::class)]
 #[UsesClass(\OCA\Filinq\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\Filinq\Middleware\Support\StandardProtocolPaths::class)]

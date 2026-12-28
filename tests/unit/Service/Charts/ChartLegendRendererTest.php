@@ -20,22 +20,30 @@ namespace OCA\Filinq\Tests\Unit\Service\Charts;
 use OCA\Filinq\Service\Charts\ChartLabelFormatter;
 use OCA\Filinq\Service\Charts\ChartLegendRenderer;
 use OCA\Filinq\Service\Charts\ChartRequest;
+use OCA\Filinq\Service\Charts\SvgBox;
+use OCA\Filinq\Service\Charts\SvgPoint;
+use OCA\Filinq\Service\Charts\SvgPrimitives;
+use OCA\Filinq\Service\Charts\SvgSize;
+use OCA\Filinq\Service\Charts\SvgText;
+use OCA\Filinq\Service\Charts\SvgTextStyle;
+use OCA\Filinq\Service\Charts\ThousandsFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Legend swatches and names below the plot.
- *
- * @covers \OCA\Filinq\Service\Charts\ChartLegendRenderer
- * @uses   \OCA\Filinq\Service\Charts\ChartRequest
- * @uses   \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses   \OCA\Filinq\Service\Charts\ThousandsFormatter
- * @uses   \OCA\Filinq\Service\Charts\SvgPrimitives
- * @uses   \OCA\Filinq\Service\Charts\SvgBox
- * @uses   \OCA\Filinq\Service\Charts\SvgPoint
- * @uses   \OCA\Filinq\Service\Charts\SvgSize
- * @uses   \OCA\Filinq\Service\Charts\SvgText
- * @uses   \OCA\Filinq\Service\Charts\SvgTextStyle
  */
+#[CoversClass(ChartLegendRenderer::class)]
+#[UsesClass(ChartRequest::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ThousandsFormatter::class)]
+#[UsesClass(SvgPrimitives::class)]
+#[UsesClass(SvgBox::class)]
+#[UsesClass(SvgPoint::class)]
+#[UsesClass(SvgSize::class)]
+#[UsesClass(SvgText::class)]
+#[UsesClass(SvgTextStyle::class)]
 class ChartLegendRendererTest extends TestCase {
 
 	/**

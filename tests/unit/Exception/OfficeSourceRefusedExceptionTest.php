@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Exception;
 
 use OCA\Filinq\Exception\OfficeSourceRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for OfficeSourceRefusedException
- *
- * @covers \OCA\Filinq\Exception\OfficeSourceRefusedException
  */
+#[CoversClass(OfficeSourceRefusedException::class)]
 class OfficeSourceRefusedExceptionTest extends TestCase {
 
 	/**

@@ -34,6 +34,8 @@ use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -49,11 +51,10 @@ use UnexpectedValueException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Flow\FlowOperationJob
- * @uses   \OCA\Filinq\Flow\FlowOperationOutcome
- * @uses   \OCA\Filinq\Flow\FlowOutputGuard
  */
+#[CoversClass(FlowOperationJob::class)]
+#[UsesClass(FlowOperationOutcome::class)]
+#[UsesClass(FlowOutputGuard::class)]
 class FlowOperationJobTest extends TestCase {
 
 	/**

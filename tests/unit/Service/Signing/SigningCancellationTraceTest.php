@@ -24,6 +24,8 @@ use OCA\Filinq\Service\Signing\SigningCancellationService;
 use OCA\Filinq\Service\Signing\SigningProviderFactory;
 use OCA\Filinq\Service\Signing\SigningProviderInterface;
 use OCA\Filinq\Service\SigningService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -35,11 +37,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Every path through cancel(), compared with JSON recorded from the
  * implementation before it was split.
  *
- * @covers \OCA\Filinq\Service\Signing\SigningCancellationService
- * @uses   \OCA\Filinq\Exception\SigningCancellationNotSupportedException
- *
  * @spec openspec/changes/archive/2026-11-17-signing-cancellation/specs/signing-cancellation/spec.md
  */
+#[CoversClass(SigningCancellationService::class)]
+#[UsesClass(SigningCancellationNotSupportedException::class)]
 class SigningCancellationTraceTest extends TestCase {
 
 	/**

@@ -25,6 +25,8 @@ use OCA\Filinq\Service\Audit\DocumentDownloadLog;
 use OCA\Filinq\Service\DocumentDownloadRecorder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,11 +34,10 @@ use RuntimeException;
 /**
  * Tests for DocumentDownloadLog.
  *
- * @covers \OCA\Filinq\Service\Audit\DocumentDownloadLog
- * @uses   \OCA\Filinq\Service\DocumentDownloadRecorder
- *
  * @spec openspec/changes/archive/2026-11-26-documents-in-and-out-of-the-building/specs/filinq-notifications/spec.md#requirement-a-download-is-recorded-with-its-route-and-its-identity-req-dio-06
  */
+#[CoversClass(DocumentDownloadLog::class)]
+#[UsesClass(DocumentDownloadRecorder::class)]
 class DocumentDownloadLogTest extends TestCase {
 
 	/**

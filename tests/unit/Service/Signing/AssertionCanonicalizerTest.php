@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Signing;
 
 use OCA\Filinq\Service\Signing\AssertionCanonicalizer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The canonical JSON a signing assertion is hashed over.
- *
- * @covers \OCA\Filinq\Service\Signing\AssertionCanonicalizer
  */
+#[CoversClass(AssertionCanonicalizer::class)]
 class AssertionCanonicalizerTest extends TestCase {
 
 	/**

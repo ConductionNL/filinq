@@ -25,15 +25,15 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Each existing user is notified once; a failed notification is logged and skipped.
- *
- * @covers \OCA\Filinq\Service\LegalHold\LegalHoldNotifications
  */
+#[CoversClass(LegalHoldNotifications::class)]
 class LegalHoldNotificationsTest extends TestCase {
 
 	/**

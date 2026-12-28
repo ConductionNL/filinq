@@ -21,13 +21,17 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
 use OCA\Filinq\Service\OcrService;
+use OCA\Filinq\Service\OcrSettings;
 use OCA\Filinq\Service\SessionUserFile;
+use OCA\Filinq\Service\TesseractCommand;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
@@ -36,12 +40,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Every setting, session and file through processFile(), compared with JSON
  * recorded from the implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\OcrService
- * @uses   \OCA\Filinq\Service\TesseractCommand
- * @uses   \OCA\Filinq\Service\OcrSettings
- * @uses \OCA\Filinq\Service\SessionUserFile
  */
+#[CoversClass(OcrService::class)]
+#[UsesClass(TesseractCommand::class)]
+#[UsesClass(OcrSettings::class)]
+#[UsesClass(SessionUserFile::class)]
 class OcrProcessFileGoldenTest extends TestCase {
 
 	/**

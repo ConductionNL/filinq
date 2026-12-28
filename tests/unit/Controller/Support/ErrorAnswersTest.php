@@ -27,6 +27,7 @@ use Exception;
 use OCA\Filinq\Controller\Support\ServerErrorAnswer;
 use OCA\Filinq\Controller\Support\TranslatedErrorAnswer;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,10 +40,9 @@ use Psr\Log\LoggerInterface;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Controller\Support\ServerErrorAnswer
- * @covers \OCA\Filinq\Controller\Support\TranslatedErrorAnswer
  */
+#[CoversClass(ServerErrorAnswer::class)]
+#[CoversClass(TranslatedErrorAnswer::class)]
 class ErrorAnswersTest extends TestCase {
 
 	/**

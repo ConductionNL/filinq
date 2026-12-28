@@ -22,15 +22,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\ReplacementVerificationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Text is read only from text-like nodes, and entities without text are not counted as found.
- *
- * @covers \OCA\Filinq\Service\ReplacementVerificationService
  */
+#[CoversClass(ReplacementVerificationService::class)]
 class ReplacementVerificationServiceTest extends TestCase {
 
 	/**

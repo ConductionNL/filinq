@@ -27,6 +27,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Review;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Review\CertaintyThresholds;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,10 +35,9 @@ use RuntimeException;
 /**
  * The floor from OpenRegister, certain-from from filinq, the save rule and the classification.
  *
- * @covers \OCA\Filinq\Service\Review\CertaintyThresholds
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(CertaintyThresholds::class)]
 class CertaintyThresholdsTest extends TestCase {
 
 	/**

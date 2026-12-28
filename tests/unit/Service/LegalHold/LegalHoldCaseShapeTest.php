@@ -19,14 +19,15 @@ namespace OCA\Filinq\Tests\Unit\Service\LegalHold;
 
 use OCA\Filinq\Exception\LegalHoldRefusedException;
 use OCA\Filinq\Service\LegalHold\LegalHoldCaseShape;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The shape of a legal hold case.
- *
- * @covers \OCA\Filinq\Service\LegalHold\LegalHoldCaseShape
- * @uses \OCA\Filinq\Exception\LegalHoldRefusedException
  */
+#[CoversClass(LegalHoldCaseShape::class)]
+#[UsesClass(LegalHoldRefusedException::class)]
 class LegalHoldCaseShapeTest extends TestCase {
 
 	/**

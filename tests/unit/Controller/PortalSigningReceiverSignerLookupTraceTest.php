@@ -26,10 +26,12 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\PortalSigningReceiverController;
+use OCA\Filinq\Controller\Support\PortalSignAct;
 use OCA\Filinq\Portal\PortalAssertionVerifier;
+use OCA\Filinq\Portal\PortalSigningScope;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
-use OCA\Filinq\Service\PortalSignerActs;
 use OCA\Filinq\Service\OpenRegisterResolver;
+use OCA\Filinq\Service\PortalSignerActs;
 use OCA\Filinq\Service\PortalSigningDocumentResolver;
 use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\SigningService;
@@ -37,6 +39,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,15 +48,14 @@ use RuntimeException;
 
 /**
  * The signer lookup behind every portal signing act.
- *
- * @covers \OCA\Filinq\Controller\PortalSigningReceiverController
- * @uses   \OCA\Filinq\Portal\PortalAssertionVerifier
- * @uses   \OCA\Filinq\Portal\PortalSigningScope
- * @uses   \OCA\Filinq\Service\OpenRegisterResolver
- * @uses   \OCA\Filinq\Service\PortalSigningDocumentResolver
- * @uses \OCA\Filinq\Controller\Support\PortalSignAct
- * @uses \OCA\Filinq\Service\PortalSignerActs
  */
+#[CoversClass(PortalSigningReceiverController::class)]
+#[UsesClass(PortalAssertionVerifier::class)]
+#[UsesClass(PortalSigningScope::class)]
+#[UsesClass(OpenRegisterResolver::class)]
+#[UsesClass(PortalSigningDocumentResolver::class)]
+#[UsesClass(PortalSignAct::class)]
+#[UsesClass(PortalSignerActs::class)]
 class PortalSigningReceiverSignerLookupTraceTest extends TestCase {
 
 	private const SECRET = 'filinq-receiver-test-secret-01';

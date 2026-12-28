@@ -18,16 +18,18 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\AnonymizeOptions;
+use OCA\Filinq\Service\AnonymizeRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The defaults, each `with` copy, and that no copy changes the instance it came from.
  *
- * @covers \OCA\Filinq\Service\AnonymizeOptions
- * @uses   \OCA\Filinq\Service\AnonymizeRun
- *
  * @spec openspec/specs/anonymization/spec.md
  */
+#[CoversClass(AnonymizeOptions::class)]
+#[UsesClass(AnonymizeRun::class)]
 class AnonymizeOptionsTest extends TestCase {
 
 	private const DEFAULTS = [

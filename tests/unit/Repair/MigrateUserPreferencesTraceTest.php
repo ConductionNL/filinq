@@ -27,15 +27,15 @@ namespace OCA\Filinq\Tests\Unit\Repair;
 use OCA\Filinq\Repair\MigrateUserPreferences;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tallies and warnings of the preference copy.
- *
- * @covers \OCA\Filinq\Repair\MigrateUserPreferences
  */
+#[CoversClass(MigrateUserPreferences::class)]
 class MigrateUserPreferencesTraceTest extends TestCase {
 
 	/**

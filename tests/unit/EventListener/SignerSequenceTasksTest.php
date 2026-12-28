@@ -23,7 +23,9 @@ use OCA\Filinq\EventListener\SignerSequenceTasks;
 use OCA\Filinq\EventListener\SignerStepTask;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskSequence;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,10 +34,9 @@ use stdClass;
 
 /**
  * Reads a sequence's tasks through OR's task mapper, failing closed.
- *
- * @covers \OCA\Filinq\EventListener\SignerSequenceTasks
- * @uses   \OCA\Filinq\EventListener\SignerStepTask
  */
+#[CoversClass(SignerSequenceTasks::class)]
+#[UsesClass(SignerStepTask::class)]
 final class SignerSequenceTasksTest extends TestCase {
 
 	/**

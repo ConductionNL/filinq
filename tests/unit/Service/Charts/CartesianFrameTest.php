@@ -18,22 +18,30 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Charts;
 
 use OCA\Filinq\Service\Charts\CartesianFrame;
+use OCA\Filinq\Service\Charts\ChartLabelFormatter;
 use OCA\Filinq\Service\Charts\ChartRequest;
+use OCA\Filinq\Service\Charts\SvgPoint;
+use OCA\Filinq\Service\Charts\SvgPrimitives;
+use OCA\Filinq\Service\Charts\SvgSegment;
+use OCA\Filinq\Service\Charts\SvgText;
+use OCA\Filinq\Service\Charts\SvgTextStyle;
+use OCA\Filinq\Service\Charts\ThousandsFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Plot-area layout and the axis frame.
- *
- * @covers \OCA\Filinq\Service\Charts\CartesianFrame
- * @uses   \OCA\Filinq\Service\Charts\ChartRequest
- * @uses   \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses   \OCA\Filinq\Service\Charts\ThousandsFormatter
- * @uses   \OCA\Filinq\Service\Charts\SvgPrimitives
- * @uses   \OCA\Filinq\Service\Charts\SvgPoint
- * @uses   \OCA\Filinq\Service\Charts\SvgSegment
- * @uses   \OCA\Filinq\Service\Charts\SvgText
- * @uses   \OCA\Filinq\Service\Charts\SvgTextStyle
  */
+#[CoversClass(CartesianFrame::class)]
+#[UsesClass(ChartRequest::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ThousandsFormatter::class)]
+#[UsesClass(SvgPrimitives::class)]
+#[UsesClass(SvgPoint::class)]
+#[UsesClass(SvgSegment::class)]
+#[UsesClass(SvgText::class)]
+#[UsesClass(SvgTextStyle::class)]
 class CartesianFrameTest extends TestCase {
 
 	/**

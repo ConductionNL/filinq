@@ -30,12 +30,12 @@ use OCA\Filinq\Service\IntakeAuthorizationGate;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Intake\RegistrySuggestionDecision
- * @uses   \OCA\Filinq\Exception\IntakeRefusedException
- */
+#[CoversClass(RegistrySuggestionDecision::class)]
+#[UsesClass(IntakeRefusedException::class)]
 class RegistrySuggestionDecisionTest extends TestCase {
 
 	/**

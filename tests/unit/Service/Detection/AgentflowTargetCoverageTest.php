@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Detection;
 
 use OCA\Filinq\Service\Detection\AgentflowTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The target carries the endpoint, the agentflow and the timeout it was given.
- *
- * @covers \OCA\Filinq\Service\Detection\AgentflowTarget
  */
+#[CoversClass(AgentflowTarget::class)]
 class AgentflowTargetCoverageTest extends TestCase {
 
 	/**
