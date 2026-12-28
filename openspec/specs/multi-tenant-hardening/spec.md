@@ -102,6 +102,7 @@ organisation cannot be resolved, Filinq MUST fail closed.
 - @e2e tests/e2e/workflows/multi-tenant-isolation.spec.ts
 
 #### Scenario: Unresolvable organisation fails closed
+<!-- @e2e exclude covered in part by tests/unit/Service/OrganisationSettingsServiceTest.php::testNoActiveOrganisationIsAnEmptyState and ::testAFailingOrganisationLookupIsAnEmptyState (phpunit) — with no active organisation, or a failing organisation lookup, the organisation settings view is empty (no organisation, no settings, no edit right) and no object is read; tests/unit/Service/CustomDictionaryServiceTest.php::testDictionaryWithoutOrganisationIsFailClosed (phpunit) shows the same for dictionaries. Not asserted: every other organisation-scoped view -->
 
 - GIVEN a user for whom no active organisation can be resolved
 - WHEN the user opens an organisation-scoped Filinq view
