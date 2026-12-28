@@ -92,7 +92,7 @@ class FlatFileListServiceTest extends TestCase {
 					return [];
 				}
 
-				$parent = $this->createMock(originalClassName: Folder::class);
+				$parent = $this->createMock(type: Folder::class);
 				$parent->method('getId')->willReturn($parents[$fileId] ?? 1);
 				$file = $this->createMock(File::class);
 				if (($parents[$fileId] ?? 1) < 0) {
@@ -156,7 +156,7 @@ class FlatFileListServiceTest extends TestCase {
 				return $this->test->objectFile(name: $this->files[$fileId]);
 			}
 		};
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturnCallback(
 			static fn (string $className): mixed => match ($className) {
 				ReadableFileResolver::OR_READ_SCOPE => $scope,
@@ -170,7 +170,7 @@ class FlatFileListServiceTest extends TestCase {
 				rootFolder: $rootFolder,
 				userSession: $session,
 				locator: $locator,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			$content,
 		);
@@ -185,7 +185,7 @@ class FlatFileListServiceTest extends TestCase {
 	 * @return File The file.
 	 */
 	public function objectFile(string $name): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getName')->willReturn($name);
 		$file->method('getPath')->willReturn('/openregister/files/Open Registers/Filinq Register/dossier-1/' . $name);
 		$file->method('getSize')->willReturn(2048);
@@ -462,7 +462,7 @@ class FlatFileListServiceTest extends TestCase {
 	 */
 	public function testContentModeListsNameMatchesThenContentMatchesByRank(): void {
 		[$records, $files] = $this->caseWithFourFiles();
-		$content = $this->createMock(originalClassName: ContentSearchClient::class);
+		$content = $this->createMock(type: ContentSearchClient::class);
 		$content->expects($this->once())->method(constraint: 'search')
 			->with('Lindenlaan', [4801, 4802, 4803, 4804])
 			->willReturn(
@@ -500,7 +500,7 @@ class FlatFileListServiceTest extends TestCase {
 	 */
 	public function testAFileTheQueryLeavesOutNeverAppears(): void {
 		[$records, $files] = $this->caseWithFourFiles();
-		$content = $this->createMock(originalClassName: ContentSearchClient::class);
+		$content = $this->createMock(type: ContentSearchClient::class);
 		$content->method('search')->willReturn(
 			[
 				'available' => true,
@@ -549,7 +549,7 @@ class FlatFileListServiceTest extends TestCase {
 	 */
 	public function testNameModeAsksNoContentQuery(): void {
 		[$records, $files] = $this->caseWithFourFiles();
-		$content = $this->createMock(originalClassName: ContentSearchClient::class);
+		$content = $this->createMock(type: ContentSearchClient::class);
 		$content->expects($this->never())->method(constraint: 'search');
 
 		$page = $this->service(records: $records, files: $files, content: $content)->listFor(
@@ -570,7 +570,7 @@ class FlatFileListServiceTest extends TestCase {
 	 */
 	public function testSearchFilesAsksAboutTheReadableFilesOnly(): void {
 		$answer  = ['available' => true, 'hits' => [], 'unread' => [4802]];
-		$content = $this->createMock(originalClassName: ContentSearchClient::class);
+		$content = $this->createMock(type: ContentSearchClient::class);
 		$content->expects($this->once())->method(constraint: 'search')
 			->with('Lindenlaan', [4801, 4802])
 			->willReturn($answer);

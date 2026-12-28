@@ -54,11 +54,11 @@ class SanitizationRecordRepositoryTest extends TestCase {
 	 * @return SanitizationRecordRepository
 	 */
 	private function repository(): SanitizationRecordRepository {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
 		return new SanitizationRecordRepository(objectResolver: new DocumentObjectServiceResolver(container: $container, appManager: $apps));

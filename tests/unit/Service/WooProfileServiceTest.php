@@ -56,7 +56,7 @@ class WooProfileServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->mockAppConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->mockAppConfig = $this->createMock(type: IAppConfig::class);
 		$this->service = new WooProfileService(appConfig: $this->mockAppConfig);
 
 	}//end setUp()
@@ -155,7 +155,7 @@ class WooProfileServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function testTheEngineProfileIsReadAndWrittenThrough(): void {
-		$engine = $this->createMock(originalClassName: EngineRedactionProfile::class);
+		$engine = $this->createMock(type: EngineRedactionProfile::class);
 		$engine->method('read')->willReturn(['anonymize' => ['EMAIL'], 'keep' => ['DATE']]);
 		$engine->method('uuid')->willReturn('rp-1');
 		$engine->expects($this->once())->method('write')
@@ -180,7 +180,7 @@ class WooProfileServiceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-4
 	 */
 	public function testBeforeTheMoveASaveStaysInFilinq(): void {
-		$engine = $this->createMock(originalClassName: EngineRedactionProfile::class);
+		$engine = $this->createMock(type: EngineRedactionProfile::class);
 		$engine->method('uuid')->willReturn('');
 		$engine->method('read')->willReturn(null);
 		$engine->expects($this->never())->method('write');

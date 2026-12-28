@@ -71,7 +71,7 @@ class SettingsFeatureTogglesGoldenTest extends TestCase {
 	 */
 	#[DataProvider('storedProvider')]
 	public function testFeatureTogglesMatchGolden(?string $stored): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = '') use ($stored): string {
 				$this->reads[] = 'string ' . $key . ' ' . $default;
@@ -85,17 +85,17 @@ class SettingsFeatureTogglesGoldenTest extends TestCase {
 			}
 		);
 
-		$basis = $this->createMock(originalClassName: LegalBasisProposalService::class);
+		$basis = $this->createMock(type: LegalBasisProposalService::class);
 		$basis->method('getMapping')->willReturn(['person' => ['b-1']]);
 		$basis->method('getEnabledEntityTypes')->willReturn(['person']);
 
 		$service = new SettingsService(
-			registers: new RegisterSetup(discovery: $this->createMock(originalClassName: RegisterDiscoveryService::class), initializer: $this->createMock(originalClassName: SettingsInitializer::class)),
+			registers: new RegisterSetup(discovery: $this->createMock(type: RegisterDiscoveryService::class), initializer: $this->createMock(type: SettingsInitializer::class)),
 			config: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			ocrService: $this->createMock(originalClassName: OcrService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			ocrService: $this->createMock(type: OcrService::class),
 			legalBasisProposal: $basis,
-			openRegister: $this->createMock(originalClassName: OpenRegisterAvailabilityService::class)
+			openRegister: $this->createMock(type: OpenRegisterAvailabilityService::class)
 		);
 
 		$toggles = $service->getFeatureToggles();

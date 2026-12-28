@@ -47,7 +47,7 @@ final class ActingUserTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(array &$active, ?IUser $before): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($before);
 		$session->method('setVolatileActiveUser')->willReturnCallback(
 			function (?IUser $user) use (&$active): void {
@@ -64,9 +64,9 @@ final class ActingUserTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWorkRunsAsTheUserAndThePreviousOneIsRestored(): void {
-		$anna   = $this->createMock(originalClassName: IUser::class);
-		$before = $this->createMock(originalClassName: IUser::class);
-		$users  = $this->createMock(originalClassName: IUserManager::class);
+		$anna   = $this->createMock(type: IUser::class);
+		$before = $this->createMock(type: IUser::class);
+		$users  = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturn($anna);
 		$active = [];
 		$acting = new ActingUser(users: $users, session: $this->session(active: $active, before: $before));
@@ -90,7 +90,7 @@ final class ActingUserTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAKnownUserTheSessionIsLeftAlone(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturn(null);
 		$active = [];
 		$acting = new ActingUser(users: $users, session: $this->session(active: $active, before: null));
@@ -106,7 +106,7 @@ final class ActingUserTest extends TestCase {
 	 * @return void
 	 */
 	public function testNobodyIsNeverLookedUp(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->expects($this->never())->method('get');
 		$active = [];
 		$acting = new ActingUser(users: $users, session: $this->session(active: $active, before: null));

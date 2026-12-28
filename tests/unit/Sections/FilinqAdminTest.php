@@ -76,8 +76,8 @@ class FilinqAdminTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->l10n = $this->createMock(originalClassName: IL10N::class);
-		$this->urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->l10n = $this->createMock(type: IL10N::class);
+		$this->urlGenerator = $this->createMock(type: IURLGenerator::class);
 
 		$this->section = new FilinqAdmin(l10n: $this->l10n, urlGenerator: $this->urlGenerator);
 

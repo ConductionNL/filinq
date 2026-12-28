@@ -108,11 +108,11 @@ class FilinqEventHandlerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->enrichmentRunner = $this->createMock(originalClassName: EnrichmentRunner::class);
-		$this->metadataService = $this->createMock(originalClassName: MetadataService::class);
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->retroactive = $this->createMock(originalClassName: PolicyRetroactiveService::class);
+		$this->enrichmentRunner = $this->createMock(type: EnrichmentRunner::class);
+		$this->metadataService = $this->createMock(type: MetadataService::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->retroactive = $this->createMock(type: PolicyRetroactiveService::class);
 
 		$this->handler = new FilinqEventHandler(
 			container: $this->containerMock(),
@@ -637,7 +637,7 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDossierCheckedOnChangeTriggersSummaryRegen(): void {
-		$summaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
+		$summaryService = $this->createMock(type: LegalBasesSummaryService::class);
 		$summaryService->expects($this->once())
 			->method('renderDossierSummary')
 			->with($this->identicalTo('dossier-uuid'));
@@ -659,7 +659,7 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegenSkippedWhenAutoRegenOnReviewIsDisabled(): void {
-		$summaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
+		$summaryService = $this->createMock(type: LegalBasesSummaryService::class);
 		$summaryService->expects($this->never())->method('renderDossierSummary');
 		$this->installContainer(LegalBasesSummaryServiceInterface::class, $summaryService);
 
@@ -686,7 +686,7 @@ class FilinqEventHandlerTest extends TestCase {
 	 */
 	#[DataProvider('autoRegenDefaultProvider')]
 	public function testAutoRegenDefaultsToEnabled(array $extra): void {
-		$summaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
+		$summaryService = $this->createMock(type: LegalBasesSummaryService::class);
 		$summaryService->expects($this->once())->method('renderDossierSummary');
 		$this->installContainer(LegalBasesSummaryServiceInterface::class, $summaryService);
 
@@ -728,7 +728,7 @@ class FilinqEventHandlerTest extends TestCase {
 		string $newCheckedOn,
 		string $oldCheckedOn,
 	): void {
-		$summaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
+		$summaryService = $this->createMock(type: LegalBasesSummaryService::class);
 		$summaryService->expects($this->never())->method('renderDossierSummary');
 		$this->installContainer(LegalBasesSummaryServiceInterface::class, $summaryService);
 
@@ -763,7 +763,7 @@ class FilinqEventHandlerTest extends TestCase {
 	 */
 	#[DataProvider('nonDossierProvider')]
 	public function testRegenSkippedForNonDossierShapes(array $payload): void {
-		$summaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
+		$summaryService = $this->createMock(type: LegalBasesSummaryService::class);
 		$summaryService->expects($this->never())->method('renderDossierSummary');
 		$this->installContainer(LegalBasesSummaryServiceInterface::class, $summaryService);
 
@@ -797,7 +797,7 @@ class FilinqEventHandlerTest extends TestCase {
 	 */
 	#[DataProvider('dossierUuidProvider')]
 	public function testDossierUuidIsResolvedThroughItsFallbacks(array $extra, string $expected): void {
-		$summaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
+		$summaryService = $this->createMock(type: LegalBasesSummaryService::class);
 		$summaryService->expects($this->once())
 			->method('renderDossierSummary')
 			->with($this->identicalTo($expected));
@@ -839,7 +839,7 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDossierWithoutAUuidWarnsAndSkipsRegen(): void {
-		$summaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
+		$summaryService = $this->createMock(type: LegalBasesSummaryService::class);
 		$summaryService->expects($this->never())->method('renderDossierSummary');
 		$this->installContainer(LegalBasesSummaryServiceInterface::class, $summaryService);
 
@@ -862,7 +862,7 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegenFailureIsLoggedAndTheUpdateStillEnriches(): void {
-		$summaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
+		$summaryService = $this->createMock(type: LegalBasesSummaryService::class);
 		$summaryService->expects($this->once())
 			->method('renderDossierSummary')
 			->willThrowException(new \RuntimeException('render failed'));

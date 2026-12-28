@@ -830,7 +830,7 @@ class DocumentControllerTest extends TestCase {
 	 * @return DocumentController
 	 */
 	private function controllerAnswering(string $filename, array $result): DocumentController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnMap(
 			[
 				['templateId', null, 'tmpl-1'],
@@ -839,11 +839,11 @@ class DocumentControllerTest extends TestCase {
 				['filename', 'document', $filename],
 			]
 		);
-		$documents = $this->createMock(originalClassName: DocumentService::class);
+		$documents = $this->createMock(type: DocumentService::class);
 		$documents->method('generateDocument')->willReturn($result);
 
 		return new DocumentController(
-			feedback: new ControllerFeedback(l10n: $this->l10n, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			feedback: new ControllerFeedback(l10n: $this->l10n, logger: $this->createMock(type: LoggerInterface::class)),
 			appName: 'filinq',
 			request: $request,
 			documentSvc: $documents,
@@ -859,7 +859,7 @@ class DocumentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryEndpointAnswers401WithoutASession(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->documentSvc->expects($this->never())->method($this->anything());
 
@@ -938,7 +938,7 @@ class DocumentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testGenerateBulkNeedsATemplateAndAnswers200ForASmallBatch(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')
 			->willReturnMap([
 				['templateId', null, null],

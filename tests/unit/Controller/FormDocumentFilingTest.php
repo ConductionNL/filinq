@@ -101,7 +101,7 @@ class FormDocumentFilingTest extends TestCase {
 				return $found;
 			}
 		);
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
 
 		$test = $this;
@@ -127,15 +127,15 @@ class FormDocumentFilingTest extends TestCase {
 				return $this->test->recordFile(objectEntity: $objectEntity, fileName: $fileName, content: $content);
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($files);
 
-		$this->documents = $this->createMock(originalClassName: DocumentServiceInterface::class);
+		$this->documents = $this->createMock(type: DocumentServiceInterface::class);
 		$this->service   = new FormDocumentFiling(
 			objects: $resolver,
 			container: $container,
 			documents: $this->documents,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 	}//end setUp()

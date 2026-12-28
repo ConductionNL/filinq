@@ -96,7 +96,7 @@ class RetentionSurfaceServiceTest extends TestCase {
 	 * @return RetentionSurfaceService
 	 */
 	private function service(): RetentionSurfaceService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('searchObjectsBySlug')->willReturnCallback(
 			function (string $registerSlug, string $schemaSlug, array $filters, bool $_rbac): array {
 				$rows = $this->bridge[$schemaSlug];
@@ -107,14 +107,14 @@ class RetentionSurfaceServiceTest extends TestCase {
 				return $rows;
 			}
 		);
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getName')->willReturnCallback(fn (): string => $this->folderName);
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getParent')->willReturn($folder);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getFirstNodeById')->willReturnCallback(
 			function (int $id) use ($file): ?File {
 				if ($this->treeFails === true) {
@@ -129,7 +129,7 @@ class RetentionSurfaceServiceTest extends TestCase {
 			}
 		);
 
-		$records = $this->createMock(originalClassName: LegalHoldRecordFreeze::class);
+		$records = $this->createMock(type: LegalHoldRecordFreeze::class);
 		$records->method('load')->willReturnCallback(
 			function (string $ref): ?object {
 				if ($ref !== self::RECORD || $this->retention === null) {
@@ -153,7 +153,7 @@ class RetentionSurfaceServiceTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message): void {
 				$this->warnings[] = $message;

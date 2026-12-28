@@ -49,11 +49,11 @@ class MailArchiveImportJobTest extends TestCase {
 	 */
 	private function runJob(MailArchiveImportService $imports, LoggerInterface $logger, ?ActingUser $acting=null): void {
 		$acting ??= new ActingUser(
-			users: $this->createMock(originalClassName: IUserManager::class),
-			session: $this->createMock(originalClassName: IUserSession::class)
+			users: $this->createMock(type: IUserManager::class),
+			session: $this->createMock(type: IUserSession::class)
 		);
 		$job      = new MailArchiveImportJob(
-			clock: $this->createMock(originalClassName: ITimeFactory::class),
+			clock: $this->createMock(type: ITimeFactory::class),
 			imports: $imports,
 			logger: $logger,
 			acting: $acting
@@ -115,10 +115,10 @@ class MailArchiveImportJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUnitRunsAsTheUserWhoStartedTheImport(): void {
-		$anna  = $this->createMock(originalClassName: IUser::class);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$anna  = $this->createMock(type: IUser::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->with('anna')->willReturn($anna);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$active = [];
 		$session->method('setVolatileActiveUser')->willReturnCallback(
@@ -126,7 +126,7 @@ class MailArchiveImportJobTest extends TestCase {
 				$active[] = $user;
 			}
 		);
-		$imports = $this->createMock(originalClassName: MailArchiveImportService::class);
+		$imports = $this->createMock(type: MailArchiveImportService::class);
 		$imports->method('nextRequester')->willReturn('anna');
 		$imports->expects($this->once())->method('runUnit')->willReturnCallback(
 			function () use (&$active, $anna): ?array {
@@ -135,7 +135,7 @@ class MailArchiveImportJobTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$this->runJob(imports: $imports, logger: $logger, acting: new ActingUser(users: $users, session: $session));
 
 		$this->assertSame(expected: [$anna, null], actual: $active);

@@ -132,7 +132,7 @@ class EffectiveSettingsTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Service\OrganisationService')->willReturn($service);
 
 		return $container;
@@ -146,9 +146,9 @@ class EffectiveSettingsTest extends TestCase {
 	 * @return EffectiveSettings
 	 */
 	private function effective(?string $active = self::ORG_A): EffectiveSettings {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
 		return new EffectiveSettings(
@@ -359,11 +359,11 @@ class EffectiveSettingsTest extends TestCase {
 		);
 		$this->assertSame(35, $this->effective(active: '  ')->consentPeriodDays());
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$organisations = $this->createMock(originalClassName: ContainerInterface::class);
+		$organisations = $this->createMock(type: ContainerInterface::class);
 		$organisations->method('get')->willThrowException(new RuntimeException('no organisations'));
 		$this->logger->expects($this->once())->method('warning')->with('The active organisation could not be resolved');
 

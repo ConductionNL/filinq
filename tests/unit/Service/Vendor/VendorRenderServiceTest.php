@@ -107,7 +107,7 @@ class VendorRenderServiceTest extends TestCase {
 	 * @return VendorRenderSources The sources.
 	 */
 	private function sources(bool $integriq = true): VendorRenderSources {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('searchObjectsBySlug')->willReturnCallback(
 			function (string $registerSlug, string $schemaSlug, array $filters = []): array {
 				$this->searches[] = ['register' => $registerSlug, 'schema' => $schemaSlug, 'filters' => $filters];
@@ -119,12 +119,12 @@ class VendorRenderServiceTest extends TestCase {
 			return $object;
 		});
 
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isEnabledForAnyone')->willReturnCallback(static fn (string $app): bool => $integriq && $app === 'integriq');
 
-		return new VendorRenderSources(appManager: $apps, objectResolver: $resolver, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new VendorRenderSources(appManager: $apps, objectResolver: $resolver, logger: $this->createMock(type: LoggerInterface::class));
 
 	}//end sources()
 
@@ -142,15 +142,15 @@ class VendorRenderServiceTest extends TestCase {
 		$answer ??= static function (RenderRequestedEventDouble $command): void {
 			$command->setJobId('job-42');
 		};
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $command) use ($answer): void {
 			$this->dispatched[] = $command;
 			$answer($command);
 		});
 
 		$sources  = $this->sources(integriq: $integriq);
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
-		$objects  = $this->createMock(originalClassName: ObjectService::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
+		$objects  = $this->createMock(type: ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(function (array $object): array {
 			$this->logged[] = $object;
 			return $object;
@@ -160,7 +160,7 @@ class VendorRenderServiceTest extends TestCase {
 		return new VendorRenderService(
 			sources: $sources,
 			dispatcher: $dispatcher,
-			log: new GeneratedDocumentLogger(objectResolver: $resolver, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			log: new GeneratedDocumentLogger(objectResolver: $resolver, logger: $this->createMock(type: LoggerInterface::class)),
 			requestEvent: $event,
 			outcome: $outcome
 		);
@@ -415,20 +415,20 @@ class VendorRenderServiceTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->sources(integriq: false)->active());
 		$this->assertSame(expected: [], actual: $this->searches);
 
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willThrowException(new RuntimeException('OpenRegister service is not available.'));
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isEnabledForAnyone')->willReturn(true);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$sources = new VendorRenderSources(appManager: $apps, objectResolver: $resolver, logger: $logger);
 		$this->assertSame(expected: [], actual: $sources->active());
 
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('searchObjectsBySlug')->willReturn(0);
-		$counting = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$counting = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$counting->method('resolve')->willReturn($objects);
-		$this->assertSame(expected: [], actual: (new VendorRenderSources(appManager: $apps, objectResolver: $counting, logger: $this->createMock(originalClassName: LoggerInterface::class)))->active());
+		$this->assertSame(expected: [], actual: (new VendorRenderSources(appManager: $apps, objectResolver: $counting, logger: $this->createMock(type: LoggerInterface::class)))->active());
 
 	}//end testWithoutIntegriqOrARegisterNoSourceIsListed()
 
@@ -438,7 +438,7 @@ class VendorRenderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOutcomeAnnouncedInsideTheRequestIsSettled(): void {
-		$outcome = $this->createMock(originalClassName: VendorRenderOutcome::class);
+		$outcome = $this->createMock(type: VendorRenderOutcome::class);
 		$outcome->expects($this->once())->method('settleEarly')->with('job-42')->willReturn(
 			['id' => 'entry-1', 'status' => 'generated', 'fileId' => 4711, 'filePath' => '/alice/files/DocuDesk/besluit.pdf']
 		);
@@ -458,7 +458,7 @@ class VendorRenderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testARenderThatFailedInsideTheRequestIsRefused(): void {
-		$outcome = $this->createMock(originalClassName: VendorRenderOutcome::class);
+		$outcome = $this->createMock(type: VendorRenderOutcome::class);
 		$outcome->method('settleEarly')->willReturn(['id' => 'entry-1', 'status' => 'failed', 'errorMessage' => 'Template unknown at the vendor']);
 
 		try {
@@ -478,7 +478,7 @@ class VendorRenderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAnEarlyOutcomeTheRenderStaysPending(): void {
-		$outcome = $this->createMock(originalClassName: VendorRenderOutcome::class);
+		$outcome = $this->createMock(type: VendorRenderOutcome::class);
 		$outcome->expects($this->once())->method('settleEarly')->with('job-42')->willReturn(null);
 
 		$result = $this->service(outcome: $outcome)->render(slug: 'smartdocuments', run: $this->generationRun(), data: []);

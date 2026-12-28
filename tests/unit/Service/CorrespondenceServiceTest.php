@@ -615,7 +615,7 @@ class CorrespondenceServiceTest extends TestCase {
 		$this->renderer->method('renderTemplate')->willReturn('<p>x</p>');
 		$this->pdfService->method('renderPdf')->willReturn('%PDF%');
 
-		$logEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$logEntity = $this->createMock(type: ObjectEntity::class);
 		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log-entry']);
 		$this->objectSvc->method('saveObject')->willReturnCallback(
 			function (...$args) use (&$logged, $logEntity) {
@@ -634,9 +634,9 @@ class CorrespondenceServiceTest extends TestCase {
 	 * @return \OCP\IUserSession
 	 */
 	private function sessionOf(string $uid): \OCP\IUserSession {
-		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user = $this->createMock(type: \OCP\IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(originalClassName: \OCP\IUserSession::class);
+		$session = $this->createMock(type: \OCP\IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		return $session;
 
@@ -743,7 +743,7 @@ class CorrespondenceServiceTest extends TestCase {
 		$this->pdfService->method('renderPdf')->willReturn('%PDF%');
 
 		$saved = [];
-		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity = $this->createMock(type: ObjectEntity::class);
 		$entity->method('jsonSerialize')->willReturn(['id' => 'log-entry']);
 		$this->objectSvc->method('saveObject')->willReturnCallback(
 			function (...$args) use (&$saved, $entity) {

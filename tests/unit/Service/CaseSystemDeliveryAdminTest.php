@@ -106,7 +106,7 @@ final class CaseSystemDeliveryAdminTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
 
 		return new CaseSystemDeliveryService(objects: $resolver, users: null);

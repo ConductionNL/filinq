@@ -42,7 +42,7 @@ class EditorPageSupportTest extends TestCase {
 	 */
 	public function testHostAppsAndReadComeFromTheEditingServices(): void {
 		$read = ['name' => 'a.docx', 'blocks' => []];
-		$documents = $this->createMock(originalClassName: DocumentAgentService::class);
+		$documents = $this->createMock(type: DocumentAgentService::class);
 		$documents->expects(self::once())->method('readDocument')->with(5)->willReturn($read);
 
 		$support = new EditorPageSupport(editors: new EditorDeliveryRegistry(), documents: $documents);

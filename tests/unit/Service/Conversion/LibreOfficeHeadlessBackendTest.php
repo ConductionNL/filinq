@@ -81,9 +81,9 @@ class LibreOfficeHeadlessBackendTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->lockingProvider = $this->createMock(originalClassName: ILockingProvider::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->lockingProvider = $this->createMock(type: ILockingProvider::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 	}//end setUp()
 
@@ -251,9 +251,9 @@ class LibreOfficeHeadlessBackendTest extends TestCase {
 			->method('acquireLock')
 			->willThrowException(new LockedException('soffice:headless:convert'));
 
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getName')->willReturn('doc.docx');
-		$source->method('getParent')->willReturn($this->createMock(originalClassName: Folder::class));
+		$source->method('getParent')->willReturn($this->createMock(type: Folder::class));
 		$source->method('getContent')->willReturn('fake docx bytes');
 
 		$this->expectException(exception: ConversionFailedException::class);
@@ -281,9 +281,9 @@ class LibreOfficeHeadlessBackendTest extends TestCase {
 			->method('acquireLock')
 			->willThrowException(new LockedException('soffice:headless:convert'));
 
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getName')->willReturn('doc.docx');
-		$source->method('getParent')->willReturn($this->createMock(originalClassName: Folder::class));
+		$source->method('getParent')->willReturn($this->createMock(type: Folder::class));
 		$source->method('getContent')->willReturn('fake docx bytes');
 
 		try {

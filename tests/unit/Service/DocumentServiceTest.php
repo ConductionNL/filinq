@@ -1316,7 +1316,7 @@ class DocumentServiceTest extends TestCase {
 		);
 
 		$entries   = [];
-		$logEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$logEntity = $this->createMock(type: ObjectEntity::class);
 		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log-9']);
 		$this->objectSvc->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$entries, $logEntity) {
@@ -1402,7 +1402,7 @@ class DocumentServiceTest extends TestCase {
 		);
 
 		$entries   = [];
-		$logEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$logEntity = $this->createMock(type: ObjectEntity::class);
 		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log']);
 		$this->objectSvc->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$entries, $logEntity) {

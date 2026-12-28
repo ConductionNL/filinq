@@ -69,7 +69,7 @@ class AccessiblePdfRendererRefusalsTest extends TestCase {
 		// The soffice binary "installed" as /bin/sh, as in AccessiblePdfRendererTest: the
 		// runner fakes the export, but isAvailable() still checks the binary on
 		// disk, and a CI runner has no LibreOffice.
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'filinq.conversion.libreoffice_binary_path' => '/bin/sh',

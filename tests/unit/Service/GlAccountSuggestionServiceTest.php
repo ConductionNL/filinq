@@ -72,8 +72,6 @@ class GlAccountSuggestionServiceTest extends TestCase {
 		$this->objectService = $this->getMockBuilder(className: ObjectService::class)
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->onlyMethods(['saveObject', 'find', 'searchObjects'])
 			->getMock();
 

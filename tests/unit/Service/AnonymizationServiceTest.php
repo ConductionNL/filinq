@@ -783,12 +783,12 @@ class AnonymizationServiceTest extends TestCase {
 		foreach ($rows as $label => $entities) {
 			$relation = new EntityRelation();
 			$relation->setFileId(self::RELATION_FILE_ID);
-			$mapper = $this->createMock(originalClassName: EntityRelationMapper::class);
+			$mapper = $this->createMock(type: EntityRelationMapper::class);
 			$mapper->method('find')->willReturn($relation);
 			$mapper->method('findEntitiesForFile')->willReturn($entities);
 			$mapper->expects($this->once())->method('updateDecisionMetadata');
 
-			$matcher = $this->createMock(originalClassName: PolicyMatchService::class);
+			$matcher = $this->createMock(type: PolicyMatchService::class);
 			$matcher->method('highConfidenceThreshold')->willReturn(0.85);
 			$matcher->method('matchProhibition')->willReturnCallback(
 				static function (string $entityText): ?array {
@@ -818,7 +818,7 @@ class AnonymizationServiceTest extends TestCase {
 	public function testSkipIsForwardedWhenThePolicyMatcherIsUnavailable(): void {
 		$mapper = $this->mapperWithProhibitedRelation(confidence: 0.97);
 		$mapper->expects($this->once())->method('updateDecisionMetadata');
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($mapper) {
 				if ($id === 'OCA\Filinq\Service\PolicyMatchService') {
@@ -835,7 +835,7 @@ class AnonymizationServiceTest extends TestCase {
 
 		$result = $this->makeAnonymizationServiceFrom(
 			deps: [
-				'logger' => $this->createMock(originalClassName: LoggerInterface::class),
+				'logger' => $this->createMock(type: LoggerInterface::class),
 				'container' => $container,
 				'appManager' => $this->openRegisterAppManager(),
 				'userSession' => $this->grantingSession(),

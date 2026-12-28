@@ -206,7 +206,7 @@ trait BuildsInMemoryReviewGate {
 	 * @return WorkbenchEngineBridgeInterface The double.
 	 */
 	private function inMemoryEngine(): WorkbenchEngineBridgeInterface {
-		$engine = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
+		$engine = $this->createMock(type: WorkbenchEngineBridgeInterface::class);
 		$engine->method('requiresReview')->willReturn(value: ($this->gateMode !== 'advisory'));
 		$engine->method('markReviewed')->willReturn(value: ['checkedBy' => '', 'checkedAt' => '', 'entityCount' => 0]);
 

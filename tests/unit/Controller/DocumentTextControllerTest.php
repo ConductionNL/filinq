@@ -45,17 +45,17 @@ class DocumentTextControllerTest extends TestCase {
 	 * @return DocumentTextController
 	 */
 	private function controller(EditorPageSupportInterface $documents, bool $readable=true): DocumentTextController {
-		$files = $this->createMock(originalClassName: ReadableFileResolverInterface::class);
+		$files = $this->createMock(type: ReadableFileResolverInterface::class);
 		$node = null;
 		if ($readable === true) {
-			$node = $this->createMock(originalClassName: File::class);
+			$node = $this->createMock(type: File::class);
 		}
 
 		$files->method('node')->willReturn($node);
 
 		return new DocumentTextController(
 			appName: 'filinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			documents: $documents,
 			files: $files
 		);
@@ -69,7 +69,7 @@ class DocumentTextControllerTest extends TestCase {
 	 */
 	public function testAReadableDocumentAnswersTheAgentsRead(): void {
 		$read = ['name' => 'brief.docx', 'version' => 'v1', 'blocks' => [['anchor' => 'a1', 'text' => 'binnen zes weken']]];
-		$documents = $this->createMock(originalClassName: EditorPageSupportInterface::class);
+		$documents = $this->createMock(type: EditorPageSupportInterface::class);
 		$documents->expects(self::once())->method('readDocument')->with(42)->willReturn($read);
 
 		$response = $this->controller(documents: $documents)->read(fileId: 42);
@@ -85,7 +85,7 @@ class DocumentTextControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileTheCallerMayNotReadIsNotOpened(): void {
-		$documents = $this->createMock(originalClassName: EditorPageSupportInterface::class);
+		$documents = $this->createMock(type: EditorPageSupportInterface::class);
 		$documents->expects(self::never())->method('readDocument');
 
 		$response = $this->controller(documents: $documents, readable: false)->read(fileId: 7);
@@ -101,7 +101,7 @@ class DocumentTextControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableDocumentIsAUniformNotFound(): void {
-		$documents = $this->createMock(originalClassName: EditorPageSupportInterface::class);
+		$documents = $this->createMock(type: EditorPageSupportInterface::class);
 		$documents->method('readDocument')->willThrowException(new RuntimeException('File 7 is not a Word or OpenDocument text file'));
 
 		$response = $this->controller(documents: $documents)->read(fileId: 7);

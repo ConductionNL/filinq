@@ -149,7 +149,7 @@ class ProhibitionGateRunTraceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHigherConfiguredThresholdMakesA087MatchLowConfidence(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->gate(['confidence' => 0.87, 'threshold' => 0.90], $logger)->run(fileId: 99, requestEntities: [], overrides: [], userId: 'anna');
 		$this->assertSame([], $this->audits);
@@ -165,7 +165,7 @@ class ProhibitionGateRunTraceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMatchAtExactlyTheThresholdIsHighConfidenceAtTheGate(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		try {
 			$this->gate(['confidence' => 0.85, 'threshold' => 0.85], $logger)->run(fileId: 99, requestEntities: [], overrides: [], userId: 'anna');
@@ -189,7 +189,7 @@ class ProhibitionGateRunTraceTest extends TestCase {
 	 * @return ProhibitionGateService
 	 */
 	private function gate(array $world, LoggerInterface $logger): ProhibitionGateService {
-		$matcher = $this->createMock(originalClassName: PolicyMatchService::class);
+		$matcher = $this->createMock(type: PolicyMatchService::class);
 		if (($world['match'] ?? '') === 'throw') {
 			$matcher->method('matchProhibitionHint')->willThrowException(new RuntimeException('policy offline'));
 		} else {
@@ -198,7 +198,7 @@ class ProhibitionGateRunTraceTest extends TestCase {
 			);
 		}
 
-		$mapper = $this->createMock(originalClassName: EntityRelationMapper::class);
+		$mapper = $this->createMock(type: EntityRelationMapper::class);
 		if (($world['entities'] ?? '') === 'throw') {
 			$mapper->method('findEntitiesForFile')->willThrowException(new RuntimeException('mapper offline'));
 		} else {
@@ -207,7 +207,7 @@ class ProhibitionGateRunTraceTest extends TestCase {
 			);
 		}
 
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object = []): array {
 				$this->audits[] = $object;
@@ -215,7 +215,7 @@ class ProhibitionGateRunTraceTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($matcher, $mapper, $objects, $world): mixed {
 				if ($id === 'OCA\Filinq\Service\PolicyMatchService' && ($world['policy'] ?? true) === false) {
@@ -230,10 +230,10 @@ class ProhibitionGateRunTraceTest extends TestCase {
 				};
 			}
 		);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueFloat')->willReturnCallback(
 			static fn (string $app, string $key, float $default = 0.0): float => ($key === 'filinq.prohibition.high_confidence_threshold' && isset($world['threshold']) === true) ? (float)$world['threshold'] : $default
 		);
@@ -242,7 +242,7 @@ class ProhibitionGateRunTraceTest extends TestCase {
 		);
 		$config->method('getValueString')->willReturnArgument(2);
 
-		$authority = $this->createMock(originalClassName: ProhibitionOverrideAuthority::class);
+		$authority = $this->createMock(type: ProhibitionOverrideAuthority::class);
 		$authority->method('mayOverride')->willReturnCallback(
 			static fn (string $userId): bool => $userId === 'anna' && ($world['mayOverride'] ?? true)
 		);

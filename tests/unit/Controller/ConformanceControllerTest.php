@@ -160,7 +160,7 @@ class ConformanceControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testATimedOutValidatorIs503SayingItTookTooLong(): void {
-		$conformance = $this->createMock(originalClassName: ConformanceServiceInterface::class);
+		$conformance = $this->createMock(type: ConformanceServiceInterface::class);
 		$conformance->method('checkFile')->willThrowException(
 			exception: new VeraPdfException(reason: VeraPdfException::REASON_TIMEOUT, message: 'too slow')
 		);
@@ -192,7 +192,7 @@ class ConformanceControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStatusIsTheServiceStatus(): void {
-		$conformance = $this->createMock(originalClassName: ConformanceServiceInterface::class);
+		$conformance = $this->createMock(type: ConformanceServiceInterface::class);
 		$conformance->method('status')->willReturn(value: ['enabled' => true, 'available' => false, 'version' => null]);
 
 		$response = $this->controller(conformance: $conformance)->status();
@@ -207,7 +207,7 @@ class ConformanceControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoReportsAreAnEmptyJsonObject(): void {
-		$conformance = $this->createMock(originalClassName: ConformanceServiceInterface::class);
+		$conformance = $this->createMock(type: ConformanceServiceInterface::class);
 		$conformance->method('reportsFor')->willReturn(value: []);
 		$conformance->method('isAvailable')->willReturn(value: true);
 
@@ -223,7 +223,7 @@ class ConformanceControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableReportsAre500(): void {
-		$conformance = $this->createMock(originalClassName: ConformanceServiceInterface::class);
+		$conformance = $this->createMock(type: ConformanceServiceInterface::class);
 		$conformance->method('reportsFor')->willThrowException(exception: new RuntimeException(message: 'store down'));
 
 		$response = $this->controller(conformance: $conformance)->show(fileId: 42);
@@ -239,7 +239,7 @@ class ConformanceControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReportThatCannotBeStoredIs500(): void {
-		$conformance = $this->createMock(originalClassName: ConformanceServiceInterface::class);
+		$conformance = $this->createMock(type: ConformanceServiceInterface::class);
 		$conformance->method('checkFile')->willThrowException(exception: new RuntimeException(message: 'store down'));
 
 		$response = $this->controller(conformance: $conformance)->check(fileId: 42);

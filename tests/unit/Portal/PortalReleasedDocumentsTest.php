@@ -154,7 +154,7 @@ class PortalReleasedDocumentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTermsHookShowsTheConditionsInForce(): void {
-		$agreements = $this->createMock(originalClassName: DownloadAgreementGateInterface::class);
+		$agreements = $this->createMock(type: DownloadAgreementGateInterface::class);
 		$agreements->expects($this->once())->method('check')->with('4711', 'portal:subject-1')->willReturn(
 			[
 				'mayDownload' => false,
@@ -182,9 +182,9 @@ class PortalReleasedDocumentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTermsHookAnswersNullWhenUndecidable(): void {
-		$failing = $this->createMock(originalClassName: DownloadAgreementGateInterface::class);
+		$failing = $this->createMock(type: DownloadAgreementGateInterface::class);
 		$failing->method('check')->willThrowException(new RuntimeException('store down'));
-		$open = $this->createMock(originalClassName: DownloadAgreementGateInterface::class);
+		$open = $this->createMock(type: DownloadAgreementGateInterface::class);
 		$open->method('check')->willReturn(['mayDownload' => true]);
 		$subject = ['subjectRef' => 'subject-1'];
 		$noGate = new PortalContributionProvider(releases: $this->releases());
@@ -204,7 +204,7 @@ class PortalReleasedDocumentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAcceptingRecordsTheShownVersionForTheSubject(): void {
-		$agreements = $this->createMock(originalClassName: DownloadAgreementGateInterface::class);
+		$agreements = $this->createMock(type: DownloadAgreementGateInterface::class);
 		$agreements->expects($this->once())->method('accept')->with('4711', 'portal:subject-1', 'v2')->willReturn(['mayDownload' => true]);
 		$provider = new PortalContributionProvider(releases: $this->releases(), agreements: $agreements);
 
@@ -222,11 +222,11 @@ class PortalReleasedDocumentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAcceptanceThatCannotBeRecordedRefuses(): void {
-		$never = $this->createMock(originalClassName: DownloadAgreementGateInterface::class);
+		$never = $this->createMock(type: DownloadAgreementGateInterface::class);
 		$never->expects($this->never())->method('accept');
-		$refused = $this->createMock(originalClassName: DownloadAgreementGateInterface::class);
+		$refused = $this->createMock(type: DownloadAgreementGateInterface::class);
 		$refused->method('accept')->willReturn(['mayDownload' => false, 'reason' => 'version_moved_on']);
-		$failing = $this->createMock(originalClassName: DownloadAgreementGateInterface::class);
+		$failing = $this->createMock(type: DownloadAgreementGateInterface::class);
 		$failing->method('accept')->willThrowException(new RuntimeException('store down'));
 		$subject = ['subjectRef' => 'subject-1'];
 

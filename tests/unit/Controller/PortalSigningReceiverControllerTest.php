@@ -186,7 +186,7 @@ class PortalSigningReceiverControllerTest extends TestCase {
 	 * @return DocumentObjectServiceResolver The stub.
 	 */
 	private function passThroughObjects(): DocumentObjectServiceResolver {
-		$objects = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$objects = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$objects->method('acrossOrganisations')->willReturnCallback(
 			function (string $reason, callable $operation): mixed {
 				$this->acrossOrganisationsReasons[] = $reason;
@@ -609,7 +609,7 @@ class PortalSigningReceiverControllerTest extends TestCase {
 
 		$this->mockSigningService->expects($this->once())
 			->method('sign')
-			->with('request-uuid-1', 'signer-uuid-1', $this->isType('array'), ['consent' => true], ['0' => 'NL91 ABNA 0417 1643 01'])
+			->with('request-uuid-1', 'signer-uuid-1', $this->isArray(), ['consent' => true], ['0' => 'NL91 ABNA 0417 1643 01'])
 			->willThrowException(new SigningFieldsRefusedException(fieldErrors: [0 => 'Type a valid Dutch IBAN, for example NL91 ABNA 0417 1643 00']));
 
 		$result = $this->controller()->signDocument();
@@ -638,7 +638,7 @@ class PortalSigningReceiverControllerTest extends TestCase {
 
 		$this->mockSigningService->expects($this->once())
 			->method('sign')
-			->with('request-uuid-1', 'signer-uuid-1', $this->isType('array'), ['consent' => true], ['1' => 'ok'])
+			->with('request-uuid-1', 'signer-uuid-1', $this->isArray(), ['consent' => true], ['1' => 'ok'])
 			->willReturn(['status' => 'SIGNED']);
 
 		$this->assertSame(Http::STATUS_OK, $this->controller()->signDocument()->getStatus());
@@ -661,7 +661,7 @@ class PortalSigningReceiverControllerTest extends TestCase {
 		);
 		$this->mockSigningService->expects($this->once())
 			->method('sign')
-			->with('request-uuid-1', 'signer-uuid-1', $this->isType('array'), ['consent' => true], [])
+			->with('request-uuid-1', 'signer-uuid-1', $this->isArray(), ['consent' => true], [])
 			->willThrowException(new \RuntimeException('Not a field refusal', 500));
 
 		$result = $this->controller()->signDocument();
@@ -951,7 +951,7 @@ class PortalSigningReceiverControllerTest extends TestCase {
 		$refusal = new \RuntimeException(message: "It is not this signer's turn yet: this request is signed in order, and Ann must sign first.", code: 409);
 		$this->mockSigningService->method('sign')->willThrowException($refusal);
 		$this->mockSigningService->method('accept')->willThrowException($refusal);
-		$throttler = $this->createMock(originalClassName: IThrottler::class);
+		$throttler = $this->createMock(type: IThrottler::class);
 		$throttler->expects($this->never())->method('registerAttempt');
 
 		foreach ([$this->controller(throttler: $throttler)->signDocument(), $this->controller(throttler: $throttler)->acceptDocument()] as $result) {

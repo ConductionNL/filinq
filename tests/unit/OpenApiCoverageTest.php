@@ -66,7 +66,7 @@ class OpenApiCoverageTest extends TestCase {
 			$operations += count(array_intersect(array_keys($item), ['get', 'put', 'post', 'delete', 'patch']));
 		}
 
-		$this->assertGreaterThanOrEqual(expected: self::MINIMUM_ROUTES, actual: $operations);
+		$this->assertGreaterThanOrEqual(minimum: self::MINIMUM_ROUTES, actual: $operations);
 		$this->assertArrayHasKey(key: '/documents/generate', array: $document['paths']);
 		$this->assertArrayHasKey(key: '/extraction/financial', array: $document['paths']);
 	}//end testTheDocumentHoldsFilinqsPathsOnly()

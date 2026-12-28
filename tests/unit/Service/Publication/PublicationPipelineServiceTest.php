@@ -358,7 +358,7 @@ class PublicationPipelineServiceTest extends TestCase {
 			return null;
 		}
 
-		$surface = $this->createMock(originalClassName: RetentionSurfaceService::class);
+		$surface = $this->createMock(type: RetentionSurfaceService::class);
 		$surface->method('destructionDateFor')->willReturnCallback(fn (array $record): ?array => $this->destruction);
 
 		return $surface;

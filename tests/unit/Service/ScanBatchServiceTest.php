@@ -834,7 +834,7 @@ class ScanBatchServiceTest extends TestCase {
 	 * @return File The double.
 	 */
 	private function batchFileIn(Folder $parent): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn(4711);
 		$file->method('getName')->willReturn('batch.pdf');
 		$file->method('getContent')->willReturn('%PDF-1.4 fixture');
@@ -917,7 +917,7 @@ class ScanBatchServiceTest extends TestCase {
 	 */
 	public function testTakeReceivesNothingWhenTheFolderCannotBeRead(): void {
 		$service = $this->service(texts: ['aanvraag 1']);
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn(4711);
 		$file->method('getParent')->willThrowException(new \RuntimeException('no parent'));
 

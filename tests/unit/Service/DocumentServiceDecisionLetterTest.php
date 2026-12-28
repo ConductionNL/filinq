@@ -86,7 +86,7 @@ class DocumentServiceDecisionLetterTest extends TestCase {
 
 		return new DocumentService(
 			new TemplateSources(templates: $templates, data: new DataResolverService($container, $appManager, $logger, $appConfig)),
-			new DocumentProduction(pipeline: new DocumentRenderPipeline(new PdfRendering(renderer: $renderer, pdf: new PdfService($logger, $renderer)), $objectResolver, $logger, $rasterizer, new ObjectionTermCalculator($appConfig)), jobs: $this->createMock(originalClassName: DocumentJobStore::class)),
+			new DocumentProduction(pipeline: new DocumentRenderPipeline(new PdfRendering(renderer: $renderer, pdf: new PdfService($logger, $renderer)), $objectResolver, $logger, $rasterizer, new ObjectionTermCalculator($appConfig)), jobs: $this->createMock(type: DocumentJobStore::class)),
 			new DocumentOutput(storage: $this->createMock(DocumentStorageService::class), log: new GeneratedDocumentLogger($objectResolver, $logger))
 		);
 

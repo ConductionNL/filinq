@@ -79,9 +79,9 @@ class ConsentUpdateHandlerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->mockLogger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->mockContainer = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->mockAppManager = $this->createMock(originalClassName: IAppManager::class);
+		$this->mockLogger = $this->createMock(type: LoggerInterface::class);
+		$this->mockContainer = $this->createMock(type: ContainerInterface::class);
+		$this->mockAppManager = $this->createMock(type: IAppManager::class);
 
 		$this->handler = new ConsentUpdateHandler(
 			logger: $this->mockLogger,
@@ -415,7 +415,7 @@ class ConsentUpdateHandlerTest extends TestCase {
 		$stored->setObject(['consentStatus' => 'pending', 'notificationStatus' => 'sent', 'policyMatch' => null]);
 
 		$saved = [];
-		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objects = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objects->method('find')->willReturn($stored);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object = [], ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true) use (&$saved) {
@@ -450,7 +450,7 @@ class ConsentUpdateHandlerTest extends TestCase {
 	public function testAConsentWithoutEvidenceIsNotSaved(): void {
 		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
 		$stored->setObject(['consentStatus' => 'pending', 'policyMatch' => null]);
-		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objects = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objects->method('find')->willReturn($stored);
 		$objects->expects($this->never())->method('saveObject');
 		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
@@ -483,7 +483,7 @@ class ConsentUpdateHandlerTest extends TestCase {
 		);
 
 		$saved = [];
-		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objects = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objects->method('find')->willReturn($stored);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object = [], ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true) use (&$saved) {

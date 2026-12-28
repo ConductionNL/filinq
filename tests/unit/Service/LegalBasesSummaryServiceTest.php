@@ -110,12 +110,12 @@ class LegalBasesSummaryServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->mockLogger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->mockPdfWriter = $this->createMock(originalClassName: GrondslagenPdfWriter::class);
-		$this->mockRootFolder = $this->createMock(originalClassName: IRootFolder::class);
-		$this->mockUserSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->mockAppManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->mockContainer = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->mockLogger = $this->createMock(type: LoggerInterface::class);
+		$this->mockPdfWriter = $this->createMock(type: GrondslagenPdfWriter::class);
+		$this->mockRootFolder = $this->createMock(type: IRootFolder::class);
+		$this->mockUserSession = $this->createMock(type: IUserSession::class);
+		$this->mockAppManager = $this->createMock(type: IAppManager::class);
+		$this->mockContainer = $this->createMock(type: ContainerInterface::class);
 
 		$this->service = new LegalBasesSummaryService(
 			logger: $this->mockLogger,
@@ -288,7 +288,7 @@ class LegalBasesSummaryServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testLocalizeEntityTypeTranslatesKnownTypesAndFallsBack(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text): string {
 				$map = ['PERSON' => 'PERSOON', 'ORGANIZATION' => 'ORGANISATIE'];
@@ -467,7 +467,7 @@ class LegalBasesSummaryServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCollectAssignedBasesSkipsNonListBases(): void {
-		$data = $this->createMock(originalClassName: DossierSummaryDataService::class);
+		$data = $this->createMock(type: DossierSummaryDataService::class);
 		$data->expects($this->once())
 			->method('resolveBaseLabels')
 			->with(['strafrechtelijk'])

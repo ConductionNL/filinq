@@ -114,13 +114,13 @@ class EntityConsolidationServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->mockLogger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->mockWooProfile = $this->createMock(originalClassName: WooProfileService::class);
-		$this->mockAppManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->mockContainer = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->mockPolicyMatch = $this->createMock(originalClassName: PolicyMatchService::class);
-		$this->mockBasesResolver = $this->createMock(originalClassName: BasesResolverService::class);
-		$this->mockAppConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->mockLogger = $this->createMock(type: LoggerInterface::class);
+		$this->mockWooProfile = $this->createMock(type: WooProfileService::class);
+		$this->mockAppManager = $this->createMock(type: IAppManager::class);
+		$this->mockContainer = $this->createMock(type: ContainerInterface::class);
+		$this->mockPolicyMatch = $this->createMock(type: PolicyMatchService::class);
+		$this->mockBasesResolver = $this->createMock(type: BasesResolverService::class);
+		$this->mockAppConfig = $this->createMock(type: IAppConfig::class);
 
 		$this->service = new EntityConsolidationService(
 			openRegister: new OpenRegisterAccess(apps: $this->mockAppManager, container: $this->mockContainer),
@@ -218,7 +218,7 @@ class EntityConsolidationServiceTest extends TestCase {
 				return ['entityType' => 'PERSON', 'entityValue' => 'JAN JANSEN', 'confidence' => 0.95];
 			}
 		};
-		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\EntityRelationMapper::class);
+		$mapper = $this->createMock(type: \OCA\OpenRegister\Db\EntityRelationMapper::class);
 		$mapper->method('findEntitiesForFile')->willReturnMap(
 			[
 				[1, [['entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen', 'confidence' => 0.6], ['entity_value' => '']]],
@@ -263,7 +263,7 @@ class EntityConsolidationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testDetectionWithoutTypeIsUnknown(): void {
-		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\EntityRelationMapper::class);
+		$mapper = $this->createMock(type: \OCA\OpenRegister\Db\EntityRelationMapper::class);
 		$mapper->method('findEntitiesForFile')->willReturn([['entity_value' => 'Zeppelin', 'confidence' => 0.9]]);
 		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
 		$this->mockContainer->method('get')->willReturn($mapper);

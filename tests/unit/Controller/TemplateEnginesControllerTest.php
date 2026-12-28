@@ -49,17 +49,17 @@ class TemplateEnginesControllerTest extends TestCase {
 	 * @return TemplateEnginesController The controller.
 	 */
 	private function controller(array $sources, bool $user = true): TemplateEnginesController {
-		$vendor = $this->createMock(originalClassName: VendorRenderSources::class);
+		$vendor = $this->createMock(type: VendorRenderSources::class);
 		$vendor->method('active')->willReturn($sources);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$signedIn = null;
 		if ($user === true) {
-			$signedIn = $this->createMock(originalClassName: IUser::class);
+			$signedIn = $this->createMock(type: IUser::class);
 		}
 
 		$session->method('getUser')->willReturn($signedIn);
 
-		return new TemplateEnginesController(request: $this->createMock(originalClassName: IRequest::class), sources: $vendor, userSession: $session);
+		return new TemplateEnginesController(request: $this->createMock(type: IRequest::class), sources: $vendor, userSession: $session);
 
 	}//end controller()
 
@@ -118,7 +118,7 @@ class TemplateEnginesControllerTest extends TestCase {
 
 		$this->assertIsInt(actual: $engines);
 		$this->assertIsInt(actual: $byId);
-		$this->assertLessThan(expected: $byId, actual: $engines);
+		$this->assertLessThan(maximum: $byId, actual: $engines);
 
 	}//end testTheRouteComesBeforeTheTemplateIdRoute()
 }//end class

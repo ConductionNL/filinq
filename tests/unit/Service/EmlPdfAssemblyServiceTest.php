@@ -675,14 +675,14 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 		];
 
 		foreach ($failures as $label => $case) {
-			$mpdf = $this->createMock(originalClassName: \Mpdf\Mpdf::class);
+			$mpdf = $this->createMock(type: \Mpdf\Mpdf::class);
 			if ($case['output'] instanceof \Throwable) {
 				$mpdf->method('Output')->willThrowException($case['output']);
 			} else {
 				$mpdf->method('Output')->willReturn($case['output']);
 			}
 
-			$pdfService = $this->createMock(originalClassName: PdfService::class);
+			$pdfService = $this->createMock(type: PdfService::class);
 			if ($case['throws'] !== null) {
 				$pdfService->method('createMpdfInstance')->willThrowException($case['throws']);
 			} else {
@@ -691,11 +691,11 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 
 			$service = new EmlPdfAssemblyService(
 				pdfService: $pdfService,
-				templateRenderer: $this->createMock(originalClassName: TemplateRenderer::class),
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
-				envelopeRenderer: $this->createMock(originalClassName: \OCA\Filinq\Service\EmlEnvelopeRenderer::class),
-				attachmentRenderer: $this->createMock(originalClassName: \OCA\Filinq\Service\EmlAttachmentRenderer::class)
+				templateRenderer: $this->createMock(type: TemplateRenderer::class),
+				appConfig: $this->createMock(type: IAppConfig::class),
+				logger: $this->createMock(type: LoggerInterface::class),
+				envelopeRenderer: $this->createMock(type: \OCA\Filinq\Service\EmlEnvelopeRenderer::class),
+				attachmentRenderer: $this->createMock(type: \OCA\Filinq\Service\EmlAttachmentRenderer::class)
 			);
 
 			try {
@@ -723,29 +723,29 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 	 */
 	public function testAnEnvelopeThatCannotBeWrittenFallsBackToTheMinimalOne(): void {
 		$minimal = (object)['headers' => [], 'body' => ['plain' => null, 'html' => null], 'attachments' => [], 'inlineImages' => []];
-		$mpdf = $this->createMock(originalClassName: \Mpdf\Mpdf::class);
+		$mpdf = $this->createMock(type: \Mpdf\Mpdf::class);
 		$mpdf->method('WriteHTML')->willThrowException(new \RuntimeException('bad html'));
 		$mpdf->method('Output')->willReturn('%PDF-minimal');
 		$options = [];
-		$pdfService = $this->createMock(originalClassName: PdfService::class);
+		$pdfService = $this->createMock(type: PdfService::class);
 		$pdfService->method('createMpdfInstance')->willReturnCallback(
 			static function (array $given) use (&$options, $mpdf) {
 				$options = $given;
 				return $mpdf;
 			}
 		);
-		$envelope = $this->createMock(originalClassName: \OCA\Filinq\Service\EmlEnvelopeRenderer::class);
+		$envelope = $this->createMock(type: \OCA\Filinq\Service\EmlEnvelopeRenderer::class);
 		$envelope->method('render')->willReturn('<p>envelope</p>');
 		$envelope->expects($this->once())->method('writeMinimal')->with($mpdf, $minimal, $this->anything(), false);
-		$attachments = $this->createMock(originalClassName: \OCA\Filinq\Service\EmlAttachmentRenderer::class);
+		$attachments = $this->createMock(type: \OCA\Filinq\Service\EmlAttachmentRenderer::class);
 		$attachments->method('attachmentsOf')->willReturn([]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('[EmlPdfAssemblyService] Envelope WriteHTML failed; rendering minimal envelope');
 
 		$service = new EmlPdfAssemblyService(
 			pdfService: $pdfService,
-			templateRenderer: $this->createMock(originalClassName: TemplateRenderer::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			templateRenderer: $this->createMock(type: TemplateRenderer::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			logger: $logger,
 			envelopeRenderer: $envelope,
 			attachmentRenderer: $attachments

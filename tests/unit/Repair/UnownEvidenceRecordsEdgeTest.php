@@ -44,12 +44,12 @@ class UnownEvidenceRecordsEdgeTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function db(array &$updates): IDBConnection {
-		$register = $this->createMock(originalClassName: IResult::class);
+		$register = $this->createMock(type: IResult::class);
 		$register->method('fetch')->willReturn(['id' => 4]);
-		$schemas = $this->createMock(originalClassName: IResult::class);
+		$schemas = $this->createMock(type: IResult::class);
 		$schemas->method('fetchAll')->willReturn([['id' => 10, 'slug' => 'erasureCertificate']]);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('tableExists')->willReturn(true);
 		$db->method('executeQuery')->willReturnOnConsecutiveCalls($register, $schemas);
 		$db->method('executeStatement')->willReturnCallback(
@@ -70,7 +70,7 @@ class UnownEvidenceRecordsEdgeTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function config(string $owner): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->expects($this->once())
 			->method('getValueString')
 			->with('openregister', 'systemUserId', '__system__')
@@ -87,7 +87,7 @@ class UnownEvidenceRecordsEdgeTest extends TestCase {
 	 */
 	public function testTheConfiguredSystemUserReceivesTheRows(): void {
 		$updates = [];
-		$output  = $this->createMock(originalClassName: IOutput::class);
+		$output  = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')->with('erasureCertificate: 3 row(s) handed to svc-or');
 
 		(new UnownEvidenceRecords(db: $this->db(updates: $updates), appConfig: $this->config(owner: 'svc-or')))->run(output: $output);
@@ -104,7 +104,7 @@ class UnownEvidenceRecordsEdgeTest extends TestCase {
 		$updates = [];
 
 		(new UnownEvidenceRecords(db: $this->db(updates: $updates), appConfig: $this->config(owner: '')))
-			->run(output: $this->createMock(originalClassName: IOutput::class));
+			->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: ['__system__', '__system__'], actual: $updates[0][1]);
 	}//end testAnEmptyConfiguredUserFallsBackToTheDefault()
@@ -116,14 +116,14 @@ class UnownEvidenceRecordsEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableDatabaseChangesNothing(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('tableExists')->willThrowException(new RuntimeException(message: 'no such table'));
 		$db->expects($this->never())->method('executeStatement');
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->expects($this->never())->method('getValueString');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())
 			->method('info')
 			->with('OpenRegister tables are not readable, nothing was changed: no such table');
@@ -137,18 +137,18 @@ class UnownEvidenceRecordsEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheRegisterNothingIsWritten(): void {
-		$none = $this->createMock(originalClassName: IResult::class);
+		$none = $this->createMock(type: IResult::class);
 		$none->method('fetch')->willReturn(false);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('tableExists')->willReturn(true);
 		$db->expects($this->once())->method('executeQuery')->willReturn($none);
 		$db->expects($this->never())->method('executeStatement');
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('__system__');
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->never())->method('info');
 
 		(new UnownEvidenceRecords(db: $db, appConfig: $config))->run(output: $output);
@@ -160,7 +160,7 @@ class UnownEvidenceRecordsEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStepNamesItself(): void {
-		$step = new UnownEvidenceRecords($this->createMock(originalClassName: IDBConnection::class), $this->createMock(originalClassName: IAppConfig::class));
+		$step = new UnownEvidenceRecords($this->createMock(type: IDBConnection::class), $this->createMock(type: IAppConfig::class));
 
 		$this->assertSame('Hand existing Filinq evidence records to the system identity', $step->getName());
 	}

@@ -1034,7 +1034,7 @@ final class SigningTaskListenerTest extends TestCase {
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with(
-				$this->isType('string'),
+				$this->isString(),
 				['sequenceUuid' => 'seq-1', 'taskUuid' => 'task-1', 'objectUuid' => self::OWNED_OBJECT]
 			);
 
@@ -1204,7 +1204,7 @@ final class SigningTaskListenerTest extends TestCase {
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with(
-				$this->isType('string'),
+				$this->isString(),
 				['sequenceUuid' => 'seq-1', 'finalTaskUuid' => 'task-1', 'objectUuid' => self::OWNED_OBJECT]
 			);
 

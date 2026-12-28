@@ -189,9 +189,9 @@ class OfficeSuiteCapabilityServiceTest extends TestCase {
 		$this->assertFalse($discovery['available']);
 		$this->assertCount(expectedCount: 2, haystack: $options);
 		foreach ($options as $opts) {
-			$this->assertGreaterThan(expected: 0, actual: $opts['timeout']);
-			$this->assertLessThanOrEqual(expected: 10, actual: $opts['timeout']);
-			$this->assertLessThanOrEqual(expected: 10, actual: $opts['connect_timeout']);
+			$this->assertGreaterThan(minimum: 0, actual: $opts['timeout']);
+			$this->assertLessThanOrEqual(maximum: 10, actual: $opts['timeout']);
+			$this->assertLessThanOrEqual(maximum: 10, actual: $opts['connect_timeout']);
 		}
 
 	}//end testTheProbeIsBoundedAndNeverRaises()

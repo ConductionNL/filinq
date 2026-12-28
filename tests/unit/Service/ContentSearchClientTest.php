@@ -58,10 +58,10 @@ class ContentSearchClientTest extends TestCase {
 	 * @return ContentSearchClient
 	 */
 	private function client(?object $query, bool $enabled=true, bool $loggedIn=true): ContentSearchClient {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('isEnabledForUser')->willReturn(value: $enabled);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			callback: static function (string $name) use ($query): object {
 				if ($query === null || $name !== ContentSearchClient::QUERY_SERVICE) {
@@ -72,18 +72,18 @@ class ContentSearchClientTest extends TestCase {
 			}
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn(value: 'coordinator');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(value: $user);
 		if ($loggedIn === false) {
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(type: IUserSession::class);
 		}
 
 		return new ContentSearchClient(
 			openRegister: new OpenRegisterAccess(apps: $apps, container: $container),
 			session: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 	}//end client()

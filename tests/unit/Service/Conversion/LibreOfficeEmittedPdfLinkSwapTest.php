@@ -88,7 +88,7 @@ class LibreOfficeEmittedPdfLinkSwapTest extends TestCase {
 		proc_close($swapper);
 
 		$this->assertIsArray(actual: $seen);
-		$this->assertGreaterThan(expected: 0, actual: $seen['%PDF-inside'] ?? 0, message: (string)json_encode($seen));
+		$this->assertGreaterThan(minimum: 0, actual: $seen['%PDF-inside'] ?? 0, message: (string)json_encode($seen));
 		$this->assertSame(expected: 0, actual: $seen['%PDF-outside'] ?? 0, message: (string)json_encode($seen));
 	}//end testAReadNeverFollowsTheLinkOutOfTheSandbox()
 

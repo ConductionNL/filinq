@@ -41,7 +41,7 @@ class PdfEmbeddedImageProbeTest extends TestCase {
 		$handle = fopen('php://memory', 'r+');
 		fwrite($handle, $bytes);
 		rewind($handle);
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getMimeType')->willReturn($mime);
 		$file->method('fopen')->willReturn($handle);
 
@@ -103,7 +103,7 @@ class PdfEmbeddedImageProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonPdfIsNotRead(): void {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getMimeType')->willReturn('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 		$file->expects($this->never())->method('fopen');
 
@@ -117,7 +117,7 @@ class PdfEmbeddedImageProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableFileCarriesNone(): void {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getMimeType')->willReturn('application/pdf');
 		$file->method('fopen')->willThrowException(new NotPermittedException('locked'));
 
@@ -131,7 +131,7 @@ class PdfEmbeddedImageProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileWithoutAStreamCarriesNone(): void {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getMimeType')->willReturn('application/pdf');
 		$file->method('fopen')->willReturn(false);
 

@@ -153,18 +153,18 @@ class CaseArchiveServiceTest extends TestCase {
 		// The real writer over a fake Files area: the archive this test reads
 		// back is the one the production code wrote.
 		$root    = $this->rootFolder();
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willThrowException(exception: new RuntimeException(message: 'OpenRegister is not available.'));
 		$readable = new ReadableFileResolver(
 			rootFolder: $root,
 			userSession: $session,
 			locator: $locator,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$writer = new CaseArchiveWriter(
 			rootFolder: $root,
 			tempManager: $temp,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			files: $readable
 		);
 

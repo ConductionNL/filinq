@@ -107,8 +107,6 @@ TEXT;
 		$this->objectService = $this->getMockBuilder(className: ObjectService::class)
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->onlyMethods(['saveObject', 'find'])
 			->getMock();
 

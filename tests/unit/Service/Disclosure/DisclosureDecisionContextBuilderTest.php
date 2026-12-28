@@ -93,7 +93,7 @@ final class DisclosureDecisionContextBuilderTest extends TestCase {
 		return new DisclosureDecisionContextBuilder(
 			grounds: new RefusalGroundsResolver(
 				appManager: $apps,
-				container: $this->createMock(originalClassName: ContainerInterface::class),
+				container: $this->createMock(type: ContainerInterface::class),
 				logger: new NullLogger(),
 				groundsClass: RefusalGroundsResolver::DOSSIQ_GROUNDS,
 				snapshotPath: $this->snapshot

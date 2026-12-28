@@ -105,9 +105,9 @@ class EngineCapabilityTest extends TestCase {
 			$installed = ['openregister'];
 		}
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn($installed);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($fileService): object {
 				if ($id !== OpenRegisterAvailabilityService::FILE_SERVICE || $fileService === null) {
@@ -257,7 +257,7 @@ class EngineCapabilityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEngineRefusalPrecedesTheReviewGate(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$review = ['refusal' => ['body' => ['error' => 'not checked'], 'status' => 409]];
 
@@ -284,14 +284,14 @@ class EngineCapabilityTest extends TestCase {
 			$expected = $this->once();
 		}
 
-		$anon = $this->createMock(originalClassName: BatchAnonymizeServiceInterface::class);
+		$anon = $this->createMock(type: BatchAnonymizeServiceInterface::class);
 		$anon->expects($expected)->method('anonymizeBatch')->willReturn(['batchId' => 'b-1', 'processedFiles' => 1]);
-		$state = $this->createMock(originalClassName: BatchStateServiceInterface::class);
+		$state = $this->createMock(type: BatchStateServiceInterface::class);
 		$state->method('getBatch')->willReturn(['files' => [['fileId' => 1, 'fileName' => 'a.docx', 'status' => 'extracted']]]);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$real = new BatchRequestService(l10n: $l10n, engine: $engine);
-		$requests = $this->createMock(originalClassName: BatchRequestServiceInterface::class);
+		$requests = $this->createMock(type: BatchRequestServiceInterface::class);
 		$requests->method('validateBody')->willReturn(
 			['error' => null, 'request' => ['entities' => [], 'unredactedEntities' => [], 'appendBasisSummary' => false, 'hasStrayBases' => false]]
 		);
@@ -301,25 +301,25 @@ class EngineCapabilityTest extends TestCase {
 		$requests->method('engineRefusal')->willReturnCallback(
 			static fn (?array $reviewGate = null): ?array => $real->engineRefusal(reviewGate: $reviewGate)
 		);
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(type: IUser::class));
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn(['outputFormat' => 'pdf-only']);
 
 		return new BatchAnonymizationController(
 			appName: 'filinq',
 			request: $request,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			stateService: $state,
-			uploadService: $this->createMock(originalClassName: BatchUploadServiceInterface::class),
-			extractService: $this->createMock(originalClassName: BatchExtractionServiceInterface::class),
+			uploadService: $this->createMock(type: BatchUploadServiceInterface::class),
+			extractService: $this->createMock(type: BatchExtractionServiceInterface::class),
 			anonService: $anon,
-			reportService: $this->createMock(originalClassName: BatchReportServiceInterface::class),
-			entityService: $this->createMock(originalClassName: EntityConsolidationServiceInterface::class),
-			profileService: $this->createMock(originalClassName: AnonymizationProfileServiceInterface::class),
-			folderBatchService: $this->createMock(originalClassName: FolderBatchServiceInterface::class),
+			reportService: $this->createMock(type: BatchReportServiceInterface::class),
+			entityService: $this->createMock(type: EntityConsolidationServiceInterface::class),
+			profileService: $this->createMock(type: AnonymizationProfileServiceInterface::class),
+			folderBatchService: $this->createMock(type: FolderBatchServiceInterface::class),
 			l10n: $l10n,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			userSession: $session,
 			batchRequest: $requests
 		);

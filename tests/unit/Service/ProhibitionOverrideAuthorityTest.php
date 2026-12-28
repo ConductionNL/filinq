@@ -39,11 +39,11 @@ class ProhibitionOverrideAuthorityTest extends TestCase {
 	 * @return ProhibitionOverrideAuthority
 	 */
 	private function authority(?string $setting, array $memberOf, bool $isAdmin = false): ProhibitionOverrideAuthority {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($setting ?? $default)
 		);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => in_array(needle: $group, haystack: $memberOf, strict: true)

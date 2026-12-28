@@ -139,7 +139,7 @@ final class OutputLayoutResolverTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())
 			->method('warning')
-			->with(self::stringContains('falling back to default'), self::isType('array'));
+			->with(self::stringContains('falling back to default'), self::isArray());
 
 		$resolver = new OutputLayoutResolver($config, $logger);
 		$path = $resolver->resolveBatchDestination('/Files/cases', 'Report', 'pdf');

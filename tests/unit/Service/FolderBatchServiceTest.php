@@ -996,14 +996,14 @@ class FolderBatchServiceTest extends TestCase {
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-sequential-batch-extraction
 	 */
 	public function testTheExtractionAtShutdownReleasesItsFileLocks(): void {
-		$locks = $this->createMock(originalClassName: \OCP\Lock\ILockingProvider::class);
+		$locks = $this->createMock(type: \OCP\Lock\ILockingProvider::class);
 		$locks->expects($this->exactly(count: 2))->method('releaseAll');
 		$service = new FolderBatchService(
 			logger: $this->mockLogger,
 			rootFolder: $this->mockRootFolder,
 			userSession: $this->mockUserSession,
 			queue: new BatchQueue(state: $this->mockStateService, jobs: new JobQueue(jobList: $this->mockJobList), locks: $locks),
-			anonService: $this->createMock(originalClassName: AnonymizationService::class),
+			anonService: $this->createMock(type: AnonymizationService::class),
 			enumeration: new FolderEnumerationSources(
 				layout: $this->layout,
 				confidentialityLabel: $this->mockConfidentialityLabel,

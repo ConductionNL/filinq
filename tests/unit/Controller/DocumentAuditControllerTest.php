@@ -76,7 +76,7 @@ class DocumentAuditControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOpeningAReadableDocumentIsRecorded(): void {
-		$audit = $this->createMock(originalClassName: DocumentActionAudit::class);
+		$audit = $this->createMock(type: DocumentActionAudit::class);
 		$audit->expects($this->once())->method(constraint: 'record')
 			->with(fileId: 41, action: 'opened', context: ['route' => 'ui'])
 			->willReturn(value: true);
@@ -94,7 +94,7 @@ class DocumentAuditControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOpeningAnUnreadableDocumentWritesNothing(): void {
-		$audit = $this->createMock(originalClassName: DocumentActionAudit::class);
+		$audit = $this->createMock(type: DocumentActionAudit::class);
 		$audit->expects($this->never())->method(constraint: 'record');
 
 		$response = $this->controller(audit: $audit, readable: false)->opened(fileId: 41);

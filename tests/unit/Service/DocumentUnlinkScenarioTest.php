@@ -126,7 +126,7 @@ class DocumentUnlinkScenarioTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$gate = $this->createMock(originalClassName: IntakeAuthorizationGate::class);
+		$gate = $this->createMock(type: IntakeAuthorizationGate::class);
 		$gate->method('mayFileOnto')->willReturn(true);
 
 		return new DocumentDomainService(

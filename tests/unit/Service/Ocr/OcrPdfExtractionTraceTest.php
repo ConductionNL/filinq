@@ -114,10 +114,10 @@ class OcrPdfExtractionTraceTest extends TestCase {
 			$logger,
 			$this->createMock(IAppConfig::class),
 			new SessionUserFile(
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class)
+				rootFolder: $this->createMock(type: IRootFolder::class),
+				userSession: $this->createMock(type: IUserSession::class)
 			),
-			$this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
+			$this->createMock(type: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
 		) extends OcrService {
 			/**
 			 * The recording double instead of the real extension.
@@ -202,10 +202,10 @@ class OcrPdfExtractionTraceTest extends TestCase {
 			$logger,
 			$this->createMock(IAppConfig::class),
 			new SessionUserFile(
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class)
+				rootFolder: $this->createMock(type: IRootFolder::class),
+				userSession: $this->createMock(type: IUserSession::class)
 			),
-			$this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
+			$this->createMock(type: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
 		) extends OcrService {
 			/**
 			 * Tesseract is absent.

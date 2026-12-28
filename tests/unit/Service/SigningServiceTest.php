@@ -161,13 +161,11 @@ class SigningServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->files = $this->createMock(originalClassName: \OCA\Filinq\Service\ReadableFileResolver::class);
+		$this->files = $this->createMock(type: \OCA\Filinq\Service\ReadableFileResolver::class);
 
 		$this->objectService = $this->getMockBuilder(className: ObjectService::class)
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->onlyMethods(['saveObject', 'find', 'findAll', 'searchObjects', 'buildSearchQuery', 'searchObjectsPaginated'])
 			->getMock();
 
@@ -270,10 +268,10 @@ class SigningServiceTest extends TestCase {
 	 * @return Folder|MockObject
 	 */
 	private function defaultUserFolder(): Folder|MockObject {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getById')->willReturnCallback(
 			function (int $id): array {
-				$file = $this->createMock(originalClassName: File::class);
+				$file = $this->createMock(type: File::class);
 				$file->method('getId')->willReturn($id);
 				$file->method('getName')->willReturn('besluit.pdf');
 				$file->method('getMimeType')->willReturn('application/pdf');
@@ -382,7 +380,7 @@ class SigningServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateRequestRefusesAFileTheInitiatorCannotRead(): void {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getById')->willReturn([]);
 		$this->userFolder = $folder;
 		$this->providerFactory->method('getProvider')->willReturn($this->makeSupportingProvider());
@@ -627,7 +625,7 @@ class SigningServiceTest extends TestCase {
 			}
 		);
 		$this->persistAuditsThroughTheRealService();
-		$file = $this->createMock(originalClassName: \OCP\Files\File::class);
+		$file = $this->createMock(type: \OCP\Files\File::class);
 		$file->method('getName')->willReturn('Contract 2026-12-06.pdf');
 		$this->files->method('node')->with(7)->willReturn($file);
 
@@ -1739,10 +1737,10 @@ class SigningServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 		$this->auditService->expects($this->never())->method('logEvent');
 
-		$config = $this->createMock(originalClassName: \OCP\IAppConfig::class);
+		$config = $this->createMock(type: \OCP\IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
 		$native = new \OCA\Filinq\Service\Signing\NativeSigningProvider(
-			logger: $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class),
+			logger: $this->createMock(type: \Psr\Log\LoggerInterface::class),
 			settingsService: $this->settingsService,
 			config: $config
 		);

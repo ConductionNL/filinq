@@ -60,14 +60,14 @@ class BridgeRecordReaderTest extends TestCase {
 	 * @return BridgeRecordReader
 	 */
 	private function reader(mixed $answer, array &$calls): BridgeRecordReader {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('searchObjectsBySlug')->willReturnCallback(
 			function (string $registerSlug, string $schemaSlug, array $filters, bool $_rbac) use ($answer, &$calls): mixed {
 				$calls[] = [$registerSlug, $schemaSlug, $filters, $_rbac];
 				return $answer;
 			}
 		);
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
 
 		return new BridgeRecordReader(objectResolver: $resolver);

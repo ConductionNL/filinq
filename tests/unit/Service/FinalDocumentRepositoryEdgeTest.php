@@ -71,9 +71,9 @@ class FinalDocumentRepositoryEdgeTest extends TestCase {
 	 * @return FinalDocumentRepository The repository under test.
 	 */
 	private function repository(): FinalDocumentRepository {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
-		$resolver      = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
+		$this->logger  = $this->createMock(type: LoggerInterface::class);
+		$resolver      = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($this->objects);
 
 		return new FinalDocumentRepository(objectResolver: $resolver, logger: $this->logger);

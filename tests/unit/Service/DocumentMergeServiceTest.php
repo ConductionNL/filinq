@@ -268,7 +268,7 @@ class DocumentMergeServiceTest extends TestCase {
 		return new DocumentMergeService(
 			$jobs,
 			new PdfConversions(conversion: $conversion, archival: $archival),
-			new MergeParts(documents: ($this->factory ?? new PdfDocumentFactory()), cover: ($cover ?? $this->createMock(originalClassName: MergeCoverRenderer::class))),
+			new MergeParts(documents: ($this->factory ?? new PdfDocumentFactory()), cover: ($cover ?? $this->createMock(type: MergeCoverRenderer::class))),
 			$rootFolder,
 			$session,
 			$this->createMock(LoggerInterface::class)
@@ -558,7 +558,7 @@ class DocumentMergeServiceTest extends TestCase {
 	 * @spec openspec/specs/document-merge/spec.md
 	 */
 	public function testACoverPageGoesInFrontOfTheInputs(): void {
-		$cover = $this->createMock(originalClassName: MergeCoverRenderer::class);
+		$cover = $this->createMock(type: MergeCoverRenderer::class);
 		$cover->expects($this->once())->method('render')->willReturnCallback(
 			function (string $templateRef, array $data): string {
 				$this->assertSame(expected: 'voorblad', actual: $templateRef);
@@ -589,7 +589,7 @@ class DocumentMergeServiceTest extends TestCase {
 	 * @spec openspec/specs/document-merge/spec.md
 	 */
 	public function testACoverThatDoesNotRenderFailsTheMerge(): void {
-		$cover = $this->createMock(originalClassName: MergeCoverRenderer::class);
+		$cover = $this->createMock(type: MergeCoverRenderer::class);
 		$cover->method('render')->willThrowException(exception: new RuntimeException(message: 'template missing'));
 		$service = $this->service(files: $this->threeDocuments(), cover: $cover);
 
@@ -686,7 +686,7 @@ class DocumentMergeServiceTest extends TestCase {
 	 * @spec openspec/specs/document-merge/spec.md
 	 */
 	public function testAMergeStoresEveryStepAndBookmarksEveryStartPage(): void {
-		$cover = $this->createMock(originalClassName: MergeCoverRenderer::class);
+		$cover = $this->createMock(type: MergeCoverRenderer::class);
 		$cover->method('render')->willReturn($this->pdf(label: 'Voorblad', pages: 1));
 		$this->factory = $this->recordingFactory();
 		$service = $this->service(files: $this->threeDocuments(), cover: $cover);

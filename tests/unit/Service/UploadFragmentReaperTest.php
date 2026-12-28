@@ -221,7 +221,7 @@ class UploadFragmentReaperTest extends TestCase {
 	 */
 	public function testAnUnreadableTimestampIsRefusedNotReaped(): void {
 		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
-		$logger->expects($this->exactly(2))->method('warning')->with('filinq.upload-fragments.refused', $this->isType('array'));
+		$logger->expects($this->exactly(2))->method('warning')->with('filinq.upload-fragments.refused', $this->isArray());
 		$reaper = new UploadFragmentReaper($logger);
 
 		$byName = $this->createMock(File::class);

@@ -102,10 +102,10 @@ class FilinqEventListenerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->metadataService = $this->createMock(originalClassName: MetadataService::class);
-		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->retroactive = $this->createMock(originalClassName: PolicyRetroactiveService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->metadataService = $this->createMock(type: MetadataService::class);
+		$this->settingsService = $this->createMock(type: SettingsService::class);
+		$this->retroactive = $this->createMock(type: PolicyRetroactiveService::class);
 
 		// Keep the real EnrichmentRunner a cheap no-op: with every toggle off
 		// it logs and returns before touching the metadata service.
@@ -282,7 +282,7 @@ class FilinqEventListenerTest extends TestCase {
 		$this->retroactive->expects($this->never())->method('applyStandingConsentMutation');
 		$this->retroactive->expects($this->never())->method('applyRuleRemoval');
 
-		$this->listener->handle($this->createMock(originalClassName: Event::class));
+		$this->listener->handle($this->createMock(type: Event::class));
 
 	}//end testHandleIgnoresAnUnrelatedEvent()
 
@@ -292,7 +292,7 @@ class FilinqEventListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnhandledEventDebugLineNamesTheEventClass(): void {
-		$event = $this->createMock(originalClassName: Event::class);
+		$event = $this->createMock(type: Event::class);
 
 		$context = null;
 		$this->logger->method('debug')->willReturnCallback(

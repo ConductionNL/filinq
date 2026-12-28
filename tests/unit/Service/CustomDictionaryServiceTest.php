@@ -394,7 +394,7 @@ class CustomDictionaryServiceTest extends TestCase {
 			['id' => 't2', 'value' => 'K. Voorbeeld', 'label' => null, 'dictionary' => 'dict-a'],
 		];
 
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('searchObjectsBySlug')->willReturnCallback(
 			static function (string $registerSlug, string $schemaSlug) use ($dictionary, $terms): array {
 				if ($schemaSlug === CustomDictionaryService::SCHEMA_DICTIONARY) {

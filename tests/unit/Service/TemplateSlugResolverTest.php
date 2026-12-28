@@ -201,7 +201,7 @@ class TemplateSlugResolverTest extends TestCase {
 	 */
 	public function testTheRenderEndpointLookupRunsThroughTheSeam(): void {
 		$inSystem = false;
-		$contract = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$contract = $this->createMock(type: ObjectServiceInterface::class);
 		$contract->expects($this->once())->method('runAsSystem')->willReturnCallback(
 			function (callable $operation) use (&$inSystem): mixed {
 				$inSystem = true;
@@ -211,7 +211,7 @@ class TemplateSlugResolverTest extends TestCase {
 			}
 		);
 
-		$mockObjectService = $this->createMock(originalClassName: ObjectService::class);
+		$mockObjectService = $this->createMock(type: ObjectService::class);
 		$mockObjectService->method('buildSearchQuery')->willReturn(['q' => 'x']);
 		$mockObjectService->expects($this->once())
 			->method('searchObjectsPaginated')
@@ -232,7 +232,7 @@ class TemplateSlugResolverTest extends TestCase {
 				}
 			);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->anything(),
 			$this->callback(callback: fn (array $context): bool => str_contains((string) $context['reason'], 'render endpoint'))
@@ -240,7 +240,7 @@ class TemplateSlugResolverTest extends TestCase {
 		$seam = new SystemContextSeam(logger: $logger);
 
 		$objectServiceCalls = 0;
-		$mockContainer = $this->createMock(originalClassName: ContainerInterface::class);
+		$mockContainer = $this->createMock(type: ContainerInterface::class);
 		$mockContainer->method('get')->willReturnCallback(
 			function (string $id) use ($seam, $contract, $mockObjectService, &$objectServiceCalls): object {
 				if ($id === SystemContextSeam::class) {
@@ -256,9 +256,9 @@ class TemplateSlugResolverTest extends TestCase {
 				return $mockObjectService;
 			}
 		);
-		$mockAppManager = $this->createMock(originalClassName: IAppManager::class);
+		$mockAppManager = $this->createMock(type: IAppManager::class);
 		$mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
-		$registerResolver = $this->createMock(originalClassName: OpenRegisterResolver::class);
+		$registerResolver = $this->createMock(type: OpenRegisterResolver::class);
 		$registerResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
 
 		$resolver = new TemplateSlugResolver(container: $mockContainer, appManager: $mockAppManager, registerResolver: $registerResolver);
@@ -277,7 +277,7 @@ class TemplateSlugResolverTest extends TestCase {
 	 * @spec openspec/specs/report-render-api/spec.md#requirement-single-document-render-by-template-slug-req-rra-01
 	 */
 	public function testResolveStaysUnderTheCascade(): void {
-		$mockObjectService = $this->createMock(originalClassName: ObjectService::class);
+		$mockObjectService = $this->createMock(type: ObjectService::class);
 		$mockObjectService->method('buildSearchQuery')->willReturn(['q' => 'x']);
 		$mockObjectService->expects($this->once())
 			->method('searchObjectsPaginated')

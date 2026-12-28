@@ -65,12 +65,12 @@ class SealLookupTest extends TestCase {
 	 * @return SealLookup
 	 */
 	private function lookup(): SealLookup {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
+		$this->logger  = $this->createMock(type: LoggerInterface::class);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
 		return new SealLookup(

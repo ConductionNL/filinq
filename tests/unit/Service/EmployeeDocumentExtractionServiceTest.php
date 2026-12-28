@@ -42,7 +42,7 @@ class EmployeeDocumentExtractionServiceTest extends TestCase {
 	 * @return EmployeeDocumentExtractionService
 	 */
 	private function service(string $text): EmployeeDocumentExtractionService {
-		$source = $this->createMock(originalClassName: DocumentTextSource::class);
+		$source = $this->createMock(type: DocumentTextSource::class);
 		$source->method('resolveText')->willReturnCallback(
 			static function (?int $fileId) use ($text): array {
 				if ($fileId !== 42) {
@@ -52,7 +52,7 @@ class EmployeeDocumentExtractionServiceTest extends TestCase {
 				return ['text' => $text, 'ocrConfidence' => 1.0];
 			}
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('now')->willReturn(new DateTimeImmutable('2026-11-15'));
 
 		$contract = new EmploymentContractParser(terms: new ContractTermExtractor());

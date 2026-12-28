@@ -71,8 +71,8 @@ class DossierCheckedOnListenerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->grondslagenSummaryService = $this->createMock(originalClassName: LegalBasesSummaryService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->grondslagenSummaryService = $this->createMock(type: LegalBasesSummaryService::class);
 
 		$this->listener = new DossierCheckedOnListener(
 			logger: $this->logger,
@@ -97,7 +97,7 @@ class DossierCheckedOnListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandleIgnoresNonObjectUpdatedEvent(): void {
-		$genericEvent = $this->createMock(originalClassName: Event::class);
+		$genericEvent = $this->createMock(type: Event::class);
 
 		// Should not throw.
 		$this->listener->handle(event: $genericEvent);

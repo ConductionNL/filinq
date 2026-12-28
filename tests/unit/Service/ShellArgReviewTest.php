@@ -129,12 +129,12 @@ class ShellArgReviewTest extends TestCase {
 		$GLOBALS['tesseractExecStub']['output'] = ['tesseract 5.3.0', ' leptonica-1.82.0'];
 		$service = new OcrService(
 			logger: new NullLogger(),
-			config: $this->createMock(originalClassName: IAppConfig::class),
+			config: $this->createMock(type: IAppConfig::class),
 			userFiles: new SessionUserFile(
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class)
+				rootFolder: $this->createMock(type: IRootFolder::class),
+				userSession: $this->createMock(type: IUserSession::class)
 			),
-			positions: $this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
+			positions: $this->createMock(type: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
 		);
 
 		$this->assertTrue($service->isTesseractAvailable());
@@ -174,10 +174,10 @@ class ShellArgReviewTest extends TestCase {
 			logger: new NullLogger(),
 			config: $config,
 			userFiles: new SessionUserFile(
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class)
+				rootFolder: $this->createMock(type: IRootFolder::class),
+				userSession: $this->createMock(type: IUserSession::class)
 			),
-			positions: $this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
+			positions: $this->createMock(type: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
 		);
 		try {
 			$result = $service->processNode(file: $file);

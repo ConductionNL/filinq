@@ -322,16 +322,16 @@ class SigningEnvelopeServiceTest extends TestCase {
 	 */
 	private function initiatorFolder(): IRootFolder {
 		$names = ['11' => 'contract.pdf', '12' => 'geheimhouding.pdf', '13' => 'reglement.pdf', '99' => 'los.pdf'];
-		$folder = $this->createMock(originalClassName: \OCP\Files\Folder::class);
+		$folder = $this->createMock(type: \OCP\Files\Folder::class);
 		$folder->method('getById')->willReturnCallback(
 			function (int $id) use ($names): array {
-				$file = $this->createMock(originalClassName: \OCP\Files\File::class);
+				$file = $this->createMock(type: \OCP\Files\File::class);
 				$file->method('getId')->willReturn($id);
 				$file->method('getName')->willReturn(($names[(string)$id] ?? 'document.pdf'));
 				return [$file];
 			}
 		);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->willReturn($folder);
 
 		return $root;

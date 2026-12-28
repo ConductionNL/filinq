@@ -230,9 +230,9 @@ class MetadataServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function wireSave(array $stored, ?array $properties, array &$saved): void {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('getObject')->willReturn($stored);
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturn($entity);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$saved, $entity): object {
@@ -386,11 +386,11 @@ class MetadataServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSaveAsSystemRunsInsideRunAsSystem(): void {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('getObject')->willReturn(['channel' => 'mail']);
 		$saved  = [];
 		$system = 0;
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('find')->willReturn($entity);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$saved, $entity): object {

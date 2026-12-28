@@ -39,17 +39,17 @@ class TcLibPdfBackendTest extends TestCase {
 	 * @return TcLibPdfBackend
 	 */
 	private function backend(string $flag): TcLibPdfBackend {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default): string => ($key === TcLibPdfBackend::ENABLED_KEY) ? $flag : $default
 		);
-		$pdfService = $this->createMock(originalClassName: PdfService::class);
+		$pdfService = $this->createMock(type: PdfService::class);
 		$pdfService->expects($this->never())->method('generatePdfFromHtml');
 
 		return new TcLibPdfBackend(
 			pdfService: $pdfService,
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 	}//end backend()
 
@@ -71,17 +71,17 @@ class TcLibPdfBackendTest extends TestCase {
 	 */
 	public function testConvertWritesPdfa3bBesideSource(): void {
 		$written = null;
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('nodeExists')->willReturn(false);
 		$folder->expects($this->once())->method('newFile')->willReturnCallback(
 			function (string $name, string $content) use (&$written): File {
 				$this->assertSame('besluit.pdf', $name);
 				$written = $content;
-				return $this->createMock(originalClassName: File::class);
+				return $this->createMock(type: File::class);
 			}
 		);
 
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getName')->willReturn('besluit.html');
 		$source->method('getContent')->willReturn('<h1>Besluit</h1><p>Zoë, € 1.250, <b>vet</b></p>');
 		$source->method('getParent')->willReturn($folder);

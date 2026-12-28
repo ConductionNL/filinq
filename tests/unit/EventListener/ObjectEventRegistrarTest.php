@@ -73,7 +73,7 @@ class ObjectEventRegistrarTest extends TestCase {
 	 */
 	public function testRegisterWiresEveryListener(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->expects(self::exactly(count: 16))->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];
@@ -126,18 +126,18 @@ class ObjectEventRegistrarTest extends TestCase {
 		];
 
 		$added = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->expects(self::exactly(count: 3))->method('addServiceListener')
 			->willReturnCallback(static function (string $event, string $listener) use (&$added): void {
 				$added[] = [$event, $listener];
 			});
 		$warnings = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::exactly(count: 3))->method('warning')
 			->willReturnCallback(static function (string $message, array $context) use (&$warnings): void {
 				$warnings[] = [$message, $context];
 			});
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects(self::exactly(count: 2))->method('get')->willReturnMap(
 			[[IEventDispatcher::class, $dispatcher], [LoggerInterface::class, $logger]]
 		);
@@ -171,11 +171,11 @@ class ObjectEventRegistrarTest extends TestCase {
 	public function testBootSubscribesFilteredWhenOpenRegisterOffersIt(): void {
 		require_once __DIR__ . '/../../fixtures/openregister/ObjectEventSubscription.php';
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
 		$dispatcher->expects(self::never())->method('addServiceListener');
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnMap(
-			[[IEventDispatcher::class, $dispatcher], [LoggerInterface::class, $this->createMock(originalClassName: LoggerInterface::class)]]
+			[[IEventDispatcher::class, $dispatcher], [LoggerInterface::class, $this->createMock(type: LoggerInterface::class)]]
 		);
 		\OC::$server = null;
 
@@ -205,10 +205,10 @@ class ObjectEventRegistrarTest extends TestCase {
 		require_once __DIR__ . '/../../fixtures/openregister/ObjectEventSubscription.php';
 		require_once __DIR__ . '/../../fixtures/openregister/AppWebhookEvents.php';
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$dispatcher = $this->createMock(type: IEventDispatcher::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnMap(
-			[[IEventDispatcher::class, $dispatcher], [LoggerInterface::class, $this->createMock(originalClassName: LoggerInterface::class)]]
+			[[IEventDispatcher::class, $dispatcher], [LoggerInterface::class, $this->createMock(type: LoggerInterface::class)]]
 		);
 		\OC::$server = null;
 

@@ -31,7 +31,7 @@ class ReadsSettingsSourcesTest extends TestCase {
 	 */
 	public function testOpenRegisterIsReadThroughTheAvailabilityService(): void {
 		$engine       = new stdClass();
-		$openRegister = $this->createMock(originalClassName: OpenRegisterAvailabilityService::class);
+		$openRegister = $this->createMock(type: OpenRegisterAvailabilityService::class);
 		$openRegister->method('isInstalled')->willReturn(true);
 		$openRegister->method('getTransitionEngine')->willReturn($engine);
 		$openRegister->method('getObjectService')->willReturn(null);
@@ -48,7 +48,7 @@ class ReadsSettingsSourcesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoObjectServiceMeansNoSlugSearch(): void {
-		$openRegister = $this->createMock(originalClassName: OpenRegisterAvailabilityService::class);
+		$openRegister = $this->createMock(type: OpenRegisterAvailabilityService::class);
 		$openRegister->method('getObjectService')->willReturn(null);
 
 		$this->expectException(RuntimeException::class);
@@ -81,7 +81,7 @@ class ReadsSettingsSourcesTest extends TestCase {
 	 * @return ReadsSettingsSourcesHost
 	 */
 	private function hostRequiring(?bool $required): ReadsSettingsSourcesHost {
-		$openRegister = $this->createMock(originalClassName: OpenRegisterAvailabilityService::class);
+		$openRegister = $this->createMock(type: OpenRegisterAvailabilityService::class);
 		$openRegister->method('requiresReview')->willReturn($required);
 
 		return new ReadsSettingsSourcesHost(openRegister: $openRegister);

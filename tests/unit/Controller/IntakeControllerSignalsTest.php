@@ -135,9 +135,9 @@ class IntakeControllerSignalsTest extends TestCase {
 	 * @return void
 	 */
 	public function testATranslatableSubjectIsAnsweredAsText(): void {
-		$this->intake = $this->createMock(originalClassName: IntakeServiceInterface::class);
+		$this->intake = $this->createMock(type: IntakeServiceInterface::class);
 		$this->intake->method('listWaiting')->willReturn([['uuid' => 'w', 'subject' => ['nl' => 'Bezwaarschrift']]]);
-		$this->overdue = $this->createMock(originalClassName: IntakeOverdueList::class);
+		$this->overdue = $this->createMock(type: IntakeOverdueList::class);
 		$this->overdue->method('list')->willReturn([['uuid' => 'late', 'subject' => ['nl' => 'Aanvraag'], 'rejectReason' => ['nl' => 'Niet voor ons']]]);
 
 		$waiting = $this->controller()->index()->getData();

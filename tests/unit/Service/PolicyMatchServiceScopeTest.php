@@ -99,7 +99,7 @@ class PolicyMatchServiceScopeTest extends TestCase {
 	 * @return PolicyMatchService
 	 */
 	private function matcher(?string $organisation, bool $withScope = true): PolicyMatchService {
-		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$objectService->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$objectService->method('searchObjectsBySlug')->willReturnCallback(
 			function (string $registerSlug, string $schemaSlug, ?array $filters = null): array {
@@ -128,13 +128,13 @@ class PolicyMatchServiceScopeTest extends TestCase {
 
 		$scope = null;
 		if ($withScope === true) {
-			$scope = $this->createMock(originalClassName: PolicyRuleScope::class);
+			$scope = $this->createMock(type: PolicyRuleScope::class);
 			$scope->method('organisation')->willReturn($organisation);
 		}
 
 		return new PolicyMatchService(
 			logger: new NullLogger(),
-			config: $this->createMock(originalClassName: IAppConfig::class),
+			config: $this->createMock(type: IAppConfig::class),
 			objectService: $objectService,
 			scope: $scope
 		);

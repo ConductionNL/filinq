@@ -234,9 +234,9 @@ class WaarmerkStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLookupByCodeRunsThroughTheSystemContextSeam(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
-		$contract = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$objects = $this->createMock(type: ObjectService::class);
+		$contract = $this->createMock(type: ObjectServiceInterface::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
 		$resolver->method('contract')->willReturn($contract);
 		$asSystem = 0;
@@ -247,7 +247,7 @@ class WaarmerkStoreTest extends TestCase {
 			}
 		);
 		$objects->method('searchObjectsBySlug')->willReturn([$this->seal()]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->anything(),
 			$this->callback(callback: fn (array $context): bool => str_contains((string) $context['reason'], 'verification code'))
@@ -308,12 +308,12 @@ class WaarmerkStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testASystemRunWithoutRowsFindsNothing(): void {
-		$contract = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$contract = $this->createMock(type: ObjectServiceInterface::class);
 		$contract->expects($this->once())->method('runAsSystem')->willReturn(null);
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('contract')->willReturn($contract);
 
-		$store = new WaarmerkStore(objectResolver: $resolver, seam: new SystemContextSeam(logger: $this->createMock(originalClassName: LoggerInterface::class)));
+		$store = new WaarmerkStore(objectResolver: $resolver, seam: new SystemContextSeam(logger: $this->createMock(type: LoggerInterface::class)));
 
 		$this->assertNull($store->findByCode(code: 'code-1'));
 	}//end testASystemRunWithoutRowsFindsNothing()

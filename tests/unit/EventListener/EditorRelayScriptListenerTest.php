@@ -77,7 +77,7 @@ class EditorRelayScriptListenerTest extends TestCase {
 	 * @return EditorRelayScriptListener
 	 */
 	private function listener(array $apps=[]): EditorRelayScriptListener {
-		$editors = $this->createMock(originalClassName: EditorPageSupportInterface::class);
+		$editors = $this->createMock(type: EditorPageSupportInterface::class);
 		if ($apps === []) {
 			$apps = (new EditorDeliveryRegistry())->owners();
 		}
@@ -97,7 +97,7 @@ class EditorRelayScriptListenerTest extends TestCase {
 	 * @return BeforeTemplateRenderedEvent
 	 */
 	private function page(string $app, bool $loggedIn=true): BeforeTemplateRenderedEvent {
-		$response = $this->createMock(originalClassName: TemplateResponse::class);
+		$response = $this->createMock(type: TemplateResponse::class);
 		$response->method('getApp')->willReturn($app);
 
 		return new BeforeTemplateRenderedEvent($loggedIn, $response);

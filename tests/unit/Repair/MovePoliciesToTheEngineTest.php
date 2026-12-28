@@ -175,9 +175,9 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheEngineEverythingStays(): void {
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willThrowException(new RuntimeException('not available'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$step = new MovePoliciesToTheEngine(
 			move: new EnginePolicyMove(
 				terms: new EngineTermSync(locator: $locator, logger: $logger),
@@ -198,7 +198,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return MovePoliciesToTheEngine
 	 */
 	private function step(): MovePoliciesToTheEngine {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		return new MovePoliciesToTheEngine(
 			move: new EnginePolicyMove(
@@ -218,7 +218,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 		return new EngineRedactionProfile(
 			appConfig: $this->appConfig(),
 			locator: $this->locator(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end engineProfile()
 
@@ -279,7 +279,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 			}
 		};
 
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturnCallback(
 			fn (string $className): object => match ($className) {
 				ObjectServiceInterface::class => $this->objects(),
@@ -296,7 +296,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return ObjectServiceInterface
 	 */
 	private function objects(): ObjectServiceInterface {
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntityInterface {
@@ -329,7 +329,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function entity(string $uuid, array $row): ObjectEntityInterface {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('getUuid')->willReturn($uuid);
 		$entity->method('getObject')->willReturn($row);
 		return $entity;
@@ -341,7 +341,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function appConfig(): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -360,7 +360,7 @@ class MovePoliciesToTheEngineTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function repairOutput(): IOutput {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$record = function (string $message): void {
 			$this->said[] = $message;
 		};
