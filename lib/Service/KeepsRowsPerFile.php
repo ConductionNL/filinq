@@ -62,8 +62,21 @@ trait KeepsRowsPerFile {
 			throw new RuntimeException(message: $failure . $e->getMessage(), code: 0, previous: $e);
 		}
 
+		return $this->rowsOfFile(results: (array) $results, fileId: $fileId);
+
+	}//end rowsForFile()
+
+	/**
+	 * The search results that belong to one file, as stored fields, in search order.
+	 *
+	 * @param array<int, mixed> $results The search results.
+	 * @param int               $fileId  The Nextcloud file id.
+	 *
+	 * @return array<int, array<string, mixed>> The rows, each with its uuid.
+	 */
+	private function rowsOfFile(array $results, int $fileId): array {
 		$rows = [];
-		foreach ((array) $results as $result) {
+		foreach ($results as $result) {
 			$row = $this->storedFields(row: $result);
 			if ((int) ($row['fileId'] ?? 0) === $fileId) {
 				$rows[] = $row;
@@ -72,7 +85,7 @@ trait KeepsRowsPerFile {
 
 		return $rows;
 
-	}//end rowsForFile()
+	}//end rowsOfFile()
 
 	/**
 	 * Store a row of a schema, updating the stored one when it has a uuid.
