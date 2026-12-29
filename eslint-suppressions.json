@@ -56,11 +56,6 @@
       "count": 1
     }
   },
-  "src/components/PrintPreview.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
   "src/components/viewers/PdfViewer.vue": {
     "no-console": {
       "count": 1
