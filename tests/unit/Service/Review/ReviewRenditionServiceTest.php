@@ -31,6 +31,7 @@ use OCA\Filinq\Service\OpenRegisterTextExtractionCall;
 use OCA\Filinq\Service\PdfConversionService;
 use OCA\Filinq\Service\Review\ReviewRenditionRepository;
 use OCA\Filinq\Service\Review\ReviewRenditionService;
+use OCA\Filinq\Service\Review\ScanOcrText;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -132,14 +133,14 @@ class ReviewRenditionServiceTest extends TestCase {
 		$locator = $this->createMock(OpenRegisterServiceLocator::class);
 		$locator->method('get')->with('OCA\OpenRegister\Files\Service\TextExtractionService')->willReturn($extractor);
 
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new ReviewRenditionService(
 			conversion: $this->conversion,
-			ocr: $this->ocr,
-			ocrResults: $this->ocrResults,
+			scanText: new ScanOcrText(ocr: $this->ocr, ocrResults: $this->ocrResults, logger: $logger),
 			locator: $locator,
 			repository: $this->repository,
 			rootFolder: $this->rootFolder,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $logger
 		);
 	}//end setUp()
 
