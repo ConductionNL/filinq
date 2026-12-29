@@ -80,18 +80,32 @@ class GeneratedDocumentLogger {
 
 			return $this->asEntry(result: $result);
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: 'Failed to log generated document: ' . $e->getMessage(),
-				context: [
-					'templateId' => $generation->template['id'],
-					'templateVersion' => $generation->template['version'],
-					'status' => $outcome['status'],
-				]
-			);
+			$this->reportSaveFailure(error: $e, generation: $generation, status: $outcome['status']);
 			return [];
 		}//end try
 
 	}//end log()
+
+	/**
+	 * Report that the audit entry could not be saved, naming what was being generated.
+	 *
+	 * @param Exception                $error      What went wrong.
+	 * @param DocumentGenerationRecord $generation The template and data of the generation.
+	 * @param mixed                    $status     The outcome status of the generation.
+	 *
+	 * @return void
+	 */
+	private function reportSaveFailure(Exception $error, DocumentGenerationRecord $generation, mixed $status): void {
+		$this->logger->error(
+			message: 'Failed to log generated document: ' . $error->getMessage(),
+			context: [
+				'templateId' => $generation->template['id'],
+				'templateVersion' => $generation->template['version'],
+				'status' => $status,
+			]
+		);
+
+	}//end reportSaveFailure()
 
 	/**
 	 * The audit entry of one generation.
