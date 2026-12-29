@@ -370,31 +370,9 @@ class CorrespondenceController extends Controller {
 
 			$status = $this->corrSvc->getJobStatus(jobId: $jobId);
 
-			if ($status === null) {
-				return $this->error(message: $this->l10n->t('Job not found'), status: Http::STATUS_NOT_FOUND);
-			}
-
-			// C3 / SB1 security fix: enforce job ownership so an authenticated user
-			// cannot poll another user's job by guessing or brute-forcing the jobId.
-			// ownerUserId is stored at the top level of the status payload (persisted
-			// by dispatchBatchJob and every storeJobStatus call in the background job).
-			// The old check read options.userId which was NEVER persisted — SB1 fix.
-			//
-			// This test FAILS CLOSED. It previously read
-			// `$jobUserId !== '' && $jobUserId !== $uid`, which let a status
-			// payload carrying no owner through to any authenticated caller —
-			// i.e. the one input an attacker benefits from was the one that
-			// skipped the check. Every writer sets the key today
-			// (CorrespondenceService::dispatchBatchJob and all three
-			// BatchCorrespondenceJob::storeJobStatus calls, seeded from
-			// `$options['userId']`, which this controller sets from the session
-			// before dispatch), so refusing an empty owner costs nothing that
-			// works — it only removes the fallback. Same shape as
-			// PrintJobController::authorizeJobAccess(), which already compares
-			// for equality rather than for inequality-when-present.
-			$jobUserId = (string)($status['ownerUserId'] ?? '');
-			if ($jobUserId !== $user->getUID()) {
-				return $this->error(message: $this->l10n->t('This job belongs to another user'), status: Http::STATUS_FORBIDDEN);
+			$refusal = $this->jobRefusal(status: $status, uid: $user->getUID());
+			if ($refusal !== null) {
+				return $refusal;
 			}
 
 			$status['jobId'] = $jobId;
@@ -405,6 +383,45 @@ class CorrespondenceController extends Controller {
 		}//end try
 
 	}//end jobStatus()
+
+	/**
+	 * The refusal for a job status the caller may not read: none found, or not the caller's own.
+	 *
+	 * @param array<string, mixed>|null $status The stored job status, or null when there is none.
+	 * @param string                    $uid    The signed-in user.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the caller may read the status.
+	 */
+	private function jobRefusal(?array $status, string $uid): ?JSONResponse {
+		if ($status === null) {
+			return $this->error(message: $this->l10n->t('Job not found'), status: Http::STATUS_NOT_FOUND);
+		}
+
+		// C3 / SB1 security fix: enforce job ownership so an authenticated user
+		// cannot poll another user's job by guessing or brute-forcing the jobId.
+		// ownerUserId is stored at the top level of the status payload (persisted
+		// by dispatchBatchJob and every storeJobStatus call in the background job).
+		// The old check read options.userId which was NEVER persisted — SB1 fix.
+		//
+		// This test FAILS CLOSED. It previously read
+		// `$jobUserId !== '' && $jobUserId !== $uid`, which let a status
+		// payload carrying no owner through to any authenticated caller —
+		// i.e. the one input an attacker benefits from was the one that
+		// skipped the check. Every writer sets the key today
+		// (CorrespondenceService::dispatchBatchJob and all three
+		// BatchCorrespondenceJob::storeJobStatus calls, seeded from
+		// `$options['userId']`, which this controller sets from the session
+		// before dispatch), so refusing an empty owner costs nothing that
+		// works — it only removes the fallback. Same shape as
+		// PrintJobController::authorizeJobAccess(), which already compares
+		// for equality rather than for inequality-when-present.
+		$jobUserId = (string)($status['ownerUserId'] ?? '');
+		if ($jobUserId !== $uid) {
+			return $this->error(message: $this->l10n->t('This job belongs to another user'), status: Http::STATUS_FORBIDDEN);
+		}
+
+		return null;
+	}//end jobRefusal()
 
 	/**
 	 * Send one composed letter by email to its recipient
