@@ -85,10 +85,44 @@ class MailArchiveSplitter {
 	 * @spec openspec/changes/archive/2026-11-25-intake-mailbox-archive-import/tasks.md#2-1
 	 */
 	public function detectFormat(string $path, string $fileName): string {
-		$head = '';
-		if (is_file($path) === true && is_readable($path) === true) {
-			$head = (string) file_get_contents($path, false, null, 0, 5);
+		$head = $this->readHead(path: $path);
+		$format = $this->formatOfHead(head: $head);
+		if ($format === null && $head === '' && in_array(strtolower(pathinfo($fileName, PATHINFO_EXTENSION)), ['mbox', 'mbx'], true) === true) {
+			$format = self::FORMAT_MBOX;
 		}
+
+		if ($format === null) {
+			throw new MailArchiveRefused(self::UNKNOWN_FORMAT);
+		}
+
+		return $format;
+
+	}//end detectFormat()
+
+	/**
+	 * The archive's first five bytes, or an empty string when the file cannot be read.
+	 *
+	 * @param string $path The local archive file.
+	 *
+	 * @return string The first bytes.
+	 */
+	private function readHead(string $path): string {
+		if (is_file($path) === false || is_readable($path) === false) {
+			return '';
+		}
+
+		return (string) file_get_contents($path, false, null, 0, 5);
+
+	}//end readHead()
+
+	/**
+	 * The format a file's first bytes name, or null when they name none.
+	 *
+	 * @param string $head The first five bytes.
+	 *
+	 * @return string|null One of the FORMAT_ constants, or null.
+	 */
+	private function formatOfHead(string $head): ?string {
 		if (str_starts_with($head, '!BDN') === true) {
 			return self::FORMAT_PST;
 		}
@@ -101,14 +135,9 @@ class MailArchiveSplitter {
 			return self::FORMAT_MBOX;
 		}
 
-		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-		if (in_array($extension, ['mbox', 'mbx'], true) === true && $head === '') {
-			return self::FORMAT_MBOX;
-		}
+		return null;
 
-		throw new MailArchiveRefused(self::UNKNOWN_FORMAT);
-
-	}//end detectFormat()
+	}//end formatOfHead()
 
 	/**
 	 * Whether a PST can be converted on this server.
