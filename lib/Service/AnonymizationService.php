@@ -890,7 +890,17 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// zero detections from a clean document, and the runner would file a
 		// copy of the input as the anonymised document. So the state is read
 		// once, here, and a run without a live detector writes nothing.
-		$backend = $this->requireLiveDetector();
+		// Read OpenRegister's detection state and refuse unless a detector is live.
+		$state   = $this->backendState->getState();
+		$reason  = $this->backendState->refusalReason(state: $state);
+		$backend = (string)($state['effectiveMethod'] ?? '');
+		if ($reason !== null) {
+			throw new DetectionUnavailableException(
+				reason: $reason,
+				message: sprintf(DetectionUnavailableException::MESSAGES[$reason], $backend),
+				backend: $backend
+			);
+		}
 
 		// THE ENGINE GATE (REQ-RWB-01). The verdict on the copy is OpenRegister's;
 		// an OpenRegister that gives none is refused here, before anything is
@@ -966,37 +976,4 @@ class AnonymizationService implements AnonymizationServiceInterface {
 
 		return $fields;
 	}//end imageRedactionFields()
-
-	/**
-	 * Read OpenRegister's detection state and refuse unless a detector is live.
-	 *
-	 * @return string The effective backend the run will report.
-	 *
-	 * @throws DetectionUnavailableException When recognition is off, the effective
-	 *                                       backend is unavailable, or the state is unknown.
-	 *
-	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-2
-	 */
-	private function requireLiveDetector(): string {
-		$state = $this->backendState->getState();
-		$reason = $this->backendState->refusalReason(state: $state);
-		$backend = (string)($state['effectiveMethod'] ?? '');
-
-		if ($reason === null) {
-			return $backend;
-		}
-
-		$messages = [
-			AnonymiserBackendStateClient::REFUSE_UNKNOWN => 'Anonymisation refused: filinq could not read which entity detector is live.',
-			AnonymiserBackendStateClient::REFUSE_DISABLED => 'Anonymisation refused: entity detection is disabled on this instance.',
-			AnonymiserBackendStateClient::REFUSE_UNAVAILABLE => 'Anonymisation refused: the entity detector "' . $backend . '" is unavailable.',
-		];
-
-		throw new DetectionUnavailableException(
-			reason: $reason,
-			message: $messages[$reason],
-			backend: $backend
-		);
-
-	}//end requireLiveDetector()
 }//end class
