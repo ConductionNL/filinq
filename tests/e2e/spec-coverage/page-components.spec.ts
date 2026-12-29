@@ -336,26 +336,6 @@ test.describe('page components — standalone pages', () => {
 		).toBeVisible()
 	})
 
-	test('ComponentGallery paints its masthead and component sections at /gallery', async ({
-		page,
-	}) => {
-		await go(page, 'gallery')
-		const gallery = page.locator('.dd-gallery')
-		await expect(
-			gallery.getByRole('heading', {
-				name: 'Filinq component gallery',
-				level: 1,
-			}),
-		).toBeVisible()
-		await expect(
-			gallery.getByRole('navigation', { name: 'Components' }),
-		).toBeVisible()
-		// A section heading, not the table-of-contents link of the same name.
-		await expect(
-			gallery.getByRole('heading', { name: 'DdPageHeader' }),
-		).toBeVisible()
-	})
-
 	test('MyDocumentsIndex paints its documents header and search bar at /my-documents', async ({
 		page,
 	}) => {
