@@ -95,6 +95,30 @@ export function ocrBadgeLabel(result) {
 	})
 }
 
+/** Warning per reason OCR was skipped, read when asked so it follows the user's language. */
+const OCR_SKIPPED_WARNINGS = {
+	ocr_disabled: () =>
+		t(
+			'filinq',
+			'This document is a scan and OCR is switched off, so it was not checked for personal data.',
+		),
+	tesseract_unavailable: () =>
+		t(
+			'filinq',
+			'This document is a scan and OCR is not installed, so it was not checked for personal data.',
+		),
+	no_text_recovered: () =>
+		t(
+			'filinq',
+			'This document is a scan and OCR found no text in it, so it was not checked for personal data.',
+		),
+	ocr_failed: () =>
+		t(
+			'filinq',
+			'This document is a scan and OCR failed on it, so it was not checked for personal data.',
+		),
+}
+
 /**
  * What an extraction result says about a scan detection could not read.
  *
@@ -112,26 +136,11 @@ export function ocrExtractionWarning(data) {
 			'This document is a scan. OCR read its text, but entity detection could not check it yet. Review it by hand before you publish.',
 		)
 	}
-	const reasons = {
-		ocr_disabled: t(
-			'filinq',
-			'This document is a scan and OCR is switched off, so it was not checked for personal data.',
-		),
-		tesseract_unavailable: t(
-			'filinq',
-			'This document is a scan and OCR is not installed, so it was not checked for personal data.',
-		),
-		no_text_recovered: t(
-			'filinq',
-			'This document is a scan and OCR found no text in it, so it was not checked for personal data.',
-		),
-		ocr_failed: t(
-			'filinq',
-			'This document is a scan and OCR failed on it, so it was not checked for personal data.',
-		),
-	}
 	if (data.ocrSkipped) {
-		return reasons[data.ocrSkipped] ?? reasons.ocr_failed
+		const reason = Object.hasOwn(OCR_SKIPPED_WARNINGS, data.ocrSkipped)
+			? data.ocrSkipped
+			: 'ocr_failed'
+		return OCR_SKIPPED_WARNINGS[reason]()
 	}
 	return null
 }
