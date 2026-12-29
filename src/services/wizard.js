@@ -74,7 +74,10 @@ function isAsked(question, scope) {
 	if (!on) {
 		return true
 	}
-	return scope.visible.has(on) && conditionHolds(question.condition, scope.answers[on])
+	return (
+		scope.visible.has(on)
+		&& conditionHolds(question.condition, scope.answers[on])
+	)
 }
 
 /**
@@ -112,7 +115,11 @@ function conditionHolds(condition, answer) {
  * @return {boolean}
  */
 function sameAnswer(answer, value) {
-	return answer !== undefined && answer !== null && String(answer) === String(value ?? '')
+	return (
+		answer !== undefined
+		&& answer !== null
+		&& String(answer) === String(value ?? '')
+	)
 }
 
 /**
@@ -522,15 +529,7 @@ export async function generateWithWizard(
 	try {
 		const response = await axios.post(
 			generateUrl('/apps/filinq/api/documents/generate'),
-			{
-				templateId,
-				dataRefs: payload.dataRefs,
-				options: {
-					format,
-					adHocData: payload.adHocData,
-					wizardContext: payload.wizardContext,
-				},
-			},
+			generateRequest({ templateId, payload, format }),
 			{ responseType: 'blob' },
 		)
 		return {
@@ -539,13 +538,44 @@ export async function generateWithWizard(
 			filename: filenameOf(response.headers),
 		}
 	} catch (error) {
-		const body = await readErrorBody(error?.response?.data)
-		return {
-			ok: false,
-			status: error?.response?.status ?? 0,
-			error: body.error || '',
-			errors: body.errors || {},
-		}
+		return refusalOf(error)
+	}
+}
+
+/**
+ * The body of the generate request for a translated wizard run.
+ *
+ * @param {object} run The run.
+ * @param {string} run.templateId The template.
+ * @param {object} run.payload The translated answers (`dataRefs`, `adHocData`, `wizardContext`).
+ * @param {string} run.format pdf, odf, docx or html.
+ * @return {object} The request body.
+ */
+function generateRequest({ templateId, payload, format }) {
+	return {
+		templateId,
+		dataRefs: payload.dataRefs,
+		options: {
+			format,
+			adHocData: payload.adHocData,
+			wizardContext: payload.wizardContext,
+		},
+	}
+}
+
+/**
+ * A failed generate call as the refusal the wizard shows.
+ *
+ * @param {Error} error The failed request.
+ * @return {Promise<object>} { ok: false, status, error, errors }.
+ */
+async function refusalOf(error) {
+	const body = await readErrorBody(error?.response?.data)
+	return {
+		ok: false,
+		status: error?.response?.status ?? 0,
+		error: body.error || '',
+		errors: body.errors || {},
 	}
 }
 
