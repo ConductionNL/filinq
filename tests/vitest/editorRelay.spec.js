@@ -8,7 +8,7 @@
  * open editor on the same page. The editors' client APIs are the boundary,
  * so they are replaced by recording fakes.
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for the XML block scanner.
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
  */
 class XmlBlockScannerTest extends TestCase {
 	/**
@@ -70,7 +70,7 @@ class XmlBlockScannerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testASpanCoversTheWholeElement(): void {
 		$xml = '<body><text:p>one</text:p></body>';
@@ -90,7 +90,7 @@ class XmlBlockScannerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testAPrefixMatchIsNotAnElementMatch(): void {
 		$xml = '<body><text:page-number>7</text:page-number><text:p>one</text:p></body>';
@@ -109,7 +109,7 @@ class XmlBlockScannerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testAnElementWithAttributesIsMatched(): void {
 		$xml = '<body><text:p text:style-name="P1">one</text:p></body>';
@@ -125,7 +125,7 @@ class XmlBlockScannerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testASelfClosingElementIsASpan(): void {
 		$xml = '<body><text:p/></body>';
@@ -141,7 +141,7 @@ class XmlBlockScannerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testEveryOccurrenceIsFoundInOrder(): void {
 		$xml = '<body><text:p>one</text:p><text:p>two</text:p><text:p>three</text:p></body>';
@@ -159,7 +159,7 @@ class XmlBlockScannerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testAnAbsentTagYieldsNothing(): void {
 		$this->assertSame([], $this->scanner->spans(xml: '<body><a/></body>', tag: 'text:p'));
@@ -174,7 +174,7 @@ class XmlBlockScannerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testSpansForSeveralTagsAreOrdered(): void {
 		$xml = '<body><text:h>title</text:h><text:p>one</text:p><text:h>second</text:h></body>';

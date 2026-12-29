@@ -31,7 +31,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
+ * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
  */
 
 declare(strict_types=1);
@@ -62,7 +62,7 @@ use UnexpectedValueException;
  * command event and the API share: the Woo decision context builder joins the template lookup,
  * the object writes and the event, and splitting it would split that single path.
  *
- * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
+ * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
  */
 class DocumentGenerationRequestService implements GenerationRequestServiceInterface {
 
@@ -134,7 +134,7 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 	 *
 	 * @throws UnexpectedValueException When the request is unusable.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-configuration-that-cannot-run-is-refused-when-the-flow-is-saved
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-a-configuration-that-cannot-run-is-refused-when-the-flow-is-saved
 	 */
 	public function validate(array $request): void {
 		$this->rules->validate(request: $request);
@@ -165,7 +165,7 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 	 * @throws RuntimeException When no user can own the file, or the field has no object to go to.
 	 * @throws \Exception When the template cannot be found or rendering, storing or writing fails.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
 	 */
 	public function generate(array $request, string $requestingApp): array {
 		$this->validate(request: $request);
@@ -288,7 +288,7 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 	 *
 	 * @return string The format.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
 	 */
 	private function outputFormat(array $request): string {
 		if ($this->rules->storesFile(request: $request) === true) {
@@ -308,7 +308,7 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 	 *
 	 * @return array<string, mixed> The options.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
 	 */
 	private function generationOptions(array $job): array {
 		$request = $job['request'];
@@ -354,7 +354,7 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 	 *
 	 * @return array<string, mixed> The document.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
 	 */
 	private function documentResult(array $job): array {
 		$request   = $job['request'];
@@ -391,7 +391,7 @@ class DocumentGenerationRequestService implements GenerationRequestServiceInterf
 	 *
 	 * @throws \Exception When OpenRegister is absent or refuses the write.
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
 	 */
 	private function withTargetField(array $job, array $document): array {
 		$generated = $job['generated'];

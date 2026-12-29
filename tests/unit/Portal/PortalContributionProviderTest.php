@@ -36,7 +36,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
  * @spec openspec/specs/portal-signing-surface/spec.md
  */
 
@@ -53,7 +53,7 @@ use ReflectionClass;
 /**
  * Pin the declarative portal contribution manifest.
  *
- * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-10-07-portal-contribution/specs/portal-contribution/spec.md
  */
 final class PortalContributionProviderTest extends TestCase {
 

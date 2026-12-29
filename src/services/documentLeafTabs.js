@@ -21,7 +21,7 @@
  * allowlist below is the surface's contract rather than a filter somebody can
  * widen by accident.
  *
- * @spec openspec/changes/document-detail-leaf-widgets/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-10-07-document-detail-leaf-widgets/specs/document-register/spec.md
  */
 
 /**
@@ -55,7 +55,7 @@ export const DOCUMENT_LEAF_IDS = ['contacts', 'activity', 'shares']
  *
  * @return {Array<object>} The descriptors to render, in DOCUMENT_LEAF_IDS order.
  *
- * @spec openspec/changes/document-detail-leaf-widgets/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-10-07-document-detail-leaf-widgets/specs/document-register/spec.md
  */
 export function visibleLeafTabs(integrations, binding = {}) {
 	const objectId = String(binding.objectId ?? '').trim()
@@ -95,7 +95,7 @@ export function visibleLeafTabs(integrations, binding = {}) {
  *
  * @return {string} The record id, or '' when this document has none.
  *
- * @spec openspec/changes/document-detail-leaf-widgets/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-10-07-document-detail-leaf-widgets/specs/document-register/spec.md
  */
 export function documentRecordIdFor(links, fileId) {
 	const source = Number(fileId)
@@ -125,7 +125,7 @@ export function documentRecordIdFor(links, fileId) {
  *
  * @return {boolean} True when at least one leaf renders.
  *
- * @spec openspec/changes/document-detail-leaf-widgets/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-10-07-document-detail-leaf-widgets/specs/document-register/spec.md
  */
 export function hasLeafTabs(integrations, binding = {}) {
 	return visibleLeafTabs(integrations, binding).length > 0

@@ -29,7 +29,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/unified-search-provider/specs/unified-search-provider/spec.md
+ * @spec openspec/changes/archive/2026-07-23-unified-search-provider/specs/unified-search-provider/spec.md
  */
 
 declare(strict_types=1);

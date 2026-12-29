@@ -59,6 +59,21 @@ class MpdfBackend implements ConversionBackendInterface {
 	private const ENABLED_KEY = 'filinq.conversion.backends.mpdf_enabled';
 
 	/**
+	 * MIME types this backend claims: HTML and plain text.
+	 */
+	private const HANDLED_MIME_TYPES = [
+		'text/html',
+		'application/xhtml+xml',
+		'text/plain',
+		'text/markdown',
+	];
+
+	/**
+	 * Lowercased extensions (no dot) this backend claims.
+	 */
+	private const HANDLED_EXTENSIONS = ['html', 'htm', 'xhtml', 'txt', 'md', 'markdown'];
+
+	/**
 	 * App identifier used for IAppConfig reads/writes.
 	 */
 	private const APP_ID = 'filinq';
@@ -109,32 +124,8 @@ class MpdfBackend implements ConversionBackendInterface {
 	 * @return bool
 	 */
 	public function canHandle(string $mimeType, string $extension): bool {
-		$htmlMimes = [
-			'text/html',
-			'application/xhtml+xml',
-		];
-		$textMimes = [
-			'text/plain',
-			'text/markdown',
-		];
-
-		if (in_array($mimeType, $htmlMimes, true) === true
-			|| $extension === 'html'
-			|| $extension === 'htm'
-			|| $extension === 'xhtml'
-		) {
-			return true;
-		}
-
-		if (in_array($mimeType, $textMimes, true) === true
-			|| $extension === 'txt'
-			|| $extension === 'md'
-			|| $extension === 'markdown'
-		) {
-			return true;
-		}
-
-		return false;
+		return in_array($mimeType, self::HANDLED_MIME_TYPES, true) === true
+			|| in_array($extension, self::HANDLED_EXTENSIONS, true) === true;
 	}//end canHandle()
 
 	/**

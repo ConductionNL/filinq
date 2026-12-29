@@ -45,7 +45,8 @@ use RuntimeException;
 /**
  * An open document is edited through its editor; a closed one keeps the direct path.
  *
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
+ *
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
  */
 #[CoversClass(DocumentAgentService::class)]
 #[UsesClass(EditorEditPlan::class)]
@@ -181,7 +182,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
 	 */
 	public function testAnEditorDeliveredEditIsAudited(): void {
 		$this->editors->method('attachedTo')->willReturn(['owner' => 'declared-editor', 'suite' => 'Declared Suite', 'adapter' => 'connector']);
@@ -206,7 +207,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
 	 */
 	public function testAnEditorWithoutAnAdapterRefusesByName(): void {
 		$this->editors->method('attachedTo')->willReturn(['owner' => 'other-editor', 'suite' => 'other-editor', 'adapter' => null]);
@@ -245,7 +246,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
 	 */
 	public function testWithoutAnEditorTheDirectPathIsUsed(): void {
 		$this->editors->method('attachedTo')->willReturn(null);
@@ -264,7 +265,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-agent-must-say-that-it-is-going-to-save-the-users-document
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-agent-must-say-that-it-is-going-to-save-the-users-document
 	 */
 	public function testAReadOfAnOpenDocumentAnnouncesTheSave(): void {
 		$this->editors->method('attachedTo')->willReturnOnConsecutiveCalls(
@@ -296,7 +297,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-agent-must-say-that-it-is-going-to-save-the-users-document
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-agent-must-say-that-it-is-going-to-save-the-users-document
 	 */
 	public function testAReadOfADocumentOpenWithoutADeliveryAnnouncesNoSave(): void {
 		$this->editors->method('attachedTo')->willReturn(['owner' => 'eurooffice', 'suite' => 'Euro-Office', 'adapter' => null]);

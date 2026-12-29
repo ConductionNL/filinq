@@ -23,9 +23,9 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/anonymization/spec.md
- * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-2
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -184,8 +184,8 @@ class DocumentAnonymizeRunner {
 	 *                                   before the exception propagates.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-2
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 */
 	public function run(int $fileId, array $entities, array $options): array {
@@ -534,7 +534,7 @@ class DocumentAnonymizeRunner {
 	 *
 	 * @return array<string, mixed> The finalised result info.
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 * @spec openspec/changes/archive/2026-11-21-document-sanitization/tasks.md#3-4
 	 */

@@ -68,7 +68,7 @@ class GeneratedDocumentLogger {
 	 * @return array The created document register entry
 	 *
 	 * @spec openspec/changes/document-creatie-sjablonen/tasks.md#task-1
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-004
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-004
 	 * @spec openspec/changes/archive/2026-11-26-documents-in-and-out-of-the-building/specs/letter-correspondence-generation/spec.md
 	 */
 	public function log(DocumentGenerationRecord $generation, array $outcome): array {

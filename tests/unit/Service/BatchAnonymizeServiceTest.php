@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-8
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -289,7 +289,7 @@ class BatchAnonymizeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
 	 */
 	public function testAppendBasisSummaryFlagForwardedToEachFile(): void {
 		$batch = [
@@ -321,7 +321,7 @@ class BatchAnonymizeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
 	 */
 	public function testAppendBasisSummaryFlagDefaultsFalse(): void {
 		$batch = [
@@ -349,7 +349,7 @@ class BatchAnonymizeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
 	 */
 	public function testPerFileSummaryWarningPropagated(): void {
 		$batch = [
@@ -388,7 +388,7 @@ class BatchAnonymizeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
 	 */
 	public function testPreserveModeSummaryFieldsStoredPerFile(): void {
 		$batch = [

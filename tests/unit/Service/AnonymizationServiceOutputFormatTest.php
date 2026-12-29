@@ -21,7 +21,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -85,7 +85,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-7
 	 */
 	public function testSourceFileExists(): void {
 		$this->assertFileExists(
@@ -100,7 +100,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-3
 	 */
 	public function testConvertToPdfDelegationExists(): void {
 		$native = $this->makeNode('application/vnd.oasis.opendocument.text');
@@ -125,7 +125,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
 	 */
 	public function testRollbackDeletesIntermediateOnFailure(): void {
 		$native = $this->makeNode('application/vnd.oasis.opendocument.text');
@@ -145,7 +145,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-3
 	 */
 	public function testPdfConversionGateGuardExists(): void {
 		foreach (['pdf-only', 'pdf'] as $format) {
@@ -196,7 +196,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
 	 */
 	public function testConversionFailedExceptionIsRethrownUncaught(): void {
 		$thrown = new ConversionFailedException(message: 'cascade exhausted', attempts: [['backend' => 'x']]);
@@ -222,7 +222,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-3
 	 */
 	public function testOutputFormatGuardExistsInSource(): void {
 		// pdf-only: native deleted, converted kept.
@@ -255,7 +255,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-3
 	 */
 	public function testPdfConversionReassignsResult(): void {
 		$native = $this->makeNode('application/msword');
@@ -279,7 +279,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-3
 	 */
 	public function testPdfConversionServiceConvertToPdfSignature(): void {
 		$method = new \ReflectionMethod(
@@ -304,7 +304,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
 	 */
 	public function testRollbackDeleteFailureIsSwallowed(): void {
 		// Rollback delete blows up: the ConversionFailedException still wins.
@@ -342,7 +342,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
 	 */
 	public function testConversionFailedExceptionGetAttempts(): void {
 		$attempts = [
@@ -365,7 +365,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
 	 */
 	public function testConversionFailedExceptionEmptyAttempts(): void {
 		$e = new ConversionFailedException();
@@ -379,7 +379,7 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-3
 	 */
 	public function testServiceConstructsWithAllDependencies(): void {
 		$this->assertInstanceOf(AnonymizationService::class, $this->makeAnonymizationServiceFrom());

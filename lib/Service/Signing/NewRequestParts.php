@@ -90,7 +90,7 @@ class NewRequestParts {
 	 *
 	 * @return array<string, mixed> The request with any provenance fields set.
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 */
 	public function withProvenance(array $request, array $data): array {
 		foreach ([...self::PROVENANCE_FIELDS, 'envelopeRef'] as $field) {

@@ -87,7 +87,7 @@ interface FinalDocumentRepositoryInterface {
 	 *
 	 * @return array<int, array<string, mixed>>|null The records, or null when the register could not be read.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function findForFile(int $fileId): ?array;
 
@@ -99,7 +99,7 @@ interface FinalDocumentRepositoryInterface {
 	 *
 	 * @return array<string, mixed>|null The record, or null when there is none.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function findByUuid(string $uuid): ?array;
 
@@ -114,7 +114,7 @@ interface FinalDocumentRepositoryInterface {
 	 *
 	 * @throws RuntimeException When the write fails.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function save(array $record, ?string $uuid = null): array;
 }//end interface

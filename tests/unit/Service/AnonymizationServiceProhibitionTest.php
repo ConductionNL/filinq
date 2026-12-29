@@ -191,7 +191,7 @@ class AnonymizationServiceProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-8
 	 */
 	public function testProhibitionMatchIsNullWhenServiceUnavailable(): void {
 		$rawEntities = [
@@ -213,7 +213,7 @@ class AnonymizationServiceProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-8
 	 */
 	public function testProhibitionMatchHighConfidenceWhenAboveThreshold(): void {
 		$matcher = $this->makeMatcher(
@@ -248,7 +248,7 @@ class AnonymizationServiceProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-8
 	 */
 	public function testProhibitionMatchLowConfidenceWhenBelowThreshold(): void {
 		$matcher = $this->makeMatcher(
@@ -281,7 +281,7 @@ class AnonymizationServiceProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-8
 	 */
 	public function testProhibitionMatchThresholdIsInclusive(): void {
 		$matcher = $this->makeMatcher(
@@ -314,7 +314,7 @@ class AnonymizationServiceProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-8
 	 */
 	public function testProhibitionMatchNullWhenNoRuleMatches(): void {
 		$matcher = $this->makeMatcher(matchResult: null, threshold: 0.85);
@@ -339,7 +339,7 @@ class AnonymizationServiceProhibitionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-7
 	 */
 	public function testThresholdReadFromMatcher(): void {
 		$matcher = $this->makeMatcher(

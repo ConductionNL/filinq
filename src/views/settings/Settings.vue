@@ -1946,7 +1946,7 @@ export default {
 		 * Handle the anonymiser backend warning being dismissed.
 		 * Hides the banner immediately without a page reload.
 		 *
-		 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-8
+		 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-8
 		 */
 		onAnonymiserWarningDismissed() {
 			this.anonymiserBackend = {
@@ -1960,7 +1960,7 @@ export default {
 		 * Re-enable the anonymiser backend warning by calling the reset endpoint.
 		 * Clears the per-admin dismissal flag; the banner appears on the next load.
 		 *
-		 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-8
+		 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-8
 		 */
 		async resetAnonymiserWarning() {
 			try {

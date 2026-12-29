@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
+ * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -148,7 +148,7 @@ class AnonymizationServiceConfidentialityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-review-context-shows-the-confidentiality-chip
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-review-context-shows-the-confidentiality-chip
 	 */
 	public function testResultIncludesConfidentialityFieldsWhenLabelResolves(): void {
 		$this->mockConfidentialityLabel->method('getLabelForFile')
@@ -174,7 +174,7 @@ class AnonymizationServiceConfidentialityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-unlabelled-file-shows-no-chip-and-no-fields
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-unlabelled-file-shows-no-chip-and-no-fields
 	 */
 	public function testResultOmitsConfidentialityFieldsWhenNoLabelResolves(): void {
 		$this->mockConfidentialityLabel->method('getLabelForFile')->willReturn(null);

@@ -310,6 +310,7 @@
                 <referencedClass name="OCA\Filinq\EventListener\PublicationSourceDestroyedListener"/>
                 <referencedClass name="OCA\Filinq\Notification\IntegrityScanNotifier"/>
                 <referencedClass name="OCA\Filinq\Notification\LegalHoldNotifier"/>
+                <referencedClass name="OCA\Filinq\Notification\SkipDecisionNotifier"/>
             </errorLevel>
         </UndefinedClass>
         <!--

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * and the suggestion store of one field-fill flow; its value objects and exceptions count toward
  * the coupling too.
  *
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  */
 class FieldSuggestionDecisions {
 
@@ -90,7 +90,7 @@ class FieldSuggestionDecisions {
 	 *                          or a record the user may not change, 409 when already decided,
 	 *                          400 for a missing decision or a changed value that does not fit.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function decide(string $id, array $decisions, string $userId): array {
 		$suggestion = $this->readSuggestion(id: $id, userId: $userId);
@@ -321,7 +321,7 @@ class FieldSuggestionDecisions {
 	 *
 	 * @throws FieldFillRefused 404 when it is not there or the user may not read it.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function record(string $register, string $schema, string $objectId): array {
 		if ($register === '' || $schema === '' || $objectId === '') {
@@ -392,7 +392,7 @@ class FieldSuggestionDecisions {
 	 *
 	 * @return array<string, mixed> The fields.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function row(mixed $object): array {
 		return $this->fieldsOf(row: $this->toArray(object: $object));

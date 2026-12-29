@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 class CustomDictionaryService implements CustomDictionaryServiceInterface {
 
@@ -90,7 +90,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function isAvailable(): bool {
 		return $this->accessGate->isAvailable();
@@ -102,7 +102,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function listDictionaries(): array {
 		if ($this->isAvailable() === false) {
@@ -143,7 +143,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 *                          accessible organisations do not include it
 	 *                          (mapped to HTTP 403 by the controller).
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function getDictionary(string $uuid): array {
 		return $this->enrichWithTermCount(dictionary: $this->findDictionaryOrFail(uuid: $uuid));
@@ -160,7 +160,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 *
 	 * @throws Exception On write failure.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function createDictionary(array $data): array {
 		$this->accessGate->assertMayMaintain();
@@ -186,7 +186,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 * @throws Exception On write failure.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function updateDictionary(string $uuid, array $data): array {
 		$this->accessGate->assertMayMaintain();
@@ -210,7 +210,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 * @throws DoesNotExistException When no dictionary exists for the UUID.
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function deleteDictionary(string $uuid): void {
 		$this->accessGate->assertMayMaintain();
@@ -237,7 +237,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 * @throws DoesNotExistException When no dictionary exists for the UUID.
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function listTerms(string $dictionaryUuid): array {
 		return $this->listTermsForDictionary(dictionary: $this->findDictionaryOrFail(uuid: $dictionaryUuid));
@@ -255,7 +255,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 * @throws InvalidArgumentException When `value` is blank.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function createTerm(string $dictionaryUuid, array $data): array {
 		$this->accessGate->assertMayMaintain();
@@ -303,7 +303,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 *                               or the term does not belong to this dictionary.
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function deleteTerm(string $dictionaryUuid, string $termUuid): void {
 		$this->accessGate->assertMayMaintain();
@@ -336,7 +336,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 * @throws InvalidArgumentException When the payload exceeds the size/row bound.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function importTerms(string $dictionaryUuid, string $content, bool $isCsv): array {
 		$this->accessGate->assertMayMaintain();
@@ -437,7 +437,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 *
 	 * @return array<int, array{label: string, matchMode: string, terms: array<int, array{value: string, label: string}>}>
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function listActiveDictionariesForDetection(): array {
 		try {
@@ -471,7 +471,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The entry: label, matchMode and terms.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	private function detectionEntryOf(array $dictionary): ?array {
 		if (($dictionary['active'] ?? false) !== true) {
@@ -500,7 +500,7 @@ class CustomDictionaryService implements CustomDictionaryServiceInterface {
 	 *
 	 * @return array<int, array{value: string, label: string}> Term rows, possibly empty.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	private function buildDetectionTermRows(array $dictionary): array {
 		$termRows = [];

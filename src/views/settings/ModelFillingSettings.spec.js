@@ -6,7 +6,7 @@
  * the switch cannot be turned on; with one it names the provider, and a
  * profile is saved with its field names (REQ-EMF-001, REQ-EMF-004).
  *
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  */
 
 const { nextTick } = require('vue')

@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
@@ -60,7 +60,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
  */
 class ConsentServiceTest extends TestCase {
 
@@ -373,7 +373,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 */
 	public function testCreateConsentRequestCreatesNewRecordWhenNoneExists(): void {
 		$bag = $this->buildService(searchResults: []);
@@ -398,7 +398,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 */
 	public function testCreateConsentRequestUpdatesExistingRecord(): void {
 		$existingData = [
@@ -437,7 +437,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 */
 	public function testCreateConsentRequestPreservesWorkflowStateOnUpdate(): void {
 		$existingData = [
@@ -494,7 +494,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 */
 	public function testPolicyMatchIsSetOnUpdateWhenNewlyApplicable(): void {
 		$existingData = [
@@ -542,7 +542,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 */
 	public function testPolicyMatchIsNotClearedOnUpdateWhenNoLongerMatching(): void {
 		$existingData = [
@@ -702,7 +702,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 */
 	public function testProhibitionMatchThrowsPolicyRejectedException(): void {
 		$this->expectException(exception: PolicyRejectedException::class);
@@ -732,7 +732,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 */
 	public function testPolicyRejectedExceptionCarriesRuleDetails(): void {
 		$prohibitionResult = [
@@ -766,7 +766,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 */
 	public function testEntityKeyNullFallsBackToEntityText(): void {
 		$existingData = [
@@ -799,7 +799,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 */
 	public function testScopeEntityRecordsAreNotMatchedByIdempotencyLookup(): void {
 		// SearchObjects returns a scope=entity record (standing consent for same entity).

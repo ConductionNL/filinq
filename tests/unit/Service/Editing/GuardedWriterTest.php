@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use RuntimeException;
 /**
  * Tests for the guarded write session.
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
  */
 class GuardedWriterTest extends TestCase {
 	/**
@@ -92,7 +92,7 @@ class GuardedWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testAStaleVersionRefusesTheWrite(): void {
 		$transformed = false;
@@ -132,7 +132,7 @@ class GuardedWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testTheVersionGuardHoldsWithoutALockProvider(): void {
 		$this->expectException(RuntimeException::class);
@@ -151,7 +151,7 @@ class GuardedWriterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testTheTransformSeesTheCurrentBytesAndExtension(): void {
 		$seen = [];

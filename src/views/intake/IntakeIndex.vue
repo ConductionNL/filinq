@@ -482,7 +482,7 @@ export default {
 	 * Load the intake list and the field fill status.
 	 *
 	 * @return {void}
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	mounted() {
 		this.load()
@@ -682,7 +682,7 @@ export default {
 		 * Close every open dialog, the field suggestion dialog included.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		closeDialogs() {
 			this.assignTarget = null
@@ -697,7 +697,7 @@ export default {
 		 * is not shown otherwise (REQ-EMF-004).
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		async loadFieldFill() {
 			try {
@@ -713,7 +713,7 @@ export default {
 		 *
 		 * @param {object} row The intake document.
 		 * @return {boolean}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		canFill(row) {
 			return (
@@ -731,7 +731,7 @@ export default {
 		 * @param {object} document The intake document.
 		 * @param {{register: string, schema: string, id: string}} target The record.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		async offerFields(document, target) {
 			if (this.fieldFillAvailable && document?.file) {
@@ -747,7 +747,7 @@ export default {
 		 * @param {boolean} [offered] Offered after an assign: a schema without a
 		 *     profile, or no model, then says nothing.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		async fill(row, target, offered = false) {
 			this.fillError = ''
@@ -778,7 +778,7 @@ export default {
 		 *
 		 * @param {object} decisions Per field `{decision, value?}`.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		async decide(decisions) {
 			const id = idOf(this.suggestion)

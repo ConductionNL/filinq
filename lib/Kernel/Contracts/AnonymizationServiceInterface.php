@@ -57,9 +57,9 @@ interface AnonymizationServiceInterface {
 	 *
 	 * @throws Exception If extraction or detection fails
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-5
 	 * @spec openspec/specs/anonymization/spec.md
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-surface-the-label-in-the-document-report-and-entity-review-context-req-ddfcl-002
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-surface-the-label-in-the-document-report-and-entity-review-context-req-ddfcl-002
 	 */
 	public function extractAndDetectEntities(int $fileId): array;
 
@@ -76,7 +76,7 @@ interface AnonymizationServiceInterface {
 	 *
 	 * @throws Exception If extraction or detection fails
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-5
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
 	public function reExtractAndDetectEntities(int $fileId): array;
@@ -96,7 +96,7 @@ interface AnonymizationServiceInterface {
 	 *
 	 * @return array{status: 200|404|422, body: array<string, mixed>} HTTP status + response body.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	public function applyRelationSkipDecision(int $relationId, bool $skip, ?array $bases, bool $force): array;
 
@@ -110,7 +110,7 @@ interface AnonymizationServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Absolute-tier violations (may be empty).
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
 	 */
 	public function absoluteProhibitionViolations(int $fileId): array;
 
@@ -124,7 +124,7 @@ interface AnonymizationServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Violation records: [{entityId, entityText, ruleId, ruleName}]
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
 	 */
 	public function checkUnredactedProhibitions(array $unredactedEntities): array;
 
@@ -144,10 +144,10 @@ interface AnonymizationServiceInterface {
 	 *
 	 * @throws ProhibitionGateException When the gate blocks the call.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
 	 */
 	public function runProhibitionGate(int $fileId, array $requestEntities, array $overrides = [], string $userId = ''): void;
 
@@ -193,10 +193,10 @@ interface AnonymizationServiceInterface {
 	 * @throws \OCA\Filinq\Service\Redaction\EngineVerificationMissingException When the installed OpenRegister does not verify the copy.
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-4
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-4
 	 * @spec openspec/changes/archive/2026-09-29-reversible-pseudonymization/tasks.md#task-2.2
 	 */
 	public function anonymizeDocument(int $fileId, array $entities): array;

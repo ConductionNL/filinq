@@ -39,7 +39,7 @@ use Throwable;
  * the QA sample drawn. A requested cancel is honoured between files, never
  * inside one.
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
  */
 class BatchWorkUnit implements BatchWorkUnitInterface {
 
@@ -88,8 +88,8 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 	 *
 	 * @return array{batchId: string, batchStatus: string, processed: int, throttled: bool}
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
 	 */
 	public function run(string $batchId, int $maxFiles, int $maxSeconds): array {
 		$batch = $this->stateService->getBatch($batchId);
@@ -168,7 +168,7 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 	 *
 	 * @return array{batchId: string, batchStatus: string, processed: int, throttled: bool}
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
 	 */
 	private function processQueue(string $batchId, array $batch, ?BatchAnonymizeRequest $request, array $budget): array {
 		$phase = (string)$batch['status'];
@@ -333,7 +333,7 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 	 *
 	 * @return array<string, mixed> The entry, `extracted`, `error`, or queued again after a lock miss.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
 	 */
 	private function extractOne(array $entry): array {
 		try {
@@ -414,7 +414,7 @@ class BatchWorkUnit implements BatchWorkUnitInterface {
 	 *
 	 * @return array{batchId: string, batchStatus: string, processed: int, throttled: bool}
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
 	 */
 	private function finishCancel(string $batchId, array $batch, int $processed): array {
 		$batch['status'] = BatchLifecycleService::CANCELLED;

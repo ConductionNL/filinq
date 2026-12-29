@@ -9,7 +9,7 @@
  * added under such a name and load the catalogue here, only when they show
  * filinq text.
  *
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+ * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
  */
 
 /**
@@ -20,7 +20,7 @@
  * @param {HTMLScriptElement|{src: string}|null} script The script the catalogue sits next to.
  * @param {string} lang The page's language (`<html lang>`, `nl` or `de-DE`).
  * @return {string|null} The URL.
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+ * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
  */
 export function catalogueUrl(script, lang) {
 	if (!script || !script.src || !lang) {
@@ -47,7 +47,7 @@ export function catalogueUrl(script, lang) {
  * @param {string} appId The app.
  * @param {HTMLScriptElement|null} script The calling script (read `document.currentScript` while it runs).
  * @return {() => Promise<void>} The loader.
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+ * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
  */
 export function onDemandCatalogue(appId, script) {
 	let loading = null

@@ -14,7 +14,7 @@
  * returns; a fixture with a shape of its own would pass while the real snapshot
  * failed.
  *
- * @spec openspec/changes/document-detail-leaf-widgets/specs/document-register/spec.md
+ * @spec openspec/changes/archive/2026-10-07-document-detail-leaf-widgets/specs/document-register/spec.md
  */
 
 import { describe, expect, it } from 'vitest'

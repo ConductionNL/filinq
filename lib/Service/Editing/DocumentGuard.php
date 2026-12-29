@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/document-editing-tools/tasks.md#task-2-6
+ * @spec openspec/changes/archive/2026-12-05-document-editing-tools/tasks.md#task-2-6
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -96,7 +96,7 @@ class DocumentGuard {
 	 *
 	 * @return string|null A refusal message, or null when the version is not final.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function finalRefusal(File $file): ?string {
 		return $this->finalDocuments->refusalFor(
@@ -348,7 +348,7 @@ class DocumentGuard {
 	 *
 	 * @return string|null A refusal message, or null when the format is editable.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#3-refusals
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#3-refusals
 	 */
 	public function formatRefusal(File $file): ?string {
 		$byMime = $this->mimeRefusal(mime: strtolower((string)$file->getMimeType()));

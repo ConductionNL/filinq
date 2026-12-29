@@ -27,7 +27,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/publication-consent-policy-fields/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;

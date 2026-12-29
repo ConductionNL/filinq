@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -174,7 +174,7 @@ class FinalDocumentCorrectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testACorrectionSupersedesTheFinalVersion(): void {
 		$result = $this->service(rows: [$this->finalRecord()])
@@ -191,7 +191,7 @@ class FinalDocumentCorrectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testTheSupersededVersionStaysFinalAndIsNeverOverwritten(): void {
 		$service = $this->service(rows: [$this->finalRecord()]);
@@ -214,7 +214,7 @@ class FinalDocumentCorrectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAReaderOfEitherEndSeesTheChain(): void {
 		$correction = [
@@ -238,7 +238,7 @@ class FinalDocumentCorrectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testANonFinalDocumentIsNotCorrectedBySuperseding(): void {
 		$this->expectException(RuntimeException::class);
@@ -253,7 +253,7 @@ class FinalDocumentCorrectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testARecordedButUnfrozenDocumentIsNotCorrectedBySuperseding(): void {
 		$service = $this->service(rows: [(['status' => 'unfrozen'] + $this->finalRecord())]);

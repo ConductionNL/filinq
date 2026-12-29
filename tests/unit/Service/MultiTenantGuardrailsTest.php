@@ -35,7 +35,9 @@ use RecursiveIteratorIterator;
  * Runs fully offline: it only reads files on disk. A failure names the
  * offending file and line.
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-openregister-enforcement-is-on-by-default-bypasses-are-removed-req-ddmth-002
+ * @coversNothing
+ *
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-openregister-enforcement-is-on-by-default-bypasses-are-removed-req-ddmth-002
  */
 #[CoversNothing]
 class MultiTenantGuardrailsTest extends TestCase {

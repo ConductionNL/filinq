@@ -28,7 +28,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/publication-consent-policy-fields/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.nl
  *
- * @spec openspec/changes/revive-dead-capabilities/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-14-revive-dead-capabilities/tasks.md#task-2
  */
 class ConsentScopeValidator {
 	/**
@@ -167,7 +167,7 @@ class ConsentScopeValidator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-consent-policy-fields/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md
 	 */
 	public function assertValid(array $consent): void {
 		$scope = (string)($consent['scope'] ?? 'document');

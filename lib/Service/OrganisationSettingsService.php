@@ -16,7 +16,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -52,7 +52,7 @@ use Throwable;
  * admin checks and the settings store of one organisation's settings; its value objects and
  * exceptions count toward the coupling too.
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
  */
 class OrganisationSettingsService implements OrganisationSettingsServiceInterface {
 	use ReadsStoredObjectRows;
@@ -109,7 +109,7 @@ class OrganisationSettingsService implements OrganisationSettingsServiceInterfac
 	 *
 	 * @return array<string, mixed> `organisation`, `canEdit`, `settings`, `instanceDefaults`.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
 	 */
 	public function view(): array {
 		$organisation = $this->activeOrganisation();
@@ -148,7 +148,7 @@ class OrganisationSettingsService implements OrganisationSettingsServiceInterfac
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationSettingsInput checks the posted settings as a
 	 * stateless helper; an instance would add nothing.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
 	 */
 	public function save(array $input): array {
 		$organisation = $this->editableOrganisation();

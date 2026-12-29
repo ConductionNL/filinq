@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The service joins the file, the model, the profile and the record.
  */
@@ -143,7 +143,7 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 	 *
 	 * @return array{enabled: bool, provider: string|null, available: bool} The state.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function status(): array {
 		$enabled  = $this->appConfig->getValueBool('filinq', self::ENABLED_KEY, false);
@@ -166,7 +166,7 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 	 *
 	 * @throws FieldFillRefused 503 when it is switched on without a text model.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function setEnabled(bool $enabled): array {
 		if ($enabled === true && $this->textModel->textProviderName() === null) {
@@ -193,7 +193,7 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 	 * @throws FieldFillRefused 503 without a model, 404 for a record or file the user cannot read,
 	 *                          409 without a profile, 422 when no text could be read.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function suggest(int $fileId, string $register, string $schema, string $objectId, string $userId): array {
 		$manager = $this->availableModel();
@@ -229,7 +229,7 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 	 *
 	 * @return array<string, mixed> The row to store.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	private function suggestionRow(array $ref, array $result): array {
 		return $ref + [
@@ -251,7 +251,7 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 	 *
 	 * @return array<string, mixed> The stored suggestion, with the record's current values.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	private function storeSuggestion(array $suggestion, array $currentValues): array {
 		$saved = $this->decisions->row(object: $this->objectResolver->resolve()->saveObject(
@@ -276,7 +276,7 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 	 *
 	 * @throws FieldFillRefused 409 when the schema has no active profile.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	private function activeProfile(string $register, string $schema): array {
 		$profile = $this->profiles->activeFor(register: $register, schema: $schema);
@@ -297,7 +297,7 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 	 *
 	 * @throws FieldFillRefused 422 when no text could be read.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	private function documentContent(int $fileId): string {
 		$content = (string)$this->documentText->resolveText(fileId: $fileId)['text'];
@@ -339,7 +339,7 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 	 *                          or a record the user may not change, 409 when already decided,
 	 *                          400 for a missing decision or a changed value that does not fit.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function decide(string $id, array $decisions, string $userId): array {
 		return $this->decisions->decide(id: $id, decisions: $decisions, userId: $userId);
@@ -354,7 +354,7 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 	 *
 	 * @return string The prompt.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function buildPrompt(string $text, array $properties): string {
 		$lines = [];
@@ -437,7 +437,7 @@ class SchemaFieldFillService implements SchemaFieldFillServiceInterface {
 	 *
 	 * @return array{suggestions: array<string, array<string, mixed>>, dropped: int} The kept values and the dropped count.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function checked(array $answer, array $properties, string $text): array {
 		$suggestions = [];
