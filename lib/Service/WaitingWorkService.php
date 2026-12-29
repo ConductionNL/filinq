@@ -227,18 +227,30 @@ class WaitingWorkService implements WaitingWorkServiceInterface {
 				continue;
 			}
 
-			$items[] = $this->item(
-				kind: self::KIND_REVIEW,
-				id: (string)($document['uuid'] ?? ($document['id'] ?? ($document['@self']['id'] ?? ''))),
-				name: (string)($document['templateName'] ?? ($document['filePath'] ?? '')),
-				reason: 'Due for review',
-				since: (string)($document['reviewDate'] ?? '')
-			);
+			$items[] = $this->reviewItem(document: $document);
 		}
 
 		return $items;
 
 	}//end reviewsDue()
+
+	/**
+	 * One document due for review as a waiting item.
+	 *
+	 * @param array<string, mixed> $document The document record.
+	 *
+	 * @return array{kind: string, id: string, name: string, reason: string, since: string}
+	 */
+	private function reviewItem(array $document): array {
+		return $this->item(
+			kind: self::KIND_REVIEW,
+			id: (string)($document['uuid'] ?? ($document['id'] ?? ($document['@self']['id'] ?? ''))),
+			name: (string)($document['templateName'] ?? ($document['filePath'] ?? '')),
+			reason: 'Due for review',
+			since: (string)($document['reviewDate'] ?? '')
+		);
+
+	}//end reviewItem()
 
 	/**
 	 * One waiting item.

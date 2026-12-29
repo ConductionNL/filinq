@@ -120,21 +120,15 @@ class SigningMail {
 			return '';
 		}
 
-		$document = $this->documentOf(request: $request);
-		$reason   = trim($reason);
-		if ($reason === '') {
-			$reason = $this->l10n->t('No reason was given.');
-		}
+		$message = $this->declinedMessage(
+			declinedBy: $declinedBy,
+			document: $this->documentOf(request: $request),
+			reason: $reason,
+			target: $target
+		);
 
 		try {
-			$outcome = $this->mail->toUser(
-				uid: $initiator,
-				message: new ObjectBoundMessage(
-					subject: $this->l10n->t('%1$s declined to sign %2$s', [$declinedBy, $document]),
-					body: $this->l10n->t('%1$s declined to sign %2$s. The reason given: %3$s', [$declinedBy, $document, $reason]),
-					object: $target
-				)
-			);
+			$outcome = $this->mail->toUser(uid: $initiator, message: $message);
 		} catch (Throwable $e) {
 			$outcome = 'failed';
 		}
@@ -143,6 +137,29 @@ class SigningMail {
 
 		return $outcome;
 	}//end declined()
+
+	/**
+	 * The mail that tells the initiator a signer declined.
+	 *
+	 * @param string                $declinedBy The name of the signer who declined.
+	 * @param string                $document   The document's name.
+	 * @param string                $reason     The reason they gave; blank says none was given.
+	 * @param ObjectBoundMailTarget $target     The signing request as a mail target.
+	 *
+	 * @return ObjectBoundMessage The message.
+	 */
+	private function declinedMessage(string $declinedBy, string $document, string $reason, ObjectBoundMailTarget $target): ObjectBoundMessage {
+		$reason = trim($reason);
+		if ($reason === '') {
+			$reason = $this->l10n->t('No reason was given.');
+		}
+
+		return new ObjectBoundMessage(
+			subject: $this->l10n->t('%1$s declined to sign %2$s', [$declinedBy, $document]),
+			body: $this->l10n->t('%1$s declined to sign %2$s. The reason given: %3$s', [$declinedBy, $document, $reason]),
+			object: $target
+		);
+	}//end declinedMessage()
 
 	/**
 	 * The turn mail's body for one signer.

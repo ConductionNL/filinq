@@ -21,8 +21,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\Review;
 
 use DateTimeImmutable;
-use OCA\Filinq\Kernel\Contracts\OcrResultRepositoryInterface;
-use OCA\Filinq\Service\OcrService;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\OpenRegisterTextExtractionCall;
 use OCA\Filinq\Service\PdfConversionService;
@@ -117,23 +115,23 @@ class ReviewRenditionService {
 	 * Constructor.
 	 *
 	 * @param PdfConversionService         $conversion The PDF conversion cascade.
-	 * @param OcrService                   $ocr        Tesseract OCR.
-	 * @param OcrResultRepositoryInterface $ocrResults The last OCR result per file.
+	 * @param ScanOcrText                  $scanText   Whether a scan has an OCR text layer.
 	 * @param OpenRegisterServiceLocator   $locator    Resolver for OpenRegister's text extraction.
 	 * @param ReviewRenditionRepository    $repository The current rendition per source.
 	 * @param IRootFolder                  $rootFolder Resolves a stored rendition's file.
 	 * @param LoggerInterface              $logger     Logger for diagnostics.
+	 * @param RenditionFileChecks|null     $checks     The checks on a stored or would-be rendition file.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly PdfConversionService $conversion,
-		private readonly OcrService $ocr,
-		private readonly OcrResultRepositoryInterface $ocrResults,
+		private readonly ScanOcrText $scanText,
 		private readonly OpenRegisterServiceLocator $locator,
 		private readonly ReviewRenditionRepository $repository,
 		private readonly IRootFolder $rootFolder,
 		private readonly LoggerInterface $logger,
+		private readonly RenditionFileChecks $checks = new RenditionFileChecks(),
 	) {
 
 	}//end __construct()
@@ -155,7 +153,7 @@ class ReviewRenditionService {
 		if ($mime === 'application/pdf') {
 			// A scan whose OCR text was handed to OpenRegister has extracted text
 			// too; the stored OCR result tells it from a PDF with its own layer.
-			if ($this->storedOcrText(source: $source) === false
+			if ($this->scanText->stored(source: $source) === false
 				&& trim($this->extractedText(fileId: (int) $source->getId())) !== ''
 			) {
 				return $this->rendition(file: $source, kind: self::KIND_NATIVE, backend: '', textLayer: self::LAYER_NATIVE);
@@ -203,7 +201,7 @@ class ReviewRenditionService {
 				return $previous;
 			}
 
-			if ($this->wouldOverwrite(source: $source, previous: $previous) === true) {
+			if ($this->checks->wouldOverwrite(source: $source, previous: $previous) === true) {
 				$this->logger->info(
 					'[ReviewRenditionService] a PDF of the same name exists next to the source; no rendition is made',
 					['fileId' => $sourceId]
@@ -359,59 +357,13 @@ class ReviewRenditionService {
 	 * @return array{fileId: int, sha256: string, kind: string, backend: string, textLayer: string, preparedAt: string}
 	 */
 	private function scanRendition(File $source): array {
-		if ($this->hasOcrText(source: $source) === true) {
+		if ($this->scanText->recovered(source: $source) === true) {
 			return $this->rendition(file: $source, kind: self::KIND_OCR, backend: self::OCR_BACKEND, textLayer: self::LAYER_OCR);
 		}
 
 		return $this->rendition(file: $source, kind: self::KIND_OCR, backend: '', textLayer: self::LAYER_NONE);
 
 	}//end scanRendition()
-
-	/**
-	 * Whether OCR recovered text from the scan, from a stored result or a fresh run.
-	 *
-	 * @param File $source The scan.
-	 *
-	 * @return bool True when there is an OCR text layer.
-	 */
-	private function hasOcrText(File $source): bool {
-		if ($this->storedOcrText(source: $source) === true) {
-			return true;
-		}
-
-		if ($this->ocr->isOcrEnabled() === false || $this->ocr->isTesseractAvailable() === false) {
-			return false;
-		}
-
-		try {
-			return trim($this->ocr->processNode(file: $source)['text']) !== '';
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[ReviewRenditionService] OCR failed; the scan has no text layer',
-				['fileId' => (int) $source->getId(), 'error' => $e->getMessage()]
-			);
-			return false;
-		}
-
-	}//end hasOcrText()
-
-	/**
-	 * Whether a stored OCR result for the file recovered any text.
-	 *
-	 * @param File $source The file.
-	 *
-	 * @return bool True when it did.
-	 */
-	private function storedOcrText(File $source): bool {
-		try {
-			$stored = $this->ocrResults->findForFile(fileId: (int) $source->getId());
-		} catch (Throwable) {
-			return false;
-		}
-
-		return $stored !== null && (int) ($stored['textLength'] ?? 0) > 0;
-
-	}//end storedOcrText()
 
 	/**
 	 * The text OpenRegister extracted from a file, or '' when it has none or cannot be read.
@@ -442,32 +394,12 @@ class ReviewRenditionService {
 			return null;
 		}
 
-		return $this->reusable(
+		return $this->checks->reusable(
 			file: $this->rootFolder->getFirstNodeById((int) ($previous['fileId'] ?? 0)),
 			stored: ['source' => $source, 'previous' => $previous]
 		);
 
 	}//end stillCurrent()
-
-	/**
-	 * The stored rendition's file when it is not older than its source and still has the stored hash.
-	 *
-	 * @param mixed                $file   What the stored file id resolves to.
-	 * @param array<string, mixed> $stored The source (source) and the stored rendition (previous).
-	 *
-	 * @return File|null The file, or null when the rendition has to be made again.
-	 */
-	private function reusable(mixed $file, array $stored): File|null {
-		if (($file instanceof File) === false
-			|| $file->getMTime() < $stored['source']->getMTime()
-			|| hash_equals((string) ($stored['previous']['sha256'] ?? ''), hash('sha256', (string) $file->getContent())) === false
-		) {
-			return null;
-		}
-
-		return $file;
-
-	}//end reusable()
 
 	/**
 	 * The rendition file's name, so the workbench can open it next to its source.
@@ -490,30 +422,6 @@ class ReviewRenditionService {
 		return (string) $file->getName();
 
 	}//end nameOf()
-
-	/**
-	 * Whether converting would replace a PDF next to the source that is not the stored rendition.
-	 *
-	 * @param File                      $source   The source.
-	 * @param array<string, mixed>|null $previous The stored rendition.
-	 *
-	 * @return bool True when the conversion must not run.
-	 */
-	private function wouldOverwrite(File $source, ?array $previous): bool {
-		$mime = (string) $source->getMimeType();
-		if ($mime === 'application/pdf' || str_starts_with($mime, 'image/') === true) {
-			return false;
-		}
-
-		$name = pathinfo($source->getName(), PATHINFO_FILENAME) . '.pdf';
-		$parent = $source->getParent();
-		if ($parent->nodeExists($name) === false) {
-			return false;
-		}
-
-		return (int) $parent->get($name)->getId() !== (int) ($previous['fileId'] ?? 0);
-
-	}//end wouldOverwrite()
 
 	/**
 	 * The six rendition fields of one file.

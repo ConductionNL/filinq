@@ -92,6 +92,21 @@ class ScanProfileService implements ScanProfileServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-25-scan-intake-with-separator-sheets/specs/scan-intake/spec.md
 	 */
 	public function all(): array {
+		$declared = array_filter(
+			$this->declaredProfiles(),
+			static fn (mixed $profile): bool => is_array($profile) === true && trim((string)($profile['id'] ?? '')) !== ''
+		);
+
+		return array_values($declared);
+
+	}//end all()
+
+	/**
+	 * The decoded profiles setting: empty when it is unset, not valid JSON (logged) or not a list.
+	 *
+	 * @return array<mixed> The decoded entries, not yet checked.
+	 */
+	private function declaredProfiles(): array {
 		$raw = $this->config->getValueString(self::APP_ID, self::CONFIG_KEY, '');
 		if (trim($raw) === '') {
 			return [];
@@ -100,28 +115,33 @@ class ScanProfileService implements ScanProfileServiceInterface {
 		try {
 			$decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[ScanProfileService] the declared scan profiles are not valid JSON; no folder is watched',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-
-			return [];
+			return $this->unreadableProfiles(error: $e);
 		}
 
 		if (is_array($decoded) === false) {
 			return [];
 		}
 
-		$profiles = [];
-		foreach ($decoded as $profile) {
-			if (is_array($profile) === true && trim((string)($profile['id'] ?? '')) !== '') {
-				$profiles[] = $profile;
-			}
-		}
+		return $decoded;
 
-		return $profiles;
+	}//end declaredProfiles()
 
-	}//end all()
+	/**
+	 * Log that the profiles setting is not valid JSON, so no folder is watched.
+	 *
+	 * @param Throwable $error The decode error.
+	 *
+	 * @return array<mixed> No profiles.
+	 */
+	private function unreadableProfiles(Throwable $error): array {
+		$this->logger->error(
+			message: '[ScanProfileService] the declared scan profiles are not valid JSON; no folder is watched',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+
+		return [];
+
+	}//end unreadableProfiles()
 
 	/**
 	 * One profile by its id.
