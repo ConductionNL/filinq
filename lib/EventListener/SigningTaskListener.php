@@ -103,13 +103,6 @@ class SigningTaskListener implements IEventListener {
 	public const EVENT_SEQUENCE_COMPLETED = 'OCA\\OpenRegister\\Event\\TaskSequenceCompletedEvent';
 
 	/**
-	 * FQN of OR's task-state vocabulary class.
-	 *
-	 * @var string
-	 */
-	private const TASK_STATE_CLASS = 'OCA\\OpenRegister\\Service\\Task\\TaskState';
-
-	/**
 	 * The task state meaning "this position is the one a person can act on".
 	 *
 	 * @var string
@@ -122,17 +115,6 @@ class SigningTaskListener implements IEventListener {
 	 * @var string
 	 */
 	private const STATE_COMPLETED = 'completed';
-
-	/**
-	 * OR's published rejecting-outcome vocabulary, as a fallback when
-	 * `TaskState` cannot be resolved. On the live path it always can — OR
-	 * just dispatched the event — so the fallback exists for test
-	 * environments and defence in depth, mirroring
-	 * `TaskState::REJECTING_OUTCOMES` (approval-events-migration.md).
-	 *
-	 * @var array<int, string>
-	 */
-	private const REJECTING_OUTCOMES_FALLBACK = ['rejected', 'returned', 'declined', 'denied'];
 
 	/**
 	 * Constructor.
@@ -356,7 +338,7 @@ class SigningTaskListener implements IEventListener {
 			decision: new SignerStepDecision(
 				userId: $this->nullableString(subject: $task, getter: 'getCompletedBy'),
 				comment: $this->nullableString(subject: $task, getter: 'getComment'),
-				isRejecting: $this->isRejectingOutcome(outcome: $outcome),
+				isRejecting: (new TaskEventValues())->isRejectingOutcome(outcome: $outcome),
 				isApproving: $this->approvals->isApprovingOutcome(outcome: $outcome)
 			)
 		);
@@ -371,12 +353,7 @@ class SigningTaskListener implements IEventListener {
 	 * @return string|null The value.
 	 */
 	private function nullableString(object $subject, string $getter): ?string {
-		$value = $this->read(subject: $subject, getter: $getter);
-		if ($value === null) {
-			return null;
-		}
-
-		return (string) $value;
+		return (new TaskEventValues())->nullableString(subject: $subject, getter: $getter);
 	}//end nullableString()
 
 	/**
@@ -529,11 +506,7 @@ class SigningTaskListener implements IEventListener {
 	 * @return mixed The getter's value, or null when not callable.
 	 */
 	private function read(object $subject, string $getter): mixed {
-		if (is_callable([$subject, $getter]) === false) {
-			return null;
-		}
-
-		return $subject->{$getter}();
+		return (new TaskEventValues())->read(subject: $subject, getter: $getter);
 	}//end read()
 
 	/**
@@ -582,26 +555,4 @@ class SigningTaskListener implements IEventListener {
 			return false;
 		}
 	}//end isFilinqSequenceTask()
-
-	/**
-	 * Classify an outcome against OR's rejecting vocabulary.
-	 *
-	 * Delegates to `TaskState::isRejectingOutcome()` when the class
-	 * resolves — on the live path it always does, because OR just
-	 * dispatched the event — and otherwise falls back to the published
-	 * vocabulary. The `class_exists()` here runs at event time, never at
-	 * register() time, so the bootstrap-order invariant holds.
-	 *
-	 * @param string $outcome The task's outcome.
-	 *
-	 * @return bool True when the outcome is rejecting.
-	 */
-	private function isRejectingOutcome(string $outcome): bool {
-		$classifier = [self::TASK_STATE_CLASS, 'isRejectingOutcome'];
-		if (class_exists('\\' . self::TASK_STATE_CLASS) === true && is_callable($classifier) === true) {
-			return (bool) call_user_func($classifier, $outcome);
-		}
-
-		return in_array(strtolower(trim($outcome)), self::REJECTING_OUTCOMES_FALLBACK, true);
-	}//end isRejectingOutcome()
 }//end class
