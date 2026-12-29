@@ -529,6 +529,23 @@ class PdfServiceTest extends TestCase {
 	}//end testAnExistingTempDirectoryGetsItsPermissionsBack()
 
 	/**
+	 * PdfService hands the template to TemplateRenderer and returns what it renders.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-templaterenderer-separation
+	 */
+	public function testPdfServiceDelegatesTemplateRenderingToTheTemplateRenderer(): void {
+		$this->mockRenderer->expects($this->once())
+			->method('renderTemplate')
+			->with('<p>{{ name }}</p>', ['name' => 'Ada'])
+			->willReturn('<p>Ada</p>');
+
+		$this->assertSame('<p>Ada</p>', $this->service->renderTemplateToHtml('<p>{{ name }}</p>', ['name' => 'Ada']));
+
+	}//end testPdfServiceDelegatesTemplateRenderingToTheTemplateRenderer()
+
+	/**
 	 * The Letter format gives a US Letter page.
 	 *
 	 * @return void
