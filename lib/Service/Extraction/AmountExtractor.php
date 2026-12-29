@@ -94,29 +94,34 @@ class AmountExtractor {
 		}
 
 		if ($hasComma === true) {
-			// Only commas: decimal comma if exactly two digits follow the
-			// last one (Dutch "100,00"), otherwise a thousands separator.
-			$afterLastComma = substr($cleaned, strrpos($cleaned, ',') + 1);
-			if (strlen($afterLastComma) === 2) {
-				return str_replace(',', '.', $cleaned);
-			}
-
-			return str_replace(',', '', $cleaned);
+			return self::normaliseSingleSeparator(cleaned: $cleaned, separator: ',');
 		}
 
 		if ($hasDot === true) {
-			// Only dots: decimal dot if exactly two digits follow the last
-			// one, otherwise a thousands separator.
-			$afterLastDot = substr($cleaned, strrpos($cleaned, '.') + 1);
-			if (strlen($afterLastDot) === 2) {
-				return $cleaned;
-			}
-
-			return str_replace('.', '', $cleaned);
+			return self::normaliseSingleSeparator(cleaned: $cleaned, separator: '.');
 		}
 
 		return $cleaned;
 	}//end normaliseGrouping()
+
+	/**
+	 * Normalise an amount that uses one kind of separator only: it is the
+	 * decimal separator when exactly two digits follow its last occurrence
+	 * (Dutch "100,00", "100.50"), otherwise a thousands separator.
+	 *
+	 * @param string $cleaned   Amount text with currency markers/spaces stripped.
+	 * @param string $separator The one separator it contains, `,` or `.`.
+	 *
+	 * @return string The normalised (dot-decimal) numeric string.
+	 */
+	private static function normaliseSingleSeparator(string $cleaned, string $separator): string {
+		$afterLast = substr($cleaned, strrpos($cleaned, $separator) + 1);
+		if (strlen($afterLast) === 2) {
+			return str_replace($separator, '.', $cleaned);
+		}
+
+		return str_replace($separator, '', $cleaned);
+	}//end normaliseSingleSeparator()
 
 	/**
 	 * Normalise grouping when both `,` and `.` are present: whichever
