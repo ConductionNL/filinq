@@ -427,17 +427,33 @@ class LegalHoldCaseService implements LegalHoldCaseServiceInterface {
 
 		$case['protection'] = $this->shape->protection(case: $case);
 		if ($subject !== '') {
-			$notified = $this->notifications->notify(
-				userIds: array_merge($owners, [(string) ($case['custodian'] ?? '')]),
-				case: $case,
-				subject: $subject
-			);
-			$case['notifiedOwners'] = array_values(array_unique(array_merge((array) ($case['notifiedOwners'] ?? []), $notified)));
+			$case = $this->notifyOwners(case: $case, owners: $owners, subject: $subject);
 		}
 
 		return $this->cases->save(case: $case);
 
 	}//end finish()
+
+	/**
+	 * Notify the owners and the custodian, and remember who was told.
+	 *
+	 * @param array<string, mixed> $case    The case.
+	 * @param array<int, string>   $owners  The owners to tell.
+	 * @param string               $subject What happened.
+	 *
+	 * @return array<string, mixed> The case with its notified owners.
+	 */
+	private function notifyOwners(array $case, array $owners, string $subject): array {
+		$notified = $this->notifications->notify(
+			userIds: array_merge($owners, [(string) ($case['custodian'] ?? '')]),
+			case: $case,
+			subject: $subject
+		);
+		$case['notifiedOwners'] = array_values(array_unique(array_merge((array) ($case['notifiedOwners'] ?? []), $notified)));
+
+		return $case;
+
+	}//end notifyOwners()
 
 	/**
 	 * A case that exists.
