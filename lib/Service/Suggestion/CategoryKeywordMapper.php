@@ -69,6 +69,18 @@ class CategoryKeywordMapper {
 			return null;
 		}
 
+		return $this->firstMatch(haystack: $haystack, rules: $rules);
+	}//end match()
+
+	/**
+	 * The suggestion of the first rule, by priority, that matches the lowercased text, or null.
+	 *
+	 * @param string                           $haystack The lowercased text.
+	 * @param array<int, array<string, mixed>> $rules    The rules.
+	 *
+	 * @return array<string, mixed>|null The suggestion.
+	 */
+	private function firstMatch(string $haystack, array $rules): ?array {
 		foreach ($this->byPriority(rules: $rules) as $rule) {
 			$match = $this->matchRule(haystack: $haystack, rule: $rule);
 			if ($match !== null) {
@@ -77,7 +89,7 @@ class CategoryKeywordMapper {
 		}
 
 		return null;
-	}//end match()
+	}//end firstMatch()
 
 	/**
 	 * The rules, highest priority first.
@@ -112,16 +124,27 @@ class CategoryKeywordMapper {
 
 		$keywords = ($rule['keywords'] ?? []);
 		foreach ($keywords as $keyword) {
-			$needle = mb_strtolower((string)$keyword);
-			if ($needle === '' || str_contains($haystack, $needle) === false) {
-				continue;
+			if (self::contains(haystack: $haystack, keyword: $keyword) === true) {
+				return self::suggestion(rule: $rule, keyword: $keyword);
 			}
-
-			return self::suggestion(rule: $rule, keyword: $keyword);
 		}
 
 		return null;
 	}//end matchRule()
+
+	/**
+	 * Whether the lowercased text contains a non-empty keyword, case-insensitively.
+	 *
+	 * @param string $haystack The lowercased text.
+	 * @param mixed  $keyword  The keyword.
+	 *
+	 * @return bool True when the keyword occurs.
+	 */
+	private static function contains(string $haystack, mixed $keyword): bool {
+		$needle = mb_strtolower((string)$keyword);
+
+		return $needle !== '' && str_contains($haystack, $needle) === true;
+	}//end contains()
 
 	/**
 	 * The suggestion a matched keyword yields.

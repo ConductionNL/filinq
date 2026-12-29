@@ -6,7 +6,7 @@
  * certifying an anonymisation run, the seals of a file and the signing
  * evidence document.
  *
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 
 import axios from '@nextcloud/axios'
@@ -17,7 +17,7 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @param {number} fileId The file id.
  * @return {Promise<object>} `{ waarmerk, fileId, fileName, sourceFileId }`.
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 export async function sealFile(fileId) {
 	const { data } = await axios.post(
@@ -32,7 +32,7 @@ export async function sealFile(fileId) {
  *
  * @param {string} linkId The anonymizationLink id.
  * @return {Promise<object>} `{ waarmerk, fileId, fileName, certificate }`.
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 export async function certifyRun(linkId) {
 	const { data } = await axios.post(
@@ -48,7 +48,7 @@ export async function certifyRun(linkId) {
  *
  * @param {number} fileId The sealed file id.
  * @return {Promise<Array<object>>} The seals.
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 export async function sealsOfFile(fileId) {
 	const { data } = await axios.get(generateUrl('/apps/filinq/api/waarmerk'), {
@@ -62,7 +62,7 @@ export async function sealsOfFile(fileId) {
  *
  * @param {string} requestId The signing request id.
  * @return {string} The URL.
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 export function evidenceUrl(requestId) {
 	return generateUrl(
@@ -75,7 +75,7 @@ export function evidenceUrl(requestId) {
  *
  * @param {string} requestId The signing request id.
  * @return {Promise<object>} `{ waarmerk, fileId, fileName }`.
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 export async function copyEvidence(requestId) {
 	const { data } = await axios.post(`${evidenceUrl(requestId)}/copy`)
@@ -98,7 +98,7 @@ export const TERMINAL_SIGNING_STATUSES = [
  * The ids of the sealed files among the user's seals (all for an admin).
  *
  * @return {Promise<Set<number>>} The sealed file ids.
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 export async function sealedFileIds() {
 	const { data } = await axios.get(generateUrl('/apps/filinq/api/waarmerk'))

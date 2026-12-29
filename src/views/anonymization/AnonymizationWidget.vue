@@ -212,7 +212,7 @@ export default {
 		 * mounts it without the app's router.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/one-anonymisation-upload-widget/specs/anonymization/spec.md#requirement-after-an-upload-the-user-must-land-on-my-documents-with-the-first-file-open
+		 * @spec openspec/changes/archive/2026-11-12-one-anonymisation-upload-widget/specs/anonymization/spec.md#requirement-after-an-upload-the-user-must-land-on-my-documents-with-the-first-file-open
 		 */
 		inApp() {
 			return Boolean(this.$router)
@@ -222,7 +222,7 @@ export default {
 		 * Filinq's start page, for the link outside the app.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/one-anonymisation-upload-widget/specs/anonymization/spec.md#requirement-after-an-upload-the-user-must-land-on-my-documents-with-the-first-file-open
+		 * @spec openspec/changes/archive/2026-11-12-one-anonymisation-upload-widget/specs/anonymization/spec.md#requirement-after-an-upload-the-user-must-land-on-my-documents-with-the-first-file-open
 		 */
 		appUrl() {
 			return generateUrl('/apps/filinq')
@@ -420,7 +420,7 @@ export default {
 		 * the browser opens Filinq's My documents page instead.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/one-anonymisation-upload-widget/specs/anonymization/spec.md#requirement-after-an-upload-the-user-must-land-on-my-documents-with-the-first-file-open
+		 * @spec openspec/changes/archive/2026-11-12-one-anonymisation-upload-widget/specs/anonymization/spec.md#requirement-after-an-upload-the-user-must-land-on-my-documents-with-the-first-file-open
 		 */
 		gotoViewer() {
 			if (!this.inApp) {

@@ -22,7 +22,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 class FinalDocumentService implements FinalDocumentServiceInterface {
 
@@ -92,7 +92,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 	 * @throws DocumentFinalException When the version is already final.
 	 * @throws RuntimeException When the document cannot be read or the record cannot be stored.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function finalise(int $fileId, string $reason, ?string $actorId = null, ?string $actorName = null): array {
 		$file = $this->resolveFile(fileId: $fileId);
@@ -181,7 +181,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 	 *
 	 * @return string|null The refusal sentence, or null when the write may proceed.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function refusalFor(int $fileId, string $action = 'change this document'): ?string {
 		if ($fileId <= 0) {
@@ -213,7 +213,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 	 *
 	 * @throws DocumentFinalException When the document's current version is final.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function assertWritable(int $fileId, string $action = 'change this document'): void {
 		$refusal = $this->refusalFor(fileId: $fileId, action: $action);
@@ -241,7 +241,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The record, or null when the version was never finalised.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function statusOf(int $fileId): ?array {
 		return $this->repository->findCurrent(fileId: $fileId);
@@ -261,7 +261,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 	 *
 	 * @throws RuntimeException When the document cannot be read.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function verifyChecksum(int $fileId): array {
 		$record = $this->repository->findCurrent(fileId: $fileId);
@@ -332,7 +332,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 	 *
 	 * @return bool True when the record is final.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function isFinal(array $record): bool {
 		return (strtolower((string)($record['status'] ?? '')) === FinalDocumentRepository::STATUS_FINAL);
@@ -351,7 +351,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 	 *
 	 * @return string The refusal sentence.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function refusalSentence(array $record, string $action = 'change this document'): string {
 		$name = (string)($record['documentName'] ?? '');
@@ -439,7 +439,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 	 *
 	 * @throws RuntimeException When the file cannot be read.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function checksumOf(File $file): string {
 		try {
@@ -467,7 +467,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 	 *
 	 * @throws RuntimeException When the file cannot be resolved.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function resolveFile(int $fileId): File {
 		$user = $this->userSession->getUser();
@@ -499,7 +499,7 @@ class FinalDocumentService implements FinalDocumentServiceInterface {
 	 *
 	 * @throws RuntimeException When there is no acting person at all.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function resolveActor(?string $actorId, ?string $actorName): array {
 		return (new ActingPersonResolver(userSession: $this->userSession))

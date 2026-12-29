@@ -20,7 +20,7 @@
  * The adapter names match `lib/Settings/editor-delivery.json`. An adapter that
  * is not declared here refuses and names itself, rather than guessing.
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 
 /**
@@ -80,7 +80,7 @@ const connectorAdapter = {
 	 *
 	 * @param {object} connector The editor's automation connector.
 	 * @return {Promise<void>}
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-stored-document-must-be-made-current-before-the-agent-reads-it
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-stored-document-must-be-made-current-before-the-agent-reads-it
 	 */
 	flush(connector) {
 		return runCommand(connector, CONNECTOR_COMMANDS.save).then(() => undefined)
@@ -92,7 +92,7 @@ const connectorAdapter = {
 	 * @param {object} connector The editor's automation connector.
 	 * @param {string} find The text.
 	 * @return {Promise<number>}
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
 	 */
 	count(connector, find) {
 		return runCommand(connector, CONNECTOR_COMMANDS.count, { find }).then(
@@ -106,7 +106,7 @@ const connectorAdapter = {
 	 * @param {object} connector The editor's automation connector.
 	 * @param {{find: string, replace: string}} replacement The replacement.
 	 * @return {Promise<void>}
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
 	 */
 	replace(connector, { find, replace }) {
 		return runCommand(connector, CONNECTOR_COMMANDS.replace, {
@@ -130,7 +130,7 @@ const postMessageAdapter = {
 	 *
 	 * @param {{window: Window, origin: string, events?: EventTarget, timeoutMs?: number}} target The editor frame.
 	 * @return {Promise<void>}
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-stored-document-must-be-made-current-before-the-agent-reads-it
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-stored-document-must-be-made-current-before-the-agent-reads-it
 	 */
 	flush(target) {
 		return new Promise((resolve, reject) => {
@@ -194,7 +194,7 @@ const postMessageAdapter = {
 	 * Not available through this API.
 	 *
 	 * @return {Promise<null>}
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
 	 */
 	count() {
 		return Promise.resolve(null)
@@ -206,7 +206,7 @@ const postMessageAdapter = {
 	 * @param {{window: Window, origin: string}} target The editor frame.
 	 * @param {{find: string, replace: string}} replacement The replacement.
 	 * @return {Promise<void>}
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
 	 */
 	replace(target, { find, replace }) {
 		post(target, {
@@ -243,7 +243,7 @@ export const EDITOR_ADAPTERS = Object.freeze({
  * @param {string} [suite] The suite, for the message.
  * @return {EditorAdapter}
  * @throws {Error} When no adapter by that name exists.
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#scenario-an-unknown-suite-refuses-rather-than-guesses
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#scenario-an-unknown-suite-refuses-rather-than-guesses
  */
 export function resolveAdapter(name, suite = '') {
 	const adapter = Object.hasOwn(EDITOR_ADAPTERS, String(name))
@@ -270,7 +270,7 @@ export function resolveAdapter(name, suite = '') {
  * @param {object} handle The suite's live handle (connector, or editor frame).
  * @return {Promise<void>}
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#2-make-the-document-current-before-reading-it
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#2-make-the-document-current-before-reading-it
  */
 export function flushOpenEditor(editor, handle) {
 	return resolveAdapter(editor?.adapter, editor?.suite ?? '').flush(handle)
@@ -288,7 +288,7 @@ export function flushOpenEditor(editor, handle) {
  * @param {function(): Promise<object>} read Reads the stored document (the readDocument tool).
  * @return {Promise<object>} The read, taken after the flush.
  *
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#scenario-unsaved-changes-are-flushed-first
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#scenario-unsaved-changes-are-flushed-first
  */
 export async function flushThenRead(editor, handle, read) {
 	await flushOpenEditor(editor, handle)
@@ -301,7 +301,7 @@ export async function flushThenRead(editor, handle, read) {
  * @param {object} delivery The backend's `delivery: "editor"` answer.
  * @return {Array<{find: string, replace: string}>}
  * @throws {Error} When the answer is not deliverable.
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
  */
 export function replacementsOf(delivery) {
 	if (delivery?.delivery !== 'editor') {
@@ -356,7 +356,7 @@ export function replacementsOf(delivery) {
  * @return {Promise<{applied: number, suite: string}>}
  * @throws {Error} When a target is not found exactly once, or the editor cannot take the edit.
  *
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#scenario-a-stale-target-fails-loudly
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#scenario-a-stale-target-fails-loudly
  */
 export async function deliverEdit(delivery, handle, { read } = {}) {
 	const suite = String(delivery?.suite ?? '')

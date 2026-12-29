@@ -65,7 +65,7 @@ export default {
 		 * @param {object} jsZipModule The JSZip module.
 		 * @param {ArrayBuffer} arrayBuffer The odt bytes.
 		 * @return {Promise<string>} The HTML.
-		 * @spec openspec/changes/odt-viewer-preview/specs/document-preview/spec.md#requirement-the-anonymisation-viewer-must-render-an-odt-preview
+		 * @spec openspec/changes/archive/2026-10-07-odt-viewer-preview/specs/document-preview/spec.md#requirement-the-anonymisation-viewer-must-render-an-odt-preview
 		 */
 		async toHtml(jsZipModule, arrayBuffer) {
 			const JSZip = jsZipModule.default || jsZipModule

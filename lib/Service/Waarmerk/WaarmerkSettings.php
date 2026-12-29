@@ -42,7 +42,7 @@ use OCP\Security\ICrypto;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
  */
 class WaarmerkSettings implements WaarmerkSettingsInterface {
 
@@ -85,7 +85,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) WaarmerkCertificate is a stateless helper or named
 	 * constructor; an instance would add nothing.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
 	 */
 	public function certificate(): ?WaarmerkCertificate {
 		$pem = $this->config->getValueString(self::APP, self::KEY_CERTIFICATE, '');
@@ -102,7 +102,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 	 */
 	public function custody(): string {
 		if ($this->config->getValueString(self::APP, self::KEY_CUSTODY, self::CUSTODY_BROKER) === self::CUSTODY_LOCAL) {
@@ -118,7 +118,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 	 */
 	public function credentialRef(): string {
 		return $this->config->getValueString(self::APP, self::KEY_CREDENTIAL_REF, '');
@@ -130,7 +130,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 *
 	 * @return string The PEM key, or '' when none is held locally.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 	 */
 	public function localKey(): string {
 		$stored = $this->config->getValueString(self::APP, self::KEY_LOCAL_KEY, '');
@@ -147,7 +147,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
 	 */
 	public function summary(): array {
 		$certificate = null;
@@ -193,7 +193,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 * which is checked; the PHP warning it would also raise adds nothing, and a temp-file unlink is
 	 * best-effort cleanup.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
 	 */
 	public function save(array $input): array {
 		$custody = $this->custodyOf(input: $input);
@@ -232,7 +232,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 *
 	 * @throws WaarmerkRefusedException 400 for any other custody.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
 	 */
 	private function custodyOf(array $input): string {
 		$custody = (string) ($input['custody'] ?? self::CUSTODY_BROKER);
@@ -253,7 +253,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 *
 	 * @throws WaarmerkRefusedException 400 when a private key is pasted in its place.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
 	 */
 	private function credentialRefOf(array $input): string {
 		$credentialRef = trim((string) ($input['credentialRef'] ?? $this->credentialRef()));
@@ -273,7 +273,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
 	 */
 	private function storeLocalKey(string $localKey, string $custody): void {
 		if ($localKey !== '') {
@@ -299,7 +299,7 @@ class WaarmerkSettings implements WaarmerkSettingsInterface {
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) OpenSSL reports failure through the return value,
 	 * which is checked; the PHP warning it would also raise adds nothing.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-organisation-certificate-is-managed-in-admin-settings-with-credentialref-key-custody-req-ddwmk-001
 	 */
 	private function checkLocalKey(string $localKey, array $saving): void {
 		$certificate = $saving['certificate'];

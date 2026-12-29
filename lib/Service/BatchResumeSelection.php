@@ -11,7 +11,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/tasks.md#5.6
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5.6
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,7 +33,7 @@ namespace OCA\Filinq\Service;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/tasks.md#5.6
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5.6
  */
 final class BatchResumeSelection {
 
@@ -59,8 +59,8 @@ final class BatchResumeSelection {
 	 *
 	 * @return array{resumable: bool, only: array<int, string>|null}
 	 *
-	 * @spec openspec/changes/redaction-at-scale/tasks.md#5.6
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5.6
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
 	 */
 	public function forBatch(array $batch): array {
 		$status = (string)($batch['status'] ?? '');

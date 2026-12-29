@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/archive/2026-11-25-anonymisation-batch-output-folder-layout/tasks.md
- * @spec openspec/changes/anonymisation-folder-output-folder-layout/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-folder-output-folder-layout/tasks.md
  */
 
 namespace OCA\Filinq\Tests\Unit\Service\Conversion;

@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -122,7 +122,7 @@ class BatchAnonymizationControllerSummaryFlagTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
 	 */
 	public function testBatchAnonymizeRejectsNonBooleanSummaryFlag(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -149,7 +149,7 @@ class BatchAnonymizationControllerSummaryFlagTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
 	 */
 	public function testBatchAnonymizeForwardsFlagTrueToService(): void {
 		$entities = [['text' => 'Test', 'type' => 'PERSON']];
@@ -189,7 +189,7 @@ class BatchAnonymizationControllerSummaryFlagTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
 	 */
 	public function testBatchAnonymizeFlagDefaultsToFalse(): void {
 		$entities = [['text' => 'Test', 'type' => 'PERSON']];

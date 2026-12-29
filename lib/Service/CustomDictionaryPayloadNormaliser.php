@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\Filinq\Service;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 class CustomDictionaryPayloadNormaliser {
 
@@ -63,7 +63,7 @@ class CustomDictionaryPayloadNormaliser {
 	 *
 	 * @return string A value from {@see VALID_MATCH_MODES}.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function sanitizeMatchMode(mixed $mode): string {
 		if (is_string($mode) === true && in_array($mode, self::VALID_MATCH_MODES, true) === true) {
@@ -80,7 +80,7 @@ class CustomDictionaryPayloadNormaliser {
 	 *
 	 * @return array<int, array{value: string, label: string|null}>
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function parseCsv(string $content): array {
 		$rows = [];
@@ -106,7 +106,7 @@ class CustomDictionaryPayloadNormaliser {
 	 *
 	 * @return array<int, array{value: string, label: string|null}>
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function parseList(string $content): array {
 		$rows = [];
@@ -127,7 +127,7 @@ class CustomDictionaryPayloadNormaliser {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function stripFrameworkParams(array $data): array {
 		unset($data['_route'], $data['_method'], $data['id'], $data['uuid']);
@@ -141,7 +141,7 @@ class CustomDictionaryPayloadNormaliser {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function stringOrNull(mixed $value): ?string {
 		if (is_string($value) === false) {

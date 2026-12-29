@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -178,7 +178,7 @@ class FinalDocumentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 *
 	 * @spec openspec/specs/document-versions/spec.md#scenario-a-besluit-becomes-final
 	 */
@@ -199,7 +199,7 @@ class FinalDocumentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 *
 	 * @spec openspec/specs/document-versions/spec.md#scenario-the-editor-refuses-and-explains
 	 */
@@ -221,7 +221,7 @@ class FinalDocumentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAssertWritableThrowsWithTheVersionAttached(): void {
 		$service = $this->service(rows: [$this->finalRecord()]);
@@ -242,7 +242,7 @@ class FinalDocumentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testANonFinalDocumentIsNotRefused(): void {
 		$this->assertNull($this->service()->refusalFor(fileId: 4711));
@@ -257,7 +257,7 @@ class FinalDocumentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testARecordAboutAnEarlierVersionDoesNotFreezeTheCurrentOne(): void {
 		$this->assertNull(
@@ -271,7 +271,7 @@ class FinalDocumentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAnUnreachableRegisterFailsClosed(): void {
 		$refusal = $this->service(rows: [], unreachable: true)->refusalFor(fileId: 4711);
@@ -289,7 +289,7 @@ class FinalDocumentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAFinalVersionIsNotFinalisedTwice(): void {
 		$this->expectException(DocumentFinalException::class);
@@ -303,7 +303,7 @@ class FinalDocumentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 *
 	 * @spec openspec/specs/document-versions/spec.md#scenario-a-file-changed-outside-the-product-is-reported
 	 */
@@ -322,7 +322,7 @@ class FinalDocumentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAnUntouchedFinalFileReportsNoMismatch(): void {
 		$report = $this->service(rows: [$this->finalRecord()])->verifyChecksum(fileId: 4711);

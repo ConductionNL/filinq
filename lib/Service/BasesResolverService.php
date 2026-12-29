@@ -28,8 +28,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-3
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-3
  */
 class BasesResolverService {
 
@@ -106,8 +106,8 @@ class BasesResolverService {
 	 *
 	 * @return array<int, string> Deduplicated union of dossier bases.
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-3
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-4
 	 */
 	public function resolveBasesForBatch(array $batch): array {
 		$folderIds = $this->collectFolderIds(batch: $batch);

@@ -57,23 +57,6 @@ use Psr\Log\LoggerInterface;
 class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 
 	/**
-	 * Statuses considered "in-flight" — eligible for retroactive force-resolve.
-	 *
-	 * `anonymized` is terminal (the goal state); excluded so we don't re-write
-	 * already-resolved records. `published_*` derivatives, if they existed, would
-	 * also be terminal — the current schema does not surface them as `consentStatus`
-	 * values, so we don't filter on them here.
-	 *
-	 * @var array<int, string>
-	 */
-	private const IN_FLIGHT_STATUSES = [
-		'pending',
-		'consent_given',
-		'objection_received',
-		'no_response',
-	];
-
-	/**
 	 * The logged seam the retroactive pass runs through.
 	 *
 	 * @var SystemContextSeam
@@ -88,6 +71,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object contract (ADR-084).
 	 * @param ObjectResultExtractor $resultExtractor Coerces OpenRegister results to plain rows.
 	 * @param SystemContextSeam|null $seam The one place Filinq relaxes OpenRegister enforcement; built from the logger when absent.
+	 * @param InFlightConsentRecord $consentRecord Reads the in-flight state and identifiers of a consent record.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -95,6 +79,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ObjectResultExtractor $resultExtractor = new ObjectResultExtractor(),
 		?SystemContextSeam $seam = null,
+		private readonly InFlightConsentRecord $consentRecord = new InFlightConsentRecord(),
 	) {
 		$this->seam = ($seam ?? new SystemContextSeam(logger: $logger));
 
@@ -111,7 +96,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 	 *
 	 * @return int Number of in-flight records that were force-resolved.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-2.2
 	 */
 	public function applyProhibitionMutation(array $prohibition): int {
 		$scope = $this->sweepScope(prohibition: $prohibition);
@@ -270,7 +255,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		return $this->policyMatcher->entityMatchesAnyRule(
 			matchRules: $matchRules,
 			entityText: $entityText,
-			resolvedIdentifiers: $this->extractIdentifiers(object: $candidate)
+			resolvedIdentifiers: $this->consentRecord->identifiers(object: $candidate)
 		);
 
 	}//end candidateMatches()
@@ -376,7 +361,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 	/**
 	 * Load in-flight `scope: "document"` `publicationConsent` records.
 	 *
-	 * Filters: scope=document, the given organisation, consentStatus in IN_FLIGHT_STATUSES, policyMatch
+	 * Filters: scope=document, the given organisation, consentStatus in flight, policyMatch
 	 * not already set (records pre-empted by a different policy stay as-is and
 	 * are not re-pointed by this routine).
 	 *
@@ -406,7 +391,7 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 			return array_values(
 				array_filter(
 					$records,
-					self::candidateFilter(entityType: $entityType, organisation: $organisation)
+					$this->candidateFilter(entityType: $entityType, organisation: $organisation)
 				)
 			);
 		} catch (Exception $e) {
@@ -430,34 +415,12 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 	 *
 	 * @return callable(array<string, mixed>): bool True for a record in scope.
 	 */
-	private static function candidateFilter(string $entityType, string $organisation): callable {
-		return static fn (array $record): bool => self::isUnclaimedInFlight(record: $record)
+	private function candidateFilter(string $entityType, string $organisation): callable {
+		return fn (array $record): bool => $this->consentRecord->isUnclaimedInFlight(record: $record)
 			&& (string)($record['@self']['organisation'] ?? '') === $organisation
 			&& in_array($entityType, [(string)($record['entityType'] ?? ''), 'OTHER'], true);
 
 	}//end candidateFilter()
-
-	/**
-	 * Whether a consent record is a document record still in flight that no policy claimed yet.
-	 *
-	 * @param array<string, mixed> $record The publicationConsent record.
-	 *
-	 * @return bool
-	 */
-	private static function isUnclaimedInFlight(array $record): bool {
-		if (($record['scope'] ?? 'document') !== 'document') {
-			return false;
-		}
-
-		$status = (string)($record['consentStatus'] ?? '');
-		if (in_array($status, self::IN_FLIGHT_STATUSES, true) === false) {
-			return false;
-		}
-
-		// An unset or null policyMatch is unclaimed, and so is an empty string, which isset() accepts.
-		return isset($record['policyMatch']) === false || $record['policyMatch'] === '';
-
-	}//end isUnclaimedInFlight()
 
 	/**
 	 * Persist the force-resolved state on a single record.
@@ -522,39 +485,6 @@ class PolicyRetroactiveService implements PolicyRetroactiveServiceInterface {
 		return $newData;
 
 	}//end anonymizedState()
-
-	/**
-	 * Pull `bsn` / `kvk` identifiers from a record if present.
-	 *
-	 * The schema does not currently formalise these fields on
-	 * `publicationConsent`, but seed data and future extensions may. This
-	 * method is forward-compatible — empty result is fine.
-	 *
-	 * @param array<string, mixed> $object The record.
-	 *
-	 * @return array<string, string>
-	 */
-	private function extractIdentifiers(array $object): array {
-		$identifiers = [];
-		if (isset($object['bsn']) === true && is_string($object['bsn']) === true) {
-			$identifiers['bsn'] = $object['bsn'];
-		}
-
-		if (isset($object['kvk']) === true && is_string($object['kvk']) === true) {
-			$identifiers['kvk'] = $object['kvk'];
-		}
-
-		$resolved = ($object['resolvedIdentifiers'] ?? null);
-		if (is_array($resolved) === true) {
-			foreach (['bsn', 'kvk'] as $key) {
-				if (isset($resolved[$key]) === true && is_string($resolved[$key]) === true) {
-					$identifiers[$key] = $resolved[$key];
-				}
-			}
-		}
-
-		return $identifiers;
-	}//end extractIdentifiers()
 
 	/**
 	 * Parse ISO-8601 to DateTimeImmutable; null on failure.

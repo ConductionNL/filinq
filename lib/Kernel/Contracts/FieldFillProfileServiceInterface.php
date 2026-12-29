@@ -41,7 +41,7 @@ interface FieldFillProfileServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The profiles.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function all(): array;
 
@@ -55,7 +55,7 @@ interface FieldFillProfileServiceInterface {
 	 *
 	 * @throws FieldFillRefused 400 when the profile is incomplete, names an unknown field or a bsn field.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function save(array $profile, ?string $uuid = null): array;
 }//end interface

@@ -29,7 +29,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * The editor page's server side answers from the registry and the agent's read.
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ *
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 #[CoversClass(EditorPageSupport::class)]
 #[UsesClass(EditorDeliveryRegistry::class)]

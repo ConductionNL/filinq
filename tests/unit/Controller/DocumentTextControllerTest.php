@@ -31,7 +31,8 @@ use RuntimeException;
 /**
  * The editor page reads a document back as the agent does; anything unreadable is a uniform 404.
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ *
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 #[CoversClass(DocumentTextController::class)]
 class DocumentTextControllerTest extends TestCase {

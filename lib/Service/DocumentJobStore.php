@@ -113,7 +113,7 @@ class DocumentJobStore {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-006
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-006
 	 */
 	public function enqueue(string $jobId, array $status, array $argument): void {
 		$this->put(jobId: $jobId, status: $status);

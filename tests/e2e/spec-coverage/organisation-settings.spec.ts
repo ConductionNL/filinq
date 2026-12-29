@@ -22,7 +22,7 @@
  * review; WooProfileService's use of the effective profile is pinned by
  * PHPUnit.
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md
  */
 import type { Tenants } from '../workflows/multi-tenant-fixtures.ts'
 

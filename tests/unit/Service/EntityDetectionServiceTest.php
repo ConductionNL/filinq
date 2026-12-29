@@ -294,7 +294,7 @@ class EntityDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 */
 	public function testMapEntitiesForAnonymizationForwardsBasesVerbatim(): void {
 		$entities = [
@@ -314,7 +314,7 @@ class EntityDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 */
 	public function testMapEntitiesForAnonymizationForwardsEmptyBasesAsEmptyArray(): void {
 		$entities = [
@@ -334,7 +334,7 @@ class EntityDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 */
 	public function testMapEntitiesForAnonymizationOmitsBasesWhenAbsent(): void {
 		$entities = [
@@ -353,7 +353,7 @@ class EntityDetectionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 */
 	public function testMapEntitiesForAnonymizationMixedPayload(): void {
 		$entities = [

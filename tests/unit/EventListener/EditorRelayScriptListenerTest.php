@@ -35,7 +35,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * The relay is loaded on the signed-in pages of the declared editor apps and of Files, nowhere else.
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ *
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 #[CoversClass(EditorRelayScriptListener::class)]
 #[UsesClass(EditorDeliveryRegistry::class)]
@@ -158,7 +159,7 @@ class EditorRelayScriptListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
 	 */
 	public function testTheRelayIsAddedWithoutTheCatalogue(): void {
 		self::assertStringContainsString(needle: 'l10n', haystack: EditorRelayScriptListener::SCRIPT);

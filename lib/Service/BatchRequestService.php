@@ -25,7 +25,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
  */
 
 declare(strict_types=1);
@@ -95,7 +95,7 @@ class BatchRequestService implements BatchRequestServiceInterface {
 	 *               request: array<string, mixed>|null} The first validation failure, or the
 	 *                                                   normalised request under `request`.
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-1
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 */
 	public function validateBody(array $params): array {
@@ -165,7 +165,7 @@ class BatchRequestService implements BatchRequestServiceInterface {
 	 * @return array{status: int, body: array<string, mixed>}|null HTTP 400 payload for the first
 	 *                                                             invalid entry, null when all valid.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
 	 */
 	public function validateUnredactedEntries(array $entries): ?array {
 		return $this->unredactedValidator->validate(entries: $entries);
@@ -203,7 +203,7 @@ class BatchRequestService implements BatchRequestServiceInterface {
 	 *
 	 * @return int HTTP status code.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
 	 */
 	public function resolveHttpStatus(array $result): int {
 		// Handed to the background path: accepted, processed later (REQ-DDRAS-009).

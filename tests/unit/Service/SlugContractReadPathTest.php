@@ -29,7 +29,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 
 declare(strict_types=1);
@@ -183,7 +183,7 @@ class SlugContractReadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAFinalDocumentRefusesAWriteWhenTheRegisterAnswersSlugsOnlyBySlug(): void {
 		$resolver = $this->resolver(
@@ -221,7 +221,7 @@ class SlugContractReadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testTheFinalisationReadAsksBySlug(): void {
 		$repository = new FinalDocumentRepository($this->resolver(rows: []), new NullLogger());
@@ -312,7 +312,7 @@ class SlugContractReadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAnInstanceWithoutTheVersionSchemaFreezesNothing(): void {
 		$repository = new FinalDocumentRepository($this->resolver(rows: [], schemaAbsent: true), new NullLogger());

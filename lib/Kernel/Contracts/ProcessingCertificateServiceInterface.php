@@ -46,7 +46,7 @@ interface ProcessingCertificateServiceInterface {
 	 *
 	 * @throws WaarmerkRefusedException 404 for an unknown link or an unreadable anonymised file.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-anonymization-runs-can-be-certified-with-a-sealed-processing-certificate-req-ddwmk-003
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-anonymization-runs-can-be-certified-with-a-sealed-processing-certificate-req-ddwmk-003
 	 */
 	public function certify(string $linkId, string $userId): array;
 }

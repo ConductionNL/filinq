@@ -7,7 +7,7 @@ the switch (off on a fresh install, and disabled while no text model is
 there), and the profiles that declare which fields of a record schema a
 model may suggest (extraction-model-filled-fields REQ-EMF-001, REQ-EMF-004).
 
-@spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+@spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 -->
 
 <template>
@@ -204,7 +204,7 @@ export default {
 		 * The form's field names, trimmed and without blanks.
 		 *
 		 * @return {Array<string>}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		fieldNames() {
 			return String(this.form.fields || '')
@@ -217,7 +217,7 @@ export default {
 		 * A profile can be saved once it names a register, a schema and at least one field.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		canSave() {
 			return (
@@ -240,7 +240,7 @@ export default {
 		 * Read the status and the profiles.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		async load() {
 			this.loading = true
@@ -266,7 +266,7 @@ export default {
 		 *
 		 * @param {boolean} enabled On or off.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		async toggle(enabled) {
 			if (!this.status.provider) {
@@ -293,7 +293,7 @@ export default {
 		 *
 		 * @param {object} profile The profile.
 		 * @return {void}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		edit(profile) {
 			this.error = ''
@@ -311,7 +311,7 @@ export default {
 		 * Empty the form and leave edit mode.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		reset() {
 			this.editing = ''
@@ -323,7 +323,7 @@ export default {
 		 * Save the profile in the form; the server refuses a BSN field.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		async save() {
 			if (!this.canSave) {

@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -114,7 +114,7 @@ class DocumentFinalityRuleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 *
 	 * @spec openspec/specs/document-versions/spec.md#scenario-the-decision-freezes-the-besluit
 	 */
@@ -137,7 +137,7 @@ class DocumentFinalityRuleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 *
 	 * @spec openspec/specs/document-versions/spec.md#scenario-no-declaration-no-automatic-freeze
 	 */
@@ -159,7 +159,7 @@ class DocumentFinalityRuleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAnUndeclaredStateFreezesNothing(): void {
 		$finalised = $this->service(rows: [$this->declaration()])->applyStateChange(
@@ -180,7 +180,7 @@ class DocumentFinalityRuleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testADeclaredReasonTemplateIsUsed(): void {
 		$this->service(rows: [$this->declaration(['reasonTemplate' => 'Het besluit is genomen'])])
@@ -201,7 +201,7 @@ class DocumentFinalityRuleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testATranslatedReasonTemplateIsUsedAsText(): void {
 		$this->service(rows: [$this->declaration(overrides: ['reasonTemplate' => ['nl' => 'Het besluit is genomen', 'en' => 'The decision was made']])])
@@ -222,7 +222,7 @@ class DocumentFinalityRuleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testADeclarationNeedsAnAppATypeAndAState(): void {
 		$service = $this->service(rows: []);
@@ -238,7 +238,7 @@ class DocumentFinalityRuleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function testAStoredDeclarationKeepsWhatTheConsumingAppDeclared(): void {
 		$stored = $this->service(rows: [])->declareRule(

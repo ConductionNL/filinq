@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/filinq-policy-controller-test-coverage/tasks.md#b-2-policycontrollertestphp--standing-consents-s
+ * @spec openspec/changes/archive/2026-11-17-filinq-policy-controller-test-coverage/tasks.md#b-2-policycontrollertestphp--standing-consents-s
  */
 
 declare(strict_types=1);

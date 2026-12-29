@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-12-05-boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
  */
 
 declare(strict_types=1);
@@ -21,7 +21,7 @@ use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-12-05-boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
  */
 class InitializationGateTest extends TestCase {
 

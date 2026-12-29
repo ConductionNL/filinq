@@ -52,7 +52,7 @@ use Symfony\Component\Uid\Uuid;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
  */
 class WaarmerkService implements WaarmerkServiceInterface {
 
@@ -98,7 +98,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 	 *
 	 * @throws WaarmerkRefusedException 503 without a resolvable key, 422 with an expired certificate or a non-PDF.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	public function prepare(
 		string $pdf,
@@ -137,7 +137,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 	 *
 	 * @throws WaarmerkRefusedException 400 for an unknown seal type.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	private static function assertSealType(string $sealType): void {
 		if (in_array($sealType, self::SEAL_TYPES, true) === false) {
@@ -155,7 +155,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 	 *
 	 * @throws WaarmerkRefusedException 503 without a certificate, 422 with an expired one.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	private function usableCertificate(DateTimeInterface $at): WaarmerkCertificate {
 		$certificate = $this->settings->certificate();
@@ -179,7 +179,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 	 *
 	 * @return string The stamped PDF bytes.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	private function stamped(string $pdf, array $seal): string {
 		$code = (string)$seal['verificationCode'];
@@ -205,7 +205,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 	 *
 	 * @return array<string, mixed> The record.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	private static function sealRecord(array $seal, WaarmerkCertificate $certificate): array {
 		$record = [
@@ -236,7 +236,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 	 *
 	 * @return array<string, mixed> The stored waarmerk.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	public function record(SealedArtifact $artifact, int $documentFileId): array {
 		$stored = $this->store->create(row: array_merge($artifact->record, ['documentFileId' => $documentFileId]));
@@ -258,7 +258,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	public function list(string $userId, bool $isAdmin, ?int $documentFileId = null): array {
 		$filters = [];
@@ -283,7 +283,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	public function show(string $uuid, string $userId, bool $isAdmin): ?array {
 		$seal = $this->store->find(uuid: $uuid);
@@ -307,7 +307,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 	 *
 	 * @throws WaarmerkRefusedException 404 unknown, 403 not admin or sealer, 400 no reason, 409 already revoked.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-can-be-revoked-and-revocation-dominates-verification-req-ddwmk-005
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-can-be-revoked-and-revocation-dominates-verification-req-ddwmk-005
 	 */
 	public function revoke(string $uuid, string $userId, bool $isAdmin, string $reason): array {
 		$seal = $this->store->find(uuid: $uuid);
@@ -346,7 +346,7 @@ class WaarmerkService implements WaarmerkServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
 	 */
 	public static function isWellFormedCode(string $code): bool {
 		if (preg_match('/^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})-([0-9a-f]{4})$/', $code, $parts) !== 1) {

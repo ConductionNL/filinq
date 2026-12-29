@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ namespace OCA\Filinq\Service;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-4
  */
 final class FolderReference {
 
@@ -56,7 +56,7 @@ final class FolderReference {
 	 *
 	 * @return bool True when the folder id is set.
 	 *
-	 * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-4
 	 */
 	public function hasId(): bool {
 		return $this->folderId !== null;
@@ -68,7 +68,7 @@ final class FolderReference {
 	 *
 	 * @return bool True when the folder path is set and not empty.
 	 *
-	 * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-4
 	 */
 	public function hasPath(): bool {
 		return $this->folderPath !== null && $this->folderPath !== '';

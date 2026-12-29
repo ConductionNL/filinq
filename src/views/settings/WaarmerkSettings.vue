@@ -189,7 +189,7 @@ export default {
 		 *
 		 * @return {Array<object>} Id and label per mode.
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		custodyOptions() {
 			return [
@@ -206,7 +206,7 @@ export default {
 		 *
 		 * @return {string} The first line of a PEM certificate.
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		pemPlaceholder() {
 			return '-----BEGIN CERTIFICATE-----'
@@ -226,7 +226,7 @@ export default {
 		 * @param {string} suffix An optional sub path.
 		 * @return {string} The URL.
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		url(suffix = '') {
 			return generateUrl('/apps/filinq/api/waarmerk/settings' + suffix)
@@ -238,7 +238,7 @@ export default {
 		 * @param {object} data The summary.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		apply(data) {
 			this.summary = data
@@ -253,7 +253,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		async load() {
 			try {
@@ -271,7 +271,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		async save() {
 			this.saving = true
@@ -305,7 +305,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		async testSeal() {
 			this.testing = true

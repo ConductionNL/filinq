@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-organisation-scoped-dashboards-and-reporting-req-ddmth-005
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-organisation-scoped-dashboards-and-reporting-req-ddmth-005
  */
 class ReportOrganisationLabel {
 
@@ -71,7 +71,7 @@ class ReportOrganisationLabel {
 	 *
 	 * @return array{uuid: string, name: string} The label.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#3-backend-per-organisation-behaviour
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#3-backend-per-organisation-behaviour
 	 */
 	public function describe(?string $uuid): array {
 		$uuid = trim((string)$uuid);

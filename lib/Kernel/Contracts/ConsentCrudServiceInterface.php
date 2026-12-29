@@ -144,8 +144,8 @@ interface ConsentCrudServiceInterface {
 	 * @throws Exception If update fails
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
-	 * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-7
-	 * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-8
+	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-8
 	 */
 	public function updateConsentStatus(string $consentId, string $register, string $schema, array $data, ?IUser $user = null, string $via = ''): array;
 }//end interface

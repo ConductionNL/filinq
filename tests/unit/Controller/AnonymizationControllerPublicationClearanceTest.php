@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-6
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress                               PropertyNotSetInConstructor
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-6
  */
 class AnonymizationControllerPublicationClearanceTest extends TestCase {
 	use ReadsAnonymizeOptions;
@@ -159,7 +159,7 @@ class AnonymizationControllerPublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-6
 	 */
 	public function testAnonymizeWithoutUnredactedEntitiesProducesNoCreatedConsents(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -182,7 +182,7 @@ class AnonymizationControllerPublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	public function testAnonymizeReturns400WhenUnredactedEntitiesIsNotArray(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -203,7 +203,7 @@ class AnonymizationControllerPublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	public function testAnonymizeReturns400WhenEntityIdMissing(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -228,7 +228,7 @@ class AnonymizationControllerPublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	public function testAnonymizeReturns400WhenEntityTextMissing(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -251,7 +251,7 @@ class AnonymizationControllerPublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	public function testAnonymizeReturns400WhenPublicationBasesEmpty(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -279,7 +279,7 @@ class AnonymizationControllerPublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-2
 	 */
 	public function testAnonymizeReturns422WhenProhibitionMatches(): void {
 		$unredacted = [
@@ -328,7 +328,7 @@ class AnonymizationControllerPublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-4
 	 */
 	public function testAnonymizeReturns200WithCreatedConsentsWhenUnredactedEntitiesValid(): void {
 		$unredacted = [
@@ -381,7 +381,7 @@ class AnonymizationControllerPublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-6
 	 */
 	public function testAnonymizePassesEmptyUnredactedEntitiesToServiceWhenAbsent(): void {
 		$entities = [['text' => 'Jan', 'type' => 'PERSON']];
@@ -419,7 +419,7 @@ class AnonymizationControllerPublicationClearanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	public function testAnonymizeAcceptsOptionalContactFields(): void {
 		$unredacted = [

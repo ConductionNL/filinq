@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use ZipArchive;
 /**
  * Tests for package part IO.
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
  */
 class PackagePartIoTest extends TestCase {
 	/**
@@ -87,7 +87,7 @@ class PackagePartIoTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testEveryPartIsListed(): void {
 		$parts = $this->io->listParts(packageBytes: $this->package());
@@ -102,7 +102,7 @@ class PackagePartIoTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testAPartReadsBackVerbatim(): void {
 		$xml = $this->io->readPart(packageBytes: $this->package(), part: 'content.xml');
@@ -118,7 +118,7 @@ class PackagePartIoTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testPresenceIsAnsweredBothWays(): void {
 		$package = $this->package();
@@ -135,7 +135,7 @@ class PackagePartIoTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testReadingAnAbsentPartThrows(): void {
 		$this->expectException(RuntimeException::class);
@@ -148,7 +148,7 @@ class PackagePartIoTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testARandomBlobIsNotAPackage(): void {
 		$this->expectException(RuntimeException::class);
@@ -166,7 +166,7 @@ class PackagePartIoTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testWritingOnePartLeavesTheOthersIntact(): void {
 		$package = $this->package();
@@ -199,7 +199,7 @@ class PackagePartIoTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testWritingDoesNotAddOrDropParts(): void {
 		$package = $this->package();

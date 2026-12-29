@@ -20,7 +20,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/add-dossier-schema/tasks.md "6.1"
+ * @spec openspec/changes/archive/2026-06-14-add-dossier-schema/tasks.md "6.1"
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

@@ -36,7 +36,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Every path through importTerms(), compared with JSON recorded from the
  * implementation before it was split.
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ *
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 #[CoversClass(CustomDictionaryService::class)]
 #[UsesClass(CustomDictionaryPayloadNormaliser::class)]

@@ -91,7 +91,7 @@ class FinancialExtractionCompletedEvent extends Event {
 	 *
 	 * @return string The document URI.
 	 *
-	 * @spec openspec/changes/financial-document-field-extraction/tasks.md#4-1
+	 * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/tasks.md#4-1
 	 */
 	public function getDocumentUri(): string {
 		return $this->documentUri;
@@ -102,7 +102,7 @@ class FinancialExtractionCompletedEvent extends Event {
 	 *
 	 * @return string The requesting user id.
 	 *
-	 * @spec openspec/changes/financial-document-field-extraction/tasks.md#4-1
+	 * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/tasks.md#4-1
 	 */
 	public function getRequestedBy(): string {
 		return $this->requestedBy;
@@ -113,7 +113,7 @@ class FinancialExtractionCompletedEvent extends Event {
 	 *
 	 * @return string The source app id.
 	 *
-	 * @spec openspec/changes/financial-document-field-extraction/tasks.md#4-1
+	 * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/tasks.md#4-1
 	 */
 	public function getSourceApp(): string {
 		return $this->sourceApp;
@@ -124,7 +124,7 @@ class FinancialExtractionCompletedEvent extends Event {
 	 *
 	 * @return string The document type.
 	 *
-	 * @spec openspec/changes/financial-document-field-extraction/tasks.md#4-1
+	 * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/tasks.md#4-1
 	 */
 	public function getDocType(): string {
 		return $this->docType;
@@ -135,7 +135,7 @@ class FinancialExtractionCompletedEvent extends Event {
 	 *
 	 * @return array<string, mixed> The extracted fields.
 	 *
-	 * @spec openspec/changes/financial-document-field-extraction/tasks.md#4-1
+	 * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/tasks.md#4-1
 	 */
 	public function getFields(): array {
 		return $this->fields;
@@ -146,7 +146,7 @@ class FinancialExtractionCompletedEvent extends Event {
 	 *
 	 * @return array<string, float> Confidence (0..1) keyed by field name.
 	 *
-	 * @spec openspec/changes/financial-document-field-extraction/tasks.md#4-1
+	 * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/tasks.md#4-1
 	 */
 	public function getFieldConfidence(): array {
 		return $this->fieldConfidence;
@@ -157,7 +157,7 @@ class FinancialExtractionCompletedEvent extends Event {
 	 *
 	 * @return float The overall confidence (0..1).
 	 *
-	 * @spec openspec/changes/financial-document-field-extraction/tasks.md#4-1
+	 * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/tasks.md#4-1
 	 */
 	public function getOverallConfidence(): float {
 		return $this->overallConfidence;
