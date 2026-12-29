@@ -584,6 +584,51 @@ class TemplateRendererTest extends TestCase {
 	}//end testAnUndefinedVariableRendersEmpty()
 
 	/**
+	 * Every template renders in the sandbox: a tag and a method call outside the allowed set are refused as sandbox violations.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-sandbox-is-always-enabled
+	 */
+	public function testEveryTemplateRendersInTheSandbox(): void {
+		try {
+			$this->renderer->renderTemplate(templateContent: '{% do 1 %}', data: []);
+			$this->fail('A tag outside the allowed set must be refused.');
+		} catch (\Exception $e) {
+			$this->assertSame(400, $e->getCode());
+			$this->assertInstanceOf(\Twig\Sandbox\SecurityNotAllowedTagError::class, $e->getPrevious());
+		}
+
+		try {
+			$this->renderer->renderTemplate(templateContent: '{{ when.format("Y") }}', data: ['when' => new \DateTime()]);
+			$this->fail('A method call on an object must be refused.');
+		} catch (\Exception $e) {
+			$this->assertInstanceOf(\Twig\Sandbox\SecurityNotAllowedMethodError::class, $e->getPrevious());
+		}
+
+	}//end testEveryTemplateRendersInTheSandbox()
+
+	/**
+	 * The template text is loaded under the name "document", which Twig's own errors report.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-arrayloader-for-template-content
+	 */
+	public function testTheTemplateTextIsLoadedAsTheDocumentTemplate(): void {
+		try {
+			$this->renderer->renderTemplate(templateContent: '<p>{{ unclosed', data: []);
+			$this->fail('A template with an unclosed expression must be refused.');
+		} catch (\Exception $e) {
+			$this->assertNotNull($e->getPrevious());
+			$this->assertStringContainsString('"document"', $e->getPrevious()->getMessage());
+		}
+
+		$this->assertSame('Hello Ada', $this->renderer->renderTemplate(templateContent: 'Hello {{ name }}', data: ['name' => 'Ada']));
+
+	}//end testTheTemplateTextIsLoadedAsTheDocumentTemplate()
+
+	/**
 	 * A template with broken Twig syntax fails as a template error that names the cause, and is logged once.
 	 *
 	 * @return void
