@@ -50,6 +50,17 @@ class DetectionUnavailableException extends RuntimeException {
 	public const REASON_UNAVAILABLE = 'detection_backend_unavailable';
 
 	/**
+	 * The log message of each reason; the unavailable one names the backend (`%s`).
+	 *
+	 * @var array<string, string>
+	 */
+	public const MESSAGES = [
+		self::REASON_UNKNOWN     => 'Anonymisation refused: filinq could not read which entity detector is live.',
+		self::REASON_DISABLED    => 'Anonymisation refused: entity detection is disabled on this instance.',
+		self::REASON_UNAVAILABLE => 'Anonymisation refused: the entity detector "%s" is unavailable.',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $reason  One of the REASON_* constants.
