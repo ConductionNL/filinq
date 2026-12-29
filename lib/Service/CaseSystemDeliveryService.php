@@ -28,6 +28,7 @@ namespace OCA\Filinq\Service;
 use Exception;
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\CaseSystemDeliveryServiceInterface;
+use OCA\Filinq\Service\Support\CaseSystemDeliveryContext;
 use OCA\Filinq\Service\Support\CaseSystemDestinationMatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -121,21 +122,18 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	public const DOCUMENT_SCHEMA = 'generatedDocument';
 
 	/**
-	 * The mime type of each output format.
-	 */
-	private const MIME_TYPES = [
-		'pdf' => 'application/pdf',
-		'odf' => 'application/vnd.oasis.opendocument.text',
-		'html' => 'text/html',
-		'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-	];
-
-	/**
 	 * Which destination a template maps to, and the metadata a delivery sends.
 	 *
 	 * @var CaseSystemDestinationMatch
 	 */
 	private readonly CaseSystemDestinationMatch $destinationMatch;
+
+	/**
+	 * Who generated a document, when, and in which mime type.
+	 *
+	 * @var CaseSystemDeliveryContext
+	 */
+	private readonly CaseSystemDeliveryContext $deliveryContext;
 
 	/**
 	 * The most destinations read at once.
@@ -150,9 +148,10 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 */
 	public function __construct(
 		private readonly DocumentObjectServiceResolver $objects,
-		private readonly ?IUserManager $users=null,
+		?IUserManager $users=null,
 	) {
 		$this->destinationMatch = new CaseSystemDestinationMatch();
+		$this->deliveryContext  = new CaseSystemDeliveryContext(users: $users);
 	}//end __construct()
 
 	/**
@@ -252,7 +251,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		$delivery = $this->deliver(
 			document: $document + ['fileId' => $stored['fileId'], 'filePath' => ($stored['path'] ?? '')],
 			destination: $destination,
-			context: $this->contextFor(options: $options, format: (string) ($generation['format'] ?? ''))
+			context: $this->deliveryContext->of(options: $options, format: (string) ($generation['format'] ?? ''))
 		);
 		$outcome['delivery'] = $delivery;
 		$outcome['document'] = $this->link(document: $document, deliveryId: (string) ($delivery['id'] ?? ''));
@@ -440,37 +439,6 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		);
 
 	}//end deliveryRow()
-
-	/**
-	 * Who generated the document, when, and in which mime type (design D6).
-	 *
-	 * @param array<string, mixed> $options The generation options (`userId`).
-	 * @param string               $format  The output format.
-	 *
-	 * @return array<string, mixed> The context deliver() takes.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md
-	 */
-	private function contextFor(array $options, string $format): array {
-		$userId = (string) ($options['userId'] ?? '');
-		$author = $userId;
-		$user   = null;
-		if ($userId !== '' && $this->users !== null) {
-			$user = $this->users->get($userId);
-		}
-
-		if ($user !== null) {
-			$author = $user->getDisplayName();
-		}
-
-		return [
-			'author' => $author,
-			'generatedBy' => $userId,
-			'createdAt' => date('Y-m-d'),
-			'mimeType' => (self::MIME_TYPES[$format] ?? 'application/octet-stream'),
-		];
-
-	}//end contextFor()
 
 	/**
 	 * Put the delivery's id on its generatedDocument; unchanged when it is already there.
