@@ -1,0 +1,5 @@
+- [x] Check inbound links for each page first.
+- [x] `ComponentGallery`: removed from the app.
+- [x] `PrintPreview`: removed; nothing navigated to it.
+- [x] Delete the components and update the specs and tests.
+- [x] Spec delta and tests.

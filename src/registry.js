@@ -74,7 +74,6 @@ import { defineAsyncComponent } from 'vue'
  */
 const lazy = (loader) => defineAsyncComponent(loader)
 
-const PrintPreview = lazy(() => import('./components/PrintPreview.vue'))
 const DossierFormModal = lazy(() => import('./dialogs/DossierFormModal.vue'))
 const AnonymizationIndex = lazy(
 	() => import('./views/anonymization/AnonymizationIndex.vue'),
@@ -117,7 +116,6 @@ const EmailIngestion = lazy(
 )
 const EntitySearch = lazy(() => import('./views/entitySearch/EntitySearch.vue'))
 const FlowDetailSidebar = lazy(() => import('./views/flows/FlowDetailSidebar.vue'))
-const ComponentGallery = lazy(() => import('./views/gallery/ComponentGallery.vue'))
 const IntakeIndex = lazy(() => import('./views/intake/IntakeIndex.vue'))
 const IntakeChannels = lazy(
 	() => import('./views/intakeChannels/IntakeChannels.vue'),
@@ -194,10 +192,8 @@ export default {
 	ClassificationPending: { kind: 'page', component: ClassificationPending },
 	EntitySearch: { kind: 'page', component: EntitySearch },
 	PublicationsPage: { kind: 'page', component: PublicationsPage },
-	PrintPreview: { kind: 'page', component: PrintPreview },
 	ComparisonView: { kind: 'page', component: ComparisonView },
 	VersionsView: { kind: 'page', component: VersionsView },
-	ComponentGallery: { kind: 'page', component: ComponentGallery },
 	CorrespondenceIndex: { kind: 'page', component: CorrespondenceIndex },
 	DraftEditor: { kind: 'page', component: DraftEditor },
 	ProhibitionIndex: { kind: 'page', component: PolicyRuleIndex },
