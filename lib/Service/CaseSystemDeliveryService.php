@@ -200,7 +200,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 */
 	private function lookupDestination(array $template, array $options): array {
 		try {
-			$destination = $this->destinationFor(template: $template, override: self::overrideOf(options: $options));
+			$destination = $this->destinationFor(template: $template, override: (new DeliveryRequestReader())->overrideOf(options: $options));
 		} catch (Throwable $e) {
 			return ['destination' => null, 'warning' => self::NOT_RECORDED . $e->getMessage()];
 		}
@@ -219,7 +219,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 	 */
 	private function recordDelivery(array $outcome, array $generated): array {
 		$document = $this->destinationMatch->rowOf(entry: $generated['document']) ?? [];
-		$refusal  = $this->refusalOf(stored: (array) ($generated['generation']['stored'] ?? []), document: $document);
+		$refusal  = (new DeliveryRequestReader())->refusalOf(stored: (array) ($generated['generation']['stored'] ?? []), document: $document);
 		if ($refusal !== null) {
 			$outcome['warnings'][] = $refusal;
 			return $outcome;
@@ -259,44 +259,6 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		return $outcome;
 
 	}//end deliverGenerated()
-
-	/**
-	 * Why a generated document cannot get a delivery, or null when it can.
-	 *
-	 * @param array<string, mixed> $stored   `fileId` and `path` of the stored file.
-	 * @param array<string, mixed> $document The generatedDocument row.
-	 *
-	 * @return string|null The warning, or null.
-	 */
-	private function refusalOf(array $stored, array $document): ?string {
-		if (($stored['fileId'] ?? null) === null) {
-			return self::NOT_STORED;
-		}
-
-		if ((string) ($document['id'] ?? '') === '') {
-			return self::NO_RECORD;
-		}
-
-		return null;
-
-	}//end refusalOf()
-
-	/**
-	 * The case-system destination a generation's options name, or null.
-	 *
-	 * @param array<string, mixed> $options The generation options.
-	 *
-	 * @return array<string, mixed>|null The override.
-	 */
-	private static function overrideOf(array $options): ?array {
-		$override = ($options['output']['caseSystem'] ?? null);
-		if (is_array($override) === false) {
-			return null;
-		}
-
-		return $override;
-
-	}//end overrideOf()
 
 	/**
 	 * The statuses the bridge panel lists: waiting and failed.
