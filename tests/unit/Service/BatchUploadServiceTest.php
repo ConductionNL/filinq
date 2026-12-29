@@ -103,6 +103,8 @@ class BatchUploadServiceTest extends TestCase {
 	 * Test processBatchUpload creates batch from uploaded files.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-upload-multiple-files-as-a-batch
 	 */
 	public function testProcessBatchUploadCreatesBatch(): void {
 		$this->mockUploadService->method('uploadFile')->willReturn(

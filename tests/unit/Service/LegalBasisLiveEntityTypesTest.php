@@ -205,6 +205,8 @@ class LegalBasisLiveEntityTypesTest extends TestCase {
 	 * No handler, an older OpenRegister, no list or a failure keeps the curated list.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-kenteken-is-selectable-in-settings
 	 */
 	public function testTheCuratedListIsTheFallback(): void {
 		$curated = $this->service(null)->getSelectableEntityTypes();
@@ -219,4 +221,20 @@ class LegalBasisLiveEntityTypesTest extends TestCase {
 		$this->assertSame($curated, $this->service($this->handler(new RuntimeException('down')))->getSelectableEntityTypes());
 
 	}//end testTheCuratedListIsTheFallback()
+
+	/**
+	 * With no stored selection every curated type is enabled, KENTEKEN included, and nothing narrows detection.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-kenteken-is-enabled-by-default
+	 */
+	public function testKentekenIsEnabledByDefault(): void {
+		$service = $this->service(null);
+
+		$this->assertContains('KENTEKEN', $service->getEnabledEntityTypes());
+		$this->assertSame($service->getSelectableEntityTypes(), $service->getEnabledEntityTypes());
+		$this->assertNull($service->getEntityTypeWhitelist());
+
+	}//end testKentekenIsEnabledByDefault()
 }//end class

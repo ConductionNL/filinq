@@ -47,7 +47,7 @@ MUST exist that every provider (shipped or future plugin) passes.
 - GIVEN the abstract SignerAuthProvider contract test suite
 - WHEN it is run against `nextcloud-session` and `oidc-broker`
 - THEN both providers pass every contract case (identifier, means, assurance bounds, fail-closed completeAuthentication on invalid input)
-- @e2e exclude backend seam contract — covered by PHPUnit (tests/unit/Service/SignerAuth/SignerAuthProviderContractTestCase.php)
+- @e2e exclude backend seam contract — covered by PHPUnit (tests/unit/Service/SignerAuth/SignerAuthProviderContractTestCase.php, run for the session provider by NextcloudSessionProviderContractTest and for the broker by OidcBrokerProviderContractTest; cases testTheIdentifierIsALowercaseSlug, testTheAssuranceLevelsStayOnTheEidasScale, testCompletionYieldsMinimisedEvidenceWithinTheDeclaredBounds, testEmptyCallbackDataFailsClosed, testGarbageCallbackDataFailsClosed, testACallbackForAnotherActFailsClosed)
 
 #### Scenario: Unknown provider configuration fails loudly
 
@@ -55,7 +55,7 @@ MUST exist that every provider (shipped or future plugin) passes.
 - WHEN a signing act requiring authentication resolves the provider
 - THEN resolution throws an error naming the missing provider
 - AND no fallback provider is silently substituted
-- @e2e exclude configuration fault injection — covered by PHPUnit (tests/unit/Service/SignerAuth/SignerAuthProviderFactoryTest.php)
+- @e2e exclude configuration fault injection — covered by PHPUnit (tests/unit/Service/SignerAuth/SignerAuthProviderFactoryTest.php::testAnUnknownConfiguredProviderFailsLoudly and ::testAnUnknownIdentifierFailsLoudly)
 
 ### Requirement: Assurance levels map means to signature levels (REQ-DDSIR-002)
 
@@ -75,7 +75,7 @@ MUST NOT be settable below it.
 - WHEN the identity evidence is derived
 - THEN its assurance is `low`
 - AND a subsequent sign attempt on a `substantial` request is refused
-- @e2e exclude mapping-table unit behaviour — covered by PHPUnit (tests/unit/Service/SignerAuth/OidcBrokerProviderTest.php)
+- @e2e exclude mapping-table unit behaviour — covered by PHPUnit (tests/unit/Service/SignerAuth/OidcBrokerProviderTest.php::testAnUnknownAcrDegradesToLow and ::testAMissingAcrDegradesToLow; the refused sign attempt is SigningAssuranceGateTest::testLowBrokerEvidenceDoesNotSignASubstantialRequest)
 
 #### Scenario: Request cannot undercut its level floor
 
@@ -106,7 +106,7 @@ refused too.
 - GIVEN a signer who stepped up to `high` for signer record A
 - WHEN the same session attempts to sign as signer record B on the same request, which needs `substantial`
 - THEN the act is refused with the step-up indication
-- @e2e exclude session binding of evidence, covered by PHPUnit (tests/unit/Service/SignerAuth/SigningAssuranceGateTest.php)
+- @e2e exclude session binding of evidence, covered by PHPUnit (tests/unit/Service/SignerAuth/SigningAssuranceGateTest.php::testEvidenceIsBoundToItsAct and ::testConsumedEvidenceIsGone)
 
 #### Scenario: Substantial request refuses a session-only signer
 
@@ -128,7 +128,7 @@ refused too.
 - GIVEN identity evidence older than the configured maximum age
 - WHEN the signer attempts to sign a `substantial` request
 - THEN the attempt is refused with the step-up indication
-- @e2e exclude clock-dependent expiry — covered by PHPUnit (tests/unit/Service/SigningServiceTest.php)
+- @e2e exclude clock-dependent expiry — covered by PHPUnit (tests/unit/Service/SignerAuth/SigningAssuranceGateTest.php::testStaleEvidenceIsRefused and ::testTheWindowIsASetting, tests/unit/Service/SigningServiceTest.php::testStaleEvidenceDoesNotCarryOver)
 
 ### Requirement: Identity evidence is recorded with data minimisation (REQ-DDSIR-004)
 
@@ -158,7 +158,7 @@ declared additively in the register JSON with a register version bump.
 - GIVEN a completed broker-authenticated signing flow whose test IdP subject deliberately embeds a BSN-like value
 - WHEN stored objects, audit entries, logs and the artifact are scanned
 - THEN no BSN-like value and no raw ID token appear; only the pseudonym and the evidence hash
-- @e2e exclude negative data-leak scan — covered by PHPUnit assertions over store/audit/log fixtures (tests/unit/Service/SignerAuth/EvidenceMinimisationTest.php)
+- @e2e exclude negative data-leak scan — covered by PHPUnit assertions over store/audit/log fixtures (tests/unit/Service/SignerAuth/EvidenceMinimisationTest.php::testNothingDownstreamOfTheCallbackHoldsTheBsnOrTheToken and tests/unit/Service/SignerAuth/OidcBrokerProviderTest.php::testTheEvidenceKeepsNoTokenAndNoBsn)
 
 ### Requirement: Broker credentials resolve via credentialRef (REQ-DDSIR-005)
 
@@ -178,7 +178,7 @@ line, or frontend response (ADR-064).
 - WHEN the register JSON, app-config dump and admin-settings API response are inspected
 - THEN only the `credentialRef` appears; the client secret value appears nowhere
 - AND the token exchange still succeeds by resolving the reference at call time
-- @e2e exclude custody grep + resolver round-trip — covered by PHPUnit (tests/unit/Service/SignerAuth/CredentialCustodyTest.php); no browser surface exposes secrets
+- @e2e exclude custody grep + resolver round-trip — covered by PHPUnit (tests/unit/Service/SignerAuth/CredentialCustodyTest.php::testTheSettingsHoldOnlyAReference, ::testNoSecretAtRestAfterAnExchange and ::testNoSigningSchemaDeclaresASecretProperty; the call-time resolution is OidcBrokerProviderTest::testTheSecretIsResolvedFromTheReferenceAtExchangeTime); no browser surface exposes secrets
 
 ### Requirement: EUDI-wallet QES is a proven plugin target (REQ-DDSIR-006)
 
@@ -204,7 +204,7 @@ shipped wallet integration.
 - GIVEN a fixture provider declaring means `eudi-wallet` and assurance `high`
 - WHEN it is run through the abstract provider contract suite
 - THEN the suite exercises initiate/complete/fail-closed cases without any Filinq core change
-- @e2e exclude plugin-seam conformance — covered by PHPUnit (tests/unit/Service/SignerAuth/SignerAuthProviderContractTestCase.php)
+- @e2e exclude plugin-seam conformance — covered by PHPUnit (tests/unit/Service/SignerAuth/EudiWalletFixtureProviderContractTest.php, which runs the abstract SignerAuthProviderContractTestCase against a fixture declaring means `eudi-wallet` and assurance `high`)
 
 ### Requirement: Resolved assurance is surfaced to downstream consumers (REQ-DDSIR-007)
 
@@ -227,7 +227,7 @@ may accompany it.
 - WHEN the delegation-seam completion payload and the `portal-signing-actions` `minTrust` gate read the assurance
 - THEN both observe `substantial` — the exact value from `identityEvidence`, not a re-derived or client-supplied one
 - AND neither receives a BSN nor the raw ID token
-- @e2e exclude cross-app assurance propagation — covered by PHPUnit (tests/unit/Service/SigningServiceTest.php) + the filinq-signing seam Newman contract
+- @e2e exclude cross-app assurance propagation — covered by PHPUnit (tests/unit/Service/SigningServiceTest.php::testCompletionRecordsTheResolvedAssuranceAndHandsTheEvidenceToTheArtifact and ::testTheCompletionPayloadCarriesTheRecordedAssurance, SigningAssuranceGateTest::testAPortalSignersTrustIsTheEvidence) + the filinq-signing seam Newman contract
 
 ### Requirement: A signer under the guardian consent age signs only with a guardian (REQ-DDSIR-008)
 
@@ -262,14 +262,14 @@ rejected assertion, because the assertion itself was valid.
 - WHEN the signer signs
 - THEN the act is refused with a 403 that names the guardian requirement
 - AND the signer record and the request are unchanged
-- @e2e exclude backend guard with no screen of its own, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php, tests/unit/Service/SigningServiceGuardianConsentTest.php)
+- @e2e exclude covered by tests/unit/Service/SigningServiceGuardianConsentTest.php::testAMinorCannotSignARequestThatNamesNoGuardian (phpunit)
 
 #### Scenario: The age is a setting, and a request can only raise it
 
 - GIVEN the setting `signing_guardian_consent_age` is unset
 - WHEN a request is created with `guardianConsentAge: 12`, and another with `guardianConsentAge: 18`
 - THEN the first persists `guardianConsentAge: 16` and the second persists `guardianConsentAge: 18`
-- @e2e exclude creation-time normalisation, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php)
+- @e2e exclude covered by tests/unit/Service/Signing/GuardianConsentGuardTest.php::testARequestCanRaiseTheAgeButNeverLowerIt and tests/unit/Service/Signing/GuardianConsentGuardTest.php::testTheAgeDefaultsToSixteen (phpunit)
 
 #### Scenario: A signer who has reached the age signs alone
 
@@ -277,14 +277,14 @@ rejected assertion, because the assertion itself was valid.
 - WHEN the signer signs a request that names no guardian
 - THEN the signature is accepted
 - AND the completed request carries no `consentBasis`
-- @e2e exclude backend guard, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php)
+- @e2e exclude covered by tests/unit/Service/Signing/GuardianConsentGuardTest.php::testASignerWhoReachedTheAgeSignsAlone and tests/unit/Service/Signing/GuardianConsentGuardTest.php::testWithConsentBasisTouchesOnlyARequestThatNeedsIt (phpunit)
 
 #### Scenario: No artifact without a guardian who acted
 
 - GIVEN every signer record on a request is SIGNED, one of them signed under the age, and no SIGNED guardian record points at that signer
 - WHEN the request would complete
 - THEN no signed artifact is produced and the request does not become COMPLETED
-- @e2e exclude completion-time defence in depth that no screen can reach, covered by PHPUnit (tests/unit/Service/SigningServiceGuardianConsentTest.php)
+- @e2e exclude covered by tests/unit/Service/SigningServiceGuardianConsentTest.php::testNoArtifactWithoutAGuardianWhoActed (phpunit)
 
 #### Scenario: A portal refusal is a refused act, not a downstream failure
 
@@ -343,21 +343,21 @@ while the pupil signs with a Nextcloud login.
 - WHEN the learner signs and then the guardian signs, each in their own Nextcloud session
 - THEN both acts are accepted
 - AND each record carries `provider: nextcloud-session`, `assurance: low` and the moment of the act
-- @e2e exclude backend guard, covered by PHPUnit (tests/unit/Service/SigningServiceGuardianConsentTest.php)
+- @e2e exclude covered by tests/unit/Service/SigningServiceGuardianConsentTest.php::testTheParentCoSignsAndTheRecordNamesBothSigners (phpunit)
 
 #### Scenario: A guardian cannot be the minor, or a minor
 
 - GIVEN a guardian record whose `userId` equals the learner's, or whose `birthDate` is 15 years ago
 - WHEN the guardian signs
 - THEN the act is refused with a 403 and nothing is mutated
-- @e2e exclude backend guard, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php)
+- @e2e exclude covered by tests/unit/Service/Signing/GuardianConsentGuardTest.php::testAGuardianWhoIsTheMinorIsRefused and tests/unit/Service/Signing/GuardianConsentGuardTest.php::testAGuardianUnderTheAgeIsRefused (phpunit)
 
 #### Scenario: A consent act needs the statement the guardian agrees to
 
 - GIVEN a creation payload whose guardian entry declares `guardianAct: consent` and no `consentStatement`, or whose `guardianFor` names nobody on the request
 - WHEN the request is created
 - THEN it is rejected with a 400 before any object is persisted
-- @e2e exclude creation-time validation, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php)
+- @e2e exclude covered by tests/unit/Service/Signing/GuardianConsentGuardTest.php::testCreationRefusesAConsentActWithoutAStatement and tests/unit/Service/Signing/GuardianConsentGuardTest.php::testCreationRefusesAGuardianForNobody (phpunit)
 
 #### Scenario: A portal guardian's trust lands as assurance
 
@@ -365,7 +365,7 @@ while the pupil signs with a Nextcloud login.
 - WHEN the act is recorded
 - THEN the guardian's record says `provider: portaliq` and `assurance: substantial`
 - AND it holds no portal subject reference
-- @e2e exclude portal-assertion path, covered by PHPUnit (tests/unit/Service/Signing/GuardianConsentGuardTest.php)
+- @e2e exclude covered by tests/unit/Service/Signing/GuardianConsentGuardTest.php::testAPortalGuardiansTrustLandsAsAssurance (phpunit)
 
 ### Requirement: The signed document records both signers and the consent basis (REQ-DDSIR-010)
 

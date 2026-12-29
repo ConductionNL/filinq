@@ -306,6 +306,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * no-op when the anonymised result is already a PDF.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-already-a-pdf-input-deletes-nothing
 	 */
 	public function testConversionGateFiresForPdfOnlyAndPdf(): void {
 		foreach (['pdf-only', 'pdf'] as $format) {
@@ -337,6 +339,10 @@ class AnonymizationServiceTest extends TestCase {
 	 * reassigns the result.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-default-mode-is-pdf-only
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-successful-pdf-only-conversion-deletes-the-native-intermediate
 	 */
 	public function testNativeIntermediateCapturedBeforeReassignment(): void {
 		$native = $this->fileNode('application/msword');
@@ -358,6 +364,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * delete never fails the run.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-explicit-pdf-keeps-the-native-intermediate
 	 */
 	public function testPdfOnlyBestEffortDeletesNativeIntermediate(): void {
 		// 'pdf' keeps the native intermediate.
@@ -389,6 +397,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * the typed exception propagates for the controller's 422.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-native-file-is-not-written-when-conversion-is-requested-but-fails
 	 */
 	public function testServiceWiresPdfConversionAndRollback(): void {
 		$native = $this->fileNode('application/msword');
@@ -425,6 +435,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-append-failure-surfaces-as-a-warning-not-an-error
 	 */
 	public function testWarningFieldDefinedOnSummaryFailure(): void {
 		$summary = $this->createMock(LegalBasesSummaryService::class);
@@ -449,6 +461,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-appendbasissummary-true-with-preserve-mode-produces-a-separate-pdf
 	 */
 	public function testPreserveModeSetsSummaryFields(): void {
 		$summaryFile = $this->createMock(File::class);
@@ -645,6 +659,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * even with force, and performs no OpenRegister write.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-skipping-a-high-confidence-prohibited-entity
 	 */
 	public function testSkipHighConfidenceProhibitedIsBlockedEvenWithForce(): void {
 		$mapper = $this->mapperWithProhibitedRelation(0.97);
@@ -664,6 +680,10 @@ class AnonymizationServiceTest extends TestCase {
 	 * A sub-threshold prohibited skip is 422 without force and allowed with it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-skipping-a-sub-threshold-prohibited-entity-without-force
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-skipping-a-sub-threshold-prohibited-entity-with-force
 	 */
 	public function testSkipSubThresholdProhibitedNeedsForce(): void {
 		$blocked = $this->makeServiceWithMatcher($this->prohibitionMatcher(), $this->mapperWithProhibitedRelation(0.62))
@@ -686,6 +706,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * Including a prohibited entity is always allowed, even above the threshold.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-including-a-prohibited-entity-is-always-allowed
 	 */
 	public function testIncludingAProhibitedEntityIsAlwaysAllowed(): void {
 		$mapper = $this->mapperWithProhibitedRelation(0.97);
@@ -703,6 +725,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * A configured threshold of 0.90 makes a 0.87 match sub-threshold, so force releases it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-configurable-threshold-at-090-reclassifies-a-087-match
 	 */
 	public function testAHigherConfiguredThresholdReleasesA087MatchWithForce(): void {
 		$matcher = $this->createMock(PolicyMatchService::class);
@@ -726,6 +750,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * the matched entity, rule and confidence.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-body-uses-canonical-entity-name-and-marks-the-tier
 	 */
 	public function testBlockedSkipAnswersTheFullProhibitionBody(): void {
 		$result = $this->makeServiceWithMatcher(matcher: $this->prohibitionMatcher(), mapper: $this->mapperWithProhibitedRelation(confidence: 0.62))
@@ -773,6 +799,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * no row for the relation, an empty value, or no matching rule.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-skipping-a-non-prohibited-entity-is-allowed
 	 */
 	public function testSkipIsForwardedWhenNoProhibitionMatchResolves(): void {
 		$rows = [
@@ -965,6 +993,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * The pass is owned by ProhibitionPolicyService, so it is exercised there.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-prohibition-precedence-over-standing-consent
 	 */
 	public function testApplyPolicyDecisionsFlagsProhibitionsAndSkipsStandingConsents(): void {
 		$matcher = $this->createMock(PolicyMatchService::class);
@@ -1206,6 +1236,8 @@ class AnonymizationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/anonymization/spec.md#scenario-no-standing-consents-configured-no-auto-skip
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-no-standing-consents-configured
 	 */
 	public function testWithoutStandingConsentsNothingIsAutoSkipped(): void {
 		$matcher = $this->createMock(PolicyMatchService::class);

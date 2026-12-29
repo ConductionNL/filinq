@@ -69,6 +69,8 @@ class WooProfileTypeProfilesTest extends TestCase {
 	 * An invoice uses the invoice profile: organisations kept, bank account numbers anonymised.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-an-invoice-uses-the-invoice-profile
 	 */
 	public function testAnInvoiceUsesTheInvoiceProfile(): void {
 		$service = $this->service();

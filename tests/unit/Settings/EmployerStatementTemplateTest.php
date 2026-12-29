@@ -158,6 +158,30 @@ class EmployerStatementTemplateTest extends TestCase {
 	}//end testAPermanentContractMergesEverything()
 
 	/**
+	 * A permanent contract rendered without a statement block shows what humaniq sends and reads "niet opgegeven" for the rest.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/hr-document-templates/spec.md#scenario-a-statement-for-a-permanent-contract
+	 */
+	public function testAPermanentContractWithoutAStatementBlockSaysNotStatedForTheRest(): void {
+		$html = $this->render(
+			[
+				'employer' => ['name' => 'Gemeente Zuiddrecht', 'kvkNumber' => '12345678'],
+				'Employee' => ['firstName' => 'Piet', 'lastName' => 'Jansen', 'dateOfBirth' => '1985-06-30', 'grossMonthlySalary' => 3800, 'bsn' => '123456782'],
+				'EmploymentContract' => ['type' => 'permanent', 'startDate' => '2024-03-01', 'endDate' => null, 'hoursPerWeek' => 36],
+			]
+		);
+
+		foreach (['Naam: Gemeente Zuiddrecht', 'KvK-nummer: 12345678', 'Naam: Piet Jansen', 'Geboortedatum: 30-06-1985', 'Soort dienstverband: onbepaalde tijd', 'Ingangsdatum: 01-03-2024', 'Uren per week: 36', 'Bruto maandsalaris: &euro; 3.800,00', 'Vakantietoeslag: niet opgegeven'] as $expected) {
+			$this->assertStringContainsString($expected, $html);
+		}
+
+		$this->assertStringNotContainsString('123456782', $html, 'the statement never carries a BSN');
+
+	}//end testAPermanentContractWithoutAStatementBlockSaysNotStatedForTheRest()
+
+	/**
 	 * A fixed-term contract shows its end date, and every item humaniq does not hold reads "niet opgegeven".
 	 *
 	 * @return void

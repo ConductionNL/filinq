@@ -102,6 +102,8 @@ class OutputFormatChoiceTest extends TestCase {
 	 * A malformed tenant default falls back to pdf-only instead of refusing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-default-mode-is-pdf-only
 	 */
 	public function testAMalformedTenantDefaultFallsBackToPdfOnly(): void {
 		$this->assertSame('pdf-only', $this->choice(stored: 'tiff')->resolve(params: []));

@@ -71,6 +71,13 @@ class VeraPdfUaValidationTest extends TestCase {
 
 	}//end lastRun()
 
+	/**
+	 * A failing document is PDF/UA-1 non-compliant, with its clauses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-one-validator-and-an-honest-machine-readable-result
+	 */
 	public function testAFailingDocumentIsUa1NonCompliantWithItsClauses(): void {
 		putenv('FAKE_VERAPDF_REPORT=pdfua1-not-conformant.json');
 
@@ -115,6 +122,13 @@ class VeraPdfUaValidationTest extends TestCase {
 
 	}//end testAReportForAnotherProfileIsNeverAUaVerdict()
 
+	/**
+	 * Without the validator there is no verdict.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-one-validator-and-an-honest-machine-readable-result
+	 */
 	public function testWithoutTheValidatorThereIsNoVerdict(): void {
 		$this->config[VeraPdfService::CFG_BINARY_PATH] = '/nonexistent/verapdf';
 

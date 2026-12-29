@@ -99,6 +99,8 @@ class BatchExtractionServiceTest extends TestCase {
 	 * Test extractNext transitions batch to review when all files done.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-all-files-already-extracted
 	 */
 	public function testExtractNextReturnsReviewWhenAllExtracted(): void {
 		$batch = [
@@ -127,6 +129,8 @@ class BatchExtractionServiceTest extends TestCase {
 	 * Test extractNext processes pending file and returns progress.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-extract-next-file-in-batch
 	 */
 	public function testExtractNextProcessesPendingFile(): void {
 		$batch = [
@@ -162,6 +166,8 @@ class BatchExtractionServiceTest extends TestCase {
 	 * Test extractNext records error when extraction fails.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-extraction-error-on-single-file
 	 */
 	public function testExtractNextRecordsErrorOnExtractionFailure(): void {
 		$batch = [

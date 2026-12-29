@@ -132,6 +132,8 @@ class OfficeAppBackendTest extends TestCase {
 	 * Test that isAvailable() returns false when tenant flag is 'false'
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-disabled-backend-is-skipped
 	 */
 	public function testIsUnavailableWhenFlagFalse(): void {
 		$this->appConfig->method('getValueString')->willReturn('false');

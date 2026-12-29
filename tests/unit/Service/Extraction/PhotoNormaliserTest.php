@@ -73,7 +73,10 @@ class PhotoNormaliserTest extends TestCase {
 	/**
 	 * A photo taken with the phone held upright (orientation 6) comes back turned: 20 by 40.
 	 *
+	 * @spec openspec/specs/receipt-photo-capture/spec.md#scenario-a-sideways-photo-is-read-correctly
 	 * @return void
+	 *
+	 * @spec openspec/specs/receipt-photo-capture/spec.md#scenario-a-sideways-photo-is-read-correctly
 	 */
 	public function testARotatedPhotoIsTurnedUpright(): void {
 		$this->assertSame([20, 40], $this->dimensions((new PhotoNormaliser())->upright(jpeg: $this->photo(orientation: 6))));

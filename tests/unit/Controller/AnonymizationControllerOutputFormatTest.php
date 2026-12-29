@@ -154,6 +154,10 @@ class AnonymizationControllerOutputFormatTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-1
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-invalid-value-is-rejected
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-invalid-value-is-rejected-with-the-widened-allowed-set
 	 */
 	public function testReturns400ForInvalidOutputFormat(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -358,6 +362,8 @@ class AnonymizationControllerOutputFormatTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-2
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-tenant-default-preserve-reverses-the-default
 	 */
 	public function testTenantDefaultPreserveAppliedWhenOutputFormatAbsent(): void {
 		// Tenant has set default to 'preserve'.
@@ -394,6 +400,10 @@ class AnonymizationControllerOutputFormatTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-2
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-default-behaviour-produces-pdf
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-pre-change-client-without-outputformat-sees-pdf-default
 	 */
 	public function testHardDefaultIsPdfWhenNoPerCallAndNoTenantDefault(): void {
 		$this->mockAppConfig = $this->createMock(IAppConfig::class);
@@ -475,6 +485,10 @@ class AnonymizationControllerOutputFormatTest extends TestCase {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
 	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-8
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-native-file-is-not-written-when-conversion-is-requested-but-fails
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-422-lists-every-backend-that-was-tried
 	 */
 	public function testReturns422WithStructuredBodyOnConversionFailure(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -512,6 +526,14 @@ class AnonymizationControllerOutputFormatTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-explicit-outputformat-preserve-keeps-native-format
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-422-does-not-happen-for-preserve
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-preserve-callers-see-pre-change-behaviour
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-explicit-preserve-skips-conversion
 	 */
 	public function testPreservePathReturns200WithNoConversionAttempt(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -543,6 +565,8 @@ class AnonymizationControllerOutputFormatTest extends TestCase {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-5
 	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-8
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-batch-with-mixed-format-inputs-all-converted-to-pdf
 	 */
 	public function testBatchReturns200WhenAllFilesSucceed(): void {
 		[$mockBatchService, $batchController] = $this->buildBatchController();
@@ -595,6 +619,8 @@ class AnonymizationControllerOutputFormatTest extends TestCase {
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-5
 	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-8
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-partial-failure-batch-returns-per-file-status
 	 */
 	public function testBatchReturns207WhenSomeFilesFailConversion(): void {
 		[$mockBatchService, $batchController] = $this->buildBatchController();

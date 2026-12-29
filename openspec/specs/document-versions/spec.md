@@ -25,6 +25,7 @@ is disabled on the instance the tab SHALL render an informative notice (the loca
 - WHEN the user opens the `Versies` tab
 - THEN the tab renders an informative "file versions are not available on this instance" notice
 - AND the tab remains present in the detail tab family
+- @e2e exclude covered in part by tests/unit/Service/DocumentVersionServiceTest.php::testListVersionsGracefulWhenFilesVersionsDisabled (phpunit); the service answers 422 with the reason `versions-unavailable`; the notice text and the tab staying present are front-end behaviour no test here renders
 
 ### Requirement: A version can be opened or downloaded
 
@@ -50,7 +51,7 @@ restore a version.
 - AND the selected prior version becomes the current file content
 
 #### Scenario: Restore requires write access
-@e2e exclude authorization guard — per-object write check is covered by PHPUnit/API tests, not a UI path
+@e2e exclude authorization guard, not a UI path; covered by PHPUnit `DocumentVersionServiceTest::testRestoreRejectedForReadOnlyCaller` (a read-only caller is refused and nothing is restored)
 - GIVEN a user with only read access to the document
 - WHEN a restore is attempted for a version
 - THEN the operation is rejected and the file content is unchanged
@@ -83,7 +84,7 @@ version storage, and SHALL paginate large histories (limit/offset) consistent wi
 other list endpoints.
 
 #### Scenario: Listing is scoped to the caller's file permissions
-@e2e exclude authorization guard — per-object read check verified by PHPUnit/API tests, no distinct UI surface
+@e2e exclude authorization guard, no distinct UI surface; covered by PHPUnit `DocumentVersionServiceTest::testListVersionsRejectsUnreadableDocument`
 - GIVEN a document whose underlying file the caller cannot read
 - WHEN the caller requests that document's version list
 - THEN the request is rejected (no versions are disclosed)
@@ -110,13 +111,14 @@ OpenRegister always admits `admin`). It is the declared form of REQ-FDF-05
 - GIVEN a draft besluit
 - WHEN it is declared final
 - THEN its version is `final`, naming the person, the moment, the reason and the file's checksum
+- @e2e exclude lifecycle write with no screen of its own; covered by PHPUnit `tests/unit/Service/FinalDocumentServiceTest.php::testFinalisingRecordsWhoWhenWhyAndTheChecksum`
 
 #### Scenario: There is no way back
 
 - GIVEN a final version
 - WHEN a caller without the unfreeze right attempts a transition to `draft` through the objects API
 - THEN it is refused
-- @e2e exclude lifecycle enforcement; covered by PHPUnit against the objects API
+- @e2e exclude lifecycle enforcement; covered by PHPUnit `FinalDocumentSchemaTest::testTheOnlyWayOutOfFinalIsTheGuardedUnfreeze` (the lifecycle's only transition out of `final` is the guarded unfreeze) and `FinalDocumentUnfreezeServiceTest::testUnfreezingNeedsTheNamedRight`
 
 ### Requirement: Every write path refuses a final version (REQ-FDF-02)
 
@@ -131,19 +133,21 @@ the batch correspondence path, the merge and the anonymisation output.
 - GIVEN a final besluit
 - WHEN a handler opens it in the editor and tries to save a change
 - THEN the save is refused, naming who made it final and when
+- @e2e exclude the refusal is the shared service guard both editors call; covered by PHPUnit `tests/unit/Service/FinalDocumentWritePathsTest.php::testBothEditorsRefuseThroughTheSharedGuard` and `tests/unit/Service/FinalDocumentServiceTest.php::testAFinalVersionRefusesAWriteAndSaysWhoFrozeIt`
 
 #### Scenario: The API refuses too
 
 - GIVEN the same document
 - WHEN a caller replaces the file through the API
 - THEN the request is refused with the same reason
-- @e2e exclude multi-path enforcement; covered by PHPUnit across every named write path
+- @e2e exclude multi-path enforcement; covered by PHPUnit `FinalDocumentWritePathsTest::testTheApiRefusesARestoreOfAFinalDocument`, `::testTheMergeAndTheBatchPathRefuseToStoreOverAFinalDocument`, `::testTheAnonymisationOutputRefusesToAppendToAFinalDocument`, `::testTheSigningPathRefusesToWriteOverAFinalDocument` and `FinalDocumentServiceTest::testAFinalVersionRefusesAWriteAndSaysWhoFrozeIt` (the shared reason names who froze it and when)
 
 #### Scenario: A file changed outside the product is reported
 
 - GIVEN a final version whose file is changed on the storage
 - WHEN the checksum is next verified
 - THEN the mismatch is reported against the version
+- @e2e exclude checksum verification with no screen of its own; covered by PHPUnit `tests/unit/Service/FinalDocumentServiceTest.php::testAFileChangedOnTheStorageIsReported` and `::testAnUntouchedFinalFileReportsNoMismatch`
 
 ### Requirement: A correction supersedes, it does not overwrite (REQ-FDF-03)
 
@@ -156,6 +160,7 @@ it supersedes. The superseded version MUST stay readable and MUST stay
 - GIVEN a final besluit with an error
 - WHEN a handler issues a correction
 - THEN a new version exists referencing the old one, and the old one is still readable and still final
+- @e2e exclude correction chain with no screen of its own; covered by PHPUnit `tests/unit/Service/FinalDocumentCorrectionServiceTest.php::testACorrectionSupersedesTheFinalVersion`, `::testTheSupersededVersionStaysFinalAndIsNeverOverwritten` and `::testAReaderOfEitherEndSeesTheChain`
 
 ### Requirement: The consuming app declares what makes a document final (REQ-FDF-04)
 
@@ -168,12 +173,14 @@ state changes. Filinq MUST NOT define the record type vocabulary itself.
 - GIVEN a case type declaring that the "besluit genomen" status makes its besluit final
 - WHEN the case reaches that status
 - THEN the besluit's current version becomes final, naming the transition as the reason
+- @e2e exclude state-driven freeze with no screen of its own; covered by PHPUnit `tests/unit/Service/DocumentFinalityRuleServiceTest.php::testTheDeclaredStatusFreezesTheBesluit`
 
 #### Scenario: No declaration, no automatic freeze
 
 - GIVEN a record type with no declaration
 - WHEN its state changes
 - THEN no document is frozen automatically
+- @e2e exclude state-driven freeze with no screen of its own; covered by PHPUnit `tests/unit/Service/DocumentFinalityRuleServiceTest.php::testNoDeclarationMeansNoAutomaticFreeze` and `::testAnUndeclaredStateFreezesNothing`
 
 ### Requirement: An administrator may unfreeze, and it is recorded forever (REQ-FDF-05)
 
@@ -193,7 +200,7 @@ NOT be removable.
 - GIVEN an unfrozen document
 - WHEN an administrator attempts to remove the mark
 - THEN the attempt is refused
-- @e2e exclude immutability of the mark; covered by PHPUnit on the service
+- @e2e exclude immutability of the mark; covered by PHPUnit `FinalDocumentUnfreezeServiceTest::testTheMarkCannotBeCleared`
 
 <!-- Added by whole-collection-integrity-scan (openspec/changes/archive/2026-11-20-whole-collection-integrity-scan). -->
 
@@ -206,24 +213,28 @@ Filinq SHALL offer an integrity scan over all its records. The scan SHALL report
 - **GIVEN** a final document whose file was edited outside filinq
 - **WHEN** the integrity scan runs
 - **THEN** the run lists that document as `changed` and the file is left as it is
+- @e2e exclude background scan with no screen of its own; covered by PHPUnit `tests/unit/Service/IntegrityScanServiceTest.php::testEachKindIsFoundAndNamesItsRecord` (changed) and `::testTheScanWritesNothingButItsRun` (the file is left as it is)
 
 #### Scenario: A dossier member was deleted
 
 - **GIVEN** a dossier that lists a file which was deleted from storage
 - **WHEN** the integrity scan runs
 - **THEN** the run lists the dossier and the file id as `missing`
+- @e2e exclude background scan with no screen of its own; covered by PHPUnit `tests/unit/Service/IntegrityScanServiceTest.php::testEachKindIsFoundAndNamesItsRecord` (missing)
 
 #### Scenario: An anonymised copy lost its source
 
 - **GIVEN** an anonymised copy whose source document was deleted
 - **WHEN** the integrity scan runs
 - **THEN** the run lists the copy as `orphaned`
+- @e2e exclude background scan with no screen of its own; covered by PHPUnit `tests/unit/Service/IntegrityScanServiceTest.php::testEachKindIsFoundAndNamesItsRecord` (orphaned)
 
 #### Scenario: A clean collection
 
 - **GIVEN** a collection where every record resolves and every checksum matches
 - **WHEN** the integrity scan runs
 - **THEN** the run is stored with all three counts at zero
+- @e2e exclude background scan with no screen of its own; covered by PHPUnit `tests/unit/Service/IntegrityScanServiceTest.php::testACleanCollectionIsStoredWithZeroCounts`
 
 ### Requirement: The scan runs nightly and on demand, and administrators see the result (REQ-DIS-02)
 
@@ -240,9 +251,11 @@ The scan SHALL run nightly as a background job and SHALL be startable by an admi
 - **GIVEN** a signed-in user who is not an administrator
 - **WHEN** that user posts to the start-scan endpoint
 - **THEN** the answer is 403 and no scan runs
+- @e2e exclude authorization guard on an endpoint, no distinct screen; covered by PHPUnit `tests/unit/Controller/SettingsControllerIntegrityScanTest.php::testANonAdministratorCannotStartAScan`
 
 #### Scenario: A run with findings notifies once
 
 - **GIVEN** a run that finds three changed files
 - **WHEN** the run ends
 - **THEN** each administrator gets one notification for the run
+- @e2e exclude background job notification with no screen of its own; covered by PHPUnit `tests/unit/BackgroundJob/IntegrityScanJobTest.php::testARunWithFindingsNotifiesEachAdministratorOnce`

@@ -303,6 +303,8 @@ class EffectiveSettingsTest extends TestCase {
 	 * The objection deadline and the WOO profile read the organisation's values.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-the-consuming-paths-read-the-effective-value
 	 */
 	public function testTheConsumersReadTheOrganisationsValues(): void {
 		$this->instance = [

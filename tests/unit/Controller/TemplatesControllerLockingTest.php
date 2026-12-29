@@ -205,6 +205,8 @@ class TemplatesControllerLockingTest extends TestCase {
 	 * is taken in the calling user's name.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-acquire-on-an-unlocked-template
 	 */
 	public function testLockReturnsLockedTemplate(): void {
 		$locked = [
@@ -285,6 +287,8 @@ class TemplatesControllerLockingTest extends TestCase {
 	 * calling user's name.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-release-by-the-holder
 	 */
 	public function testUnlockReturnsUnlockedTemplate(): void {
 		$unlocked = ['id' => 'uuid-1', 'lockedBy' => null];

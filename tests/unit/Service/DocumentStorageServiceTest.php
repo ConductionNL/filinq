@@ -101,6 +101,8 @@ class DocumentStorageServiceTest extends TestCase {
 	 * Test validateTargetPath rejects a leading slash.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-path-traversal-targetpath-is-rejected
 	 */
 	public function testRejectsAbsoluteTargetPath(): void {
 		$this->expectException(Exception::class);
@@ -114,6 +116,8 @@ class DocumentStorageServiceTest extends TestCase {
 	 * Test validateTargetPath rejects a ".." path segment.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-path-traversal-targetpath-is-rejected
 	 */
 	public function testRejectsPathTraversalTargetPath(): void {
 		$this->expectException(Exception::class);
@@ -127,6 +131,8 @@ class DocumentStorageServiceTest extends TestCase {
 	 * Test validateTargetPath rejects a disallowed character.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-path-traversal-targetpath-is-rejected
 	 */
 	public function testRejectsDisallowedCharset(): void {
 		$this->expectException(Exception::class);
@@ -226,6 +232,8 @@ class DocumentStorageServiceTest extends TestCase {
 	 * Test store() dedupes a filename on collision via getNonExistingName().
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-second-generation-with-the-same-filename-is-deduped-not-overwritten
 	 */
 	public function testDedupesFilenameOnCollision(): void {
 		$userFolder = $this->createMock(Folder::class);

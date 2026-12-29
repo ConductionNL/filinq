@@ -62,6 +62,10 @@ class BatchPdfOnlyCleanupTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-the-batch-anonymise-endpoint-must-accept-outputformat-pdf-only-and-default-to-it
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-batch-default-mode-is-pdf-only
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-batch-pdf-only-deletes-each-native-intermediate
 	 */
 	public function testEveryNativeIntermediateOfABatchIsDeleted(): void {
 		$docx = $this->node('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
@@ -89,6 +93,8 @@ class BatchPdfOnlyCleanupTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-the-batch-anonymise-endpoint-must-accept-outputformat-pdf-only-and-default-to-it
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-one-files-cleanup-failure-does-not-affect-the-others
 	 */
 	public function testOneFilesCleanupFailureLeavesTheOthersUntouched(): void {
 		$first = $this->node('application/msword');

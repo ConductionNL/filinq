@@ -120,6 +120,8 @@ class AccessibilityConformanceServiceTest extends TestCase {
 	 * A report carries the audit fields and references only: no document content.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-the-reports-fields-and-why-it-stands-apart
 	 */
 	public function testAReportCarriesTheAuditFieldsAndNoDocumentContent(): void {
 		$this->veraPdf->method('validateUaBytes')->willReturn(

@@ -464,6 +464,8 @@ class EditSessionServiceTest extends TestCase {
 	 * editing session — and merging is not something this codec can do.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-stale-version-refuses-the-edit
 	 */
 	public function testAVersionThatMovedRefusesTheWrite(): void {
 		$this->file->expects($this->never())->method('putContent');
@@ -521,6 +523,8 @@ class EditSessionServiceTest extends TestCase {
 	 * naming the condition — never a poll, a queue, a retry, or a stolen lock.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-locked-document-is-refused-at-once
 	 */
 	public function testAnotherOwnersLockIsARefusalNotAWait(): void {
 		$lock = $this->createMock(ILock::class);
@@ -545,6 +549,8 @@ class EditSessionServiceTest extends TestCase {
 	 * was in force that never ran.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-missing-lock-provider-is-reported-not-hidden
 	 */
 	public function testAMissingLockProviderDegradesVisibly(): void {
 		$this->lockManager->method('lock')->willThrowException(new NoLockProviderException());
@@ -585,6 +591,10 @@ class EditSessionServiceTest extends TestCase {
 	 * taken off again, so no unchanged file is left claiming an agent wrote it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-the-lock-is-released-when-the-write-throws
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-failed-write-leaves-no-mark
 	 */
 	public function testAMarkIsRolledBackWhenTheWriteFails(): void {
 		$file = $this->file(bytes: $this->docx(), etag: 'v1');
@@ -593,6 +603,7 @@ class EditSessionServiceTest extends TestCase {
 
 		$this->marker->method('mark')->willReturn(true);
 		$this->marker->expects($this->once())->method('unmark')->with(self::FILE_ID);
+		$this->lockManager->expects($this->once())->method('unlock');
 
 		$this->expectException(RuntimeException::class);
 
@@ -607,6 +618,8 @@ class EditSessionServiceTest extends TestCase {
 	 * Sibling output writes a new file and leaves the source alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-caller-may-narrow-to-a-sibling-write
 	 */
 	public function testSiblingOutputLeavesTheSourceUntouched(): void {
 		$sibling = $this->file(bytes: '', etag: 'v9', name: 'letter (agent edit).docx', id: 5150);
@@ -635,6 +648,8 @@ class EditSessionServiceTest extends TestCase {
 	 * radius has no blast radius.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-caller-cannot-widen-to-in-place
 	 */
 	public function testAnAgentCannotWidenTheConfiguredOutputMode(): void {
 		$this->appConfig = $this->createMock(IAppConfig::class);
@@ -679,6 +694,8 @@ class EditSessionServiceTest extends TestCase {
 	 * taken, so a refusal never disturbs the file it declines to touch.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-an-agent-asks-to-edit-a-document-awaiting-signature
 	 */
 	public function testADocumentUnderSignatureIsRefusedBeforeAnythingIsTouched(): void {
 		$this->guard->method('signatureRefusal')->willReturn('This document is part of a signing request.');
@@ -700,6 +717,8 @@ class EditSessionServiceTest extends TestCase {
 	 * re-identification, invisibly to whoever relies on the redaction.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-anonymisation-output-is-refused
 	 */
 	public function testAnonymisationOutputIsRefused(): void {
 		$this->guard->method('anonymisationRefusal')->willReturn('This document is anonymisation output.');

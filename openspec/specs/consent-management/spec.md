@@ -650,6 +650,7 @@ The schema MUST add a new property `scope` with enum values `document` and `enti
 - **THEN** the record is saved with `scope: "document"`
 - **AND** `documentId`, `notificationStatus`, `consentStatus`, `publicationDecision` are required (per existing CONS-001 / CONS-002 / CONS-004)
 - **AND** the WOO objection-deadline calculation runs as it does today (per existing CONS-005)
+- @e2e exclude covered in part by tests/unit/Service/ConsentScopeValidatorTest.php::testDocumentScopeAcceptsValidPayload (phpunit); the validator accepts a complete per-document payload; the default scope and the objection-deadline calculation are not asserted there
 
 #### Scenario: scope=entity records accept the new field set
 
@@ -658,6 +659,7 @@ The schema MUST add a new property `scope` with enum values `document` and `enti
 - **THEN** the record is saved
 - **AND** the workflow fields (`notificationStatus`, `objectionDeadline`, `objectionReceivedAt`, `objectionReason`, `publicationDecision`) are not populated and not required
 - **AND** `documentId` is not required for the save to succeed
+- @e2e exclude covered in part by tests/unit/Service/ConsentScopeValidatorTest.php::testEntityScopeAcceptsValidPayload (phpunit); the validator accepts a complete standing-consent payload; saving the record and leaving the workflow fields empty are not asserted there
 
 ### Requirement: `documentId` MUST be required only for scope=document records
 
@@ -669,11 +671,13 @@ The existing canonical requirement (CONS-002: "Each consent record links to a do
 
 - **WHEN** a write is attempted with `scope: "document"` and no `documentId`
 - **THEN** the consent service rejects the write with a validation error citing the missing `documentId`
+- @e2e exclude covered in part by tests/unit/Service/ConsentScopeValidatorTest.php::testDocumentScopeRejectsMissingDocumentId (phpunit); the scope validator refuses a `scope: "document"` payload without `documentId` with an InvalidArgumentException; the wording of the message is not asserted
 
 #### Scenario: scope=entity write with documentId is rejected
 
 - **WHEN** a write is attempted with `scope: "entity"` and a non-null `documentId`
 - **THEN** the consent service rejects the write with a validation error citing the inappropriate `documentId` on a standing-consent record
+- @e2e exclude covered in part by tests/unit/Service/ConsentScopeValidatorTest.php::testEntityScopeRejectsDocumentId (phpunit); the scope validator refuses a `scope: "entity"` payload that carries a `documentId`; the wording of the message is not asserted
 
 ### Requirement: `publicationConsent` MUST gain entity-scope fields
 
@@ -732,6 +736,7 @@ The schema MUST add a new optional property `policyMatch`, valid only on `scope:
 - **GIVEN** a `scope: "document"` `publicationConsent` record being saved with `policyMatch` referencing another `publicationConsent` whose `scope` is `document`
 - **WHEN** the save operation runs through the consent service
 - **THEN** the operation is rejected with a validation error indicating the referent must be a `scope: "entity"` record
+- @e2e exclude covered by tests/unit/Service/ConsentPolicyReferentValidatorTest.php::testDocumentConsentReferentIsRejected (phpunit); a referent that is a per-document consent is rejected, and a consent without a scope counts as a document one (testConsentReferentWithoutScopeCountsAsDocument)
 
 #### Scenario: Reference to a publicationProhibition record is accepted
 
@@ -739,18 +744,21 @@ The schema MUST add a new optional property `policyMatch`, valid only on `scope:
 - **WHEN** the save operation runs
 - **THEN** the record is persisted
 - **AND** the reference is resolvable via the existing OpenRegister relation API
+- @e2e exclude covered in part by tests/unit/Service/ConsentPolicyReferentValidatorTest.php::testProhibitionReferentPassesWithOneLookup (phpunit); a prohibition referent passes validation after one lookup; persisting the record and resolving the relation are not asserted there
 
 #### Scenario: Reference to a scope=entity publicationConsent is accepted
 
 - **GIVEN** a `scope: "document"` `publicationConsent` record being saved with `policyMatch` referencing the UUID of an existing `scope: "entity"` `publicationConsent` record
 - **WHEN** the save operation runs
 - **THEN** the record is persisted
+- @e2e exclude covered in part by tests/unit/Service/ConsentPolicyReferentValidatorTest.php::testEntityConsentReferentPassesAfterTwoLookups (phpunit); an entity-scope consent referent passes validation after two lookups (prohibition, then consent); persisting the record is not asserted there
 
 #### Scenario: policyMatch on scope=entity records is rejected
 
 - **GIVEN** a `scope: "entity"` `publicationConsent` record being saved with a non-null `policyMatch`
 - **WHEN** the save operation runs
 - **THEN** the operation is rejected with a validation error — `policyMatch` is meaningful only on per-document records
+- @e2e exclude covered in part by tests/unit/Service/ConsentScopeValidatorTest.php::testEntityScopeRejectsPolicyMatch (phpunit); the scope validator refuses a `scope: "entity"` payload with a `policyMatch`; the wording of the message is not asserted
 
 ### Requirement: `consentStatus` enum MUST remain unchanged
 

@@ -222,6 +222,10 @@ class DocumentServicePlainRenditionTest extends TestCase {
 	 * Both renditions come out of one generation, and the plain one names the formal document.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-a-correction-takes-the-twin-with-it
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-acceptance-is-recorded
 	 */
 	public function testBothRenditionsComeFromOneGeneration(): void {
 		$service = $this->service(['besluit' => 'afgewezen', 'bezwaartermijn' => '6 weken']);
@@ -253,6 +257,8 @@ class DocumentServicePlainRenditionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/letter-correspondence-generation/spec.md
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-the-term-is-in-the-plain-rendition
 	 */
 	public function testThePlainRenditionCarriesTheTermItsEndAndWhereToObject(): void {
 		$this->formalTemplate['plainLanguage']['requiredStatements'] = ['besluit', 'bezwaartermijn', 'termijnEinde', 'bezwaarAdres'];
@@ -312,6 +318,8 @@ class DocumentServicePlainRenditionTest extends TestCase {
 	 * A template with no counterpart generates the formal rendition only.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-no-counterpart-no-invention
 	 */
 	public function testNoCounterpartGeneratesTheFormalRenditionOnly(): void {
 		unset($this->formalTemplate['plainLanguage']);

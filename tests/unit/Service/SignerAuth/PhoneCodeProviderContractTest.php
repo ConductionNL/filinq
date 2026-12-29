@@ -199,6 +199,8 @@ class PhoneCodeProviderContractTest extends SignerAuthProviderContractTestCase {
 	 * The right code is accepted once; the evidence names the phone code and keeps neither code nor number.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-the-right-code-lets-the-signer-sign
 	 */
 	public function testTheRightCodeIsAcceptedOnce(): void {
 		$provider = $this->provider();
@@ -226,6 +228,8 @@ class PhoneCodeProviderContractTest extends SignerAuthProviderContractTestCase {
 	 * A wrong code is refused and the right one still works, until too many wrong ones void it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-wrong-code-stops-the-signature
 	 */
 	public function testAWrongCodeIsRefused(): void {
 		$provider = $this->provider();

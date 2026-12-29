@@ -112,6 +112,8 @@ class BlockStyleCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-rich-editing/spec.md
+	 *
+	 * @spec openspec/specs/document-rich-editing/spec.md#scenario-heading-level-0-returns-a-paragraph-to-body-text
 	 */
 	public function testHeadingLevelSetsAndClearsPStyle(): void {
 		$this->assertStringContainsString('<w:pStyle w:val="Heading2"/>', $this->apply(['heading' => 2]));
@@ -159,6 +161,8 @@ class BlockStyleCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-rich-editing/spec.md
+	 *
+	 * @spec openspec/specs/document-rich-editing/spec.md#scenario-unrelated-paragraph-properties-survive-a-restyle
 	 */
 	public function testUnrelatedParagraphPropertiesSurvive(): void {
 		$markup = '<w:p><w:pPr><w:spacing w:after="200"/><w:ind w:left="720"/></w:pPr>'
@@ -211,6 +215,8 @@ class BlockStyleCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-rich-editing/spec.md
+	 *
+	 * @spec openspec/specs/document-rich-editing/spec.md#scenario-an-odf-style-request-is-applied-through-an-automatic-style
 	 */
 	public function testOdfStyleMintsAnAutomaticStyleAndPointsTheBlockAtIt(): void {
 		$this->assertTrue($this->codec->supports(format: PackageCodec::FORMAT_ODF));
@@ -296,6 +302,8 @@ class BlockStyleCodecTest extends TestCase {
 	 * would be worse.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-rich-editing/spec.md#scenario-a-list-on-odf-is-refused-not-ignored
 	 */
 	public function testOdfListIsRefusedByNameRatherThanSilentlyIgnored(): void {
 		$this->expectException(RuntimeException::class);

@@ -71,6 +71,8 @@ class RunOcrOperationTest extends TestCase {
 	 * A recognised scan succeeds with confidence and length, and the text is nowhere on the outcome.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-a-recognised-scan-records-its-result-without-its-text
 	 */
 	public function testARecognisedScanSucceedsWithoutItsText(): void {
 		$outcome = $this->runWith(
@@ -106,6 +108,8 @@ class RunOcrOperationTest extends TestCase {
 	 * Tesseract missing fails the run with tesseract_unavailable.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-missing-tesseract-fails-flagged-and-a-non-candidate-is-skipped
 	 */
 	public function testMissingTesseractFailsFlagged(): void {
 		$outcome = $this->runWith(['processed' => false, 'reason' => 'tesseract_unavailable', 'text' => '', 'result' => null]);
@@ -119,6 +123,8 @@ class RunOcrOperationTest extends TestCase {
 	 * A file OCR is not offered for is skipped, not failed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-missing-tesseract-fails-flagged-and-a-non-candidate-is-skipped
 	 */
 	public function testANonCandidateIsSkipped(): void {
 		$outcome = $this->runWith(['processed' => false, 'reason' => 'not_candidate', 'text' => '', 'result' => null]);

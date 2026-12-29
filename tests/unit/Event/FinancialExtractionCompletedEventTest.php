@@ -60,6 +60,8 @@ class FinancialExtractionCompletedEventTest extends TestCase {
 	 * toPayload() builds the exact canonical wire shape (REQ-FIN-05).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-extractioncompleted-contract-is-untouched
 	 */
 	public function testToPayloadBuildsCanonicalShape(): void {
 		$event = new FinancialExtractionCompletedEvent(

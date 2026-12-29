@@ -145,6 +145,8 @@ class PhpWordBackendTest extends TestCase {
 	 * Test that canHandle() returns true for DOCX MIME
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-phpword-supports-docx-odt-rtf-html
 	 */
 	public function testCanHandleDocxMime(): void {
 		$this->assertTrue(
@@ -160,6 +162,8 @@ class PhpWordBackendTest extends TestCase {
 	 * Test that canHandle() returns true for ODT MIME
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-phpword-supports-docx-odt-rtf-html
 	 */
 	public function testCanHandleOdtMime(): void {
 		$this->assertTrue(
@@ -175,6 +179,8 @@ class PhpWordBackendTest extends TestCase {
 	 * Test that canHandle() returns true for RTF MIME
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-phpword-supports-docx-odt-rtf-html
 	 */
 	public function testCanHandleRtfMime(): void {
 		$this->assertTrue(
@@ -187,6 +193,8 @@ class PhpWordBackendTest extends TestCase {
 	 * Test that canHandle() returns true for text/html MIME
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-phpword-supports-docx-odt-rtf-html
 	 */
 	public function testCanHandleHtmlMime(): void {
 		$this->assertTrue(
@@ -211,6 +219,8 @@ class PhpWordBackendTest extends TestCase {
 	 * Test that canHandle() returns false for XLSX (spreadsheet format)
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-backend-cannot-handle-unsupported-mime
 	 */
 	public function testCannotHandleXlsxMime(): void {
 		$this->assertFalse(
@@ -259,6 +269,8 @@ class PhpWordBackendTest extends TestCase {
 	 * Test that canHandle() returns true for text/rtf MIME
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-phpword-supports-docx-odt-rtf-html
 	 */
 	public function testCanHandleTextRtfMime(): void {
 		$this->assertTrue(

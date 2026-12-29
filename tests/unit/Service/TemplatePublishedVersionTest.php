@@ -236,6 +236,8 @@ class TemplatePublishedVersionTest extends TestCase {
 	 * A draft answers users with the content of its last published version.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-a-draft-is-not-offered-to-users
 	 */
 	public function testADraftIsRenderedFromTheLastPublishedVersion(): void {
 		$this->versions->method('findVersionByNumber')->with('t1', 2)

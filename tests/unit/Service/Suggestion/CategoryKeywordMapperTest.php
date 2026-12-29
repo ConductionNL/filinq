@@ -44,6 +44,8 @@ class CategoryKeywordMapperTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-keyword-rule-matches-on-cold-start
 	 */
 	public function testKeywordRuleMatchesOnColdStart(): void {
 		$rules = [
@@ -61,6 +63,8 @@ class CategoryKeywordMapperTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-keyword-rule-matches-on-cold-start
 	 */
 	public function testColdStartConfidenceLowerThanTypicalHistoryConfidence(): void {
 		$rules = [
@@ -76,6 +80,8 @@ class CategoryKeywordMapperTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-higher-priority-rule-wins-over-a-lower-priority-match
 	 */
 	public function testHigherPriorityRuleWinsOverLowerPriorityMatch(): void {
 		$rules = [
@@ -105,6 +111,8 @@ class CategoryKeywordMapperTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-no-history-and-no-rule-match-returns-an-honest-empty-result
 	 */
 	public function testNoHistoryAndNoRuleMatchReturnsNull(): void {
 		$result = $this->mapper->match(text: 'Onbekende leverancier', rules: []);

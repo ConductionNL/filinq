@@ -74,6 +74,8 @@ class OfficeTemplateOutputScenariosTest extends TestCase {
 	 * ODF output converts the filled DOCX (data resolved) to an .odt.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-odf-output
 	 */
 	public function testOdfIsTheFilledDocxConvertedToOdt(): void {
 		$seen = [];
@@ -94,6 +96,8 @@ class OfficeTemplateOutputScenariosTest extends TestCase {
 	 * HTML output converts the filled DOCX, so the resolved data is in the input.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-office-template-delivers-html-via-docxhtml
 	 */
 	public function testHtmlIsDerivedFromTheFilledDocxWithTheResolvedData(): void {
 		$seen = [];

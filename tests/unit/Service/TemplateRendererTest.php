@@ -119,6 +119,9 @@ class TemplateRendererTest extends TestCase {
 	 * Test conditional section renders correctly with matching data.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-conditional-sections-in-template
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-conditional-and-loop-rendering
 	 */
 	public function testConditionalSectionRendersWithData(): void {
 		$html = '<div data-condition-field="zaaktype" '
@@ -139,6 +142,9 @@ class TemplateRendererTest extends TestCase {
 	 * A for-loop over a collection renders once per item, with each item's own data.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-iteration-over-collections
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-conditional-and-loop-rendering
 	 */
 	public function testALoopRendersOncePerItemWithEachItemsData(): void {
 		$result = $this->renderer->renderTemplate(
@@ -161,6 +167,8 @@ class TemplateRendererTest extends TestCase {
 	 * Test conditional section is hidden when condition is not met.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-conditional-sections-in-template
 	 */
 	public function testConditionalSectionHiddenWhenNotMet(): void {
 		$html = '<div data-condition-field="zaaktype" '
@@ -184,6 +192,8 @@ class TemplateRendererTest extends TestCase {
 	 * before this change (REQ-DDTCH-005).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-new-functions-are-callable-everything-else-still-refused
 	 */
 	public function testWhitelistIsExact(): void {
 		$chartResult = $this->renderer->renderTemplate(
@@ -207,6 +217,10 @@ class TemplateRendererTest extends TestCase {
 	 * Object method calls remain refused after the whitelist extension.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-object-method-call-blocked
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-new-functions-are-callable-everything-else-still-refused
 	 */
 	public function testObjectMethodCallsStillRefused(): void {
 		$this->expectException(\Exception::class);
@@ -297,6 +311,8 @@ class TemplateRendererTest extends TestCase {
 	 * writable resource or URL argument by construction).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-whitelisted-functions-cannot-write-or-reach-the-network
 	 */
 	public function testVisualFunctionsAreSideEffectBounded(): void {
 		// Both functions accept only plain data (string/array) arguments —
@@ -337,6 +353,8 @@ class TemplateRendererTest extends TestCase {
 	 * The sandbox whitelist is exactly the eight functions, nc_image included.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-new-functions-are-callable-everything-else-still-refused
 	 */
 	public function testFunctionWhitelistIsPinnedExactly(): void {
 		$constant = new \ReflectionClassConstant(TemplateRenderer::class, 'ALLOWED_FUNCTIONS');
@@ -402,6 +420,10 @@ class TemplateRendererTest extends TestCase {
 	 * With a translator wired, the markers and the empty-table row come out translated.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-a-dutch-author-reads-the-marker-in-dutch
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-empty-collection-shows-an-empty-state
 	 */
 	public function testMarkersAndEmptyRowAreTranslated(): void {
 		$l10n = $this->createMock(\OCP\IL10N::class);
@@ -514,4 +536,161 @@ class TemplateRendererTest extends TestCase {
 		$this->assertSame('{% if naam is not empty %}<div>y</div>{% endif %}', $unknown);
 
 	}//end testConvertRemainingOperatorsAndKeepOtherAttributes()
+	/**
+	 * An allowed filter is applied inside the sandbox.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-allowed-filter-usage
+	 */
+	public function testAnAllowedFilterIsApplied(): void {
+		$result = $this->renderer->renderTemplate(templateContent: '{{ name | upper }}', data: ['name' => 'gemeente']);
+
+		$this->assertSame('GEMEENTE', $result);
+
+	}//end testAnAllowedFilterIsApplied()
+
+	/**
+	 * A shell function in a template is refused, as a template error, and nothing is rendered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-forbidden-function-blocked
+	 */
+	public function testAShellFunctionIsRefused(): void {
+		try {
+			$this->renderer->renderTemplate(templateContent: 'before {{ system("ls") }} after', data: []);
+			$this->fail('A template calling system() must be refused.');
+		} catch (\Exception $e) {
+			$this->assertSame(400, $e->getCode());
+			$this->assertStringStartsWith('Template rendering failed: ', $e->getMessage());
+			$this->assertInstanceOf(\Twig\Error\Error::class, $e->getPrevious());
+		}
+
+	}//end testAShellFunctionIsRefused()
+
+	/**
+	 * An undefined variable renders as nothing instead of failing the template.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-strict_variables-disabled
+	 */
+	public function testAnUndefinedVariableRendersEmpty(): void {
+		$result = $this->renderer->renderTemplate(templateContent: 'Beste {{ aanhef }}heer', data: []);
+
+		$this->assertSame('Beste heer', $result);
+
+	}//end testAnUndefinedVariableRendersEmpty()
+
+	/**
+	 * Every template renders in the sandbox: a tag and a method call outside the allowed set are refused as sandbox violations.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-sandbox-is-always-enabled
+	 */
+	public function testEveryTemplateRendersInTheSandbox(): void {
+		try {
+			$this->renderer->renderTemplate(templateContent: '{% do 1 %}', data: []);
+			$this->fail('A tag outside the allowed set must be refused.');
+		} catch (\Exception $e) {
+			$this->assertSame(400, $e->getCode());
+			$this->assertInstanceOf(\Twig\Sandbox\SecurityNotAllowedTagError::class, $e->getPrevious());
+		}
+
+		try {
+			$this->renderer->renderTemplate(templateContent: '{{ when.format("Y") }}', data: ['when' => new \DateTime()]);
+			$this->fail('A method call on an object must be refused.');
+		} catch (\Exception $e) {
+			$this->assertInstanceOf(\Twig\Sandbox\SecurityNotAllowedMethodError::class, $e->getPrevious());
+		}
+
+	}//end testEveryTemplateRendersInTheSandbox()
+
+	/**
+	 * The template text is loaded under the name "document", which Twig's own errors report.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-arrayloader-for-template-content
+	 */
+	public function testTheTemplateTextIsLoadedAsTheDocumentTemplate(): void {
+		try {
+			$this->renderer->renderTemplate(templateContent: '<p>{{ unclosed', data: []);
+			$this->fail('A template with an unclosed expression must be refused.');
+		} catch (\Exception $e) {
+			$this->assertNotNull($e->getPrevious());
+			$this->assertStringContainsString('"document"', $e->getPrevious()->getMessage());
+		}
+
+		$this->assertSame('Hello Ada', $this->renderer->renderTemplate(templateContent: 'Hello {{ name }}', data: ['name' => 'Ada']));
+
+	}//end testTheTemplateTextIsLoadedAsTheDocumentTemplate()
+
+	/**
+	 * A template with broken Twig syntax fails as a template error that names the cause, and is logged once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-invalid-twig-syntax
+	 */
+	public function testBrokenTwigSyntaxIsReportedAsATemplateError(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with($this->stringStartsWith('Twig template rendering failed: '));
+		$renderer = new TemplateRenderer($logger, new ChartSvgRenderer(), new TableHtmlRenderer());
+
+		try {
+			$renderer->renderTemplate(templateContent: '<h1>{{ unclosed', data: []);
+			$this->fail('A template with an unclosed expression must be refused.');
+		} catch (\Exception $e) {
+			$this->assertSame(400, $e->getCode());
+			$this->assertStringStartsWith('Template rendering failed: ', $e->getMessage());
+			$this->assertGreaterThan(strlen('Template rendering failed: '), strlen($e->getMessage()));
+			$this->assertInstanceOf(\Twig\Error\SyntaxError::class, $e->getPrevious());
+		}
+
+	}//end testBrokenTwigSyntaxIsReportedAsATemplateError()
+
+	/**
+	 * A template with no variables renders unchanged for an empty data context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-static-html-template-without-data
+	 */
+	public function testAStaticTemplateRendersUnchangedWithoutData(): void {
+		$result = $this->renderer->renderTemplate(templateContent: '<h1>Static Report</h1>', data: []);
+
+		$this->assertSame('<h1>Static Report</h1>', $result);
+
+	}//end testAStaticTemplateRendersUnchangedWithoutData()
+
+	/**
+	 * The sandbox allows exactly the filters the spec lists, and each one runs inside a template.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-complete-allowed-filter-list
+	 */
+	public function testTheSandboxAllowsExactlyTheListedFilters(): void {
+		$listed = [
+			'escape', 'e', 'upper', 'lower', 'trim', 'nl2br', 'date', 'number_format', 'join', 'split', 'first', 'last',
+			'length', 'default', 'raw', 'sort', 'reverse', 'keys', 'values', 'merge', 'slice', 'batch', 'column', 'round', 'abs',
+		];
+		$this->assertSame(
+			$listed,
+			(new \ReflectionClassConstant(TemplateRenderer::class, 'ALLOWED_FILTERS'))->getValue()
+		);
+
+		$this->assertSame('ABC', $this->renderer->renderTemplate(templateContent: '{{ "abc" | upper }}', data: []));
+		$this->assertSame('1.235', $this->renderer->renderTemplate(templateContent: '{{ 1.2345 | number_format(3) }}', data: []));
+		$this->assertSame('a-b', $this->renderer->renderTemplate(templateContent: '{{ ["a", "b"] | join("-") }}', data: []));
+		$this->assertSame('3', $this->renderer->renderTemplate(templateContent: '{{ [1, 2, 3] | length }}', data: []));
+
+		$this->expectException(\Exception::class);
+		$this->renderer->renderTemplate(templateContent: '{{ "abc" | striptags }}', data: []);
+
+	}//end testTheSandboxAllowsExactlyTheListedFilters()
 }//end class

@@ -249,6 +249,13 @@ class PeriodicDocumentServiceTest extends TestCase {
 		$service->run(schedule: $schedule);
 	}
 
+	/**
+	 * The sweep runs what is due and skips the rest.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-the-weekly-besluitenlijst-appears-on-monday
+	 */
 	public function testTheSweepRunsWhatIsDueAndSkipsTheRest(): void {
 		$this->stored = [
 			$this->schedule(['uuid' => 'due', 'lastRunAt' => '2026-09-21T09:00:00+00:00']),
@@ -264,6 +271,13 @@ class PeriodicDocumentServiceTest extends TestCase {
 		$this->assertSame('due', $this->scheduleWrites[0][0]);
 	}
 
+	/**
+	 * A broken view is written on the schedule, and last week's document stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-broken-view-is-visible-on-the-schedule
+	 */
 	public function testABrokenViewIsWrittenOnTheScheduleAndLastWeeksDocumentStays(): void {
 		$this->stored = [$this->schedule(['lastRunAt' => '2026-09-21T09:00:00+00:00'])];
 		$service = $this->service(records: null);
