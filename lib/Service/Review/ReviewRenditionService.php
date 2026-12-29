@@ -123,6 +123,7 @@ class ReviewRenditionService {
 	 * @param ReviewRenditionRepository    $repository The current rendition per source.
 	 * @param IRootFolder                  $rootFolder Resolves a stored rendition's file.
 	 * @param LoggerInterface              $logger     Logger for diagnostics.
+	 * @param RenditionFileChecks|null     $checks     The checks on a stored or would-be rendition file.
 	 *
 	 * @return void
 	 */
@@ -134,6 +135,7 @@ class ReviewRenditionService {
 		private readonly ReviewRenditionRepository $repository,
 		private readonly IRootFolder $rootFolder,
 		private readonly LoggerInterface $logger,
+		private readonly RenditionFileChecks $checks = new RenditionFileChecks(),
 	) {
 
 	}//end __construct()
@@ -203,7 +205,7 @@ class ReviewRenditionService {
 				return $previous;
 			}
 
-			if ($this->wouldOverwrite(source: $source, previous: $previous) === true) {
+			if ($this->checks->wouldOverwrite(source: $source, previous: $previous) === true) {
 				$this->logger->info(
 					'[ReviewRenditionService] a PDF of the same name exists next to the source; no rendition is made',
 					['fileId' => $sourceId]
@@ -442,32 +444,12 @@ class ReviewRenditionService {
 			return null;
 		}
 
-		return $this->reusable(
+		return $this->checks->reusable(
 			file: $this->rootFolder->getFirstNodeById((int) ($previous['fileId'] ?? 0)),
 			stored: ['source' => $source, 'previous' => $previous]
 		);
 
 	}//end stillCurrent()
-
-	/**
-	 * The stored rendition's file when it is not older than its source and still has the stored hash.
-	 *
-	 * @param mixed                $file   What the stored file id resolves to.
-	 * @param array<string, mixed> $stored The source (source) and the stored rendition (previous).
-	 *
-	 * @return File|null The file, or null when the rendition has to be made again.
-	 */
-	private function reusable(mixed $file, array $stored): File|null {
-		if (($file instanceof File) === false
-			|| $file->getMTime() < $stored['source']->getMTime()
-			|| hash_equals((string) ($stored['previous']['sha256'] ?? ''), hash('sha256', (string) $file->getContent())) === false
-		) {
-			return null;
-		}
-
-		return $file;
-
-	}//end reusable()
 
 	/**
 	 * The rendition file's name, so the workbench can open it next to its source.
@@ -490,30 +472,6 @@ class ReviewRenditionService {
 		return (string) $file->getName();
 
 	}//end nameOf()
-
-	/**
-	 * Whether converting would replace a PDF next to the source that is not the stored rendition.
-	 *
-	 * @param File                      $source   The source.
-	 * @param array<string, mixed>|null $previous The stored rendition.
-	 *
-	 * @return bool True when the conversion must not run.
-	 */
-	private function wouldOverwrite(File $source, ?array $previous): bool {
-		$mime = (string) $source->getMimeType();
-		if ($mime === 'application/pdf' || str_starts_with($mime, 'image/') === true) {
-			return false;
-		}
-
-		$name = pathinfo($source->getName(), PATHINFO_FILENAME) . '.pdf';
-		$parent = $source->getParent();
-		if ($parent->nodeExists($name) === false) {
-			return false;
-		}
-
-		return (int) $parent->get($name)->getId() !== (int) ($previous['fileId'] ?? 0);
-
-	}//end wouldOverwrite()
 
 	/**
 	 * The six rendition fields of one file.
