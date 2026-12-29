@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#0-phase-0--probe-what-the-installed-suite-actually-edits-hard-gate
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#0-phase-0--probe-what-the-installed-suite-actually-edits-hard-gate
  */
 
 declare(strict_types=1);
@@ -96,7 +96,7 @@ class SupportedTypeProbe {
 	 *
 	 * @return array<string, mixed> The declaration.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-0.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-0.2
 	 */
 	public function declare(string $discoveryXml, ?string $suite, string $probedAt, string $endpoint): array {
 		$editable = $this->extensionsFor(discoveryXml: $discoveryXml, action: 'edit');
@@ -158,7 +158,7 @@ class SupportedTypeProbe {
 	 *
 	 * @return array<string, mixed> The declaration.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-0.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-0.2
 	 */
 	public function unavailable(string $reason, string $probedAt): array {
 		$types = [];

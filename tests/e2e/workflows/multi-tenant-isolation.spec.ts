@@ -19,7 +19,7 @@
  *     picker half: neither organisation is offered the other's templates or
  *     huisstijl. The rendered letter's colours are not compared here.
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
  */
 import type { Tenants, TenantUser } from './multi-tenant-fixtures.ts'
 

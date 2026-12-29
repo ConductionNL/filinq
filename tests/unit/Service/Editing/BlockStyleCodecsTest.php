@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use RuntimeException;
 /**
  * Tests for the two block-style codecs.
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
  */
 class BlockStyleCodecsTest extends TestCase {
 	/**
@@ -46,7 +46,7 @@ class BlockStyleCodecsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testEachCodecClaimsOnlyItsOwnFormat(): void {
 		$odf = new OdfBlockStyleCodec();
@@ -64,7 +64,7 @@ class BlockStyleCodecsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testOdfRefusesAListRatherThanDroppingIt(): void {
 		$codec = new OdfBlockStyleCodec();
@@ -93,7 +93,7 @@ class BlockStyleCodecsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testOdfEmitsAnAutomaticStyleForAnExpressibleStyle(): void {
 		$result = (new OdfBlockStyleCodec())->applyStyle(
@@ -111,7 +111,7 @@ class BlockStyleCodecsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testAnEmptyOdfStyleIsANoOp(): void {
 		$markup = '<text:p>one</text:p>';
@@ -127,7 +127,7 @@ class BlockStyleCodecsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testOoxmlAppliesAStyleToTheParagraph(): void {
 		$result = (new OoxmlBlockStyleCodec())->applyStyle(
@@ -149,7 +149,7 @@ class BlockStyleCodecsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testAnEmptyOoxmlStyleIsANoOp(): void {
 		$markup = '<w:p><w:r><w:t>one</w:t></w:r></w:p>';
@@ -167,7 +167,7 @@ class BlockStyleCodecsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testOoxmlAcceptsAListThatOdfRefuses(): void {
 		$result = (new OoxmlBlockStyleCodec())->applyStyle(

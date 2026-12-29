@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-editor-must-remain-the-only-writer-while-it-is-open
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-editor-must-remain-the-only-writer-while-it-is-open
  */
 class EditorSessionProbe {
 
@@ -75,7 +75,7 @@ class EditorSessionProbe {
 	 *
 	 * @return array{owner: string, suite: string, adapter: string|null}|null The session.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#1-know-whether-an-editor-holds-the-document
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#1-know-whether-an-editor-holds-the-document
 	 */
 	public function attachedTo(int $fileId): ?array {
 		foreach ($this->readLocks(fileId: $fileId) as $lock) {

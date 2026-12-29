@@ -46,7 +46,7 @@ interface WaarmerkCmsInterface {
 	 *
 	 * @return string|null The signer certificate (PEM) when the signature is valid, else null.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-is-publicly-verifiable-fail-closed-req-ddwmk-004
 	 */
 	public function verify(string $hash, string $cmsBase64, string $fingerprint): ?string;
 }

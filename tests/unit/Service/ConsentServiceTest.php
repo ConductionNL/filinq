@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
@@ -60,7 +60,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
  */
 class ConsentServiceTest extends TestCase {
 
@@ -373,7 +373,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 *
 	 * @spec openspec/specs/consent-management/spec.md#scenario-first-call-creates-a-new-record
 	 *
@@ -485,7 +485,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 *
 	 * @spec openspec/specs/consent-management/spec.md#scenario-re-event-for-the-same-entity-updates-the-existing-record
 	 */
@@ -526,7 +526,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 *
 	 * @spec openspec/specs/consent-management/spec.md#scenario-workflow-state-preserved-across-re-events
 	 */
@@ -585,7 +585,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 *
 	 * @spec openspec/specs/consent-management/spec.md#scenario-policymatch-is-set-on-update-when-newly-applicable
 	 */
@@ -635,7 +635,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 *
 	 * @spec openspec/specs/consent-management/spec.md#scenario-policymatch-is-not-cleared-on-update-when-no-longer-matching
 	 */
@@ -807,7 +807,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 */
 	public function testProhibitionMatchThrowsPolicyRejectedException(): void {
 		$this->expectException(exception: PolicyRejectedException::class);
@@ -837,7 +837,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 *
 	 * @spec openspec/specs/consent-management/spec.md#scenario-prohibition-match-throws-typed-exception
 	 */
@@ -873,7 +873,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 *
 	 * @spec openspec/specs/consent-management/spec.md#scenario-match-falls-back-to-entitytext-when-entitykey-is-null
 	 */
@@ -908,7 +908,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 *
 	 * @spec openspec/specs/consent-management/spec.md#scenario-scopeentity-records-are-not-matched
 	 */

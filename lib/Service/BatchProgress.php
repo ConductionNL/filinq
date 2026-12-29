@@ -27,7 +27,7 @@ namespace OCA\Filinq\Service;
  * batch's own file entries on every write, in the same object, so the
  * figures a list shows can never drift from the files they count.
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
  */
 final class BatchProgress {
 
@@ -45,7 +45,7 @@ final class BatchProgress {
 	 * @return array{filesSucceeded: int, filesFailed: int, filesPending: int, progressPercent: float,
 	 *     documentsPerHour: float|null, startedOn: string|null}
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 	 */
 	public function figuresFor(array $batch, int $now): array {
 		$files = (array)($batch['files'] ?? []);
@@ -89,7 +89,7 @@ final class BatchProgress {
 	 *
 	 * @return array{0: int, 1: int, 2: int} Anonymized, failed and extracted counts.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 	 */
 	private static function statusCounts(array $files): array {
 		$succeeded = 0;
@@ -114,7 +114,7 @@ final class BatchProgress {
 	 *
 	 * @return float The percentage.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 	 */
 	private static function percentOf(int $done, int $total): float {
 		if ($total === 0) {
@@ -159,7 +159,7 @@ final class BatchProgress {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 	 */
 	private function startedOn(array $batch): ?string {
 		$started = ($batch['startedAt'] ?? null);

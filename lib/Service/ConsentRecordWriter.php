@@ -22,7 +22,7 @@
  * @link      https://www.filinq.app
  *
  * @spec openspec/specs/consent-management/spec.md
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use RuntimeException;
  * @link     https://www.filinq.app
  *
  * @spec openspec/specs/consent-management/spec.md
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-1
  */
 class ConsentRecordWriter {
 
@@ -113,7 +113,7 @@ class ConsentRecordWriter {
 	 *
 	 * @throws \InvalidArgumentException When data violates scope constraints.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
 	 */
 	public function validatePublicationConsentData(array $data): void {
 		$this->rules->referentValidator->validatePublicationConsentData(data: $data);
@@ -158,7 +158,7 @@ class ConsentRecordWriter {
 	 *
 	 * @return array<string, mixed>|null Existing record data or null if not found.
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-1
 	 */
 	public function findExistingConsent(array $context): ?array {
 		$filter = $this->buildIdempotencyFilter(context: $context);
@@ -224,7 +224,7 @@ class ConsentRecordWriter {
 	 *
 	 * @return array<string, mixed> Updated record with `wasUpdated: true`.
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-2
 	 */
 	public function updateExistingConsent(array $existing, array $context): array {
 		$updated = $this->mergeResubmission(existing: $existing, context: $context);
@@ -408,7 +408,7 @@ class ConsentRecordWriter {
 	 *
 	 * @return array<string, mixed> Created record with `wasUpdated: false`.
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-5
 	 */
 	public function createNewConsent(array $context): array {
 		$consentData = $this->buildNewConsentPayload(context: $context);

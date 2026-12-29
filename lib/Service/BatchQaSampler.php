@@ -50,7 +50,7 @@ class BatchQaSampler {
 	 *
 	 * @return array<int, string> The sampled file ids, as strings.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
 	 */
 	public function select(array $files, BatchQaDraw $draw): array {
 		$rate = $draw->rate;
@@ -82,7 +82,7 @@ class BatchQaSampler {
 	 *
 	 * @return array<string, mixed> The marked batch.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
 	 */
 	public function mark(array $batch, BatchQaDraw $draw): array {
 		$files = (array)($batch['files'] ?? []);

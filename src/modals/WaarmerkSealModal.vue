@@ -2,7 +2,7 @@
 SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 
-@spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+@spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 -->
 
 <template>
@@ -130,7 +130,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		title() {
 			return this.mode === 'certificate'
@@ -143,7 +143,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		explanation() {
 			return this.mode === 'certificate'
@@ -190,7 +190,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		async run() {
 			this.busy = true
@@ -249,7 +249,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		close() {
 			this.result = null

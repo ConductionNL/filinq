@@ -45,7 +45,8 @@ use RuntimeException;
 /**
  * An open document is edited through its editor; a closed one keeps the direct path.
  *
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
+ *
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
  */
 #[CoversClass(DocumentAgentService::class)]
 #[UsesClass(EditorEditPlan::class)]
@@ -183,7 +184,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
 	 *
 	 * @spec openspec/specs/edit-through-the-open-editor/spec.md#scenario-editor-delivered-edits-are-audited
 	 */
@@ -210,7 +211,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
 	 *
 	 * @spec openspec/specs/edit-through-the-open-editor/spec.md#scenario-a-suite-whose-server-offers-no-connector-is-refused-by-name
 	 *
@@ -253,7 +254,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
 	 *
 	 * @spec openspec/specs/edit-through-the-open-editor/spec.md#scenario-no-editor-open-keeps-the-direct-path
 	 */
@@ -274,7 +275,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-agent-must-say-that-it-is-going-to-save-the-users-document
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-agent-must-say-that-it-is-going-to-save-the-users-document
 	 *
 	 * @spec openspec/specs/edit-through-the-open-editor/spec.md#scenario-the-flush-is-announced
 	 */
@@ -308,7 +309,7 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-agent-must-say-that-it-is-going-to-save-the-users-document
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-agent-must-say-that-it-is-going-to-save-the-users-document
 	 *
 	 * @spec openspec/specs/edit-through-the-open-editor/spec.md#scenario-a-suite-whose-server-offers-no-connector-is-refused-by-name
 	 */

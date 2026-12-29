@@ -412,7 +412,7 @@ export default {
 		 * identity, so it stays within the non-trust-bearing composition
 		 * this restored page is scoped to (design.md D4).
 		 *
-		 * @spec openspec/changes/orphaned-surface-restoration/specs/orphaned-surface-restoration/spec.md#requirement-signing-authoring-and-verify-are-reachable-with-trust-actions-gated-req-ddosr-004
+		 * @spec openspec/changes/archive/2026-07-23-orphaned-surface-restoration/specs/orphaned-surface-restoration/spec.md#requirement-signing-authoring-and-verify-are-reachable-with-trust-actions-gated-req-ddosr-004
 		 */
 		async submit() {
 			const signingStore = useSigningStore()

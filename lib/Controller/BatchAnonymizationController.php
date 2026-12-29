@@ -27,7 +27,7 @@
  * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
  * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-completion-report
  * @spec openspec/specs/batch-anonymization/spec.md#requirement-woo-entity-category-profiles
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
  */
 
 declare(strict_types=1);
@@ -65,8 +65,8 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-1
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveParameterList)
@@ -246,7 +246,7 @@ class BatchAnonymizationController extends Controller {
 	 *
 	 * @return array<string, mixed> The created batch.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
 	 */
 	private function createFolderBatchFor(array $folder, bool $recursive): array {
 		if ($recursive === true) {
@@ -350,7 +350,7 @@ class BatchAnonymizationController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/anonymization-entity-review/spec.md#requirement-consolidated-entity-list-endpoint
-	 * @spec openspec/changes/redaction-at-scale/tasks.md#5-quality
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5-quality
 	 *
 	 * @no-admin-idor-exempt ownership is enforced one layer down. BatchStateService::getBatch() returns
 	 * null unless the batch's userId is the session user (admins excepted), and null answers 404.
@@ -412,8 +412,8 @@ class BatchAnonymizationController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-1
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-1
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 *
@@ -559,7 +559,7 @@ class BatchAnonymizationController extends Controller {
 	 *
 	 * @return array<string, mixed> The batch run summary.
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 */
 	private function runBatchAnonymize(string $batchId, array $run): array {

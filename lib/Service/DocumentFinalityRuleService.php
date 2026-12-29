@@ -21,7 +21,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterface {
 
@@ -99,7 +99,7 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 	 *
 	 * @throws RuntimeException When the declaration is incomplete or cannot be stored.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function declareRule(
 		string $declaringApp,
@@ -218,7 +218,7 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 	 *
 	 * @return array<string, mixed>|null The declaration, or null when there is none.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function find(string $declaringApp, string $typeReference, string $documentRole = ''): ?array {
 		$results = $this->declarationRows(declaringApp: $declaringApp, typeReference: $typeReference);
@@ -245,7 +245,7 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 	 *
 	 * @return mixed The rows, or null when they could not be read.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function declarationRows(string $declaringApp, string $typeReference): mixed {
 		try {
@@ -300,7 +300,7 @@ class DocumentFinalityRuleService implements DocumentFinalityRuleServiceInterfac
 	 *
 	 * @return array<int, array<string, mixed>> The versions this call made final, empty when none.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function applyStateChange(
 		string $declaringApp,

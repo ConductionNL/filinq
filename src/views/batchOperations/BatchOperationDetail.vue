@@ -7,7 +7,7 @@ throughput and the throttled flag, polled while the batch runs; cancel and
 resume behind a confirmation; and the files picked for the QA sample with
 their review outcome.
 
-@spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+@spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 -->
 
 <template>
@@ -178,7 +178,7 @@ export default {
 		/**
 		 * The batch shown: the detail page's object id, else the route's.
 		 *
-		 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+		 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 		 */
 		batchId() {
 			return String(this.objectId || this.$route.params.id || '')
@@ -187,7 +187,7 @@ export default {
 		/**
 		 * How far the batch is, in percent.
 		 *
-		 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+		 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 		 */
 		percent() {
 			return this.batch.progressPercent ?? this.batch.progress ?? 0
@@ -196,7 +196,7 @@ export default {
 		/**
 		 * The succeeded, failed and pending file counts.
 		 *
-		 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+		 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 		 */
 		counts() {
 			return {
@@ -209,7 +209,7 @@ export default {
 		/**
 		 * The files picked for the QA sample, with their outcome.
 		 *
-		 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+		 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
 		 */
 		samples() {
 			return qaSamples(this.batch?.files)
@@ -234,7 +234,7 @@ export default {
 		/**
 		 * Read the batch status, then poll again while it runs.
 		 *
-		 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+		 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 		 */
 		async load() {
 			this.loading = true
@@ -251,7 +251,7 @@ export default {
 		/**
 		 * Poll again after POLL_MS while the batch is still running.
 		 *
-		 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+		 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 		 */
 		schedule() {
 			clearTimeout(this.timer)
@@ -265,7 +265,7 @@ export default {
 		 *
 		 * @param {function(string): Promise<object>} action cancelBatch or resumeBatch.
 		 *
-		 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
+		 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
 		 */
 		async act(action) {
 			this.busy = true
@@ -290,7 +290,7 @@ export default {
 		 * @param {string} outcome confirmed, corrected or pending.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+		 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
 		 */
 		outcomeLabel(outcome) {
 			if (outcome === 'confirmed') {

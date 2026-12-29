@@ -26,7 +26,7 @@ use Closure;
 /**
  * The extension predicate of one codec and the format list a refusal names.
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
  */
 class DocumentKind {
 

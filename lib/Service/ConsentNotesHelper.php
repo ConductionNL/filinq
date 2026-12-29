@@ -35,7 +35,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ namespace OCA\Filinq\Service;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-3
  */
 class ConsentNotesHelper {
 
@@ -104,7 +104,7 @@ class ConsentNotesHelper {
 	 *
 	 * @return string Updated notes string.
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-3
 	 */
 	public function updateSentinelRegion(string $currentNotes, array $additionalBases): string {
 		// Strip any existing sentinel region first (preserves operator content).
@@ -133,7 +133,7 @@ class ConsentNotesHelper {
 	 *
 	 * @return string Notes with the sentinel region removed.
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-3
 	 */
 	public function stripSentinelRegion(string $notes): string {
 		// Pattern matches an optional run of newlines before the begin-sentinel,
@@ -156,7 +156,7 @@ class ConsentNotesHelper {
 	 *
 	 * @return string Truncated string.
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-4
 	 */
 	public function truncateAtWordBoundary(string $value, int $maxLength = self::LEGAL_BASIS_MAX_LENGTH): string {
 		if (mb_strlen(string: $value) <= $maxLength) {

@@ -257,7 +257,7 @@ final class AnonymizeOptions {
 	 *
 	 * @return AnonymizeRun
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-2
 	 */
 	public function summaryRunFor(int $fileId, array $entities): AnonymizeRun {
 		$copy = clone $this;

@@ -15,7 +15,7 @@
  * organisation" needs a completed batch anonymisation run (a document store
  * and the anonymiser) and is pinned by PHPUnit (ReportOrganisationLabel).
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
  */
 import type { Tenants } from '../workflows/multi-tenant-fixtures.ts'
 

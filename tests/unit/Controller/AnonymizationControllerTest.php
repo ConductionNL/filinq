@@ -14,8 +14,8 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
- * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -436,7 +436,7 @@ class AnonymizationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 *
 	 * @spec openspec/specs/anonymization/spec.md#scenario-stray-bases-field-on-a-payload-entry-is-silently-ignored
 	 */
@@ -467,7 +467,7 @@ class AnonymizationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 */
 	public function testAnonymizeIgnoresStrayNonStringBasesEntries(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -496,7 +496,7 @@ class AnonymizationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 *
 	 * @spec openspec/specs/anonymization/spec.md#scenario-stray-bases-field-on-a-payload-entry-is-silently-ignored
 	 */
@@ -527,7 +527,7 @@ class AnonymizationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 */
 	public function testAnonymizeSucceedsWhenBasesIsEmptyArray(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -553,7 +553,7 @@ class AnonymizationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
 	 *
 	 * @spec openspec/specs/anonymization/spec.md#scenario-anonymise-request-without-bases-works-exactly-as-before
 	 */
@@ -586,7 +586,7 @@ class AnonymizationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
 	 *
 	 * @spec openspec/specs/anonymization/spec.md#scenario-appendbasissummary-omitted-preserves-pre-change-behaviour
 	 *
@@ -628,7 +628,7 @@ class AnonymizationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
 	 */
 	public function testAnonymizeFlagTrueWithPdfMode(): void {
 		$entities = [['type' => 'PERSON', 'text' => 'Jane']];
@@ -666,7 +666,7 @@ class AnonymizationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
 	 */
 	public function testAnonymizeFlagTrueWithPreserveMode(): void {
 		$entities = [['type' => 'LOCATION', 'text' => 'Amsterdam']];
@@ -716,7 +716,7 @@ class AnonymizationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
 	 */
 	public function testAnonymizeRenderingExceptionSurfacesAsWarning(): void {
 		$entities = [['type' => 'PERSON', 'text' => 'Test']];
@@ -754,7 +754,7 @@ class AnonymizationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
 	 */
 	public function testAnonymizeRejectsNonBooleanFlag(): void {
 		$entities = [['type' => 'PERSON', 'text' => 'Test']];

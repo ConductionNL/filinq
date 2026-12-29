@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -644,7 +644,7 @@ class FolderBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-folder-output-folder-layout/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-folder-output-folder-layout/tasks.md#task-3
 	 *
 	 * @spec openspec/specs/folder-analysis-anonymization/spec.md#scenario-legacy-_anonymized-suffixed-files-in-source-are-not-re-anonymised
 	 */
@@ -704,7 +704,7 @@ class FolderBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-folder-output-folder-layout/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-folder-output-folder-layout/tasks.md#task-3
 	 */
 	public function testEnumerateFilesAllLegacyOutputsThrows400(): void {
 		$a = $this->buildFile(801, 'a_anonymized.pdf');
@@ -738,7 +738,7 @@ class FolderBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/files-confidential-labels/spec.md#scenario-flag-off-leaves-ordering-unchanged
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-flag-off-leaves-ordering-unchanged
 	 */
 	public function testPriorityOffLeavesOrderingUnchanged(): void {
 		$secret = $this->buildFile(901, 'secret.pdf');
@@ -792,7 +792,7 @@ class FolderBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/files-confidential-labels/spec.md#scenario-flag-on-prioritises-higher-confidentiality
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-flag-on-prioritises-higher-confidentiality
 	 */
 	public function testPriorityOnOrdersSecretAheadOfUnlabelled(): void {
 		// Directory-listing order deliberately puts the unlabelled file first.

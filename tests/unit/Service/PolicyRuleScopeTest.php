@@ -34,7 +34,8 @@ use RuntimeException;
 /**
  * The organisation whose policy rules apply.
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-shared-nothing-isolation-across-all-filinq-object-families-req-ddmth-003
+ *
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-shared-nothing-isolation-across-all-filinq-object-families-req-ddmth-003
  */
 #[CoversClass(PolicyRuleScope::class)]
 class PolicyRuleScopeTest extends TestCase {

@@ -69,7 +69,7 @@ interface CustomDictionaryServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function isAvailable(): bool;
 
@@ -79,7 +79,7 @@ interface CustomDictionaryServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function listDictionaries(): array;
 
@@ -95,7 +95,7 @@ interface CustomDictionaryServiceInterface {
 	 *                          accessible organisations do not include it
 	 *                          (mapped to HTTP 403 by the controller).
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function getDictionary(string $uuid): array;
 
@@ -110,7 +110,7 @@ interface CustomDictionaryServiceInterface {
 	 *
 	 * @throws Exception On write failure.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function createDictionary(array $data): array;
 
@@ -127,7 +127,7 @@ interface CustomDictionaryServiceInterface {
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 * @throws Exception On write failure.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function updateDictionary(string $uuid, array $data): array;
 
@@ -141,7 +141,7 @@ interface CustomDictionaryServiceInterface {
 	 * @throws DoesNotExistException When no dictionary exists for the UUID.
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function deleteDictionary(string $uuid): void;
 
@@ -155,7 +155,7 @@ interface CustomDictionaryServiceInterface {
 	 * @throws DoesNotExistException When no dictionary exists for the UUID.
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function listTerms(string $dictionaryUuid): array;
 
@@ -171,7 +171,7 @@ interface CustomDictionaryServiceInterface {
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 * @throws InvalidArgumentException When `value` is blank.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function createTerm(string $dictionaryUuid, array $data): array;
 
@@ -187,7 +187,7 @@ interface CustomDictionaryServiceInterface {
 	 *                               or the term does not belong to this dictionary.
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function deleteTerm(string $dictionaryUuid, string $termUuid): void;
 
@@ -209,7 +209,7 @@ interface CustomDictionaryServiceInterface {
 	 * @throws RuntimeException When the caller is not permitted (HTTP 403).
 	 * @throws InvalidArgumentException When the payload exceeds the size/row bound.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function importTerms(string $dictionaryUuid, string $content, bool $isCsv): array;
 
@@ -227,7 +227,7 @@ interface CustomDictionaryServiceInterface {
 	 *
 	 * @return array<int, array{label: string, matchMode: string, terms: array<int, array{value: string, label: string}>}>
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function listActiveDictionariesForDetection(): array;
 }//end interface

@@ -40,7 +40,7 @@ namespace OCA\Filinq\Service\Editing;
  *
  * @link https://filinq.app
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
  */
 class OdsCellRunSplitter {
 
@@ -53,7 +53,7 @@ class OdsCellRunSplitter {
 	 *
 	 * @return string The replacement markup.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function split(string $attributes, array $run): string {
 		$blank = preg_replace('/\s*table:formula="[^"]*"/', '', $attributes);
