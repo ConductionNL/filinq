@@ -78,19 +78,16 @@ class SubjectErasureCertifier {
 		$republish = $this->needsRepublishing(documents: array_column($erased, 'document'));
 		$verdict = $this->rules->certificate(request: $request, erased: $erased, refused: $refused, republish: $republish);
 
-		$certificate = $this->store->save(
-			schema: SubjectErasureStore::CERTIFICATE,
-			row: $this->certificateRow(
-				request: $request,
-				outcome: [
-					'erased' => $erased,
-					'refused' => $refused,
-					'destroyed' => $destroyed,
-					'republish' => $republish,
-					'complete' => $verdict['complete'],
-					'userId' => $userId
-				]
-			)
+		$certificate = $this->saveCertificate(
+			request: $request,
+			outcome: [
+				'erased' => $erased,
+				'refused' => $refused,
+				'destroyed' => $destroyed,
+				'republish' => $republish,
+				'complete' => $verdict['complete'],
+				'userId' => $userId
+			]
 		);
 
 		$this->recordCertified(
@@ -102,6 +99,22 @@ class SubjectErasureCertifier {
 		return $certificate;
 
 	}//end issue()
+
+	/**
+	 * Store the certificate row of a finished run.
+	 *
+	 * @param array<string, mixed> $request The erasure request.
+	 * @param array<string, mixed> $outcome The erased, refused and destroyed rows, republishing, completeness and the acting user.
+	 *
+	 * @return array<string, mixed> The stored certificate.
+	 */
+	private function saveCertificate(array $request, array $outcome): array {
+		return $this->store->save(
+			schema: SubjectErasureStore::CERTIFICATE,
+			row: $this->certificateRow(request: $request, outcome: $outcome)
+		);
+
+	}//end saveCertificate()
 
 	/**
 	 * Note in the audit trail that a certificate was issued.

@@ -414,15 +414,35 @@ class DocumentShareService implements DocumentShareServiceInterface {
 			shareId: (string) $link['id']
 		);
 
+		return $this->bundleResult(
+			record: $record,
+			link: $link,
+			terms: ['expires' => $expires, 'shortened' => $shortened],
+			built: $built
+		);
+
+	}//end shareBundle()
+
+	/**
+	 * What the sharer gets back for a bundle: the record, the link, the expiry used and what went in.
+	 *
+	 * @param array<string, mixed> $record The stored record.
+	 * @param array<string, mixed> $link   The link Nextcloud made (id, url).
+	 * @param array<string, mixed> $terms  The expiry used (expires, a DateTimeInterface) and whether it was shortened (shortened).
+	 * @param array<string, mixed> $built  The archive built from the files, with its included and excluded files.
+	 *
+	 * @return array{share: array<string, mixed>, url: string, expiresAt: string, expiryShortened: bool, manifest: array<string, mixed>} The result.
+	 */
+	private function bundleResult(array $record, array $link, array $terms, array $built): array {
 		return [
 			'share' => $record,
 			'url' => $link['url'],
-			'expiresAt' => $expires->format('Y-m-d'),
-			'expiryShortened' => $shortened,
+			'expiresAt' => $terms['expires']->format('Y-m-d'),
+			'expiryShortened' => $terms['shortened'],
 			'manifest' => ['included' => $built['included'], 'excluded' => ($built['excluded'] ?? [])],
 		];
 
-	}//end shareBundle()
+	}//end bundleResult()
 
 	/**
 	 * Make the link of a bundle's archive, taking the archive back when Nextcloud refuses.
