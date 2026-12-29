@@ -3249,10 +3249,12 @@
                 "x-openregister-notifications": {
                     "signingCompleted": {
                         "trigger": {
-                            "type": "scheduled",
-                            "intervalSec": 86400,
-                            "filter": {
-                                "status": "COMPLETED"
+                            "type": "updated",
+                            "condition": {
+                                "field": "status",
+                                "operator": "equals",
+                                "value": "COMPLETED",
+                                "from": "IN_PROGRESS"
                             }
                         },
                         "enabled": true,
@@ -3268,7 +3270,19 @@
                         "subject": {
                             "nl": "Ondertekeningsverzoek '{{documentName}}' is voltooid",
                             "en": "Signing request '{{documentName}}' is complete"
-                        }
+                        },
+                        "actions": [
+                            {
+                                "label": {
+                                    "nl": "Open het ondertekende document",
+                                    "en": "Open the signed document"
+                                },
+                                "primary": true,
+                                "target": {
+                                    "kind": "object-detail"
+                                }
+                            }
+                        ]
                     }
                 },
                 "uri": null,
@@ -3870,8 +3884,12 @@
                             }
                         ],
                         "subject": {
-                            "nl": "Herinnering: een document wacht op je handtekening",
-                            "en": "Reminder: a document is awaiting your signature"
+                            "nl": "Herinnering: '{{documentName}}' wacht op je handtekening",
+                            "en": "Reminder: '{{documentName}}' is awaiting your signature"
+                        },
+                        "message": {
+                            "nl": "Onderteken uiterlijk {{deadline}}.",
+                            "en": "Please sign by {{deadline}}."
                         }
                     }
                 },
@@ -4170,6 +4188,23 @@
                         "facetable": false,
                         "title": "Portal address",
                         "order": 24
+                    },
+                    "documentName": {
+                        "description": "The name of the document to sign, copied from the request when the record is made, so the reminder can name it.",
+                        "type": "string",
+                        "visible": false,
+                        "facetable": false,
+                        "title": "Document name",
+                        "order": 25
+                    },
+                    "deadline": {
+                        "description": "The request's deadline (ISO 8601), copied from the request when the record is made, so the reminder can name it.",
+                        "type": "string",
+                        "format": "date-time",
+                        "visible": false,
+                        "facetable": false,
+                        "title": "Deadline",
+                        "order": 26
                     },
                     "fieldValues": {
                         "title": "Filled-in fields",
