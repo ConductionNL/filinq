@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Filinq\Service\InFlightConsentRecord;
 
 /**
  * The retroactive sweep: which in-flight records are loaded, which the rules
@@ -45,6 +46,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ObjectResultExtractor::class)]
 #[UsesClass(PolicyRuleNormaliser::class)]
 #[UsesClass(SystemContextSeam::class)]
+#[UsesClass(InFlightConsentRecord::class)]
 class PolicyRetroactiveServiceCoverageTest extends TestCase {
 
 	/**

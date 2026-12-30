@@ -38,6 +38,7 @@ use RuntimeException;
 #[CoversClass(UploadPolicyService::class)]
 #[UsesClass(UploadRefusedException::class)]
 #[UsesClass(SlugSearch::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
 class UploadPolicyServiceCheckTest extends TestCase {
 
 	private const PDF = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n";

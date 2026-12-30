@@ -61,6 +61,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use OCA\Filinq\Controller\Support\BatchAnonymizeChecks;
 
 /**
  * The engine gate on AnonymizationService and the batch commit.
@@ -84,6 +85,7 @@ use stdClass;
 #[UsesClass(UnredactedEntitiesValidator::class)]
 #[UsesClass(FourEyesPolicy::class)]
 #[UsesClass(BatchRunChoices::class)]
+#[UsesClass(BatchAnonymizeChecks::class)]
 class EngineCapabilityTest extends TestCase {
 
 	use BuildsAnonymizationService;

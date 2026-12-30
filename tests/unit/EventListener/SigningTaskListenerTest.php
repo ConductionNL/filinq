@@ -59,6 +59,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use OCA\Filinq\EventListener\SigningSequenceOwnership;
+use OCA\Filinq\EventListener\TaskEventValues;
 
 /**
  * Tests for SigningTaskListener.
@@ -80,6 +82,8 @@ use stdClass;
 #[UsesClass(SignerApprovals::class)]
 #[UsesClass(SignerSequenceTasks::class)]
 #[UsesClass(SignerStepDecisionEvent::class)]
+#[UsesClass(SigningSequenceOwnership::class)]
+#[UsesClass(TaskEventValues::class)]
 final class SigningTaskListenerTest extends TestCase {
 
 	/**

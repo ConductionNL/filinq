@@ -32,9 +32,14 @@ use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Filinq\Service\DeliveryRequestReader;
+use PHPUnit\Framework\Attributes\UsesClass;
+use OCA\Filinq\Service\Support\CaseSystemDeliveryContext;
 
 #[CoversClass(CaseSystemDeliveryService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CaseSystemDestinationMatch::class)]
+#[UsesClass(DeliveryRequestReader::class)]
+#[UsesClass(CaseSystemDeliveryContext::class)]
 class CaseSystemDeliveryServiceTest extends TestCase {
 
 	/**
