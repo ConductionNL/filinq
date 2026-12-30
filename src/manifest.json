@@ -301,7 +301,7 @@
 						"gridX": 0,
 						"gridY": 2,
 						"gridWidth": 6,
-						"gridHeight": 5
+						"gridHeight": 7
 					},
 					{
 						"id": "6",
@@ -309,7 +309,7 @@
 						"gridX": 6,
 						"gridY": 2,
 						"gridWidth": 6,
-						"gridHeight": 5
+						"gridHeight": 7
 					}
 				]
 			},
