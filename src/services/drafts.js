@@ -1,4 +1,4 @@
-/**
+/*!
  * Document drafts (generate-draft-and-attended-edit): a generation stopped
  * before it is stored. Opening one for editing and finishing it go to the
  * app's two routes; reading, saving and discarding are plain object calls to

@@ -1,4 +1,4 @@
-/**
+/*!
  * The review workbench's per-document checked mark and the pure helpers its
  * screen is built from.
  *

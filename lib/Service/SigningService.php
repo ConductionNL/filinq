@@ -296,7 +296,7 @@ class SigningService implements SigningServiceInterface {
 		$createdRequest = $this->records()->toArray(object: $savedRequest);
 
 		$requestId = (string)($createdRequest['id'] ?? $createdRequest['uuid'] ?? '');
-		$createdRequest['signerIds'] = $this->signerWriter()->persistSigners(requestId: $requestId, entries: $toStore['entries']);
+		$createdRequest['signerIds'] = $this->signerWriter(request: $toStore['request'])->persistSigners($requestId, $toStore['entries']);
 		$objectService->saveObject(
 			object: $createdRequest,
 			options: new ObjectSaveOptions(target: $target),
@@ -967,10 +967,12 @@ class SigningService implements SigningServiceInterface {
 	/**
 	 * The writer of a new request's signer records, built per call.
 	 *
+	 * @param array<string, mixed> $request The request being stored, for the fields its reminders name.
+	 *
 	 * @return SignerRecordWriter The writer.
 	 */
-	private function signerWriter(): SignerRecordWriter {
-		return new SignerRecordWriter(settingsService: $this->settingsService);
+	private function signerWriter(array $request = []): SignerRecordWriter {
+		return new SignerRecordWriter(settingsService: $this->settingsService, request: $request);
 
 	}//end signerWriter()
 

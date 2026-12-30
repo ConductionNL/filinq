@@ -1,4 +1,4 @@
-/**
+/*!
  * Background anonymisation batches: status, cancel and resume.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

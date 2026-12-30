@@ -1,4 +1,4 @@
-/**
+/*!
  * The inbox shows how far reading an arriving scan got.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

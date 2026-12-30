@@ -45,7 +45,6 @@ use RuntimeException;
 /**
  * An open document is edited through its editor; a closed one keeps the direct path.
  *
- *
  * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
  */
 #[CoversClass(DocumentAgentService::class)]

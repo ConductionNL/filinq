@@ -1,4 +1,4 @@
-/**
+/*!
  * The answer shape the service modules give their callers: `{ ok: true, data }`
  * for a request the server answered, `{ ok: false, status, error }` for one
  * it refused or that never reached it.

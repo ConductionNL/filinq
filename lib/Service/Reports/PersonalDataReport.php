@@ -134,24 +134,43 @@ class PersonalDataReport implements PersonalDataReportInterface {
 		$after   = 0;
 		do {
 			$page = $this->page(mapper: $mapper, afterFileId: $after);
-			foreach ($page as $fileId) {
-				if ($scanned >= self::MAX_SCANNED || count($rows) >= self::MAX_ROWS) {
-					return ['rows' => $rows, 'truncated' => true];
-				}
-
-				$scanned++;
-				$after = max($after, $fileId);
-				$row   = $this->row(fileId: $fileId, mapper: $mapper);
-				if ($row !== null) {
-					$rows[] = $row;
-				}
+			if ($this->collectRows(page: $page, mapper: $mapper, rows: $rows, scanned: $scanned) === true) {
+				return ['rows' => $rows, 'truncated' => true];
 			}
-			$full = count($page) === self::PAGE_SIZE;
+
+			$after = max([$after, ...$page]);
+			$full  = count($page) === self::PAGE_SIZE;
 		} while ($full === true);
 
 		return ['rows' => $rows, 'truncated' => false];
 
 	}//end scan()
+
+	/**
+	 * Add the rows of one page of files, stopping at the scan limits.
+	 *
+	 * @param list<int>                  $page    The candidate file ids of the page.
+	 * @param object                     $mapper  OpenRegister's entity relation mapper.
+	 * @param list<array<string, mixed>> $rows    The rows so far, extended in place.
+	 * @param int                        $scanned The files scanned so far, counted on in place.
+	 *
+	 * @return bool True when a limit stopped the page before its last file.
+	 */
+	private function collectRows(array $page, object $mapper, array &$rows, int &$scanned): bool {
+		foreach ($page as $fileId) {
+			if ($scanned >= self::MAX_SCANNED || count($rows) >= self::MAX_ROWS) {
+				return true;
+			}
+
+			$scanned++;
+			$row = $this->row(fileId: $fileId, mapper: $mapper);
+			if ($row !== null) {
+				$rows[] = $row;
+			}
+		}
+
+		return false;
+	}//end collectRows()
 
 	/**
 	 * One page of candidate file ids, or none when the read fails.

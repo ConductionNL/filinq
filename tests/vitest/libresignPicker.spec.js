@@ -1,4 +1,4 @@
-/**
+/*!
  * LibreSign in the signing provider picker.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

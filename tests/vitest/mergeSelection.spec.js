@@ -1,4 +1,4 @@
-/**
+/*!
  * The merge-to-PDF leaf: ordering a selection and building the merge request.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

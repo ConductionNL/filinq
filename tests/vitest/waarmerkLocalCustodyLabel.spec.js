@@ -1,4 +1,4 @@
-/**
+/*!
  * The waarmerk admin settings label an interim local key custody as local
  * custody, and only the broker mode asks for a credential reference.
  *

@@ -1,4 +1,4 @@
-/**
+/*!
  * Mixins for the in-app document viewers (odt, docx, text, pdf).
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

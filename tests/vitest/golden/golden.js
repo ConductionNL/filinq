@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden fixtures for characterization tests.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

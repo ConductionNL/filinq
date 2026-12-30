@@ -84,7 +84,7 @@ class FileUploadServiceTest extends TestCase {
 			$this->mockLogger,
 			$this->mockRootFolder,
 			$this->mockUserSession,
-			$policy
+			new \OCA\Filinq\Service\UploadChecks($policy, $this->createMock(\OCA\Filinq\Service\DocumentValidationService::class))
 		);
 
 	}//end setUp()

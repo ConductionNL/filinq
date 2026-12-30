@@ -1,4 +1,4 @@
-/**
+/*!
  * The store barrel: the stores it builds on the app's Pinia, and
  * initializeStores, which fetches the settings, points the lib object store
  * at OpenRegister and registers the seven object types, once.

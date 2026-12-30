@@ -1,4 +1,4 @@
-/**
+/*!
  * The anonymisation store's anonymise and mark-checked actions: the review
  * gate, the decision PATCHes sent first, the anonymise payload, how the
  * result or failure lands on the entry, and the upload queue's gate.

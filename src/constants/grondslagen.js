@@ -1,4 +1,4 @@
-/**
+/*!
  * Canonical Woo Art. 5 grondslagen, as dossiq's refusal ground codes
  * (grondslagen-read-from-dossiq: the stored value is the code, the old
  * `art-*` slugs are re-pointed by the RepointRefusalGrounds repair). Formerly
@@ -16,6 +16,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
+
 export const WOO_BASES = [
 	'5.1.1.a',
 	'5.1.1.b',

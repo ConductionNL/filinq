@@ -1,4 +1,4 @@
-/**
+/*!
  * The inbox says whether a failed reading reaches anybody.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

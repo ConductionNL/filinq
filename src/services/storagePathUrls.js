@@ -1,4 +1,4 @@
-/**
+/*!
  * Links built from a Nextcloud-internal storage path such as
  * `/alice/files/Dossier/report.pdf`: the part after the first `files`
  * segment is the path the user sees.

@@ -1,4 +1,4 @@
-/**
+/*!
  * The contract pages' calls: CRUD on OpenRegister's object API, the actions
  * on the app's routes, and what a failure shows.
  *

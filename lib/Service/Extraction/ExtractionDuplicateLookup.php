@@ -182,25 +182,7 @@ class ExtractionDuplicateLookup {
 	 * @return list<array<string, mixed>> The rows.
 	 */
 	private function candidates(string $invoiceNumber): array {
-		$objectService = $this->settings->getObjectService();
-		if ($objectService === null) {
-			throw new RuntimeException('OpenRegister is not available.');
-		}
-
-		['register' => $register, 'schema' => $schema] = $this->registers->getFinancialExtractionRegisterAndSchema();
-
-		// Past RBAC: the check must see other users' extractions, and it
-		// returns only yes or no (docs/authorization-decisions.md).
-		$results = $objectService->searchObjects(
-			query: [
-				'@self' => ['register' => $register, 'schema' => $schema],
-				'_search' => $invoiceNumber,
-				'_limit' => self::LIMIT,
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
-
+		$results = $this->search(invoiceNumber: $invoiceNumber);
 		if (is_iterable($results) === false) {
 			return [];
 		}
@@ -212,6 +194,30 @@ class ExtractionDuplicateLookup {
 
 		return $rows;
 	}//end candidates()
+
+	/**
+	 * Search the stored extractions for the invoice number, past RBAC and multitenancy.
+	 *
+	 * The check must see other users' extractions, and it returns only yes or
+	 * no (docs/authorization-decisions.md).
+	 *
+	 * @param string $invoiceNumber The invoice number as read.
+	 *
+	 * @return mixed What the object service returns.
+	 *
+	 * @throws RuntimeException When OpenRegister is not available.
+	 */
+	private function search(string $invoiceNumber): mixed {
+		$objectService = $this->settings->getObjectService();
+		if ($objectService === null) {
+			throw new RuntimeException('OpenRegister is not available.');
+		}
+
+		['register' => $register, 'schema' => $schema] = $this->registers->getFinancialExtractionRegisterAndSchema();
+		$query = ['@self' => ['register' => $register, 'schema' => $schema], '_search' => $invoiceNumber, '_limit' => self::LIMIT];
+
+		return $objectService->searchObjects(query: $query, _rbac: false, _multitenancy: false);
+	}//end search()
 
 	/**
 	 * One search result as an array.

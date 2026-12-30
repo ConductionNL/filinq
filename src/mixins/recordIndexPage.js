@@ -1,4 +1,4 @@
-/**
+/*!
  * Mixins for the admin index pages that list register records in a
  * CnIndexPage: client-side paging and refresh, the create/edit form dialog,
  * and the confirmed delete.

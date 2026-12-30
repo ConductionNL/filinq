@@ -87,6 +87,7 @@ export default {
 		/**
 		 * template.
 		 *
+		 * @param {object} next The template whose tags are listed.
 		 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
 		 */
 		template(next) {

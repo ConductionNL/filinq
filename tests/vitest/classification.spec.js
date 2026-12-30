@@ -1,4 +1,4 @@
-/**
+/*!
  * The classification list and card: the calls, the words, and the body of a
  * confirmation carrying only what the person changed.
  *

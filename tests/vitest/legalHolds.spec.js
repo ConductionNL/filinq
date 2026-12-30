@@ -1,4 +1,4 @@
-/**
+/*!
  * The hold register's service: the calls, the refusal it shows, and the
  * labels per record. And the release dialog's mandatory reason.
  *

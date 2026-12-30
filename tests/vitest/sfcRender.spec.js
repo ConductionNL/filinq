@@ -1,4 +1,4 @@
-/**
+/*!
  * The SFC renderer renders a component's template with its UI components as
  * stubs, and renders a named child component for real on request.
  *

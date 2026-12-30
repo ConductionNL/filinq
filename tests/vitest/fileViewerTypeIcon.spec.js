@@ -1,4 +1,4 @@
-/**
+/*!
  * The header icon of the file viewer page per viewer kind.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

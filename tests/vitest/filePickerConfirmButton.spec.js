@@ -1,4 +1,4 @@
-/**
+/*!
  * Every file picker filinq opens has a button to confirm the choice.
  *
  * @nextcloud/dialogs 7 builds a picker without buttons unless one is added,

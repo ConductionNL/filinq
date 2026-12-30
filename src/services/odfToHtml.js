@@ -1,4 +1,4 @@
-/**
+/*!
  * OpenDocument (ODF) → HTML / text transform for the in-app ODT preview.
  *
  * PhpWord's ODText reader drops tables/headers/footers, and there is no

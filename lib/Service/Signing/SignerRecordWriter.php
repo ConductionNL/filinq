@@ -33,15 +33,25 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 class SignerRecordWriter {
 
 	/**
+	 * The request's document name and deadline, copied onto every record so a reminder can name them.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $reminder = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SettingsServiceInterface $settingsService Owns the register bindings and the ObjectService.
+	 * @param array<string, mixed>     $request         The request being stored; its document name and deadline go onto each record.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SettingsServiceInterface $settingsService,
+		array $request = [],
 	) {
+		$this->reminder = $this->reminderFieldsOf(request: $request);
 
 	}//end __construct()
 
@@ -112,7 +122,7 @@ class SignerRecordWriter {
 		$signerData = $entry['data'];
 		$identity   = ['userId' => $signerData['userId'] ?? '', 'displayName' => $signerData['displayName'] ?? ''];
 		$base       = ['signingRequestId' => $entry['requestId']] + $identity + ['order' => $signerData['order'] ?? $entry['index'], 'status' => 'PENDING'];
-		$record     = array_merge($base, ($entries->fields[$entry['index']] ?? []), $this->contactOf(signerData: $signerData));
+		$record     = array_merge($base, $this->reminder, ($entries->fields[$entry['index']] ?? []), $this->contactOf(signerData: $signerData));
 
 		// An accept-only recipient (signing-accept-only-recipient D1).
 		if (RecipientRole::accepts(recipient: $signerData) === true) {
@@ -121,6 +131,27 @@ class SignerRecordWriter {
 
 		return $record;
 	}//end recordOf()
+
+	/**
+	 * The request's document name and deadline, as far as they are set.
+	 *
+	 * The signer reminder is rendered from the signer record alone, so it carries
+	 * the two things the reminder names.
+	 *
+	 * @param array<string, mixed> $request The request being stored.
+	 *
+	 * @return array<string, string> The documentName and deadline that are not empty.
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#requirement-a-pending-signer-is-reminded-until-they-sign-req-scr-001
+	 */
+	private function reminderFieldsOf(array $request): array {
+		return array_filter(
+			[
+				'documentName' => trim((string) ($request['documentName'] ?? '')),
+				'deadline'     => trim((string) ($request['deadline'] ?? '')),
+			]
+		);
+	}//end reminderFieldsOf()
 
 	/**
 	 * The contact fields of one signer entry that are set.

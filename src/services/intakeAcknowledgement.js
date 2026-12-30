@@ -1,4 +1,4 @@
-/**
+/*!
  * The acknowledgement of receipt and the stamped copy of an intake document,
  * as the inbox shows them.
  *

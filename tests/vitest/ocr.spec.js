@@ -1,4 +1,4 @@
-/**
+/*!
  * The OCR helpers: which files are offered OCR, the badge, and the warning a
  * scan detection could not read carries into the review.
  *

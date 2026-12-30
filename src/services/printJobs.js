@@ -1,4 +1,4 @@
-/**
+/*!
  * Print jobs: the request Correspondence sends, and how the page shows a job.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

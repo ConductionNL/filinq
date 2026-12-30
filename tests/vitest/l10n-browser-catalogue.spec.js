@@ -1,4 +1,4 @@
-/**
+/*!
  * The English browser catalogue carries only what differs from its key.
  *
  * scripts/build-l10n-js.js drops identity entries (key -> key) from en.js,

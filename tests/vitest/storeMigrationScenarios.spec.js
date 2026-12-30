@@ -1,4 +1,4 @@
-/**
+/*!
  * The store barrel with the real legacy stores on the app's Pinia: the lib
  * store takes its own id, the legacy exports are still there, the settings
  * store is the module's own, and no two stores share an id.

@@ -1,4 +1,4 @@
-/**
+/*!
  * The MDTO service: the calls behind the MDTO panel, and the supplement
  * changes accepting or rejecting a proposal makes.
  *

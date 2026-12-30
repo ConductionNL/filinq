@@ -69,6 +69,8 @@ IDORs** once the gate stopped accepting a `401` as a guard.
 - **THEN** the request MUST be refused
 - **AND** the refusal MUST NOT reveal whether the id exists
 
+- @e2e exclude refusal of a template read is server-side logic, not visible in a browser — covered by PHPUnit (tests/unit/Service/TemplateServiceReadRefusalTest.php::testARefusalAnswersLikeAnUnknownId)
+
 #### Scenario: A 401 does not satisfy the requirement
 
 - **GIVEN** an endpoint whose only check is that a session user exists

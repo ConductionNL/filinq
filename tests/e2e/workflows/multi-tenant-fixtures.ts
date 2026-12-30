@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * Base URL comes from the Playwright config (tests/e2e/base-url.ts); there is
  * no localhost fallback.
  */
+
 import type {
 	APIRequestContext,
 	Browser,

@@ -25,7 +25,9 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use ArrayIterator;
 use Exception;
 use OCA\Filinq\Exception\UploadRefusedException;
+use OCA\Filinq\Service\DocumentValidationService;
 use OCA\Filinq\Service\FileUploadService;
+use OCA\Filinq\Service\UploadChecks;
 use OCA\Filinq\Service\UploadPolicyService;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -44,6 +46,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(FileUploadService::class)]
 #[UsesClass(UploadRefusedException::class)]
+#[UsesClass(UploadChecks::class)]
 class FileUploadServiceUploadTest extends TestCase {
 
 	/**
@@ -103,7 +106,7 @@ class FileUploadServiceUploadTest extends TestCase {
 			logger: $this->logger,
 			rootFolder: $this->rootFolder,
 			userSession: $session,
-			uploadPolicy: $this->policy
+			checks: new UploadChecks(policy: $this->policy, validation: $this->createMock(DocumentValidationService::class))
 		);
 	}//end setUp()
 

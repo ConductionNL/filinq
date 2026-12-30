@@ -1,4 +1,4 @@
-/**
+/*!
  * Print jobs: the Correspondence selection becomes one batch request.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

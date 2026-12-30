@@ -1,4 +1,4 @@
-/**
+/*!
  * Tests for the output subfolder name check of the admin settings.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

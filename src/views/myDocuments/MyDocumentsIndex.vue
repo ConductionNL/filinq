@@ -107,7 +107,7 @@ import { fileViewerStore, myDocumentsStore } from '../../store/store.js'
 									'This file carries an organisation waarmerk',
 								)
 							">
-							{{ t('filinq', 'Waarmerk') }}
+							{{ t('filinq', 'Seal') }}
 						</span>
 						<span
 							v-if="ocrBadgeFor(row)"
@@ -829,6 +829,7 @@ export default {
 			/**
 			 * Read the OCR status when the files on screen change.
 			 *
+			 * @param {Array<object>} rows The rows now shown.
 			 * @spec openspec/changes/archive/2026-09-29-ocr-trigger-surface/tasks.md#task-3.1
 			 */
 			handler(rows) {

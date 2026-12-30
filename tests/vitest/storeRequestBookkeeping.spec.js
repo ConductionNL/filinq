@@ -1,4 +1,4 @@
-/**
+/*!
  * The loading and error bookkeeping every store action shares: the error is
  * cleared first and set from a failure (the server's text first when asked),
  * a failure is logged and rethrown or answered with the fallback, and the

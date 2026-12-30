@@ -1,4 +1,4 @@
-/**
+/*!
  * A document's activity beside the viewer: the trail endpoint the card reads,
  * the words for each action, and the report that the viewer opened a file.
  *
