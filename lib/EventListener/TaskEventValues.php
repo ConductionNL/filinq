@@ -9,11 +9,12 @@
  * Reads values off OpenRegister's task events and tasks without naming their
  * classes: filinq loads with OpenRegister older, newer or absent.
  *
- * @category EventListener
- * @package  OCA\Filinq\EventListener
- * @author   Conduction B.V. <info@conduction.nl>
- * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link     https://www.filinq.app
+ * @category  EventListener
+ * @package   OCA\Filinq\EventListener
+ * @author    Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link      https://www.filinq.app
  *
  * @spec openspec/specs/document-signing/spec.md
  */
