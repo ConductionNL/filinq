@@ -52,7 +52,7 @@ describe('the views', () => {
 	it('read the state through backendStateFromSettings, not a method key', () => {
 		for (const view of [
 			'src/views/settings/Settings.vue',
-			'src/views/dashboard/DashboardIndex.vue',
+			'src/views/dashboard/DashboardAnonymizationWidget.vue',
 		]) {
 			const source = readFileSync(view, 'utf8')
 			expect(source).toContain('backendStateFromSettings(')

@@ -24,13 +24,10 @@
  *   - Future `kind:"modal"` entries are looked up directly from the
  *     `registry` prop by CnAppRoot.
  *
- * Dashboard note: the Dashboard page is declared `type:"custom"` in the
- * manifest with `component:"DashboardIndex"`. `DashboardIndex` is a
- * self-contained view that renders exactly one `CnDashboardPage` (KPI
- * cards + recent-activity list + quick-anonymization panel), so it is
- * registered as `kind:"page"`. It was previously a `kind:"widget"` body
- * of a `type:"dashboard"` page, which nested CnDashboardPage inside
- * CnDashboardPage (the hydra dashboard-antipattern) — fixed here.
+ * Dashboard note: the Dashboard page is a manifest `type:"dashboard"` page.
+ * Its consent KPIs and pending list are shared stat and object-table
+ * widgets; its one custom cell, `DashboardAnonymizationWidget`, mounts
+ * through the page's `slots` map, so it is registered as `kind:"page"`.
  *
  * Every other page entry stays `kind:"page"` because filinq's domain
  * pages fall back to bespoke views — consent, anonymization, templates
@@ -104,7 +101,9 @@ const CustomDictionaryDetail = lazy(
 const CustomDictionaryIndex = lazy(
 	() => import('./views/customDictionary/CustomDictionaryIndex.vue'),
 )
-const DashboardIndex = lazy(() => import('./views/dashboard/DashboardIndex.vue'))
+const DashboardAnonymizationWidget = lazy(
+	() => import('./views/dashboard/DashboardAnonymizationWidget.vue'),
+)
 const DestructionListReview = lazy(
 	() => import('./views/destructionLists/DestructionListReview.vue'),
 )
@@ -163,7 +162,11 @@ export default {
 	//     sidebar for the canvas to keep full width. ---
 	FlowDetailSidebar: { kind: 'page', component: FlowDetailSidebar },
 
-	DashboardIndex: { kind: 'page', component: DashboardIndex },
+	// The Dashboard page's one custom cell (`slots` of the dashboard page).
+	DashboardAnonymizationWidget: {
+		kind: 'page',
+		component: DashboardAnonymizationWidget,
+	},
 	ConsentIndex: { kind: 'page', component: ConsentIndex },
 	ConsentDetail: { kind: 'page', component: ConsentDetail },
 	AnonymizationRecentWidget: {
