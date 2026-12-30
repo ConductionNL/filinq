@@ -18,20 +18,23 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 
 use OCA\Filinq\Exception\VeraPdfException;
+use OCA\Filinq\Service\VeraPdf\VeraPdfProcess;
+use OCA\Filinq\Service\VeraPdf\VeraPdfReportParser;
 use OCA\Filinq\Service\VeraPdf\VeraPdfService;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The UA reports under tests/fixtures/verapdf/pdfua1-*.json are hand-written
  * in veraPDF 1.30's JSON shape (profile "PDF/UA-1 validation profile", rules
  * of ISO 14289-1), not recorded from a real run.
- *
- * @covers \OCA\Filinq\Service\VeraPdf\VeraPdfService
- * @covers \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
- * @uses   \OCA\Filinq\Service\VeraPdf\VeraPdfProcess
- * @uses   \OCA\Filinq\Exception\VeraPdfException
  */
+#[CoversClass(VeraPdfService::class)]
+#[CoversClass(VeraPdfReportParser::class)]
+#[UsesClass(VeraPdfProcess::class)]
+#[UsesClass(VeraPdfException::class)]
 class VeraPdfUaValidationTest extends TestCase {
 	use VeraPdfDoubles;
 
@@ -68,6 +71,13 @@ class VeraPdfUaValidationTest extends TestCase {
 
 	}//end lastRun()
 
+	/**
+	 * A failing document is PDF/UA-1 non-compliant, with its clauses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-one-validator-and-an-honest-machine-readable-result
+	 */
 	public function testAFailingDocumentIsUa1NonCompliantWithItsClauses(): void {
 		putenv('FAKE_VERAPDF_REPORT=pdfua1-not-conformant.json');
 
@@ -112,6 +122,13 @@ class VeraPdfUaValidationTest extends TestCase {
 
 	}//end testAReportForAnotherProfileIsNeverAUaVerdict()
 
+	/**
+	 * Without the validator there is no verdict.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-one-validator-and-an-honest-machine-readable-result
+	 */
 	public function testWithoutTheValidatorThereIsNoVerdict(): void {
 		$this->config[VeraPdfService::CFG_BINARY_PATH] = '/nonexistent/verapdf';
 

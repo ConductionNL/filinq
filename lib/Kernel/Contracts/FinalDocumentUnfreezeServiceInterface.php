@@ -57,7 +57,7 @@ interface FinalDocumentUnfreezeServiceInterface {
 	 *
 	 * @throws RuntimeException When the caller lacks the right, gives no reason, or the version is not final.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function unfreeze(int $fileId, string $reason): array;
 
@@ -75,7 +75,7 @@ interface FinalDocumentUnfreezeServiceInterface {
 	 *
 	 * @throws RuntimeException When the incoming record would clear the mark.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function refuseClearingTheMark(array $incoming, array $stored): void;
 
@@ -84,7 +84,7 @@ interface FinalDocumentUnfreezeServiceInterface {
 	 *
 	 * @return bool True when the acting user may unfreeze.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function mayUnfreeze(): bool;
 }//end interface

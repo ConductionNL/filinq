@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pdf-conversion-service/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-pdf-conversion-service/tasks.md#task-6
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -58,7 +58,7 @@ use Throwable;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/pdf-conversion-service/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-pdf-conversion-service/tasks.md#task-6
  */
 class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	use StripsFileExtension;
@@ -214,7 +214,7 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/pdf-conversion-service/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-pdf-conversion-service/tasks.md#task-6
 	 */
 	public function name(): string {
 		return 'libreoffice_headless';
@@ -227,7 +227,7 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/pdf-conversion-service/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-pdf-conversion-service/tasks.md#task-6
 	 */
 	public function isAvailable(): bool {
 		$enabled = $this->appConfig->getValueString(self::APP_ID, self::ENABLED_KEY, 'true');
@@ -247,7 +247,7 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/pdf-conversion-service/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-pdf-conversion-service/tasks.md#task-6
 	 */
 	public function canHandle(string $mimeType, string $extension): bool {
 		if (isset(self::SUPPORTED_MIMES[$mimeType]) === true) {
@@ -270,7 +270,7 @@ class LibreOfficeHeadlessBackend implements ConversionBackendInterface {
 	 *
 	 * @throws ConversionFailedException On lock failure, timeout, or non-zero exit.
 	 *
-	 * @spec openspec/changes/pdf-conversion-service/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-pdf-conversion-service/tasks.md#task-6
 	 */
 	public function convert(File $source): File {
 		$binary = $this->resolveBinaryPath();

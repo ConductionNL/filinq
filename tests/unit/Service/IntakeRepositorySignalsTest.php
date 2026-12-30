@@ -22,20 +22,24 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\IntakeRepository;
+use OCA\Filinq\Service\ReadsStoredObjectRows;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\StoredRecordFields;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An earlier copy that was not rejected is the duplicate; an overdue document is one its rule does not count as handled.
- *
- * @covers \OCA\Filinq\Service\IntakeRepository
- * @uses   \OCA\Filinq\Service\StoredRecordFields
- * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(IntakeRepository::class)]
+#[UsesClass(StoredRecordFields::class)]
+#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class IntakeRepositorySignalsTest extends TestCase {
 
 	/**
@@ -125,6 +129,8 @@ class IntakeRepositorySignalsTest extends TestCase {
 	 * Waiting and detached documents past their deadline are overdue; one due today or later is not.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-worklist-signals/spec.md#scenario-a-team-lead-sees-the-late-post
 	 */
 	public function testAWaitingDocumentPastItsDeadlineIsOverdue(): void {
 		$repository = $this->repository(
@@ -148,6 +154,10 @@ class IntakeRepositorySignalsTest extends TestCase {
 	 * An assigned document is handled under `assigned`, also without a rule, and open under `answered` until an answer is registered.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-worklist-signals/spec.md#scenario-an-assigned-letter-stays-open-until-it-is-answered
+	 *
+	 * @spec openspec/specs/intake-worklist-signals/spec.md#scenario-a-team-lead-sees-the-late-post
 	 */
 	public function testAnAssignedDocumentIsOpenUntilItsRuleIsMet(): void {
 		$repository = $this->repository(

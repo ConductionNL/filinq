@@ -1,4 +1,4 @@
-/**
+/*!
  * Signing envelope service: the calls, which documents are sent, who may
  * sign all or cancel, and what a sign-all answer says.
  *

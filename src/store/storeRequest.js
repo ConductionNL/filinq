@@ -1,4 +1,4 @@
-/**
+/*!
  * The loading and error bookkeeping every store action shares.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

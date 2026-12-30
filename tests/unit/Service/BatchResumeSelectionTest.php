@@ -12,7 +12,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/tasks.md#5.6
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5.6
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\BatchResumeSelection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which batches resume, and which files a resume queues again.
- *
- * @covers \OCA\Filinq\Service\BatchResumeSelection
  */
+#[CoversClass(BatchResumeSelection::class)]
 class BatchResumeSelectionTest extends TestCase {
 
 	/**

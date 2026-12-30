@@ -19,10 +19,18 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Disclosure;
 
+use OCA\Filinq\Service\CaseSystemDeliveryService;
+use OCA\Filinq\Service\Charts\CartesianChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianFrame;
+use OCA\Filinq\Service\Charts\ChartLabelFormatter;
+use OCA\Filinq\Service\Charts\ChartLegendRenderer;
 use OCA\Filinq\Service\Charts\ChartSvgRenderer;
+use OCA\Filinq\Service\Charts\PieChartRenderer;
 use OCA\Filinq\Service\Charts\SvgRasterizer;
+use OCA\Filinq\Service\Charts\TableCellFormatter;
 use OCA\Filinq\Service\Charts\TableHtmlRenderer;
 use OCA\Filinq\Service\DataResolverService;
+use OCA\Filinq\Service\Disclosure\DisclosureDecisionContextBuilder;
 use OCA\Filinq\Service\DocumentGenerationRecord;
 use OCA\Filinq\Service\DocumentJobStore;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
@@ -31,6 +39,7 @@ use OCA\Filinq\Service\DocumentService;
 use OCA\Filinq\Service\DocumentStorageService;
 use OCA\Filinq\Service\GeneratedDocumentLogger;
 use OCA\Filinq\Service\Grounds\RefusalGroundsResolver;
+use OCA\Filinq\Service\HuisstijlProfileMapper;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\Support\DocumentOutput;
 use OCA\Filinq\Service\Support\DocumentProduction;
@@ -38,39 +47,39 @@ use OCA\Filinq\Service\Support\PdfRendering;
 use OCA\Filinq\Service\Support\TemplateSources;
 use OCA\Filinq\Service\TemplateRenderer;
 use OCA\Filinq\Service\TemplateService;
-use OCA\Filinq\Service\Disclosure\DisclosureDecisionContextBuilder;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * The two Woo documents from one decision.
- *
- * @covers \OCA\Filinq\Service\DocumentService
- * @uses   \OCA\Filinq\Service\Disclosure\DisclosureDecisionContextBuilder
- * @uses   \OCA\Filinq\Service\Grounds\RefusalGroundsResolver
- * @uses   \OCA\Filinq\Service\TemplateRenderer
- * @uses   \OCA\Filinq\Service\Charts\ChartSvgRenderer
- * @uses   \OCA\Filinq\Service\Charts\TableHtmlRenderer
- * @uses   \OCA\Filinq\Service\DocumentRenderPipeline
- * @uses   \OCA\Filinq\Service\DocumentGenerationRecord
- * @uses   \OCA\Filinq\Service\GeneratedDocumentLogger
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses   \OCA\Filinq\Service\Support\DocumentOutput
- * @uses   \OCA\Filinq\Service\Support\DocumentProduction
- * @uses   \OCA\Filinq\Service\Support\PdfRendering
- * @uses   \OCA\Filinq\Service\Support\TemplateSources
- * @uses \OCA\Filinq\Service\CaseSystemDeliveryService
- * @uses \OCA\Filinq\Service\Charts\CartesianChartRenderer
- * @uses \OCA\Filinq\Service\Charts\CartesianFrame
- * @uses \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses \OCA\Filinq\Service\Charts\ChartLegendRenderer
- * @uses \OCA\Filinq\Service\Charts\PieChartRenderer
- * @uses \OCA\Filinq\Service\Charts\TableCellFormatter
- * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
- * @uses \OCA\Filinq\Service\TemplateService
  */
+#[CoversClass(DocumentService::class)]
+#[UsesClass(DisclosureDecisionContextBuilder::class)]
+#[UsesClass(RefusalGroundsResolver::class)]
+#[UsesClass(TemplateRenderer::class)]
+#[UsesClass(ChartSvgRenderer::class)]
+#[UsesClass(TableHtmlRenderer::class)]
+#[UsesClass(DocumentRenderPipeline::class)]
+#[UsesClass(DocumentGenerationRecord::class)]
+#[UsesClass(GeneratedDocumentLogger::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(DocumentOutput::class)]
+#[UsesClass(DocumentProduction::class)]
+#[UsesClass(PdfRendering::class)]
+#[UsesClass(TemplateSources::class)]
+#[UsesClass(CaseSystemDeliveryService::class)]
+#[UsesClass(CartesianChartRenderer::class)]
+#[UsesClass(CartesianFrame::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ChartLegendRenderer::class)]
+#[UsesClass(PieChartRenderer::class)]
+#[UsesClass(TableCellFormatter::class)]
+#[UsesClass(HuisstijlProfileMapper::class)]
+#[UsesClass(TemplateService::class)]
 final class DisclosureDecisionTemplatesTest extends TestCase {
 
 	/**
@@ -165,6 +174,8 @@ final class DisclosureDecisionTemplatesTest extends TestCase {
 	 * The letter cites 2 and 3 with their grounds in words; the inventory lists 1 to 3 the same way.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/woo-request-workflow/spec.md#scenario-a-ground-is-printed-in-words
 	 */
 	public function testTheLetterAndTheInventoryAgree(): void {
 		$letter = $this->render('woo-besluit');

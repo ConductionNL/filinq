@@ -22,17 +22,18 @@ use OCA\Filinq\Service\SignerAuth\BrokerCredentialResolver;
 use OCA\Filinq\Service\Waarmerk\WaarmerkCertificate;
 use OCA\Filinq\Service\Waarmerk\WaarmerkKeyResolver;
 use OCA\Filinq\Service\Waarmerk\WaarmerkSettings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Key custody: broker or local, fail-closed, never logged.
- *
- * @covers \OCA\Filinq\Service\Waarmerk\WaarmerkKeyResolver
- * @uses   \OCA\Filinq\Service\Waarmerk\WaarmerkCertificate
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
  */
+#[CoversClass(WaarmerkKeyResolver::class)]
+#[UsesClass(WaarmerkCertificate::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
 class WaarmerkKeyResolverTest extends TestCase {
 
 	/**
@@ -58,6 +59,8 @@ class WaarmerkKeyResolverTest extends TestCase {
 	 * Broker custody resolves the key through the credential reference.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-key-custody-goes-through-one-resolver
 	 */
 	public function testBrokerCustody(): void {
 		$pair = WaarmerkKeyPair::make();
@@ -72,6 +75,8 @@ class WaarmerkKeyResolverTest extends TestCase {
 	 * Local custody reads the decrypted local key and never calls the broker.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-key-custody-goes-through-one-resolver
 	 */
 	public function testLocalCustody(): void {
 		$pair = WaarmerkKeyPair::make();
@@ -86,6 +91,8 @@ class WaarmerkKeyResolverTest extends TestCase {
 	 * A broker failure is a 503 naming key resolution, and the log carries no key.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-key-custody-goes-through-one-resolver
 	 */
 	public function testUnresolvableKeyFailsClosedWithoutLoggingIt(): void {
 		$pair = WaarmerkKeyPair::make();

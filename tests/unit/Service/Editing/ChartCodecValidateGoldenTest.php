@@ -18,6 +18,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use OCA\Filinq\Service\Editing\ChartCodec;
+use OCA\Filinq\Service\Editing\PackagePartIo;
+use OCA\Filinq\Service\Editing\XmlBlockScanner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
@@ -26,11 +30,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Every definition through validate(), compared with JSON recorded from the
  * implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\Editing\ChartCodec
- * @uses   \OCA\Filinq\Service\Editing\PackagePartIo
- * @uses   \OCA\Filinq\Service\Editing\XmlBlockScanner
  */
+#[CoversClass(ChartCodec::class)]
+#[UsesClass(PackagePartIo::class)]
+#[UsesClass(XmlBlockScanner::class)]
 class ChartCodecValidateGoldenTest extends TestCase {
 
 	/**

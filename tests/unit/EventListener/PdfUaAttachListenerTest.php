@@ -20,10 +20,23 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\EventListener;
 
+use OCA\Filinq\AppInfo\ObservabilityRegistrar;
+use OCA\Filinq\AppInfo\OpenRegisterAutoloader;
 use OCA\Filinq\AppInfo\RegistrationBootstrap;
 use OCA\Filinq\BackgroundJob\JobQueue;
 use OCA\Filinq\BackgroundJob\PdfUaAttachCheckJob;
+use OCA\Filinq\Dashboard\DashboardRegistrar;
+use OCA\Filinq\EventListener\DocumentGenerationRegistrar;
+use OCA\Filinq\EventListener\IntegrationLeafRegistrar;
+use OCA\Filinq\EventListener\ListenerRegistrar;
+use OCA\Filinq\EventListener\ObjectEventRegistrar;
 use OCA\Filinq\EventListener\PdfUaAttachListener;
+use OCA\Filinq\EventListener\PdfUaEventRegistrar;
+use OCA\Filinq\EventListener\SigningEventRegistrar;
+use OCA\Filinq\Middleware\MiddlewareRegistrar;
+use OCA\Filinq\Service\ContractBindings;
+use OCA\Filinq\Service\Conversion\PdfConversionRegistrar;
+use OCA\Filinq\Service\ServiceRegistrar;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\BackgroundJob\IJobList;
@@ -33,28 +46,28 @@ use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\Filinq\EventListener\PdfUaAttachListener
- * @covers \OCA\Filinq\EventListener\PdfUaEventRegistrar
- * @uses   \OCA\Filinq\BackgroundJob\JobQueue
- * @uses \OCA\Filinq\AppInfo\ObservabilityRegistrar
- * @uses \OCA\Filinq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Filinq\AppInfo\RegistrationBootstrap
- * @uses \OCA\Filinq\Dashboard\DashboardRegistrar
- * @uses \OCA\Filinq\EventListener\DocumentGenerationRegistrar
- * @uses \OCA\Filinq\EventListener\IntegrationLeafRegistrar
- * @uses \OCA\Filinq\EventListener\ListenerRegistrar
- * @uses \OCA\Filinq\EventListener\ObjectEventRegistrar
- * @uses \OCA\Filinq\EventListener\SigningEventRegistrar
- * @uses \OCA\Filinq\Middleware\MiddlewareRegistrar
- * @uses \OCA\Filinq\Service\ContractBindings
- * @uses \OCA\Filinq\Service\Conversion\PdfConversionRegistrar
- * @uses \OCA\Filinq\Service\ServiceRegistrar
- */
+#[CoversClass(PdfUaAttachListener::class)]
+#[CoversClass(PdfUaEventRegistrar::class)]
+#[UsesClass(JobQueue::class)]
+#[UsesClass(ObservabilityRegistrar::class)]
+#[UsesClass(OpenRegisterAutoloader::class)]
+#[UsesClass(RegistrationBootstrap::class)]
+#[UsesClass(DashboardRegistrar::class)]
+#[UsesClass(DocumentGenerationRegistrar::class)]
+#[UsesClass(IntegrationLeafRegistrar::class)]
+#[UsesClass(ListenerRegistrar::class)]
+#[UsesClass(ObjectEventRegistrar::class)]
+#[UsesClass(SigningEventRegistrar::class)]
+#[UsesClass(MiddlewareRegistrar::class)]
+#[UsesClass(ContractBindings::class)]
+#[UsesClass(PdfConversionRegistrar::class)]
+#[UsesClass(ServiceRegistrar::class)]
 class PdfUaAttachListenerTest extends TestCase {
 
 	/**
@@ -102,6 +115,13 @@ class PdfUaAttachListenerTest extends TestCase {
 
 	}//end file()
 
+	/**
+	 * The listener only queues.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-exactly-one-pdfua-tag-per-checked-file
+	 */
 	public function testTheListenerOnlyQueues(): void {
 		$conformance = $this->createMock(AccessibilityConformanceService::class);
 		$conformance->expects($this->never())->method($this->anything());

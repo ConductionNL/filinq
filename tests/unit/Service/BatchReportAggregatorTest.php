@@ -26,17 +26,18 @@ use OCA\Filinq\Service\BatchReportAggregator;
 use OCA\Filinq\Service\BatchReportService;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\ReportOrganisationLabel;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Failures are grouped by reason, throughput and phase durations are computed
  * at read time, and entity values stay out of the report.
- *
- * @covers \OCA\Filinq\Service\BatchReportAggregator
- * @covers \OCA\Filinq\Service\BatchReportService
- * @uses \OCA\Filinq\Service\ReportOrganisationLabel
  */
+#[CoversClass(BatchReportAggregator::class)]
+#[CoversClass(BatchReportService::class)]
+#[UsesClass(ReportOrganisationLabel::class)]
 class BatchReportAggregatorTest extends TestCase {
 
 	/**

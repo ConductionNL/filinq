@@ -1,4 +1,4 @@
-/**
+/*!
  * The small entry bundles: the leaves bundle other apps load, the compare
  * bundle, the webpack runtime bootstrap, the admin settings mount and the
  * dashboard widgets. Each is a module with side effects, so every test

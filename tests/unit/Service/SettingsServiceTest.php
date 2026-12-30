@@ -254,6 +254,8 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/ocr-document-scanning/tasks.md#task-4.2
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-tesseract-installed
 	 */
 	public function testGetOcrStatusReturnsAvailabilityInfo(): void {
 		$this->mockOcrService->method('isTesseractAvailable')
@@ -335,6 +337,8 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-grondslag-selector-in-admin-settings
 	 * @spec openspec/specs/grondslag-proposal/spec.md#requirement-selectable-entity-types-from-a-curated-list
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-multiple-bases-for-one-type
 	 */
 	public function testTheAnonymisationSectionIsStored(): void {
 		$written = [];
@@ -514,6 +518,8 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
+	 *
+	 * @spec openspec/specs/anonymization-review-workbench/spec.md#scenario-a-certain-from-below-the-floor-is-refused
 	 */
 	public function testCertainFromBelowTheFloorIsRefused(): void {
 		$this->mockConfig->expects($this->never())->method('setValueString');
@@ -692,6 +698,8 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-1
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-fresh-install-requires-four-eyes-for-woo-cases
 	 */
 	public function testTheFourEyesChoiceDefaultsToWoo(): void {
 		$stored = null;
@@ -724,6 +732,8 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-1
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-the-administrator-switches-it-off
 	 */
 	public function testTheFourEyesChoiceIsWritable(): void {
 		$this->mockConfig->expects($this->once())
@@ -743,6 +753,8 @@ class SettingsServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-redaction-four-eyes-setting/tasks.md#task-1
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-an-unknown-value-is-refused
 	 */
 	public function testAnUnknownFourEyesChoiceIsRefusedAndNothingIsWritten(): void {
 		$this->mockConfig->expects($this->never())->method('setValueString');
@@ -970,7 +982,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
 	 */
 	public function testAStoredConfidentialityVocabularyIsReturned(): void {
 		$this->mockConfig->method('getValueString')->willReturnCallback(
@@ -1052,4 +1064,225 @@ class SettingsServiceTest extends TestCase {
 		$this->assertSame([['uuid' => 'x']], $this->settingsService->slugSearch()->search(register: 'filinq', schema: 'dossier'));
 
 	}//end testTransitionEngineAndSlugSearchComeFromOpenRegister()
+
+	/**
+	 * Choosing the native provider stores `native` under `signing_provider`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-configure-native-signing-provider
+	 */
+	public function testTheNativeSigningProviderIsStored(): void {
+		$this->mockConfig->expects($this->once())
+			->method('setValueString')
+			->with('filinq', 'signing_provider', 'native');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('native');
+
+		$result = $this->settingsService->updateSettings(['signing_provider' => 'native']);
+
+		$this->assertSame('native', $result['signing_provider']);
+
+	}//end testTheNativeSigningProviderIsStored()
+
+	/**
+	 * Choosing ValidSign stores `validsign` under `signing_provider`. The scenario's
+	 * `signing_provider_config` part is not asserted: that key is not on the
+	 * settings write list, so the scenario is not linked to this test.
+	 *
+	 * @return void
+	 */
+	public function testTheValidSignSigningProviderIsStored(): void {
+		$this->mockConfig->expects($this->once())
+			->method('setValueString')
+			->with('filinq', 'signing_provider', 'validsign');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('validsign');
+
+		$result = $this->settingsService->updateSettings(['signing_provider' => 'validsign']);
+
+		$this->assertSame('validsign', $result['signing_provider']);
+
+	}//end testTheValidSignSigningProviderIsStored()
+
+	/**
+	 * The default signature level and the request expiry are stored, and the
+	 * response confirms the stored values.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-configure-default-signature-level
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-configure-signing-request-expiry
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-update-signing-settings
+	 */
+	public function testTheDefaultSignatureLevelAndExpiryAreStored(): void {
+		$written = [];
+		$this->mockConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$written): bool {
+				$written[$key] = $value;
+				return true;
+			}
+		);
+		$this->mockConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$written): string {
+				return ($written[$key] ?? $default);
+			}
+		);
+
+		$result = $this->settingsService->updateSettings(
+			['signing_default_level' => 'QES', 'signing_request_expiry_days' => '14']
+		);
+
+		$this->assertSame(['signing_default_level' => 'QES', 'signing_request_expiry_days' => '14'], $written);
+		$this->assertSame('QES', $result['signing_default_level']);
+		$this->assertSame('14', $result['signing_request_expiry_days']);
+
+	}//end testTheDefaultSignatureLevelAndExpiryAreStored()
+
+	/**
+	 * The chosen OCR languages are stored as the Tesseract language string.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-language-configuration-stored
+	 */
+	public function testTheChosenOcrLanguagesAreStoredAsATesseractString(): void {
+		$this->mockConfig->expects($this->atLeastOnce())
+			->method('setValueString')
+			->with('filinq', 'ocr_languages', 'nld+eng');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('nld+eng');
+
+		$result = $this->settingsService->updateSettings(['ocr_languages' => 'nld+eng']);
+
+		$this->assertSame('nld+eng', $result['ocr_languages']);
+
+	}//end testTheChosenOcrLanguagesAreStoredAsATesseractString()
+
+	/**
+	 * The OCR resolution is stored under the `ocr_dpi` key.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-dpi-stored-in-config
+	 */
+	public function testTheOcrDpiIsStoredUnderItsKey(): void {
+		$this->mockConfig->expects($this->atLeastOnce())
+			->method('setValueString')
+			->with('filinq', 'ocr_dpi', '400');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('400');
+
+		$result = $this->settingsService->updateSettings(['ocr_dpi' => '400']);
+
+		$this->assertSame('400', $result['ocr_dpi']);
+
+	}//end testTheOcrDpiIsStoredUnderItsKey()
+
+	/**
+	 * With nothing stored, the three enrichment toggles are on and the signing
+	 * settings read as their documented defaults.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-all-enrichment-features-enabled-by-default
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-signing-configuration-keys
+	 */
+	public function testNothingStoredReadsAsTheDocumentedDefaults(): void {
+		$this->mockConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default
+		);
+		$this->mockConfig->method('getValueBool')->willReturnCallback(
+			static fn (string $app, string $key, bool $default = false): bool => $default
+		);
+		$this->mockConfig->method('getValueInt')->willReturnCallback(
+			static fn (string $app, string $key, int $default = 0): int => $default
+		);
+
+		$toggles = $this->settingsService->getFeatureToggles();
+
+		$this->assertTrue($toggles['enable_language_detection']);
+		$this->assertTrue($toggles['enable_keyword_extraction']);
+		$this->assertTrue($toggles['enable_topic_classification']);
+		$this->assertSame('native', $toggles['signing_provider']);
+		$this->assertSame('SES', $toggles['signing_default_level']);
+		$this->assertSame(30, $toggles['signing_request_expiry_days']);
+		$this->assertFalse($toggles['signing_enabled']);
+
+	}//end testNothingStoredReadsAsTheDocumentedDefaults()
+
+	/**
+	 * The objection period is stored as the number of days the administrator chose.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-adjust-objection-period-to-42-days
+	 */
+	public function testTheObjectionPeriodIsStoredInDays(): void {
+		$this->mockConfig->expects($this->once())
+			->method('setValueString')
+			->with('filinq', 'publication_objection_period_days', '42');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('42');
+
+		$result = $this->settingsService->updateSettings(['publication_objection_period_days' => '42']);
+
+		$this->assertSame('42', $result['publication_objection_period_days']);
+
+	}//end testTheObjectionPeriodIsStoredInDays()
+
+	/**
+	 * Switching keyword extraction off stores "0" under its key.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-disable-keyword-extraction
+	 */
+	public function testDisablingKeywordExtractionStoresZero(): void {
+		$this->mockConfig->expects($this->once())
+			->method('setValueString')
+			->with('filinq', 'enable_keyword_extraction', '0');
+
+		$this->mockConfig->method('getValueString')
+			->willReturn('0');
+
+		$result = $this->settingsService->updateSettings(['enable_keyword_extraction' => '0']);
+
+		$this->assertSame('0', $result['enable_keyword_extraction']);
+
+	}//end testDisablingKeywordExtractionStoresZero()
+
+	/**
+	 * With OpenRegister installed but failing to list its registers, the settings still load:
+	 * the register list is empty, no error reaches the caller, and the other settings are there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-settings-page-resilient-to-openregister-failures
+	 */
+	public function testSettingsStillLoadWhenOpenRegisterCannotListItsRegisters(): void {
+		$this->mockOpenRegister->method('isInstalled')->willReturn(true);
+		$this->mockDiscoveryService->method('loadObjectTypeConfiguration')->willReturn([]);
+		$this->mockDiscoveryService->method('fetchAvailableRegisters')
+			->willThrowException(new RuntimeException('internal error'));
+		$this->mockConfig->method('getValueString')->willReturn('1');
+		$this->mockOcrService->method('isTesseractAvailable')->willReturn(false);
+		$this->mockOcrService->method('getTesseractVersion')->willReturn(null);
+
+		$result = $this->settingsService->getAllSettings();
+
+		$this->assertSame([], $result['availableRegisters']);
+		$this->assertArrayHasKey('enable_keyword_extraction', $result);
+		$this->assertArrayHasKey('publication_objection_period_days', $result);
+		$this->assertSame([], $this->settingsService->getAvailableRegisters());
+
+	}//end testSettingsStillLoadWhenOpenRegisterCannotListItsRegisters()
 }//end class

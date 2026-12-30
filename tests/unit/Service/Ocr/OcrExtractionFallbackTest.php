@@ -21,9 +21,12 @@ use OCA\Filinq\Service\Ocr\OcrExtractionFallback;
 use OCA\Filinq\Service\Ocr\OcrResultRepository;
 use OCA\Filinq\Service\Ocr\OcrRunService;
 use OCA\Filinq\Service\OcrService;
+use OCA\Filinq\Service\OpenRegisterTextExtractionCall;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,10 +34,9 @@ use RuntimeException;
 
 /**
  * The fallback's edges.
- *
- * @covers \OCA\Filinq\Service\Ocr\OcrExtractionFallback
- * @uses \OCA\Filinq\Service\OpenRegisterTextExtractionCall
  */
+#[CoversClass(OcrExtractionFallback::class)]
+#[UsesClass(OpenRegisterTextExtractionCall::class)]
 class OcrExtractionFallbackTest extends TestCase {
 
 	/**

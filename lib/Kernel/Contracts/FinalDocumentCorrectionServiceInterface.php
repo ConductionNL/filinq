@@ -53,7 +53,7 @@ interface FinalDocumentCorrectionServiceInterface {
 	 *
 	 * @throws RuntimeException When the document is not final, or the copy cannot be written.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function correct(int $fileId, string $reason): array;
 
@@ -64,7 +64,7 @@ interface FinalDocumentCorrectionServiceInterface {
 	 *
 	 * @return array<string, mixed> `{version, supersedes, supersededBy}`, each null when absent.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function chainFor(int $fileId): array;
 }//end interface

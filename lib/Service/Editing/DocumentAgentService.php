@@ -20,7 +20,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/document-editing-tools/tasks.md#task-2-5
+ * @spec openspec/changes/archive/2026-12-05-document-editing-tools/tasks.md#task-2-5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -284,8 +284,8 @@ class DocumentAgentService {
 	 *
 	 * @throws RuntimeException When the editor cannot take an edit, the read is stale, or an edit is not a clean replacement.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
 	 */
 	private function deliverThroughEditor(AgentFileRequest $request, array $edits, array $editor): array {
 		$read = $this->readForEditor(request: $request, editor: $editor);
@@ -312,7 +312,7 @@ class DocumentAgentService {
 	 *
 	 * @return string The note.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-proposed-edit-must-remain-attributable-after-the-editor-saves-it
 	 */
 	private function editorNote(int $fileId, string $suite): string {
 		return sprintf(
@@ -334,7 +334,7 @@ class DocumentAgentService {
 	 *
 	 * @return array<string, mixed> The delivery receipt.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
 	 */
 	private function editorReceipt(AgentFileRequest $request, array $edit): array {
 		return [
@@ -361,7 +361,7 @@ class DocumentAgentService {
 	 *
 	 * @throws RuntimeException When the editor takes no edits or the document changed since the agent read it.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	private function readForEditor(AgentFileRequest $request, array $editor): array {
 		// The same gate as a direct write: the editor saves this under the
@@ -437,7 +437,7 @@ class DocumentAgentService {
 	 *
 	 * @throws RuntimeException When the file cannot be read or is not a spreadsheet.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function readSpreadsheet(int $fileId): array {
 		return $this->editSession->openSpreadsheetForAgent(uid: $this->requireUid(), fileId: $fileId);
@@ -467,7 +467,7 @@ class DocumentAgentService {
 	 *
 	 * @throws RuntimeException On any refusal. Nothing is written on a throw.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function editSpreadsheet(int $fileId, array $edits, string $version): array {
 		$uid = $this->requireUid();
@@ -509,7 +509,7 @@ class DocumentAgentService {
 	 *
 	 * @throws RuntimeException When the file cannot be read or is not a presentation.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function readPresentation(int $fileId): array {
 		return $this->editSession->openPresentationForAgent(uid: $this->requireUid(), fileId: $fileId);
@@ -539,7 +539,7 @@ class DocumentAgentService {
 	 *
 	 * @throws RuntimeException On any refusal. Nothing is written on a throw.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function editPresentation(int $fileId, array $edits, string $version): array {
 		$uid = $this->requireUid();

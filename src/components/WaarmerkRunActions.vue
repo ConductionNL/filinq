@@ -81,7 +81,7 @@ export default {
 		 * @param {string} mode `seal` or `certificate`.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		open(mode) {
 			this.mode = mode

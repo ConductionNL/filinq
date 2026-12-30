@@ -34,16 +34,16 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the two preview endpoints.
- *
- * @covers \OCA\Filinq\Controller\DocumentController
- * @covers \OCA\Filinq\Controller\Support\ControllerFeedback
  */
+#[CoversClass(DocumentController::class)]
+#[CoversClass(ControllerFeedback::class)]
 class DocumentControllerPreviewTraceTest extends TestCase {
 
 	private DocumentServiceInterface&MockObject $documents;
@@ -100,6 +100,8 @@ class DocumentControllerPreviewTraceTest extends TestCase {
 	 * The preview hands the request through and answers its html and warnings only.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-html-preview-document-generation-api
 	 */
 	public function testPreviewAnswersHtmlAndWarnings(): void {
 		$this->documents->expects($this->once())->method('generatePreview')

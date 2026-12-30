@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
  */
 
 declare(strict_types=1);
@@ -136,6 +136,8 @@ class DownloadAgreementGateTest extends TestCase {
 	 * already agreed, silently and retroactively.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#scenario-a-new-version-asks-again
 	 */
 	public function testANewVersionAsksAgain(): void {
 		$this->store->method('forDocument')->willReturn(self::TERMS);

@@ -27,18 +27,18 @@ use OCA\Filinq\Service\Detection\DetectionRequest;
 use OCA\Filinq\Service\Detection\DetectionResult;
 use OCA\Filinq\Service\Detection\LlmDetectionProvider;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\Filinq\Service\Detection\DetectionProviderResolver
- * @uses   \OCA\Filinq\Service\Detection\DetectionResult
- * @uses   \OCA\Filinq\Service\Detection\DefaultDetectionProvider
- * @uses   \OCA\Filinq\Service\Detection\DetectionRequest
- */
+#[CoversClass(DetectionProviderResolver::class)]
+#[UsesClass(DetectionResult::class)]
+#[UsesClass(DefaultDetectionProvider::class)]
+#[UsesClass(DetectionRequest::class)]
 class DetectionProviderResolverTest extends TestCase {
 
 	/**
@@ -151,6 +151,8 @@ class DetectionProviderResolverTest extends TestCase {
 	 * Malformed output falls back, and nothing of it is written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/llm-entity-detection-provider/spec.md#scenario-malformed-llm-output-triggers-fallback-not-a-crash
 	 */
 	public function testMalformedOutputFallsBack(): void {
 		$this->llm->method('isAvailable')->willReturn(true);

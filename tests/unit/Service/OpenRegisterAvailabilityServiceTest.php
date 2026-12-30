@@ -23,15 +23,15 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\OpenRegisterAvailabilityService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * With OpenRegister installed its object service is served; an unresolvable file service verifies nothing.
- *
- * @covers \OCA\Filinq\Service\OpenRegisterAvailabilityService
  */
+#[CoversClass(OpenRegisterAvailabilityService::class)]
 class OpenRegisterAvailabilityServiceTest extends TestCase {
 
 	/**
@@ -88,6 +88,8 @@ class OpenRegisterAvailabilityServiceTest extends TestCase {
 	 * The minimum is read from openspec/manifest.yaml and memoised.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-or-adoption/spec.md#scenario-the-manifest-pin-is-the-source-of-the-minimum-version
 	 */
 	public function testMinVersionComesFromTheManifest(): void {
 		$manifest = (string) file_get_contents(dirname(__DIR__, 3) . '/openspec/manifest.yaml');

@@ -24,8 +24,11 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
 use OCA\Filinq\BackgroundJob\JobQueue;
+use OCA\Filinq\Service\CorrespondenceRequest;
 use OCA\Filinq\Service\CorrespondenceService;
 use OCA\Filinq\Service\DataResolverService;
+use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\HuisstijlProfileMapper;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\Support\OpenRegisterAccess;
 use OCA\Filinq\Service\Support\PdfRendering;
@@ -36,6 +39,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -50,17 +55,16 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @covers \OCA\Filinq\Service\CorrespondenceService
- * @covers \OCA\Filinq\Service\CorrespondenceRequest
- * @covers \OCA\Filinq\Service\Support\TemplateSources
- * @covers \OCA\Filinq\Service\Support\PdfRendering
- * @covers \OCA\Filinq\Service\Support\OpenRegisterAccess
- * @uses   \OCA\Filinq\BackgroundJob\JobQueue
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(CorrespondenceService::class)]
+#[CoversClass(CorrespondenceRequest::class)]
+#[CoversClass(TemplateSources::class)]
+#[CoversClass(PdfRendering::class)]
+#[CoversClass(OpenRegisterAccess::class)]
+#[UsesClass(JobQueue::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(HuisstijlProfileMapper::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceHuisstijlLoader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceJobStatusStore::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CorrespondenceRegisterLog::class)]
@@ -205,6 +209,8 @@ class CorrespondenceServiceRegisterTest extends TestCase {
 	 * A generated letter logs one entry with every request field it carries.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-successful-generation-creates-register-entry
 	 */
 	public function testGeneratedLetterLogsTheFullEntry(): void {
 		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'x']);
@@ -262,6 +268,12 @@ class CorrespondenceServiceRegisterTest extends TestCase {
 	 * A synchronous batch reports per recipient and logs a failed entry for the recipient that fails.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-synchronous-batch-for-small-recipient-list
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-individual-failure-does-not-abort-batch
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-failed-generation-creates-register-entry-with-error
 	 */
 	public function testSyncBatchReportsPerRecipientAndLogsFailures(): void {
 		$calls = 0;

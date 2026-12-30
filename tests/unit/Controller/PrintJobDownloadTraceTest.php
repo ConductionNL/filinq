@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use Exception;
+use OCA\Filinq\Controller\PrintJobAction;
 use OCA\Filinq\Controller\PrintJobController;
 use OCA\Filinq\Kernel\Contracts\PrintJobServiceInterface;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -27,6 +28,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Stringable;
@@ -35,10 +38,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Every path through download(), compared with JSON recorded from the
  * implementation before it was split.
- *
- * @covers \OCA\Filinq\Controller\PrintJobController
- * @uses   \OCA\Filinq\Controller\PrintJobAction
  */
+#[CoversClass(PrintJobController::class)]
+#[UsesClass(PrintJobAction::class)]
 class PrintJobDownloadTraceTest extends TestCase {
 
 	/**

@@ -19,17 +19,22 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\AccessibilityConformanceController;
-use OCA\Filinq\Kernel\Contracts\ConformanceServiceInterface;
-use OCA\Filinq\Service\DocumentObjectServiceResolver;
-use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
-use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
-use OCA\Filinq\Service\VeraPdf\AccessibilityGuidance;
-use OCA\Filinq\Service\VeraPdf\AccessibleRegenerationService;
 use OCA\Filinq\Exception\AccessibleRegenerationRefused;
 use OCA\Filinq\Exception\VeraPdfException;
+use OCA\Filinq\Kernel\Contracts\ConformanceServiceInterface;
+use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\Validation\AccessibilityChecks;
+use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
+use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
+use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceState;
+use OCA\Filinq\Service\VeraPdf\AccessibilityGuidance;
+use OCA\Filinq\Service\VeraPdf\AccessibleRegenerationService;
 use OCA\Filinq\Service\VeraPdf\ConformanceGuidance;
 use OCA\Filinq\Service\VeraPdf\ConformanceReportRepository;
 use OCA\Filinq\Service\VeraPdf\ConformanceService;
+use OCA\Filinq\Service\VeraPdf\VeraPdfProcess;
+use OCA\Filinq\Service\VeraPdf\VeraPdfReportParser;
 use OCA\Filinq\Service\VeraPdf\VeraPdfService;
 use OCA\Filinq\Tests\Unit\Service\SubjectErasure\SubjectErasureDoubles;
 use OCA\Filinq\Tests\Unit\Service\VeraPdf\VeraPdfDoubles;
@@ -40,6 +45,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -47,24 +54,23 @@ use RuntimeException;
 /**
  * The UA reports the stand-in answers with are hand-written in veraPDF's
  * JSON shape (tests/fixtures/verapdf/pdfua1-*.json), not recorded.
- *
- * @covers \OCA\Filinq\Controller\AccessibilityConformanceController
- * @covers \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService
- * @covers \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
- * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceState
- * @uses   \OCA\Filinq\Service\Validation\AccessibilityChecks
- * @uses   \OCA\Filinq\Exception\AccessibleRegenerationRefused
- * @uses \OCA\Filinq\Exception\VeraPdfException
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\VeraPdf\AccessibilityGuidance
- * @uses \OCA\Filinq\Service\VeraPdf\ConformanceGuidance
- * @uses \OCA\Filinq\Service\VeraPdf\ConformanceReportRepository
- * @uses \OCA\Filinq\Service\VeraPdf\ConformanceService
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfProcess
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfService
  */
+#[CoversClass(AccessibilityConformanceController::class)]
+#[CoversClass(AccessibilityConformanceService::class)]
+#[CoversClass(AccessibilityConformanceReportRepository::class)]
+#[UsesClass(AccessibilityConformanceState::class)]
+#[UsesClass(AccessibilityChecks::class)]
+#[UsesClass(AccessibleRegenerationRefused::class)]
+#[UsesClass(VeraPdfException::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(AccessibilityGuidance::class)]
+#[UsesClass(ConformanceGuidance::class)]
+#[UsesClass(ConformanceReportRepository::class)]
+#[UsesClass(ConformanceService::class)]
+#[UsesClass(VeraPdfProcess::class)]
+#[UsesClass(VeraPdfReportParser::class)]
+#[UsesClass(VeraPdfService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\ResolvesOwnFile::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\OwnFileResolver::class)]
 class AccessibilityConformanceControllerTest extends TestCase {
@@ -256,6 +262,13 @@ class AccessibilityConformanceControllerTest extends TestCase {
 
 	}//end testThePdfAReportIsLeftAlone()
 
+	/**
+	 * A file the caller cannot open is a 404, and nothing is checked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-the-reports-fields-and-why-it-stands-apart
+	 */
 	public function testAFileTheCallerCannotOpenIs404AndNothingIsChecked(): void {
 		foreach ([99, 0] as $id) {
 			$response = $this->controller()->check(fileId: $id);

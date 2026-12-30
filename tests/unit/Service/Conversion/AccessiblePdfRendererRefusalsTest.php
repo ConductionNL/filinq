@@ -20,23 +20,27 @@ namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Service\Conversion\AccessiblePdfRenderer;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
+use OCA\Filinq\Service\Conversion\SofficeCommand;
+use OCA\Filinq\Service\Conversion\SofficeExport;
+use OCA\Filinq\Service\Validation\AccessibilityChecks;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * What the accessible renderer refuses, and how it gives a document its head.
  *
- * @covers \OCA\Filinq\Service\Conversion\AccessiblePdfRenderer
- *
- * @uses \OCA\Filinq\Exception\ConversionFailedException
- * @uses \OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend
- * @uses \OCA\Filinq\Service\Conversion\SofficeCommand
- * @uses \OCA\Filinq\Service\Conversion\SofficeExport
- * @uses \OCA\Filinq\Service\Validation\AccessibilityChecks
  */
+#[CoversClass(AccessiblePdfRenderer::class)]
+#[UsesClass(ConversionFailedException::class)]
+#[UsesClass(LibreOfficeHeadlessBackend::class)]
+#[UsesClass(SofficeCommand::class)]
+#[UsesClass(SofficeExport::class)]
+#[UsesClass(AccessibilityChecks::class)]
 class AccessiblePdfRendererRefusalsTest extends TestCase {
 
 	/**

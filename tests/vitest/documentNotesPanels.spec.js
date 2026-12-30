@@ -1,4 +1,4 @@
-/**
+/*!
  * Which file's notes the viewer on My documents and a dossier's document
  * view show: the file that is open, as a string id, and none while nothing
  * is open or the dossier's document is missing.

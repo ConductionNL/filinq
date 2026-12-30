@@ -12,7 +12,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 
 declare(strict_types=1);
@@ -20,14 +20,14 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Exception;
 
 use OCA\Filinq\Exception\WaarmerkRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The refusal carries its message, HTTP status (also as code), details and cause.
- *
- * @covers \OCA\Filinq\Exception\WaarmerkRefusedException
  */
+#[CoversClass(WaarmerkRefusedException::class)]
 class WaarmerkRefusedExceptionTest extends TestCase {
 
 	/**

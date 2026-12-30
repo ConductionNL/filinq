@@ -26,14 +26,14 @@ use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Who the rows go to, and what the upgrade log says.
- *
- * @covers \OCA\Filinq\Repair\UnownEvidenceRecords
  */
+#[CoversClass(UnownEvidenceRecords::class)]
 class UnownEvidenceRecordsEdgeTest extends TestCase {
 
 	/**
@@ -114,6 +114,8 @@ class UnownEvidenceRecordsEdgeTest extends TestCase {
 	 * nothing, reads no owner, and lets the upgrade go on.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consumer-schema-authorization-audit/spec.md#scenario-openregister-is-not-installed
 	 */
 	public function testAnUnreadableDatabaseChangesNothing(): void {
 		$db = $this->createMock(originalClassName: IDBConnection::class);

@@ -1,4 +1,4 @@
-/**
+/*!
  * Sharing documents by link: the calls the dialog and the Shared links page
  * make, and the rules that keep the share button disabled.
  *

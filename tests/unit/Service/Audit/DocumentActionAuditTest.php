@@ -39,9 +39,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Audit\DocumentActionAudit
- */
 #[CoversClass(DocumentActionAudit::class)]
 class DocumentActionAuditTest extends TestCase {
 
@@ -136,6 +133,8 @@ class DocumentActionAuditTest extends TestCase {
 	 * The trail of a registered, signed and downloaded document reads in time order with actor and moment.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-the-trail-of-a-besluit
 	 */
 	public function testTheTrailReadsInTimeOrder(): void {
 		$rows = [

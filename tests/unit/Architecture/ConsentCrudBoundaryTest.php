@@ -25,24 +25,26 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Architecture;
 
 use OCA\Filinq\Controller\ConsentController;
-use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Kernel\Contracts\ConsentCrudServiceInterface;
+use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every /api/consents route is served by ConsentController, which delegates to the
  * app-local ConsentCrudService and ConsentService; no OR GDPR service or bridge is used.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ConsentCrudBoundaryTest extends TestCase {
 
 	/**
 	 * The consent routes, the controller and its services form the app-local chain.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/publication-consent/spec.md#scenario-consent-crud-stays-on-the-app-local-publication-consent-service
 	 */
 	public function testConsentCrudIsServedByTheAppLocalServices(): void {
 		$root = dirname(__DIR__, 3);
@@ -83,6 +85,8 @@ class ConsentCrudBoundaryTest extends TestCase {
 	 * Nothing in lib/ reaches for OpenRegister's data-subject-request service or a GDPR bridge.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/publication-consent/spec.md#scenario-consent-crud-stays-on-the-app-local-publication-consent-service
 	 */
 	public function testNoOpenRegisterGdprServiceOrBridgeIsUsed(): void {
 		$lib = dirname(__DIR__, 3) . '/lib';

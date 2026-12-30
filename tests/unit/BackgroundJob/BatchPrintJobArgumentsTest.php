@@ -27,6 +27,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -36,9 +37,8 @@ use RuntimeException;
 
 /**
  * The print job runs as its requester and always hands the session back.
- *
- * @covers \OCA\Filinq\BackgroundJob\BatchPrintJob
  */
+#[CoversClass(BatchPrintJob::class)]
 class BatchPrintJobArgumentsTest extends TestCase {
 
 	/**

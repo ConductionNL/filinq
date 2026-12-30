@@ -37,6 +37,11 @@ use InvalidArgumentException;
 final class CaseSystemDestinationMatch {
 
 	/**
+	 * The refusal of a second active destination.
+	 */
+	public const DUPLICATE_ACTIVE = 'An active destination for this template already exists.';
+
+	/**
 	 * The fields an admin may set on a destination.
 	 */
 	private const DESTINATION_INPUT = [
@@ -151,6 +156,36 @@ final class CaseSystemDestinationMatch {
 		return $namespace !== '' && (string) ($second['templateId'] ?? '') === '' && (string) ($second['templateNamespace'] ?? '') === $namespace;
 
 	}//end coverSame()
+
+	/**
+	 * Refuse a destination that would be a second active one for its template or namespace.
+	 *
+	 * @param array<string, mixed>             $destination The destination about to be saved.
+	 * @param array<int, array<string, mixed>> $declared    Every destination already declared.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When another active destination covers the same template or namespace.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md#requirement-an-admin-declares-where-generated-documents-go-in-the-case-system-req-gsc-001
+	 */
+	public function assertSingleActive(array $destination, array $declared): void {
+		if (($destination['active'] ?? false) !== true) {
+			return;
+		}
+
+		$own = (string) ($destination['id'] ?? '');
+		foreach ($declared as $other) {
+			if (($other['active'] ?? false) !== true || ($own !== '' && (string) ($other['id'] ?? '') === $own)) {
+				continue;
+			}
+
+			if ($this->coverSame(first: $destination, second: $other) === true) {
+				throw new InvalidArgumentException(self::DUPLICATE_ACTIVE);
+			}
+		}
+
+	}//end assertSingleActive()
 
 	/**
 	 * One stored object as an array, its id under `id`.

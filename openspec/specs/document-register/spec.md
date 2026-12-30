@@ -649,6 +649,8 @@ of a unit as a list, and MUST offer that list as a leaf per ADR-066.
 
 #### Scenario: Two replies to one request
 
+@e2e exclude covered by tests/unit/Service/PostRegisterReaderTest.php::testTwoRepliesAreBothListedAgainstTheRequest (phpunit)
+
 - GIVEN an inbound entry already discharged by a herstelverzoek
 - WHEN the decision is registered against the same inbound entry
 - THEN both outbound numbers are listed against it and the discharge date is still the first one

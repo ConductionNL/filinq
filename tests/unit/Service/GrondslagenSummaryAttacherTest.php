@@ -22,15 +22,15 @@ use OCA\Filinq\Service\GrondslagenSummaryAttacher;
 use OCA\Filinq\Service\LegalBasesSummaryService;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A PDF gets the summary appended; anything else gets it beside the file.
- *
- * @covers \OCA\Filinq\Service\GrondslagenSummaryAttacher
  */
+#[CoversClass(GrondslagenSummaryAttacher::class)]
 class GrondslagenSummaryAttacherTest extends TestCase {
 
 	/**

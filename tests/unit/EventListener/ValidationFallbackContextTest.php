@@ -24,14 +24,14 @@ use OCA\Filinq\EventListener\ValidationFallbackContext;
 use OCA\Filinq\Kernel\Contracts\DocumentValidationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\MetadataServiceInterface;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The context exposes exactly what it was built with.
- *
- * @covers \OCA\Filinq\EventListener\ValidationFallbackContext
  */
+#[CoversClass(ValidationFallbackContext::class)]
 class ValidationFallbackContextTest extends TestCase {
 
 	/**

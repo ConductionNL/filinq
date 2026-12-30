@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,8 +6,9 @@
  * library code. Loaded by the dashboard entry (src/dashboard.js) when the
  * Dashboard draws a filinq widget, never on a Dashboard without one.
  *
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+ * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
  */
+
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { createApp, h } from 'vue'
 import AnonymizationWidget from './views/anonymization/AnonymizationWidget.vue'
@@ -35,7 +36,7 @@ const WIDGETS = {
  * @param {HTMLElement} el The element supplied by OCA.Dashboard.
  * @param {string} title The widget title from the Dashboard registration.
  * @return {void}
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+ * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
  */
 export function mountDashboardWidget(id, el, title) {
 	const component = WIDGETS[id]

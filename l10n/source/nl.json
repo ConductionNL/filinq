@@ -3211,7 +3211,6 @@
         "User id of whoever revoked it.": "Gebruikers-ID van wie het heeft ingetrokken.",
         "User id of whoever sealed it.": "Gebruikers-ID van wie het heeft gewaarmerkt.",
         "Verification code": "Controlecode",
-        "Waarmerk": "Waarmerk",
         "What was sealed: a document, an anonymisation processing certificate, or a signing evidence document.": "Wat is gewaarmerkt: een document, een verwerkingscertificaat van een anonimisering of een bewijsdocument van een ondertekening.",
         "When the seal was made.": "Wanneer het waarmerk is gemaakt.",
         "When the seal was revoked.": "Wanneer het waarmerk is ingetrokken.",

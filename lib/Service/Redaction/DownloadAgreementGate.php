@@ -36,7 +36,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
  */
 
 declare(strict_types=1);
@@ -80,7 +80,7 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 	 *
 	 * @return array<string, mixed> `mayDownload`, and the agreement to show when not.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function check(string $document, string $person): array {
 		try {
@@ -189,7 +189,7 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 	 *
 	 * @return array<string, mixed> `mayDownload`, and why not when it is false.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function accept(string $document, string $person, string $version): array {
 		try {
@@ -245,7 +245,7 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 	 *
 	 * @return array<string, mixed> `mayDownload` false, the reason and the terms to read again.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	private function versionMovedOn(array $agreement): array {
 		return [
@@ -267,7 +267,7 @@ class DownloadAgreementGate implements DownloadAgreementGateInterface {
 	 *
 	 * @return array<string, mixed> `mayDownload` false, the reason and the error.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	private function notRecorded(RuntimeException $error): array {
 		return [

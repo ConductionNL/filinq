@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: the script logic of the entity-policy form modal on both surfaces
  * (publish always, publish never), recorded on the per-modal implementations.
  *

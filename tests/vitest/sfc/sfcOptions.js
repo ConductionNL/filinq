@@ -1,4 +1,4 @@
-/**
+/*!
  * Load the options object of a Vue single-file component in node, without a
  * Vue plugin, and run it against a small fake instance.
  *

@@ -21,7 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 class CustomDictionaryAccessGate implements CustomDictionaryAccessGateInterface {
 
@@ -82,7 +82,7 @@ class CustomDictionaryAccessGate implements CustomDictionaryAccessGateInterface 
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function isAvailable(): bool {
 		return in_array(self::OPENREGISTER_APP_ID, $this->appManager->getInstalledApps(), true);
@@ -117,7 +117,7 @@ class CustomDictionaryAccessGate implements CustomDictionaryAccessGateInterface 
 	 *
 	 * @throws RuntimeException When the caller is neither an admin nor a maintainer.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function assertMayMaintain(): void {
 		$user = $this->userSession->getUser();
@@ -143,7 +143,7 @@ class CustomDictionaryAccessGate implements CustomDictionaryAccessGateInterface 
 	 *
 	 * @return bool True when the current caller may read/write this record.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function callerHasAccess(array $record): bool {
 		$organisationUuid = (string)($this->selfMeta(record: $record)['organisation'] ?? '');
@@ -175,7 +175,7 @@ class CustomDictionaryAccessGate implements CustomDictionaryAccessGateInterface 
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function selfMeta(array $record): array {
 		$self = $record['@self'] ?? [];

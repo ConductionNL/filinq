@@ -11,7 +11,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,8 +22,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\DomainReference;
+use OCA\Filinq\Service\EffectiveSettings;
 use OCA\Filinq\Service\FinalDocumentRepository;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\StoredRecordFields;
+use OCA\Filinq\Service\Support\LanguageMapText;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,16 +39,15 @@ use RuntimeException;
 /**
  * Locks how the repository answers when OpenRegister fails or answers oddly.
  *
- * @covers \OCA\Filinq\Service\FinalDocumentRepository
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\DomainReference
- * @uses \OCA\Filinq\Service\EffectiveSettings
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\StoredRecordFields
- * @uses \OCA\Filinq\Service\Support\LanguageMapText
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(FinalDocumentRepository::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(DomainReference::class)]
+#[UsesClass(EffectiveSettings::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(StoredRecordFields::class)]
+#[UsesClass(LanguageMapText::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\FinalDocumentRows::class)]
 class FinalDocumentRepositoryEdgeTest extends TestCase {
 

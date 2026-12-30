@@ -21,6 +21,8 @@ use OCA\Filinq\Exception\EntitySearchRefusedException;
 use OCA\Filinq\Service\EntitySearch\EntityCatalogue;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -30,11 +32,10 @@ use stdClass;
  * An admin is unscoped, anyone else gets the uuids of their organisations;
  * no OpenRegister or unreadable organisations refuse.
  *
- * @covers \OCA\Filinq\Service\EntitySearch\EntityCatalogue
- * @uses   \OCA\Filinq\Exception\EntitySearchRefusedException
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(EntityCatalogue::class)]
+#[UsesClass(EntitySearchRefusedException::class)]
 class EntityCatalogueScopeTest extends TestCase {
 
 	/**

@@ -32,11 +32,14 @@ use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\BatchUploadService;
 use OCA\Filinq\Service\EntityConsolidationService;
 use OCA\Filinq\Service\FolderBatchService;
+use OCA\Filinq\Service\UnredactedEntitiesValidator;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,11 +49,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * updateProfiles() validates the anonymise/keep lists and hands exactly those
  * two lists to the profile store.
- *
- * @covers \OCA\Filinq\Controller\BatchAnonymizationController
- * @uses   \OCA\Filinq\Service\BatchRequestService
- * @uses \OCA\Filinq\Service\UnredactedEntitiesValidator
  */
+#[CoversClass(BatchAnonymizationController::class)]
+#[UsesClass(BatchRequestService::class)]
+#[UsesClass(UnredactedEntitiesValidator::class)]
 class BatchAnonymizationControllerUpdateProfilesTest extends TestCase {
 
 	/**
@@ -146,6 +148,13 @@ class BatchAnonymizationControllerUpdateProfilesTest extends TestCase {
 
 	}//end testANonListIsRefusedWith400()
 
+	/**
+	 * Saving profiles stores only the two lists and confirms.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-admin-updates-entity-profile
+	 */
 	public function testSavesOnlyTheTwoListsAndConfirms(): void {
 		$controller = $this->controller(
 			[

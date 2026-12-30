@@ -23,6 +23,7 @@ namespace OCA\Filinq\Tests\Unit\EventListener;
 
 use OCA\Filinq\EventListener\WatchedFileArrivedListener;
 use OCA\Integriq\Event\WatchedFileArrivedEvent;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -33,9 +34,8 @@ use ReflectionNamedType;
  * bootstrap prefers it), so a rename in integriq fails here. integriq's
  * WatchedFileArrivedEventTest::testThePublicSurfaceIsTheContract asserts the
  * same literals on its side.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class WatchedFileArrivedContractTest extends TestCase {
 
 	/**

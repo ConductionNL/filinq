@@ -19,15 +19,16 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
+use OCA\Filinq\Service\PdfStreamReaderFactory;
 use OCA\Filinq\Service\Review\DocumentPageCounter;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use setasign\Fpdi\Fpdi;
 
-/**
- * @covers \OCA\Filinq\Service\Review\DocumentPageCounter
- * @uses   \OCA\Filinq\Service\PdfStreamReaderFactory
- */
+#[CoversClass(DocumentPageCounter::class)]
+#[UsesClass(PdfStreamReaderFactory::class)]
 class DocumentPageCounterTest extends TestCase {
 
 	/**

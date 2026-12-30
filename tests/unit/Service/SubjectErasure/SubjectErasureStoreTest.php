@@ -18,23 +18,26 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\SubjectErasure;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\ReadsStoredObjectRows;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\SubjectErasure\SubjectErasureStore;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Reading, finding and saving erasure rows in the register.
- *
- * @covers \OCA\Filinq\Service\SubjectErasure\SubjectErasureStore
- * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(SubjectErasureStore::class)]
+#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class SubjectErasureStoreTest extends TestCase {
 
 	/**

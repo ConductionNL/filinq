@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,7 +34,7 @@ namespace OCA\Filinq\Service\Intake;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md
  */
 final class RegistryAnswer {
 
@@ -48,22 +48,12 @@ final class RegistryAnswer {
 	 *
 	 * @return array{name: string, address: string} The fields; empty strings where the row has none.
 	 *
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-kvk-number-on-an-arrival-becomes-a-registry-suggestion-req-ibr-001
+	 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-kvk-number-on-an-arrival-becomes-a-registry-suggestion-req-ibr-001
 	 */
 	public static function company(array $row): array {
 		$name = self::text(value: ($row['naam'] ?? ($row['handelsnaam'] ?? '')));
 
-		$address = [];
-		if (is_array($row['adres'] ?? null) === true) {
-			$address = $row['adres'];
-			if (is_array($address['binnenlandsAdres'] ?? null) === true) {
-				$address = $address['binnenlandsAdres'];
-			}
-		}
-
-		if ($address === []) {
-			$address = $row;
-		}
+		$address = self::companyAddress(row: $row);
 
 		return [
 			'name' => $name,
@@ -78,13 +68,37 @@ final class RegistryAnswer {
 	}//end company()
 
 	/**
+	 * The part of a company row that holds its address.
+	 *
+	 * @param array<string, mixed> $row The registry row.
+	 *
+	 * @return array<string, mixed> The domestic address, the address, or the row itself.
+	 */
+	private static function companyAddress(array $row): array {
+		$address = [];
+		if (is_array($row['adres'] ?? null) === true) {
+			$address = $row['adres'];
+			if (is_array($address['binnenlandsAdres'] ?? null) === true) {
+				$address = $address['binnenlandsAdres'];
+			}
+		}
+
+		if ($address === []) {
+			return $row;
+		}
+
+		return $address;
+
+	}//end companyAddress()
+
+	/**
 	 * The name and residential address of a BRP person, nothing else.
 	 *
 	 * @param array<string, mixed> $person One person of the HaalCentraal answer.
 	 *
 	 * @return array{name: string, address: string} The fields; empty strings where the person has none.
 	 *
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-the-brp-is-asked-only-under-a-declared-purpose-req-ibr-002
+	 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-the-brp-is-asked-only-under-a-declared-purpose-req-ibr-002
 	 */
 	public static function person(array $person): array {
 		$place = [];

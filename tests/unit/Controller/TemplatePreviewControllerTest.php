@@ -26,13 +26,16 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use Exception;
+use OCA\Filinq\Controller\AnswersNotAuthenticated;
 use OCA\Filinq\Controller\TemplatePreviewController;
-use OCA\Filinq\Service\DataResolverService;
 use OCA\Filinq\Controller\TemplateRequestHandler;
 use OCA\Filinq\Kernel\Contracts\TemplatePreviewServiceInterface;
+use OCA\Filinq\Service\DataResolverService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,11 +43,10 @@ use RuntimeException;
 
 /**
  * `TemplatePreviewController`.
- *
- * @covers \OCA\Filinq\Controller\TemplatePreviewController
- * @uses   \OCA\Filinq\Controller\TemplateRequestHandler
- * @uses   \OCA\Filinq\Controller\AnswersNotAuthenticated
  */
+#[CoversClass(TemplatePreviewController::class)]
+#[UsesClass(TemplateRequestHandler::class)]
+#[UsesClass(AnswersNotAuthenticated::class)]
 class TemplatePreviewControllerTest extends TestCase {
 
 	/**

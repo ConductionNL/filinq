@@ -1,4 +1,4 @@
-/**
+/*!
  * Field placement editing: boxes stay on the page, and the list the form
  * sends matches what the server accepts.
  *

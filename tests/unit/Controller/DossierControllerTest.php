@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/anonymisation-grondslagen-summary-rendering/tasks.md#task-10
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-grondslagen-summary-rendering/tasks.md#task-10
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -122,7 +122,7 @@ class DossierControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-grondslagen-summary-rendering/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-grondslagen-summary-rendering/tasks.md#task-10
 	 */
 	public function testGenerateGrondslagenSummaryReturnsFileMetadataOnSuccess(): void {
 		$user = $this->createMock(IUser::class);
@@ -166,7 +166,7 @@ class DossierControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-grondslagen-summary-rendering/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-grondslagen-summary-rendering/tasks.md#task-10
 	 */
 	public function testGenerateGrondslagenSummaryReturns401WhenUnauthenticated(): void {
 		$this->mockUserSession
@@ -190,7 +190,7 @@ class DossierControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-grondslagen-summary-rendering/tasks.md#task-10
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-grondslagen-summary-rendering/tasks.md#task-10
 	 */
 	public function testGenerateGrondslagenSummaryReturns500OnRenderFailure(): void {
 		$user = $this->createMock(IUser::class);

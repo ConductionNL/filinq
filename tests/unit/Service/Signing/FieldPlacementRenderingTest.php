@@ -169,6 +169,8 @@ class FieldPlacementRenderingTest extends TestCase {
 	 * is carried over onto the moved version.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bulk-signing-field-builder/spec.md#scenario-moving-a-rendered-block-after-signing-trips-verification
 	 */
 	public function testAMovedBlockFailsVerification(): void {
 		$original = $this->threePagePdf();
@@ -204,6 +206,8 @@ class FieldPlacementRenderingTest extends TestCase {
 	 * Placement-free requests are byte-compatible.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bulk-signing-field-builder/spec.md#scenario-placement-free-requests-are-byte-compatible
 	 */
 	public function testWithoutPlacementsTheArtifactIsUnchanged(): void {
 		$original = $this->threePagePdf();

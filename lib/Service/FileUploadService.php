@@ -47,7 +47,7 @@ class FileUploadService implements FileUploadServiceInterface {
 	 * @param LoggerInterface $logger Logger for error reporting
 	 * @param IRootFolder $rootFolder Root folder for file operations
 	 * @param IUserSession $userSession User session for getting current user
-	 * @param UploadPolicyService $uploadPolicy The policy an upload is checked against
+	 * @param UploadChecks $checks The policy before an upload is stored and the validation checks after
 	 *
 	 * @return void
 	 */
@@ -55,7 +55,7 @@ class FileUploadService implements FileUploadServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly IRootFolder $rootFolder,
 		private readonly IUserSession $userSession,
-		private readonly UploadPolicyService $uploadPolicy,
+		private readonly UploadChecks $checks,
 	) {
 
 	}//end __construct()
@@ -147,9 +147,11 @@ class FileUploadService implements FileUploadServiceInterface {
 	 *
 	 * @throws Exception If the upload fails
 	 * @throws \OCA\Filinq\Exception\UploadRefusedException If the administered policy refuses the file
+	 * @throws \OCA\Filinq\Exception\ValidationBlockedException If a validation check set to `blocking` fails; the file is removed again
 	 *
 	 * @spec openspec/specs/anonymization/spec.md
 	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 * @spec openspec/specs/document-validation-checks/spec.md
 	 */
 	public function uploadFile(string $fileName, string $fileContent): array {
 		// CHECKED BEFORE THE BYTES ARE STORED, and before the name is even
@@ -157,28 +159,42 @@ class FileUploadService implements FileUploadServiceInterface {
 		// put the file on the instance, which is the thing the policy exists
 		// to prevent. The refusal travels as UploadRefusedException so every
 		// write path answers it the same way.
-		$this->uploadPolicy->check(fileName: $fileName, contents: $fileContent);
+		$this->checks->beforeStore(fileName: $fileName, contents: $fileContent);
 
-		try {
-			$filinqFolder = $this->getFilinqFolder();
-			$targetName = $this->resolveUniqueFileName(folder: $filinqFolder, fileName: $fileName);
-			$file = $filinqFolder->newFile($targetName, $fileContent);
+		[$file, $targetName] = $this->store(fileName: $fileName, fileContent: $fileContent);
 
-			$this->logger->info(
-				'File uploaded to DocuDesk folder',
-				['fileName' => $targetName, 'fileId' => $file->getId()]
-			);
-
-			return [
+		return array_merge(
+			[
 				'fileId' => $file->getId(),
 				'filePath' => $file->getPath(),
 				'fileName' => $targetName,
 				'fileSize' => $file->getSize(),
-			];
-		} catch (Exception $e) {
-			$this->logger->error('Failed to upload file: ' . $e->getMessage(), ['exception' => $e]);
-			throw new Exception('Failed to upload file: ' . $e->getMessage(), $e->getCode(), $e);
-		}//end try
-
+			],
+			$this->checks->afterStore(file: $file)
+		);
 	}//end uploadFile()
+	/**
+	 * Store the bytes in the Filinq folder under a free name.
+	 *
+	 * @param string $fileName    The desired file name.
+	 * @param string $fileContent The raw file content.
+	 *
+	 * @return array{0: \OCP\Files\File, 1: string} The stored file and the free name it was stored under.
+	 *
+	 * @throws Exception If storing fails; the cause is kept.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	private function store(string $fileName, string $fileContent): array {
+		try {
+			$filinqFolder = $this->getFilinqFolder();
+			$targetName = $this->resolveUniqueFileName(folder: $filinqFolder, fileName: $fileName);
+			$file = $filinqFolder->newFile($targetName, $fileContent);
+			$this->logger->info('File uploaded to DocuDesk folder', ['fileName' => $targetName, 'fileId' => $file->getId()]);
+			return [$file, $targetName];
+		} catch (Exception $e) {
+			$this->logger->error('Failed to upload file: '.$e->getMessage(), ['exception' => $e]);
+			throw new Exception('Failed to upload file: '.$e->getMessage(), $e->getCode(), $e);
+		}
+	}//end store()
 }//end class

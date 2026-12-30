@@ -27,13 +27,13 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\IntakeController;
 use OCA\Filinq\Controller\Support\IntakeHandling;
-use OCA\Filinq\Service\Intake\IntakeOverdueList;
 use OCA\Filinq\Exception\IntakeRefusedException;
 use OCA\Filinq\Kernel\Contracts\IntakeDetachmentServiceInterface;
 use OCA\Filinq\Kernel\Contracts\IntakeNotificationReachInterface;
 use OCA\Filinq\Kernel\Contracts\IntakeRoutingServiceInterface;
 use OCA\Filinq\Kernel\Contracts\IntakeServiceInterface;
 use OCA\Filinq\Kernel\Contracts\PartySuggestionServiceInterface;
+use OCA\Filinq\Service\Intake\IntakeOverdueList;
 use OCA\Filinq\Tests\Unit\Support\NextcloudDispatch;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -42,6 +42,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
@@ -55,12 +57,11 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @covers \OCA\Filinq\Controller\IntakeController
- * @covers \OCA\Filinq\Controller\Support\IntakeHandling
- * @uses   \OCA\Filinq\Exception\IntakeRefusedException
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(IntakeController::class)]
+#[CoversClass(IntakeHandling::class)]
+#[UsesClass(IntakeRefusedException::class)]
 class IntakeAssignGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/intake-assign.json';

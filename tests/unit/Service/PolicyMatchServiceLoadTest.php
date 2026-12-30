@@ -8,17 +8,28 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\ObjectResultExtractor;
+use OCA\Filinq\Service\PolicyEntity;
+use OCA\Filinq\Service\PolicyMatchRule;
 use OCA\Filinq\Service\PolicyMatchService;
+use OCA\Filinq\Service\PolicyRuleNormaliser;
 use OCA\Filinq\Service\PolicyRuleScope;
+use OCA\Filinq\Service\Redaction\EngineTermRules;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\Support\LanguageMapText;
+use OCA\Filinq\Service\SystemContextSeam;
+use OCA\Filinq\Service\TextNormaliser;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -26,18 +37,17 @@ use RuntimeException;
 
 /**
  * Tests for PolicyMatchService's rule loading.
- *
- * @covers \OCA\Filinq\Service\PolicyMatchService
- * @uses \OCA\Filinq\Service\ObjectResultExtractor
- * @uses \OCA\Filinq\Service\PolicyEntity
- * @uses \OCA\Filinq\Service\PolicyMatchRule
- * @uses \OCA\Filinq\Service\PolicyRuleNormaliser
- * @uses \OCA\Filinq\Service\Redaction\EngineTermRules
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\Support\LanguageMapText
- * @uses \OCA\Filinq\Service\SystemContextSeam
- * @uses \OCA\Filinq\Service\TextNormaliser
  */
+#[CoversClass(PolicyMatchService::class)]
+#[UsesClass(ObjectResultExtractor::class)]
+#[UsesClass(PolicyEntity::class)]
+#[UsesClass(PolicyMatchRule::class)]
+#[UsesClass(PolicyRuleNormaliser::class)]
+#[UsesClass(EngineTermRules::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(LanguageMapText::class)]
+#[UsesClass(SystemContextSeam::class)]
+#[UsesClass(TextNormaliser::class)]
 class PolicyMatchServiceLoadTest extends TestCase {
 
 	/**

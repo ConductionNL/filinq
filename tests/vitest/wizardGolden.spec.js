@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden: which wizard questions are asked, the question forms and their
  * problems, recorded on the implementation before the condition and form
  * rules were split out.

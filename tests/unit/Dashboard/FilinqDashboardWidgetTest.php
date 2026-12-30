@@ -20,8 +20,11 @@ namespace OCA\Filinq\Tests\Unit\Dashboard;
 
 use OCA\Filinq\Dashboard\AnonymizationWidget;
 use OCA\Filinq\Dashboard\FileEntitiesWidget;
+use OCA\Filinq\Dashboard\FilinqDashboardWidget;
 use OCP\IURLGenerator;
 use OCP\Util;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 foreach (['IWidget', 'IIconWidget'] as $ocpDashboardInterface) {
@@ -32,11 +35,9 @@ foreach (['IWidget', 'IIconWidget'] as $ocpDashboardInterface) {
 
 require_once __DIR__ . '/Stubs/RecordingOcpUtil.php';
 
-/**
- * @covers \OCA\Filinq\Dashboard\FilinqDashboardWidget
- * @uses   \OCA\Filinq\Dashboard\AnonymizationWidget
- * @uses   \OCA\Filinq\Dashboard\FileEntitiesWidget
- */
+#[CoversClass(FilinqDashboardWidget::class)]
+#[UsesClass(AnonymizationWidget::class)]
+#[UsesClass(FileEntitiesWidget::class)]
 class FilinqDashboardWidgetTest extends TestCase {
 
 	/**
@@ -72,7 +73,7 @@ class FilinqDashboardWidgetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
 	 */
 	public function testLoadAsksOnlyForTheRegistrar(): void {
 		(new AnonymizationWidget($this->createMock(IURLGenerator::class)))->load();
@@ -123,4 +124,30 @@ class FilinqDashboardWidgetTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: Util::$recordedScripts);
 
 	}//end testLoadBuildsNoUrl()
+
+	/**
+	 * Each widget shows the dark app icon, as an absolute URL.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-dashboard-widget-icon
+	 */
+	public function testEveryWidgetUsesTheDarkAppIcon(): void {
+		foreach ([AnonymizationWidget::class, FileEntitiesWidget::class] as $widgetClass) {
+			$urls = $this->createMock(IURLGenerator::class);
+			$urls->expects($this->once())->method('imagePath')
+				->with('filinq', 'app-dark.svg')
+				->willReturn('/apps/filinq/img/app-dark.svg');
+			$urls->expects($this->once())->method('getAbsoluteURL')
+				->with('/apps/filinq/img/app-dark.svg')
+				->willReturn('https://cloud.example/apps/filinq/img/app-dark.svg');
+
+			$this->assertSame(
+				expected: 'https://cloud.example/apps/filinq/img/app-dark.svg',
+				actual: (new $widgetClass($urls))->getIconUrl(),
+				message: $widgetClass
+			);
+		}
+
+	}//end testEveryWidgetUsesTheDarkAppIcon()
 }//end class

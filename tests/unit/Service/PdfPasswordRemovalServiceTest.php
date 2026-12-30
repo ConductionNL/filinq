@@ -20,14 +20,13 @@ use OCA\Filinq\Service\PdfPasswordRemovalService;
 use OCA\Filinq\Service\QpdfDecryptor;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\PdfPasswordRemovalService
- */
+#[CoversClass(PdfPasswordRemovalService::class)]
 class PdfPasswordRemovalServiceTest extends TestCase {
 
 	private const PASSWORD = 'Geheim-2026!';
@@ -101,6 +100,13 @@ class PdfPasswordRemovalServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * A PDF without a password writes no copy.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-password-removal/spec.md#scenario-a-pdf-without-a-password-gets-no-copy
+	 */
 	public function testAPdfWithoutAPasswordWritesNoCopy(): void {
 		$this->final->method('refusalFor')->willReturn(null);
 		$this->qpdf->method('isAvailable')->willReturn(true);

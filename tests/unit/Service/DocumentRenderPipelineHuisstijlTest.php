@@ -12,7 +12,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,40 +22,50 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\Charts\CartesianChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianFrame;
+use OCA\Filinq\Service\Charts\ChartLabelFormatter;
+use OCA\Filinq\Service\Charts\ChartLegendRenderer;
 use OCA\Filinq\Service\Charts\ChartSvgRenderer;
+use OCA\Filinq\Service\Charts\PieChartRenderer;
 use OCA\Filinq\Service\Charts\SvgRasterizer;
+use OCA\Filinq\Service\Charts\TableCellFormatter;
 use OCA\Filinq\Service\Charts\TableHtmlRenderer;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DocumentRenderPipeline;
 use OCA\Filinq\Service\EffectiveSettings;
+use OCA\Filinq\Service\HuisstijlProfileMapper;
 use OCA\Filinq\Service\PdfService;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\Support\HuisstijlReader;
 use OCA\Filinq\Service\Support\PdfRendering;
 use OCA\Filinq\Service\TemplateRenderer;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * REQ-DDMTH-004: a document generated without a named huisstijl uses its organisation's default.
- *
- * @covers \OCA\Filinq\Service\DocumentRenderPipeline
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses   \OCA\Filinq\Service\TemplateRenderer
- * @uses   \OCA\Filinq\Service\Support\PdfRendering
- * @uses \OCA\Filinq\Service\Charts\CartesianChartRenderer
- * @uses \OCA\Filinq\Service\Charts\CartesianFrame
- * @uses \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses \OCA\Filinq\Service\Charts\ChartLegendRenderer
- * @uses \OCA\Filinq\Service\Charts\ChartSvgRenderer
- * @uses \OCA\Filinq\Service\Charts\PieChartRenderer
- * @uses \OCA\Filinq\Service\Charts\TableCellFormatter
- * @uses \OCA\Filinq\Service\Charts\TableHtmlRenderer
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\HuisstijlProfileMapper
- * @uses \OCA\Filinq\Service\Support\HuisstijlReader
  */
+#[CoversClass(DocumentRenderPipeline::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(TemplateRenderer::class)]
+#[UsesClass(PdfRendering::class)]
+#[UsesClass(CartesianChartRenderer::class)]
+#[UsesClass(CartesianFrame::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ChartLegendRenderer::class)]
+#[UsesClass(ChartSvgRenderer::class)]
+#[UsesClass(PieChartRenderer::class)]
+#[UsesClass(TableCellFormatter::class)]
+#[UsesClass(TableHtmlRenderer::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(HuisstijlProfileMapper::class)]
+#[UsesClass(HuisstijlReader::class)]
 class DocumentRenderPipelineHuisstijlTest extends TestCase {
 	/**
 	 * The pipeline over a store holding Demostad's huisstijl, with the given default.

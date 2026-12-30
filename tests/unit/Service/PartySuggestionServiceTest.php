@@ -129,6 +129,8 @@ class PartySuggestionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-the-naw-block-is-offered-not-filed
 	 */
 	public function testTheNawBlockIsOfferedAndNotFiled(): void {
 		$service = $this->service(
@@ -208,6 +210,8 @@ class PartySuggestionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-a-rejection-teaches-the-corpus
 	 */
 	public function testARejectionTeachesTheCorpus(): void {
 		$service = $this->service(entities: []);
@@ -219,6 +223,8 @@ class PartySuggestionServiceTest extends TestCase {
 			intakeDocument: 'intake-1'
 		);
 
+		$this->assertSame('facturen@leverancier.nl', $correction['sender'], 'the correction is filed against the sender');
+		$this->assertSame(['name' => 'J. Jansen'], $correction['suggested']);
 		$this->assertSame('rejected', $correction['decision']);
 		$this->assertSame('anna', $correction['decidedBy']);
 		$this->assertCount(1, $this->written);

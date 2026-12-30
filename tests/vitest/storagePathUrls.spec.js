@@ -1,4 +1,4 @@
-/**
+/*!
  * The links built from a Nextcloud storage path: the Files app deep link,
  * the raw WebDAV URL and the per-segment encoded WebDAV URL, including a path
  * that does not live under a user's `files` folder.

@@ -26,6 +26,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use Exception;
 use OCA\Filinq\Controller\PdfController;
+use OCA\Filinq\Controller\Support\PdfResponses;
 use OCA\Filinq\Controller\Support\PdfServices;
 use OCA\Filinq\Kernel\Contracts\Pdfa3ConversionServiceInterface;
 use OCA\Filinq\Kernel\Contracts\PdfServiceInterface;
@@ -35,17 +36,18 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the plain render endpoint.
- *
- * @covers \OCA\Filinq\Controller\PdfController
- * @covers \OCA\Filinq\Controller\Support\PdfServices
- * @uses \OCA\Filinq\Controller\Support\PdfResponses
  */
+#[CoversClass(PdfController::class)]
+#[CoversClass(PdfServices::class)]
+#[UsesClass(PdfResponses::class)]
 class PdfControllerRenderTraceTest extends TestCase {
 
 	private PdfServiceInterface&MockObject $pdf;
@@ -99,6 +101,8 @@ class PdfControllerRenderTraceTest extends TestCase {
 	 * The template, data and options reach the service and the PDF comes back as a download.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-api-render-with-template-and-data
 	 */
 	public function testRequestReachesTheServiceAndDownloads(): void {
 		$this->pdf->expects($this->once())->method('renderPdf')
@@ -121,6 +125,8 @@ class PdfControllerRenderTraceTest extends TestCase {
 	 * Non-array data and options become empty arrays; the filename defaults.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-default-filename
 	 */
 	public function testNonArrayDataAndOptionsAreEmptiedAndFilenameDefaults(): void {
 		$this->pdf->expects($this->once())->method('renderPdf')
@@ -166,6 +172,41 @@ class PdfControllerRenderTraceTest extends TestCase {
 		}
 
 	}//end testOtherCodesAnswer500()
+
+	/**
+	 * A request without a template field answers 400 and renders nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-missing-template-field
+	 */
+	public function testAMissingTemplateFieldAnswers400(): void {
+		$this->pdf->expects($this->never())->method('renderPdf');
+
+		$response = $this->controller(params: ['data' => ['title' => 'Hello']])->render();
+
+		$this->assertSame(expected: 400, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Template content is required'], actual: $response->getData());
+
+	}//end testAMissingTemplateFieldAnswers400()
+
+	/**
+	 * The page options of the request reach the PDF service unchanged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-generation/spec.md#scenario-custom-page-options-via-api
+	 */
+	public function testThePageOptionsOfTheRequestReachTheService(): void {
+		$this->pdf->expects($this->once())->method('renderPdf')
+			->with('<p>x</p>', [], ['format' => 'A3', 'orientation' => 'L'])
+			->willReturn('%PDF');
+
+		$response = $this->controller(params: ['template' => '<p>x</p>', 'options' => ['format' => 'A3', 'orientation' => 'L']])->render();
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+
+	}//end testThePageOptionsOfTheRequestReachTheService()
 
 	/**
 	 * The controller over a request with $params.

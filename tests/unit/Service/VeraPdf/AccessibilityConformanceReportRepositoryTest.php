@@ -19,18 +19,19 @@ namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\IntakeRepository;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
-use OCA\OpenRegister\Service\ObjectService;
-use PHPUnit\Framework\MockObject\MockObject;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- */
+#[CoversClass(AccessibilityConformanceReportRepository::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class AccessibilityConformanceReportRepositoryTest extends TestCase {
 
 	/**
@@ -63,6 +64,13 @@ class AccessibilityConformanceReportRepositoryTest extends TestCase {
 
 	}//end row()
 
+	/**
+	 * The report is searched in its own schema and matched on the file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-the-reports-fields-and-why-it-stands-apart
+	 */
 	public function testTheReportIsSearchedInItsOwnSchemaAndMatchedOnTheFile(): void {
 		$this->objects->expects($this->once())->method('searchObjectsBySlug')
 			->with(IntakeRepository::REGISTER, AccessibilityConformanceReportRepository::SCHEMA, ['fileId' => 7])

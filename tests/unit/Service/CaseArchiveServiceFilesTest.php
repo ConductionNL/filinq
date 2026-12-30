@@ -28,15 +28,14 @@ use OCP\IAppConfig;
 use OCP\ITempManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
 
-/**
- * @covers \OCA\Filinq\Service\CaseArchiveService
- * @covers \OCA\Filinq\Service\CaseArchiveWriter
- */
+#[CoversClass(CaseArchiveService::class)]
+#[CoversClass(CaseArchiveWriter::class)]
 class CaseArchiveServiceFilesTest extends TestCase {
 
 	/**

@@ -176,7 +176,7 @@ class DocumentService implements DocumentServiceInterface {
 	 *
 	 * @spec openspec/changes/document-creatie-sjablonen/tasks.md#task-1
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md
 	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#requirement-a-render-names-its-engine-req-tev-001
 	 */
@@ -372,7 +372,7 @@ class DocumentService implements DocumentServiceInterface {
 	 *
 	 * @throws Exception If generation fails
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-one-generation-path-for-the-flow-node-the-command-event-and-the-api
 	 */
 	public function generateFromTemplate(
 		string $templateId,
@@ -1015,7 +1015,7 @@ class DocumentService implements DocumentServiceInterface {
 	 *                   request options.output.mode 'files'
 	 *
 	 * @spec openspec/changes/document-creatie-sjablonen/tasks.md#task-1
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-005
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-005
 	 */
 	public function generateBulk(
 		string $templateId,
@@ -1046,7 +1046,7 @@ class DocumentService implements DocumentServiceInterface {
 	 *
 	 * @throws Exception Code 400 if options.output.mode is not exactly 'files'
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-005
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-005
 	 */
 	private function validateAsyncOutputMode(array $options): void {
 		$mode = $this->resolveOutputMode(options: $options);
@@ -1120,7 +1120,7 @@ class DocumentService implements DocumentServiceInterface {
 	 *
 	 * @throws Exception Code 400 if an unsupported mode is requested
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-001
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-001
 	 */
 	private function resolveOutputMode(array $options): string {
 		$mode = $options['output']['mode'] ?? self::DEFAULT_OUTPUT_MODE;
@@ -1171,7 +1171,7 @@ class DocumentService implements DocumentServiceInterface {
 	 *
 	 * @return string The effective target path (no trailing slash)
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-002
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-002
 	 */
 	public function buildOutputTargetPath(
 		string $templateId,
@@ -1242,7 +1242,7 @@ class DocumentService implements DocumentServiceInterface {
 	 *
 	 * @throws Exception If storage fails and the mode does not fail open
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-003
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-003
 	 */
 	/**
 	 * Produce the plain-language rendition, when the template declared one.
@@ -1487,7 +1487,7 @@ class DocumentService implements DocumentServiceInterface {
 	 *
 	 * @return array{jobId: string, status: string, total: int}
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-006
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-006
 	 */
 	private function dispatchBulkJob(array $run): array {
 		$jobId = $this->production->jobs->newId();

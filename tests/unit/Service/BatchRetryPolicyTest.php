@@ -12,7 +12,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,15 +25,16 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Service\BatchRetryPolicy;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Which failures are lock misses, and what a retry does to the entry.
- *
- * @covers \OCA\Filinq\Service\BatchRetryPolicy
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
  */
+#[CoversClass(BatchRetryPolicy::class)]
+#[UsesClass(ConversionFailedException::class)]
 class BatchRetryPolicyTest extends TestCase {
 
 	/**

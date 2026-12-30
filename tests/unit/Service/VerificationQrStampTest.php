@@ -25,6 +25,8 @@ use OCA\Filinq\Service\PdfStreamReaderFactory;
 use OCA\Filinq\Service\Qr\QrCodeEncoder;
 use OCA\Filinq\Service\TemplateRenderer;
 use OCA\Filinq\Service\VerificationQrStamp;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -32,17 +34,16 @@ use RuntimeException;
 /**
  * The stamp keeps every page and draws the QR code on the last one.
  *
- * @covers \OCA\Filinq\Service\VerificationQrStamp
- * @uses \OCA\Filinq\Service\PdfService
- * @uses \OCA\Filinq\Service\PdfStreamReaderFactory
- * @uses \OCA\Filinq\Service\Qr\QrCodeEncoder
- *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(VerificationQrStamp::class)]
+#[UsesClass(PdfService::class)]
+#[UsesClass(PdfStreamReaderFactory::class)]
+#[UsesClass(QrCodeEncoder::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Qr\QrErrorCorrection::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Qr\QrFormatBits::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Qr\QrMaskPenalty::class)]

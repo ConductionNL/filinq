@@ -23,8 +23,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/anonymization/spec.md
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -266,8 +266,8 @@ class AnonymizationPersistenceService {
 	 *
 	 * @return array<string, mixed> Result enriched with createdConsents[] field.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-4
 	 */
 	public function createConsentsForUnredactedEntities(array $resultInfo, array $unredactedEntities): array {
 		$config = $this->consentCrud->getConsentConfig();
@@ -304,7 +304,7 @@ class AnonymizationPersistenceService {
 	 *
 	 * @return array<string, mixed> The created-consent descriptor, or its structured failure entry.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
 	 */
 	private function createOneConsent(array $entry, array $target): array {
 		$entityText = (string)($entry['entityText'] ?? '');

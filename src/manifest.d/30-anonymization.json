@@ -56,10 +56,31 @@
 		{
 			"id": "Anonymization",
 			"route": "/anonymization",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Anonymization",
-			"component": "AnonymizationIndex",
-			"_note": "Anonymization uses the anonymization store (filinq API) not OpenRegister; type:custom preserves the existing data path."
+			"config": {
+				"widgets": [
+					{
+						"id": "anonymization-upload",
+						"title": "Anonymization",
+						"type": "custom"
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "anonymization-upload",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": false
+					}
+				]
+			},
+			"slots": {
+				"widget-anonymization-upload": "AnonymizationRecentWidget"
+			}
 		},
 		{
 			"id": "FolderAnonymization",

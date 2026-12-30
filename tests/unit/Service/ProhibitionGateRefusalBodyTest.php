@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -99,6 +99,10 @@ class ProhibitionGateRefusalBodyTest extends TestCase {
 	 * Three high-confidence matches, one sent: the refusal lists the other two, and nothing is written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-multiple-high-confidence-prohibitions-missing
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-422-creates-no-publicationconsent
 	 */
 	public function testTheRefusalListsEveryMissingMatchAndWritesNothing(): void {
 		$relations = [
@@ -122,6 +126,8 @@ class ProhibitionGateRefusalBodyTest extends TestCase {
 	 * The refusal names the entity by its canonical name, the rule by its primary name, with the confidence and rule id.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md#scenario-422-body-uses-canonical-entity-names
 	 */
 	public function testTheRefusalUsesTheCanonicalEntityName(): void {
 		$relations = [['relation_id' => 1, 'entity_id' => 42, 'entity_value' => 'P. Jansen', 'entity_type' => 'PERSON', 'confidence' => 0.91]];

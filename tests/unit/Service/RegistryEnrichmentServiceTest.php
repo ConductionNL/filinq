@@ -22,23 +22,25 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use DateTime;
 use DateTimeZone;
+use OCA\Filinq\Service\DetectedEntityRow;
 use OCA\Filinq\Service\FileEntityStatsService;
+use OCA\Filinq\Service\Intake\RegistryAnswer;
 use OCA\Filinq\Service\IntakeDefaultRuleService;
 use OCA\Filinq\Service\RegistryEnrichmentService;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\RegistryEnrichmentService
- * @uses   \OCA\Filinq\Service\Intake\RegistryAnswer
- * @uses \OCA\Filinq\Service\DetectedEntityRow
- */
+#[CoversClass(RegistryEnrichmentService::class)]
+#[UsesClass(RegistryAnswer::class)]
+#[UsesClass(DetectedEntityRow::class)]
 class RegistryEnrichmentServiceTest extends TestCase {
 
 	/**
@@ -357,6 +359,8 @@ class RegistryEnrichmentServiceTest extends TestCase {
 	 * A KvK number becomes one suggestion with name, visiting address and number, not written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-registry-enrichment/spec.md#scenario-a-registrar-sees-the-company-behind-a-letterhead
 	 */
 	public function testAKvkNumberBecomesASuggestion(): void {
 		$service = $this->service(
@@ -391,6 +395,8 @@ class RegistryEnrichmentServiceTest extends TestCase {
 	 * Without OpenRegister the lookup says it is not configured and suggests nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-registry-enrichment/spec.md#scenario-kvk-is-not-configured
 	 */
 	public function testWithoutOpenRegisterTheKvkLookupIsNotConfigured(): void {
 		$service = $this->service(
@@ -403,7 +409,7 @@ class RegistryEnrichmentServiceTest extends TestCase {
 
 		$this->assertSame([], $this->kvkAsked);
 		$this->assertSame([], $outcome['registrySuggestion']);
-		$this->assertSame(RegistryEnrichmentService::NOTE_KVK_NOT_CONFIGURED, $outcome['registryLookupNote']);
+		$this->assertSame('KvK lookup is not configured', $outcome['registryLookupNote']);
 
 	}//end testWithoutOpenRegisterTheKvkLookupIsNotConfigured()
 
@@ -482,6 +488,8 @@ class RegistryEnrichmentServiceTest extends TestCase {
 	 * With the switch on but no purpose on the rule, no query is made and the note says what is missing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-registry-enrichment/spec.md#scenario-no-purpose-no-query
 	 */
 	public function testNoPurposeNoQuery(): void {
 		$service = $this->service(

@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Detection;
 
 use OCA\Filinq\Service\Detection\DetectionResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for DetectionResult
- *
- * @covers \OCA\Filinq\Service\Detection\DetectionResult
  */
+#[CoversClass(DetectionResult::class)]
 class DetectionResultTest extends TestCase {
 
 	/**

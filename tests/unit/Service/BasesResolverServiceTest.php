@@ -23,7 +23,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-5
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  *
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-5
  */
 class BasesResolverServiceTest extends TestCase {
 
@@ -147,7 +147,9 @@ class BasesResolverServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-5
+	 *
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-dossier-bound-files-inherit-the-dossiers-bases
 	 */
 	public function testDossierBoundBatchReturnsDossierBases(): void {
 		$resolver = $this->buildResolver(
@@ -196,7 +198,7 @@ class BasesResolverServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-5
 	 */
 	public function testOrphanBatchReturnsEmptyBases(): void {
 		$resolver = $this->buildResolver(dossiers: []);
@@ -243,7 +245,9 @@ class BasesResolverServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-5
+	 *
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-files-spread-across-dossiers
 	 */
 	public function testMultiDossierUnionIsDeduplicatedAndComplete(): void {
 		// Two dossiers share "A"; dossier 2 also has "B" and "C".
@@ -273,7 +277,9 @@ class BasesResolverServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-5
+	 *
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-dossier-with-empty-bases-yields-empty-suggestedbases
 	 */
 	public function testEmptyDossierBasesReturnsEmptyArray(): void {
 		$resolver = $this->buildResolver(
@@ -299,7 +305,7 @@ class BasesResolverServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-5
 	 */
 	public function testOpenRegisterUnavailableReturnsEmptyBases(): void {
 		$this->appManager = $this->createMock(IAppManager::class);

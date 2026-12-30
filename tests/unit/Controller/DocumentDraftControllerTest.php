@@ -30,16 +30,17 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The two draft routes: their parameters, their answers and their failures.
- *
- * @covers \OCA\Filinq\Controller\DocumentDraftController
- * @uses   \OCA\Filinq\Controller\Support\ControllerFeedback
  */
+#[CoversClass(DocumentDraftController::class)]
+#[UsesClass(ControllerFeedback::class)]
 class DocumentDraftControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;

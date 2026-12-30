@@ -22,10 +22,13 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\SignatureVerificationLinkService;
 use OCA\Filinq\Service\SigningVerificationService;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\SystemContextSeam;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,18 +37,17 @@ use RuntimeException;
 /**
  * Minting and finding verification records by token.
  *
- * @covers \OCA\Filinq\Service\SignatureVerificationLinkService
- * @uses   \OCA\Filinq\Service\SigningVerificationService
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\SystemContextSeam
- *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(SignatureVerificationLinkService::class)]
+#[UsesClass(SigningVerificationService::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(SystemContextSeam::class)]
 class SignatureVerificationLinkServiceTest extends TestCase {
 
 	/**
@@ -90,6 +92,8 @@ class SignatureVerificationLinkServiceTest extends TestCase {
 	 * Minting stores the outcome under a 128-bit token, system-owned and past RBAC, without the bytes.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signature-verification-portal/spec.md#scenario-what-the-record-holds-and-where-it-lives
 	 */
 	public function testMintStoresTheOutcomeNotTheDocument(): void {
 		$bytes = "%PDF-1.7\nsecret contents of the besluit\n%%EOF\n";
@@ -159,6 +163,8 @@ class SignatureVerificationLinkServiceTest extends TestCase {
 	 * A seal reference is stored when there is one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signature-verification-portal/spec.md#scenario-what-the-record-holds-and-where-it-lives
 	 */
 	public function testMintKeepsASealReference(): void {
 		$this->verifier->method('summarise')->willReturn([]);
@@ -343,6 +349,8 @@ class SignatureVerificationLinkServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/signature-verification-portal/spec.md#scenario-the-token-lookup-reaches-the-record-for-a-visitor-without-an-organisation
 	 */
 	public function testTheTokenLookupRunsThroughTheSeam(): void {
 		$seam = new class($this->createMock(originalClassName: LoggerInterface::class)) extends SystemContextSeam {

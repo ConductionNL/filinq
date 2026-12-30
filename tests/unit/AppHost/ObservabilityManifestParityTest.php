@@ -21,7 +21,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/adopt-apphost/tasks.md
+ * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -72,7 +72,7 @@ class ObservabilityManifestParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-apphost/tasks.md
+	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md
 	 */
 	public function testObservabilityBlockPresent(): void {
 		$this->assertArrayHasKey('observability', $this->manifest);
@@ -88,7 +88,7 @@ class ObservabilityManifestParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-apphost/tasks.md
+	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md
 	 */
 	public function testHealthChecksMatchBespokeBehaviour(): void {
 		$health = $this->manifest['observability']['health'];
@@ -119,7 +119,15 @@ class ObservabilityManifestParityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adopt-apphost/tasks.md
+	 * @spec openspec/changes/archive/2026-06-16-adopt-apphost/tasks.md
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-document-count-metric
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-template-count-metric
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-pdf-generation-counter
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-anonymization-counter
 	 */
 	public function testMetricsMatchBespokeOutput(): void {
 		$metrics = $this->manifest['observability']['metrics'];
@@ -154,4 +162,72 @@ class ObservabilityManifestParityTest extends TestCase {
 		$this->assertCount(4, $byName, 'exactly the four parity metrics are declared');
 
 	}//end testMetricsMatchBespokeOutput()
+	/**
+	 * Every declared metric carries the help text and the type the engine renders as its
+	 * `# HELP` and `# TYPE` lines, and the type is one Prometheus knows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-metrics-include-help-and-type-annotations
+	 */
+	public function testEveryMetricDeclaresHelpAndAPrometheusType(): void {
+		$metrics = $this->manifest['observability']['metrics'];
+		$this->assertNotEmpty($metrics);
+
+		foreach ($metrics as $metric) {
+			$name = (string)($metric['name'] ?? '');
+			$this->assertMatchesRegularExpression('/^[a-z_][a-z0-9_]*$/', $name, 'metric name must be a Prometheus name');
+			$this->assertIsString($metric['help'] ?? null, $name . ' needs a help text');
+			$this->assertNotSame('', trim($metric['help']), $name . ' needs a non-empty help text');
+			$this->assertContains($metric['type'] ?? null, ['gauge', 'counter', 'histogram'], $name . ' type');
+		}
+
+	}//end testEveryMetricDeclaresHelpAndAPrometheusType()
+
+	/**
+	 * Health severity mapping: a failing critical check reports `error`, a failing
+	 * degraded check reports `degraded`, and the two checks the spec names are the
+	 * only ones declared, so a healthy install reports both as `ok`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-healthy-application
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-degraded-state
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-error-state
+	 */
+	public function testHealthSeverityMapsToTheThreeStatusesOfTheSpec(): void {
+		$checks = $this->manifest['observability']['health']['checks'];
+
+		$severityById = [];
+		foreach ($checks as $check) {
+			$severityById[$check['id']] = $check['severity'];
+		}
+
+		// Healthy: exactly the database and openregister checks are reported.
+		$this->assertSame(['database', 'openregister'], array_keys($severityById));
+		// Error: the database is the only critical check, so it alone yields `error`.
+		$this->assertSame(['database'], array_keys(array_filter($severityById, static fn (string $severity): bool => $severity === 'critical')));
+		// Degraded: an unavailable OpenRegister must not take the status past `degraded`.
+		$this->assertSame('degraded', $severityById['openregister']);
+
+	}//end testHealthSeverityMapsToTheThreeStatusesOfTheSpec()
+
+	/**
+	 * Both endpoints are routed: metrics at `api/metrics` and health at `api/health`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-retrieve-metrics
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-healthy-application
+	 */
+	public function testMetricsAndHealthEndpointsAreRouted(): void {
+		$routes = (string)file_get_contents(__DIR__ . '/../../../appinfo/routes.php');
+
+		$this->assertMatchesRegularExpression("/'name' => 'metrics#index', 'url' => '\\/?api\\/metrics', 'verb' => 'GET'/", $routes);
+		$this->assertMatchesRegularExpression("/'name' => 'health#index', 'url' => '\\/?api\\/health', 'verb' => 'GET'/", $routes);
+
+	}//end testMetricsAndHealthEndpointsAreRouted()
 }//end class

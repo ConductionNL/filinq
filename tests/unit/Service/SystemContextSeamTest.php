@@ -25,6 +25,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Filinq\Service\SystemContextSeam;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,10 +36,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * The seam elevates through OpenRegister, logs reason and caller, and refuses a missing reason.
  *
- * @covers \OCA\Filinq\Service\SystemContextSeam
- *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-openregister-enforcement-is-on-by-default-bypasses-are-removed-req-ddmth-002
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-openregister-enforcement-is-on-by-default-bypasses-are-removed-req-ddmth-002
  */
+#[CoversClass(SystemContextSeam::class)]
 class SystemContextSeamTest extends TestCase {
 
 	/**
@@ -70,6 +70,8 @@ class SystemContextSeamTest extends TestCase {
 	 * The operation runs inside runAsSystem and its result is returned; the use is logged with reason and caller.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/multi-tenant-hardening/spec.md#scenario-the-system-seam-is-explicit-and-logged
 	 */
 	public function testTheOperationRunsAsTheSystemAndIsLogged(): void {
 		$this->objectService->expects($this->once())->method('runAsSystem')

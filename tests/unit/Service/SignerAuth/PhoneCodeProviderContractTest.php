@@ -25,6 +25,7 @@ require_once __DIR__ . '/OidcBrokerHarness.php';
 
 use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\SignerAuth\AuthChallenge;
+use OCA\Filinq\Service\SignerAuth\IdentityEvidence;
 use OCA\Filinq\Service\SignerAuth\NextcloudSessionProvider;
 use OCA\Filinq\Service\SignerAuth\OidcBrokerProvider;
 use OCA\Filinq\Service\SignerAuth\PhoneCodeProvider;
@@ -33,22 +34,24 @@ use OCA\Filinq\Service\SignerAuth\SignerAuthContext;
 use OCA\Filinq\Service\SignerAuth\SignerAuthenticationProviderInterface;
 use OCA\Filinq\Service\SignerAuth\SignerAuthProviderFactory;
 use OCA\Filinq\Service\SignerAuth\SignerAuthSettings;
+use OCA\Filinq\Service\SignerAuth\SubjectPseudonymiser;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use RuntimeException;
 
 /**
  * Phone code provider.
- *
- * @covers \OCA\Filinq\Service\SignerAuth\PhoneCodeProvider
- * @uses   \OCA\Filinq\Service\SignerAuth\AuthChallenge
- * @uses   \OCA\Filinq\Service\SignerAuth\IdentityEvidence
- * @uses   \OCA\Filinq\Service\SignerAuth\SignerAuthContext
- * @uses   \OCA\Filinq\Service\SignerAuth\SubjectPseudonymiser
- * @uses   \OCA\Filinq\Service\SignerAuth\SignerAuthProviderFactory
  */
+#[CoversClass(PhoneCodeProvider::class)]
+#[UsesClass(AuthChallenge::class)]
+#[UsesClass(IdentityEvidence::class)]
+#[UsesClass(SignerAuthContext::class)]
+#[UsesClass(SubjectPseudonymiser::class)]
+#[UsesClass(SignerAuthProviderFactory::class)]
 class PhoneCodeProviderContractTest extends SignerAuthProviderContractTestCase {
 	use OidcBrokerHarness;
 
@@ -196,6 +199,8 @@ class PhoneCodeProviderContractTest extends SignerAuthProviderContractTestCase {
 	 * The right code is accepted once; the evidence names the phone code and keeps neither code nor number.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-the-right-code-lets-the-signer-sign
 	 */
 	public function testTheRightCodeIsAcceptedOnce(): void {
 		$provider = $this->provider();
@@ -223,6 +228,8 @@ class PhoneCodeProviderContractTest extends SignerAuthProviderContractTestCase {
 	 * A wrong code is refused and the right one still works, until too many wrong ones void it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-wrong-code-stops-the-signature
 	 */
 	public function testAWrongCodeIsRefused(): void {
 		$provider = $this->provider();

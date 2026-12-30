@@ -53,15 +53,21 @@ Every Filinq installation exposes standard metrics for version info, health, and
 - WHEN metrics are retrieved
 - THEN `filinq_info{version="0.0.32",php_version="8.2.x",nextcloud_version="29.x.x"} 1` is present
 
+- @e2e exclude implicit `filinq_info` gauge is rendered by the OpenRegister AppHost metrics engine, which Filinq does not carry; no Filinq code or manifest entry produces it
+
 #### Scenario: Up gauge
 - GIVEN Filinq is running
 - WHEN metrics are retrieved
 - THEN `filinq_up 1` is present indicating the app is healthy
 
+- @e2e exclude implicit `filinq_up` gauge is rendered by the OpenRegister AppHost metrics engine, which Filinq does not carry; no Filinq code or manifest entry produces it
+
 #### Scenario: Version label accuracy
 - GIVEN Filinq is upgraded from 0.0.31 to 0.0.32
 - WHEN metrics are retrieved after upgrade
 - THEN the version label reflects "0.0.32"
+
+- @e2e exclude the version label is read from the installed app by the OpenRegister AppHost metrics engine; an upgrade cannot be run in a unit or UI test here
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -117,15 +123,21 @@ The app MUST expose additional standard metrics for request tracking and error m
 - WHEN request metrics are implemented
 - THEN `filinq_requests_total` counter with method, endpoint, status labels is exposed
 
+- @e2e exclude planned metric, not implemented (PROM-030)
+
 #### Scenario: Request latency (planned)
 - GIVEN Filinq handles HTTP requests
 - WHEN latency metrics are implemented
 - THEN `filinq_request_duration_seconds` histogram with method, endpoint labels is exposed
 
+- @e2e exclude planned metric, not implemented (PROM-031)
+
 #### Scenario: Error counter (planned)
 - GIVEN Filinq encounters errors
 - WHEN error metrics are implemented
 - THEN `filinq_errors_total` counter with type label is exposed
+
+- @e2e exclude planned metric, not implemented (PROM-032)
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -145,10 +157,14 @@ The app MUST expose duration histograms for PDF generation and anonymization ope
 - THEN `filinq_pdf_generation_duration_seconds` histogram is exposed
 - AND percentiles (p50, p95, p99) can be derived from the histogram
 
+- @e2e exclude planned metric, not implemented (PROM-040)
+
 #### Scenario: Anonymization duration (planned)
 - GIVEN anonymization operations vary based on document size
 - WHEN duration metrics are implemented
 - THEN `filinq_anonymization_duration_seconds` histogram is exposed
+
+- @e2e exclude planned metric, not implemented (PROM-041)
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -166,15 +182,21 @@ A health check endpoint provides infrastructure monitoring with component-level 
 - WHEN GET /api/health is called
 - THEN `{"status": "ok", "checks": {"database": "ok", "openregister": "ok"}}` is returned
 
+- @e2e exclude covered by ObservabilityManifestParityTest.php::testHealthSeverityMapsToTheThreeStatusesOfTheSpec (phpunit; the status is computed by the OpenRegister engine from the declared checks)
+
 #### Scenario: Degraded state
 - GIVEN OpenRegister is unavailable but the database is accessible
 - WHEN GET /api/health is called
 - THEN `{"status": "degraded", "checks": {"database": "ok", "openregister": "error"}}` is returned
 
+- @e2e exclude covered by ObservabilityManifestParityTest.php::testHealthSeverityMapsToTheThreeStatusesOfTheSpec (phpunit; the status is computed by the OpenRegister engine from the declared checks)
+
 #### Scenario: Error state
 - GIVEN the database is not accessible
 - WHEN GET /api/health is called
 - THEN `{"status": "error", "checks": {"database": "error"}}` is returned
+
+- @e2e exclude covered by ObservabilityManifestParityTest.php::testHealthSeverityMapsToTheThreeStatusesOfTheSpec (phpunit; the status is computed by the OpenRegister engine from the declared checks)
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -194,17 +216,23 @@ MetricsController delegates count queries to MetricsCollector for separation of 
 - THEN MetricsCollector queries OpenRegister for the total
 - AND returns the count
 
+- @e2e exclude MetricsCollector was deleted when the endpoint moved to the AppHost engine; the count is the declared `objectCount` source covered by ObservabilityManifestParityTest.php::testMetricsMatchBespokeOutput
+
 #### Scenario: Template counting via collector
 - GIVEN MetricsController needs the template count
 - WHEN it calls `$this->metricsCollector->countTemplates()`
 - THEN MetricsCollector queries OpenRegister for the total
 - AND returns the count
 
+- @e2e exclude MetricsCollector was deleted when the endpoint moved to the AppHost engine; the count is the declared `objectCount` source covered by ObservabilityManifestParityTest.php::testMetricsMatchBespokeOutput
+
 #### Scenario: Counter values from IConfig
 - GIVEN PDF generation and anonymization counters are stored in IConfig
 - WHEN MetricsController retrieves them
 - THEN it reads directly from `IConfig::getAppValue()` with default "0"
 - AND the values are cast to integer
+
+- @e2e exclude the app-value read with default 0 and integer cast belongs to the OpenRegister engine; the declared `appConfig` keys are covered by ObservabilityManifestParityTest.php::testMetricsMatchBespokeOutput
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|

@@ -618,6 +618,8 @@ class PackageCodecTest extends TestCase {
 	 * each -- runs joined, deleted text excluded.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-reading-and-editing-work-with-no-office-suite-installed
 	 */
 	public function testReadingYieldsTheVisibleTextOfEachParagraph(): void {
 		$read = $this->codec->readBlocks($this->docx(), 'docx');
@@ -746,6 +748,8 @@ class PackageCodecTest extends TestCase {
 	 * formatting -- the edit changes what it says, not how it looks.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-reading-and-editing-work-with-no-office-suite-installed
 	 */
 	public function testReplacementKeepsTheParagraphsOwnFormatting(): void {
 		$before = $this->docx();
@@ -908,6 +912,8 @@ class PackageCodecTest extends TestCase {
 	 * half landed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-stale-anchor-takes-the-whole-edit-set-with-it
 	 */
 	public function testOneStaleAnchorRejectsTheWholeEditSet(): void {
 		$before = $this->docx();
@@ -1003,10 +1009,12 @@ class PackageCodecTest extends TestCase {
 	 * caller can act on the refusal instead of retrying.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-an-unsupported-format-names-what-is-supported
 	 */
 	public function testUnsupportedFormatRefusalNamesWhatIsSupported(): void {
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessageMatches('/docx.*odt/');
+		$this->expectExceptionMessageMatches('/xlsx.*docx.*odt/');
 
 		$this->codec->readBlocks($this->docx(), 'xlsx');
 

@@ -22,22 +22,23 @@ use OCA\Filinq\Service\Detection\AgentflowTarget;
 use OCA\Filinq\Service\Detection\DefaultDetectionProvider;
 use OCA\Filinq\Service\Detection\DetectionProviderConfig;
 use OCA\Filinq\Service\Detection\DetectionRequest;
+use OCA\Filinq\Service\Detection\DetectionResult;
 use OCA\Filinq\Service\Detection\EndpointLocality;
 use OCA\Filinq\Service\Detection\HermiqAgentflowClient;
 use OCA\Filinq\Service\Detection\LlmDetectionProvider;
 use OCA\Filinq\Service\Detection\LlmEntityMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Detection\LlmDetectionProvider
- * @covers \OCA\Filinq\Service\Detection\DefaultDetectionProvider
- * @uses   \OCA\Filinq\Service\Detection\DetectionResult
- * @uses   \OCA\Filinq\Service\Detection\LlmEntityMapper
- * @uses   \OCA\Filinq\Service\Detection\DetectionRequest
- * @uses   \OCA\Filinq\Service\Detection\AgentflowTarget
- */
+#[CoversClass(LlmDetectionProvider::class)]
+#[CoversClass(DefaultDetectionProvider::class)]
+#[UsesClass(DetectionResult::class)]
+#[UsesClass(LlmEntityMapper::class)]
+#[UsesClass(DetectionRequest::class)]
+#[UsesClass(AgentflowTarget::class)]
 class LlmDetectionProviderTest extends TestCase {
 
 	/**
@@ -114,6 +115,8 @@ class LlmDetectionProviderTest extends TestCase {
 	 * A public endpoint with require-local on is unavailable, and nothing is sent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/llm-entity-detection-provider/spec.md#scenario-a-non-local-endpoint-is-refused
 	 */
 	public function testNonLocalEndpointRefused(): void {
 		$this->locality->method('isLocal')->with('https://llm.example.com/run')->willReturn(false);
@@ -134,6 +137,8 @@ class LlmDetectionProviderTest extends TestCase {
 	 * Without an endpoint the provider is unconfigured; with require-local off a public host is allowed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/llm-entity-detection-provider/spec.md#scenario-an-unconfigured-or-unreachable-provider-reports-unavailable
 	 */
 	public function testUnconfiguredAndRequireLocalOff(): void {
 		$this->assertSame('unconfigured', $this->provider(endpoint: '')->unavailableReason());
@@ -168,6 +173,8 @@ class LlmDetectionProviderTest extends TestCase {
 	 * The connectivity test reports an endpoint that does not answer, and one that does.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/llm-entity-detection-provider/spec.md#scenario-an-unconfigured-or-unreachable-provider-reports-unavailable
 	 */
 	public function testConnectionReportsReachability(): void {
 		$this->locality->method('isLocal')->willReturn(true);

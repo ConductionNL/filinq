@@ -25,12 +25,17 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
 use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Service\Conversion\BackendFailure;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
+use OCA\Filinq\Service\Conversion\SofficeCommand;
+use OCA\Filinq\Service\Conversion\SofficeExport;
 use OCA\Filinq\Service\Conversion\SofficeProcessRunner;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IAppConfig;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -44,14 +49,13 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @covers \OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
- * @uses   \OCA\Filinq\Service\Conversion\SofficeCommand
- * @uses   \OCA\Filinq\Service\Conversion\SofficeExport
- * @uses \OCA\Filinq\Service\Conversion\BackendFailure
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(LibreOfficeHeadlessBackend::class)]
+#[UsesClass(ConversionFailedException::class)]
+#[UsesClass(SofficeCommand::class)]
+#[UsesClass(SofficeExport::class)]
+#[UsesClass(BackendFailure::class)]
 class LibreOfficeExportGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/libreoffice-export.json';

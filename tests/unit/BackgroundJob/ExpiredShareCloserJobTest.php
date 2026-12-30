@@ -17,14 +17,13 @@ namespace OCA\Filinq\Tests\Unit\BackgroundJob;
 use OCA\Filinq\BackgroundJob\ExpiredShareCloserJob;
 use OCA\Filinq\Service\Share\DocumentShareService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\BackgroundJob\ExpiredShareCloserJob
- */
+#[CoversClass(ExpiredShareCloserJob::class)]
 class ExpiredShareCloserJobTest extends TestCase {
 
 	private function runJob(DocumentShareService $shares, LoggerInterface $logger): ExpiredShareCloserJob {

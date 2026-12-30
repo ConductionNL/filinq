@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/filinq-policy-controller-test-coverage/tasks.md#b-2-policycontrollertestphp--standing-consents-s
+ * @spec openspec/changes/archive/2026-11-17-filinq-policy-controller-test-coverage/tasks.md#b-2-policycontrollertestphp--standing-consents-s
  */
 
 declare(strict_types=1);
@@ -28,12 +28,15 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use Exception;
 use InvalidArgumentException;
 use OCA\Filinq\Controller\StandingConsentController;
+use OCA\Filinq\Controller\Support\ServerErrorAnswer;
 use OCA\Filinq\Service\PolicyCrudService;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,12 +52,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @covers \OCA\Filinq\Controller\StandingConsentController
- * @uses \OCA\Filinq\Controller\Support\ServerErrorAnswer
- *
  * @psalm-suppress                              PropertyNotSetInConstructor
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
+#[CoversClass(StandingConsentController::class)]
+#[UsesClass(ServerErrorAnswer::class)]
 class StandingConsentControllerTest extends TestCase {
 
 	/**
@@ -308,6 +310,8 @@ class StandingConsentControllerTest extends TestCase {
 	 * A refused create answers 403 with the refusal and creates nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-standing-consent-write-requires-standing-consent-permission
 	 */
 	public function testCreateRefusalIsForbidden(): void {
 		$this->refusePermission(message: 'Standing-consent create requires membership.');

@@ -15,9 +15,9 @@
  *
  * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-creation-via-multi-file-upload
  * @spec openspec/specs/batch-anonymization/spec.md#requirement-sequential-batch-extraction
- * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-1
- * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-2
- * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-optionally-suggest-batchfolder-analysis-priority-req-ddfcl-003
+ * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-optionally-suggest-batchfolder-analysis-priority-req-ddfcl-003
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -52,8 +52,8 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-1
- * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
+ * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md
  */
 class FolderBatchService implements FolderBatchServiceInterface {
 
@@ -149,7 +149,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 * @throws Exception If input is invalid, folder is not found, not a folder, empty, or too large
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-creation-via-multi-file-upload
-	 * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-1
 	 */
 	public function createFolderBatch(?int $folderId = null, ?string $folderPath = null): array {
 		return $this->createBatchFromFolder(source: ['folderId' => $folderId, 'folderPath' => $folderPath], recursive: false);
@@ -169,7 +169,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 *
 	 * @throws Exception If input is invalid, folder is not found, not a folder, empty, or too large
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
 	 */
 	public function createRecursiveFolderBatch(?int $folderId = null, ?string $folderPath = null): array {
 		return $this->createBatchFromFolder(source: ['folderId' => $folderId, 'folderPath' => $folderPath], recursive: true);
@@ -307,7 +307,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 *
 	 * @throws Exception Code 400, naming the maximum, when the batch is too large.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
 	 */
 	private function pathFor(int $fileCount): string {
 		if ($this->routing !== null) {
@@ -335,7 +335,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 *
 	 * @return array<string, mixed> The batch, marked background and extracting.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
 	 */
 	private function startInBackground(array $batch): array {
 		$batch['background'] = true;
@@ -392,7 +392,7 @@ class FolderBatchService implements FolderBatchServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-sequential-batch-extraction
-	 * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-1
 	 */
 	private function scheduleExtraction(string $batchId): void {
 		register_shutdown_function(

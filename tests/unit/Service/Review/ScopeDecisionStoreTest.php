@@ -21,17 +21,19 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
+use OCA\Filinq\Service\ObjectResultExtractor;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Review\ScopeDecisionStore;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Review\ScopeDecisionStore
- * @uses   \OCA\Filinq\Service\ObjectResultExtractor
- * @uses \OCA\Filinq\Service\SlugSearch
- */
+#[CoversClass(ScopeDecisionStore::class)]
+#[UsesClass(ObjectResultExtractor::class)]
+#[UsesClass(SlugSearch::class)]
 class ScopeDecisionStoreTest extends TestCase {
 
 	/**

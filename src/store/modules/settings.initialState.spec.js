@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/admin-settings/spec.md#requirement-settings-rest-api-req-set-06
  */
+
 import { loadState } from '@nextcloud/initial-state'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSettingsStore } from './settings.js'

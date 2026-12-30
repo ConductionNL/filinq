@@ -24,15 +24,15 @@ use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\TemplateService;
 use OCP\IConfig;
 use OCP\Mail\IMailer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * What a letter by e-mail needs before anything is sent.
- *
- * @covers \OCA\Filinq\Service\CorrespondenceSendService
  */
+#[CoversClass(CorrespondenceSendService::class)]
 class CorrespondenceSendServiceTest extends TestCase {
 
 	/**

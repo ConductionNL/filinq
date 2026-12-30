@@ -40,32 +40,36 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\RedactionOutputController;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\ReadsStoredObjectRows;
 use OCA\Filinq\Service\Redaction\DownloadAgreementGate;
 use OCA\Filinq\Service\Redaction\DownloadAgreementRepository;
 use OCA\Filinq\Service\Redaction\PublicationListComposer;
+use OCA\Filinq\Service\Redaction\ReadFailureLog;
 use OCA\Filinq\Service\Review\WorkbenchEngineBridge;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The download-agreement endpoints over the real gate and the real store.
- *
- * @covers \OCA\Filinq\Controller\RedactionOutputController
- * @covers \OCA\Filinq\Service\Redaction\DownloadAgreementGate
- * @covers \OCA\Filinq\Service\Redaction\DownloadAgreementRepository
- * @uses   \OCA\Filinq\Service\ReadsStoredObjectRows
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\Redaction\ReadFailureLog
  */
+#[CoversClass(RedactionOutputController::class)]
+#[CoversClass(DownloadAgreementGate::class)]
+#[CoversClass(DownloadAgreementRepository::class)]
+#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(ReadFailureLog::class)]
 class RedactionOutputDownloadPathTest extends TestCase {
 
 	/**
@@ -208,7 +212,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAnUnacceptedAgreementRefusesTheDownload(): void {
 		$this->rows = [self::TERMS];
@@ -238,7 +242,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testADeclaredAgreementAndNoAgreementAtAllAnswerDifferently(): void {
 		$this->rows = [self::TERMS];
@@ -263,7 +267,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAStoreThatCannotBeReadRefusesTheDownload(): void {
 		$answer = $this->controller(readFails: new RuntimeException('register unreachable'))
@@ -287,7 +291,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAnInstanceWithoutTheSchemaGatesNothing(): void {
 		$answer = $this->controller(readFails: new DoesNotExistException('no downloadAgreement schema'))
@@ -304,7 +308,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAcceptingTheTermsFreesTheFileOnTheNextRead(): void {
 		$this->rows = [self::TERMS];
@@ -328,7 +332,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testANewVersionAsksAgain(): void {
 		$this->rows = [self::TERMS];
@@ -360,7 +364,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAnAcceptanceOfTheWrongVersionIsAConflict(): void {
 		$this->rows = [self::TERMS];
@@ -384,7 +388,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testTheStoreUsesTheSlugAwareSearch(): void {
 		$this->rows = [self::TERMS];

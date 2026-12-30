@@ -27,12 +27,16 @@ namespace OCA\Filinq\Tests\Unit\Service\Review;
 use OCA\Filinq\Kernel\Contracts\OcrResultRepositoryInterface;
 use OCA\Filinq\Service\OcrService;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
+use OCA\Filinq\Service\OpenRegisterTextExtractionCall;
 use OCA\Filinq\Service\PdfConversionService;
 use OCA\Filinq\Service\Review\ReviewRenditionRepository;
 use OCA\Filinq\Service\Review\ReviewRenditionService;
+use OCA\Filinq\Service\Review\ScanOcrText;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,11 +45,10 @@ use RuntimeException;
 /**
  * Which rendition each kind of source gets, how it is stored and reused, and detection on it.
  *
- * @covers \OCA\Filinq\Service\Review\ReviewRenditionService
- * @uses   \OCA\Filinq\Service\OpenRegisterTextExtractionCall
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(ReviewRenditionService::class)]
+#[UsesClass(OpenRegisterTextExtractionCall::class)]
 class ReviewRenditionServiceTest extends TestCase {
 
 	/**
@@ -130,14 +133,14 @@ class ReviewRenditionServiceTest extends TestCase {
 		$locator = $this->createMock(OpenRegisterServiceLocator::class);
 		$locator->method('get')->with('OCA\OpenRegister\Files\Service\TextExtractionService')->willReturn($extractor);
 
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new ReviewRenditionService(
 			conversion: $this->conversion,
-			ocr: $this->ocr,
-			ocrResults: $this->ocrResults,
+			scanText: new ScanOcrText(ocr: $this->ocr, ocrResults: $this->ocrResults, logger: $logger),
 			locator: $locator,
 			repository: $this->repository,
 			rootFolder: $this->rootFolder,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $logger
 		);
 	}//end setUp()
 

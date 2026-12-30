@@ -10,7 +10,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -342,6 +342,8 @@ class SchemaFieldFillServiceTest extends TestCase {
 	 * A valid answer is kept per field with its passage; a value not in the text is flagged; a bsn field is never asked.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-field-suggestions/spec.md#scenario-a-value-not-in-the-text-is-flagged
 	 */
 	public function testAValidAnswerIsSuggestedWithItsPassage(): void {
 		$this->answer = "```json\n" . '{"applicant": "Stichting Groen Dorp", "amount": 9999, "startDate": "2027-03-01", "bsn": "123456782", "status": "closed"}' . "\n```";
@@ -390,6 +392,24 @@ class SchemaFieldFillServiceTest extends TestCase {
 	}//end testAMalformedDateIsDropped()
 
 	/**
+	 * A date in the wrong shape is dropped and counted once; the valid fields stay.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-field-suggestions/spec.md#scenario-a-date-in-the-wrong-shape-is-dropped
+	 */
+	public function testADateInTheWrongShapeIsTheOnlyFieldDropped(): void {
+		$this->answer = '{"applicant": "Stichting Groen Dorp", "amount": 9999, "startDate": "next spring"}';
+
+		$result = $this->suggest();
+
+		$this->assertSame(['applicant', 'amount'], array_keys($result['suggestions']));
+		$this->assertArrayNotHasKey('startDate', $result['suggestions']);
+		$this->assertSame(1, $result['droppedFields']);
+
+	}//end testADateInTheWrongShapeIsTheOnlyFieldDropped()
+
+	/**
 	 * An answer that is not JSON suggests nothing.
 	 *
 	 * @return void
@@ -408,6 +428,8 @@ class SchemaFieldFillServiceTest extends TestCase {
 	 * A schema without an active profile is refused before any model task runs.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-field-suggestions/spec.md#scenario-a-schema-without-a-profile-is-refused
 	 */
 	public function testNoProfileIsAConflictAndNoTaskRuns(): void {
 		$this->profiles[0]['active'] = false;
@@ -518,6 +540,27 @@ class SchemaFieldFillServiceTest extends TestCase {
 		$this->assertSame([], array_intersect(['uuid', '@self', 'id'], array_keys($this->saved[1]['object'])));
 
 	}//end testOnlyAcceptedAndChangedValuesAreWritten()
+
+	/**
+	 * Accepting applicant and amount and rejecting the start date writes the two and leaves the start date as it was.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-field-suggestions/spec.md#scenario-a-registrar-fills-a-record-from-an-intake-document
+	 */
+	public function testAcceptingTwoAndRejectingOneLeavesTheStartDateAlone(): void {
+		$this->storeSuggestion();
+
+		$result = $this->service()->decide(id: 'sug-1', decisions: ['applicant' => 'accept', 'amount' => 'accept', 'startDate' => 'reject'], userId: 'clerk');
+
+		$this->assertSame(
+			['applicant' => 'Stichting Groen Dorp', 'amount' => 12500, 'startDate' => '2026-01-01', 'status' => 'open'],
+			$this->saved[0]['object']
+		);
+		$this->assertSame(['accept', 'accept', 'reject'], array_column($result['decisions'], 'decision'));
+		$this->assertSame('decided', $result['status']);
+
+	}//end testAcceptingTwoAndRejectingOneLeavesTheStartDateAlone()
 
 	/**
 	 * Rejecting everything writes nothing to the record, and still records the decisions.

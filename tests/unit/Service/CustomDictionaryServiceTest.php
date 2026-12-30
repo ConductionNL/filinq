@@ -44,7 +44,7 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 /**
  * Tests for CustomDictionaryService's organisation gate and import parsing.
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 class CustomDictionaryServiceTest extends TestCase {
 
@@ -225,6 +225,8 @@ class CustomDictionaryServiceTest extends TestCase {
 	 * matchMode defaults to caseInsensitive.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/custom-dictionary-recognition/spec.md#scenario-match-mode-defaults-to-case-insensitive
 	 */
 	public function testCreateDictionaryDefaultsMatchMode(): void {
 		$objectService = $this->createMock(ObjectService::class);
@@ -258,6 +260,8 @@ class CustomDictionaryServiceTest extends TestCase {
 	 * blank lines — REQ-DDCDR-005 scenario, verbatim numbers.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/custom-dictionary-recognition/spec.md#scenario-import-adds-new-terms-and-skips-duplicates
 	 */
 	public function testImportDedupesAndSkipsBlanks(): void {
 		$dictionary = ['id' => 'dict-a', 'label' => 'Steden', '@self' => ['organisation' => 'org-a', 'slug' => 'dict-a']];
@@ -379,7 +383,7 @@ class CustomDictionaryServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function testTranslatableLabelsReachDetectionAsText(): void {
 		$dictionary = [

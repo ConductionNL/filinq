@@ -19,16 +19,17 @@ namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
 use OCA\Filinq\Exception\ConversionFailedException;
 use OCA\Filinq\Service\Conversion\SofficeProcessRunner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Running a child process with a deadline, driven by short /bin/sh scripts.
- *
- * @covers \OCA\Filinq\Service\Conversion\SofficeProcessRunner
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
  */
+#[CoversClass(SofficeProcessRunner::class)]
+#[UsesClass(ConversionFailedException::class)]
 class SofficeProcessRunnerTest extends TestCase {
 
 	/**
@@ -124,6 +125,8 @@ class SofficeProcessRunnerTest extends TestCase {
 	 * A child that outlives the timeout is killed and reported as a failed attempt.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-backend-timeout-is-enforced
 	 */
 	public function testTimeoutKillsAndThrows(): void {
 		$this->logger->expects($this->once())->method('warning')->with(

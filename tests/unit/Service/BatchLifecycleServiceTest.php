@@ -12,7 +12,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -24,16 +24,18 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
 use OCA\Filinq\Service\BatchLifecycleService;
+use OCA\Filinq\Service\BatchResumeSelection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Cancel and resume outcomes, and what each writes.
- *
- * @covers \OCA\Filinq\Service\BatchLifecycleService
- * @uses \OCA\Filinq\Service\BatchResumeSelection
  */
+#[CoversClass(BatchLifecycleService::class)]
+#[UsesClass(BatchResumeSelection::class)]
 class BatchLifecycleServiceTest extends TestCase {
 
 	/**
@@ -216,7 +218,7 @@ class BatchLifecycleServiceTest extends TestCase {
 	/**
 	 * A completed batch whose files failed re-queues only those files; the rest keep their outcome.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/tasks.md#5.6
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5.6
 	 *
 	 * @return void
 	 */
@@ -256,7 +258,7 @@ class BatchLifecycleServiceTest extends TestCase {
 	/**
 	 * A completed batch without failed files still answers 409.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/tasks.md#5.6
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5.6
 	 *
 	 * @return void
 	 */

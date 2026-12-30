@@ -18,23 +18,26 @@ namespace OCA\Filinq\Tests\Unit\Service\Ocr;
 use Exception;
 use OCA\Filinq\Service\Ocr\OcrScanPositions;
 use OCA\Filinq\Service\OcrService;
+use OCA\Filinq\Service\OcrSettings;
 use OCA\Filinq\Service\SessionUserFile;
+use OCA\Filinq\Service\TesseractCommand;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for OcrService's failure branches.
- *
- * @covers \OCA\Filinq\Service\OcrService
- * @uses \OCA\Filinq\Service\SessionUserFile
- * @uses \OCA\Filinq\Service\TesseractCommand
- * @uses \OCA\Filinq\Service\OcrSettings
  */
+#[CoversClass(OcrService::class)]
+#[UsesClass(SessionUserFile::class)]
+#[UsesClass(TesseractCommand::class)]
+#[UsesClass(OcrSettings::class)]
 class OcrServiceFailuresTest extends TestCase {
 
 	/**

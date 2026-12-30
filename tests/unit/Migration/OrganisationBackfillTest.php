@@ -12,7 +12,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-2.5
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-2.5
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,6 +25,7 @@ namespace OCA\Filinq\Tests\Unit\Migration;
 use OCA\Filinq\Repair\BackfillDefaultOrganisation;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -32,9 +33,8 @@ use RuntimeException;
 /**
  * REQ-DDMTH-006: null-organisation objects become default-organisation objects, once,
  * through OpenRegister's own organisation adoption.
- *
- * @covers \OCA\Filinq\Repair\BackfillDefaultOrganisation
  */
+#[CoversClass(BackfillDefaultOrganisation::class)]
 class OrganisationBackfillTest extends TestCase {
 
 	/**

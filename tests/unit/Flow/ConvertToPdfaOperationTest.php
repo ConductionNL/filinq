@@ -24,12 +24,15 @@ namespace OCA\Filinq\Tests\Unit\Flow;
 
 use OCA\Filinq\Exception\Pdfa3ConversionException;
 use OCA\Filinq\Flow\FlowOperationOutcome;
+use OCA\Filinq\Flow\Operation\AbstractFileOperation;
 use OCA\Filinq\Flow\Operation\ConvertToPdfaOperation;
 use OCA\Filinq\Kernel\Contracts\Pdfa3ConversionServiceInterface;
 use OCA\Filinq\Service\FileUploadService;
 use OCA\Filinq\Service\PdfConversionService;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -41,12 +44,11 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Flow\Operation\ConvertToPdfaOperation
- * @uses   \OCA\Filinq\Flow\Operation\AbstractFileOperation
- * @uses   \OCA\Filinq\Flow\FlowOperationOutcome
- * @uses   \OCA\Filinq\Exception\Pdfa3ConversionException
  */
+#[CoversClass(ConvertToPdfaOperation::class)]
+#[UsesClass(AbstractFileOperation::class)]
+#[UsesClass(FlowOperationOutcome::class)]
+#[UsesClass(Pdfa3ConversionException::class)]
 class ConvertToPdfaOperationTest extends TestCase {
 	use FlowOperationDoubles;
 
@@ -145,6 +147,8 @@ class ConvertToPdfaOperationTest extends TestCase {
 	 * A PDF is converted directly and the copy written beside it as <name>.pdfa.pdf.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-conversion-services-and-the-target-folder
 	 */
 	public function testAPdfGetsASiblingPdfaCopy(): void {
 		$source = $this->source('besluit-2026-114.pdf', 'application/pdf');
@@ -192,6 +196,8 @@ class ConvertToPdfaOperationTest extends TestCase {
 	 * A person's PDF of the same name beside a DOCX is never replaced: the run fails and nothing converts.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-conversion-services-and-the-target-folder
 	 */
 	public function testAPersonsSiblingPdfIsNeverReplaced(): void {
 		$source = $this->source('besluit.docx', 'application/msword');
@@ -230,6 +236,8 @@ class ConvertToPdfaOperationTest extends TestCase {
 	 * A target path that is a file fails the run before anything converts.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-conversion-services-and-the-target-folder
 	 */
 	public function testATargetThatIsAFileFailsTheRun(): void {
 		$source = $this->source('besluit.pdf', 'application/pdf');
@@ -248,6 +256,8 @@ class ConvertToPdfaOperationTest extends TestCase {
 	 * A target path climbing out of the owner's tree is refused at run time too.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-conversion-services-and-the-target-folder
 	 */
 	public function testAClimbingTargetIsRefusedAtRunTime(): void {
 		$source = $this->source('besluit.pdf', 'application/pdf');

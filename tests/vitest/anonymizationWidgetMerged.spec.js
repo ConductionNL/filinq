@@ -1,4 +1,4 @@
-/**
+/*!
  * The one anonymisation upload widget: the file types it accepts, the
  * upload dialog every upload goes through, and where the user lands after
  * an upload, inside the app and on the Nextcloud dashboard.
@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/one-anonymisation-upload-widget/specs/anonymization/spec.md
+ * @spec openspec/changes/archive/2026-11-12-one-anonymisation-upload-widget/specs/anonymization/spec.md
  */
 
 import { join } from 'node:path'

@@ -1,4 +1,4 @@
-/**
+/*!
  * Destruction lists (vernietigingslijsten): the archivist's review of what
  * OpenRegister proposes to destroy, and the approve, partial-approve and
  * reject calls behind it. The overview is a manifest index over the same

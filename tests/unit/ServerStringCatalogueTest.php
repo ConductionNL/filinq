@@ -12,7 +12,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/redaction-at-scale/tasks.md#5-quality
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5-quality
  * @spec openspec/changes/archive/2026-12-11-image-redaction/tasks.md#5-quality
  */
 
@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,9 +29,8 @@ use PHPUnit\Framework\TestCase;
  * The user then reads the English message in a Dutch session. This test
  * reads the literal keys of the listed server files and asserts both
  * catalogues carry them.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ServerStringCatalogueTest extends TestCase {
 
 	/**

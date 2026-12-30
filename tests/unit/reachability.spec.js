@@ -1,5 +1,5 @@
 // @vitest-environment node
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction / Filinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *

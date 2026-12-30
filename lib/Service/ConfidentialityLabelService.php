@@ -22,7 +22,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
+ * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md
+ * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md
  */
 class ConfidentialityLabelService {
 
@@ -124,7 +124,7 @@ class ConfidentialityLabelService {
 	 *
 	 * @return ConfidentialityLabel|null The resolved label, or null when no signal applies
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#requirement-read-a-files-confidentiality-label-availability-guarded-req-ddfcl-001
 	 */
 	public function getLabelForFile(int $fileId): ?ConfidentialityLabel {
 		if (in_array(self::FILES_CONFIDENTIAL_APP_ID, $this->appManager->getInstalledApps(), true) === false) {

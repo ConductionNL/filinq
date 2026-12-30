@@ -26,33 +26,34 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\SigningController;
 use OCA\Filinq\Controller\Support\SigningServices;
+use OCA\Filinq\Exception\SigningCancellationNotSupportedException;
 use OCA\Filinq\Kernel\Contracts\SigningAuditServiceInterface;
 use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
-use Psr\Log\NullLogger;
-use OCA\Filinq\Service\SigningService;
-use OCA\Filinq\Service\Signing\SigningProviderInterface;
-use OCA\Filinq\Service\Signing\SigningProviderFactory;
-use OCA\Filinq\Service\Signing\SigningCancellationService;
-use OCA\Filinq\Exception\SigningCancellationNotSupportedException;
 use OCA\Filinq\Kernel\Contracts\SigningVerificationServiceInterface;
+use OCA\Filinq\Service\Signing\SigningCancellationService;
+use OCA\Filinq\Service\Signing\SigningProviderFactory;
+use OCA\Filinq\Service\Signing\SigningProviderInterface;
+use OCA\Filinq\Service\SigningService;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * Characterization of the cancel endpoint.
- *
- * @covers \OCA\Filinq\Controller\SigningController
- * @covers \OCA\Filinq\Controller\Support\SigningServices
- * @covers \OCA\Filinq\Service\Signing\SigningCancellationService
- * @uses   \OCA\Filinq\Exception\SigningCancellationNotSupportedException
  */
+#[CoversClass(SigningController::class)]
+#[CoversClass(SigningServices::class)]
+#[CoversClass(SigningCancellationService::class)]
+#[UsesClass(SigningCancellationNotSupportedException::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\SigningErrorAnswer::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\TranslatedErrorAnswer::class)]
 class SigningControllerCancelTraceTest extends TestCase {
@@ -117,6 +118,8 @@ class SigningControllerCancelTraceTest extends TestCase {
 	 * Another user is refused even when the body names the initiator, and the refusal names no one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-cancellation/spec.md#scenario-not-yours-and-not-there-read-the-same
 	 */
 	public function testAForgedBodyDoesNotMakeAnotherUserTheInitiator(): void {
 		$this->requests->method('getRequest')->with('r-1', 'mallory')->willReturn(self::request());

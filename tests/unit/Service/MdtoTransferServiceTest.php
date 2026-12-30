@@ -301,6 +301,13 @@ class MdtoTransferServiceTest extends TestCase {
 
 	}//end testAnUnreadableTransportConfigIsLoggedAndDegradesToManualDelivery()
 
+	/**
+	 * A confirmed transfer runs through OpenRegister and attaches the sidecar.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-e-depot-delivery-and-dossier-fields-are-owned-by-sibling-changes
+	 */
 	public function testAConfirmedTransferRunsThroughOpenRegisterAndAttachesTheSidecar(): void {
 		$result = $this->service()->transfer(self::UUID);
 
@@ -383,6 +390,13 @@ class MdtoTransferServiceTest extends TestCase {
 
 	}//end testTheStatusCarriesTheVerdictAndTheRestrictionProposals()
 
+	/**
+	 * A dossier sidecar aggregates the members it lists.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-e-depot-delivery-and-dossier-fields-are-owned-by-sibling-changes
+	 */
 	public function testADossierSidecarAggregatesTheMembersItLists(): void {
 		$dossier = 'd0551e00-0000-4000-8000-000000000001';
 		$this->openRegister->objects[$dossier] = self::entity(

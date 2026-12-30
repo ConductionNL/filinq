@@ -22,13 +22,13 @@ use OCA\Filinq\EventListener\DocumentSigningRequestedListener;
 use OCA\Filinq\EventListener\SigningEventRegistrar;
 use OCA\Filinq\EventListener\SigningTaskListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which listeners the signing registrar wires.
- *
- * @covers \OCA\Filinq\EventListener\SigningEventRegistrar
  */
+#[CoversClass(SigningEventRegistrar::class)]
 class SigningEventRegistrarTest extends TestCase {
 
 	/**

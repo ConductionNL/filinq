@@ -12,7 +12,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,20 +25,22 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\BatchLifecycleController;
 use OCA\Filinq\Kernel\Contracts\BatchStateServiceInterface;
 use OCA\Filinq\Service\BatchLifecycleService;
+use OCA\Filinq\Service\BatchResumeSelection;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * HTTP status and body of cancel and resume.
- *
- * @covers \OCA\Filinq\Controller\BatchLifecycleController
- * @uses   \OCA\Filinq\Service\BatchLifecycleService
- * @uses \OCA\Filinq\Service\BatchResumeSelection
  */
+#[CoversClass(BatchLifecycleController::class)]
+#[UsesClass(BatchLifecycleService::class)]
+#[UsesClass(BatchResumeSelection::class)]
 class BatchLifecycleControllerTest extends TestCase {
 
 	/**

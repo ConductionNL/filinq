@@ -27,7 +27,23 @@ use DateTimeZone;
 use InvalidArgumentException;
 use OCA\Filinq\Service\SettingsService;
 use OCA\Filinq\Service\SignedArtifactProducer;
+use OCA\Filinq\Service\SignerAuth\BrokerCredentialResolver;
+use OCA\Filinq\Service\SignerAuth\IdentityEvidenceStore;
+use OCA\Filinq\Service\SignerAuth\NextcloudSessionProvider;
+use OCA\Filinq\Service\SignerAuth\OidcBrokerProvider;
+use OCA\Filinq\Service\SignerAuth\OidcPendingAuthentications;
+use OCA\Filinq\Service\SignerAuth\OidcTokenExchange;
+use OCA\Filinq\Service\SignerAuth\SignerAuthProviderFactory;
+use OCA\Filinq\Service\SignerAuth\SignerAuthSettings;
+use OCA\Filinq\Service\SignerAuth\SigningAssuranceGate;
+use OCA\Filinq\Service\SignerAuth\SubjectPseudonymiser;
+use OCA\Filinq\Service\Signing\ConsentBasisBuilder;
+use OCA\Filinq\Service\Signing\FieldValueChecker;
+use OCA\Filinq\Service\Signing\GuardianAgePolicy;
 use OCA\Filinq\Service\Signing\GuardianConsentGuard;
+use OCA\Filinq\Service\Signing\GuardianEntryPreparer;
+use OCA\Filinq\Service\Signing\RecipientRole;
+use OCA\Filinq\Service\Signing\SigningAct;
 use OCA\Filinq\Service\Signing\SigningDelegationService;
 use OCA\Filinq\Service\SigningActorResolver;
 use OCA\Filinq\Service\SigningAuditService;
@@ -42,43 +58,45 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A wethouder delegates besluiten to a colleague from 1 to 14 July.
  *
- * @covers \OCA\Filinq\Service\Signing\SigningDelegationService
- * @covers \OCA\Filinq\Service\SigningFolderService
- * @covers \OCA\Filinq\Service\SigningService
- * @uses \OCA\Filinq\Service\SignerAuth\BrokerCredentialResolver
- * @uses \OCA\Filinq\Service\SignerAuth\IdentityEvidenceStore
- * @uses \OCA\Filinq\Service\SignerAuth\NextcloudSessionProvider
- * @uses \OCA\Filinq\Service\SignerAuth\OidcBrokerProvider
- * @uses \OCA\Filinq\Service\SignerAuth\OidcPendingAuthentications
- * @uses \OCA\Filinq\Service\SignerAuth\OidcTokenExchange
- * @uses \OCA\Filinq\Service\SignerAuth\SignerAuthProviderFactory
- * @uses \OCA\Filinq\Service\SignerAuth\SignerAuthSettings
- * @uses \OCA\Filinq\Service\SignerAuth\SigningAssuranceGate
- * @uses \OCA\Filinq\Service\SignerAuth\SubjectPseudonymiser
- * @uses \OCA\Filinq\Service\SigningActorResolver
- * @uses \OCA\Filinq\Service\SigningMandateService
- * @uses \OCA\Filinq\Service\Signing\ConsentBasisBuilder
- * @uses \OCA\Filinq\Service\Signing\FieldValueChecker
- * @uses \OCA\Filinq\Service\Signing\GuardianAgePolicy
- * @uses \OCA\Filinq\Service\Signing\GuardianConsentGuard
- * @uses \OCA\Filinq\Service\Signing\GuardianEntryPreparer
- * @uses \OCA\Filinq\Service\Signing\RecipientRole
- * @uses \OCA\Filinq\Service\Signing\SigningAct
- * @uses \OCA\Filinq\Service\Support\SigningGuards
- * @uses \OCA\Filinq\Service\Support\SigningOutputs
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(SigningDelegationService::class)]
+#[CoversClass(SigningFolderService::class)]
+#[CoversClass(SigningService::class)]
+#[UsesClass(BrokerCredentialResolver::class)]
+#[UsesClass(IdentityEvidenceStore::class)]
+#[UsesClass(NextcloudSessionProvider::class)]
+#[UsesClass(OidcBrokerProvider::class)]
+#[UsesClass(OidcPendingAuthentications::class)]
+#[UsesClass(OidcTokenExchange::class)]
+#[UsesClass(SignerAuthProviderFactory::class)]
+#[UsesClass(SignerAuthSettings::class)]
+#[UsesClass(SigningAssuranceGate::class)]
+#[UsesClass(SubjectPseudonymiser::class)]
+#[UsesClass(SigningActorResolver::class)]
+#[UsesClass(SigningMandateService::class)]
+#[UsesClass(ConsentBasisBuilder::class)]
+#[UsesClass(FieldValueChecker::class)]
+#[UsesClass(GuardianAgePolicy::class)]
+#[UsesClass(GuardianConsentGuard::class)]
+#[UsesClass(GuardianEntryPreparer::class)]
+#[UsesClass(RecipientRole::class)]
+#[UsesClass(SigningAct::class)]
+#[UsesClass(SigningGuards::class)]
+#[UsesClass(SigningOutputs::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningDelegation::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningDelegationInput::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRecordReader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRequestReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRecordSteps::class)]
 class SigningDelegationTest extends TestCase {
 	use \OCA\Filinq\Tests\Unit\Service\SignerAuth\AssuranceGateHarness;
 
@@ -301,6 +319,8 @@ class SigningDelegationTest extends TestCase {
 	 * During the delegation the colleague signs as the wethouder's signer record.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-delegate-signs-during-the-holiday
 	 */
 	public function testTheDelegateSignsTheSignersRecordDuringTheDelegation(): void {
 		$delegations = $this->delegations();
@@ -322,6 +342,8 @@ class SigningDelegationTest extends TestCase {
 	 * After the delegation ended the signature is refused before any record is read.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-the-delegation-has-ended
 	 */
 	public function testAnEndedDelegationIsRefusedBeforeTheRecordIsRead(): void {
 		$delegations = $this->delegations();
@@ -370,6 +392,8 @@ class SigningDelegationTest extends TestCase {
 	 * On 5 July the colleague sees and signs the besluit, which records both names.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-delegate-signs-during-the-holiday
 	 */
 	public function testTheDelegateSeesAndSignsTheBesluitDuringTheHoliday(): void {
 		$delegations = $this->delegations();
@@ -394,6 +418,8 @@ class SigningDelegationTest extends TestCase {
 	 * On 15 July the besluit is gone from the folder and the signature is refused, naming the ended delegation.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-the-delegation-has-ended
 	 */
 	public function testTheEndedDelegationRefusesTheDelegate(): void {
 		$delegations = $this->delegations();

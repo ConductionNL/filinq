@@ -57,9 +57,6 @@ spl_autoload_register(
 	}
 );
 
-/**
- * @covers \OCA\Filinq\EventListener\DocumentFileActionListener
- */
 #[CoversClass(DocumentFileActionListener::class)]
 class DocumentFileActionListenerTest extends TestCase {
 

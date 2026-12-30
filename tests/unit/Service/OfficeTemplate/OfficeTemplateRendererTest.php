@@ -25,24 +25,26 @@ namespace OCA\Filinq\Tests\Unit\Service\OfficeTemplate;
 use Exception;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
 use OCA\Filinq\Service\OfficeTemplate\MergeTagReader;
+use OCA\Filinq\Service\OfficeTemplate\OfficeBlockItems;
+use OCA\Filinq\Service\OfficeTemplate\OfficeFillRun;
 use OCA\Filinq\Service\OfficeTemplate\OfficeSourceStore;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateFiller;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateRenderer;
 use OCA\Filinq\Service\OfficeTemplate\TextFragmentService;
 use OCA\Filinq\Service\PdfConversionService;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/OfficeFixtures.php';
 
-/**
- * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateRenderer
- * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateFiller
- * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeFillRun
- * @uses   \OCA\Filinq\Service\OfficeTemplate\MergeTagReader
- * @uses \OCA\Filinq\Service\OfficeTemplate\OfficeBlockItems
- */
+#[CoversClass(OfficeTemplateRenderer::class)]
+#[UsesClass(OfficeTemplateFiller::class)]
+#[UsesClass(OfficeFillRun::class)]
+#[UsesClass(MergeTagReader::class)]
+#[UsesClass(OfficeBlockItems::class)]
 class OfficeTemplateRendererTest extends TestCase {
 
 	/**
@@ -90,6 +92,8 @@ class OfficeTemplateRendererTest extends TestCase {
 	 * DOCX output is the filled source, with the namespace's fragments.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-office-template-delivers-its-filled-source-as-editable-docx
 	 */
 	public function testDocxIsTheFilledSourceWithItsFragments(): void {
 		$this->store->method('read')->with(42)->willReturn(OfficeFixtures::docx(paragraphs: ['Geachte ${aanvrager.naam},', '${fragment:groet}']));
@@ -113,6 +117,8 @@ class OfficeTemplateRendererTest extends TestCase {
 	 * accessibility options, and deletes both working files.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-template-authoring/spec.md#scenario-how-tags-are-filled
 	 */
 	public function testPdfGoesThroughTheCascadeAndCleansUp(): void {
 		$this->store->method('read')->willReturn(OfficeFixtures::docx(paragraphs: ['${naam}']));
@@ -207,6 +213,8 @@ class OfficeTemplateRendererTest extends TestCase {
 	 * Only office templates are office templates; absent type reads as Twig.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-template-authoring/spec.md#scenario-a-template-without-a-type-stays-twig
 	 */
 	public function testAbsentTypeReadsAsTwig(): void {
 		$this->assertTrue($this->renderer()->isOffice(template: ['templateType' => 'office']));

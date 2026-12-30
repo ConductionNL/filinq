@@ -24,16 +24,17 @@ use Exception;
 use OCA\Filinq\Exception\RegisterNotConfiguredException;
 use OCA\Filinq\Service\OpenRegisterResolver;
 use OCA\Filinq\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The resolver turns stored register/schema settings into a binding and fails
  * closed when either half is missing.
- *
- * @covers \OCA\Filinq\Service\OpenRegisterResolver
- * @uses   \OCA\Filinq\Exception\RegisterNotConfiguredException
  */
+#[CoversClass(OpenRegisterResolver::class)]
+#[UsesClass(RegisterNotConfiguredException::class)]
 class OpenRegisterResolverBehaviourTest extends TestCase {
 
 	/**
@@ -135,6 +136,8 @@ class OpenRegisterResolverBehaviourTest extends TestCase {
 	 * Lowercase alphanumeric namespaces are valid.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-valid-namespace
 	 */
 	public function testValidateNamespaceAcceptsLowercaseAlphanumeric(): void {
 		$this->assertTrue($this->resolver->validateNamespace('filinq2'));
@@ -145,6 +148,8 @@ class OpenRegisterResolverBehaviourTest extends TestCase {
 	 * Anything else is refused with a 400 code.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-invalid-namespace-with-special-characters
 	 */
 	public function testValidateNamespaceRefusesOtherCharacters(): void {
 		try {

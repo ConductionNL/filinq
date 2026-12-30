@@ -12,13 +12,18 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/pdf-conversion-service/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-pdf-conversion-service/tasks.md#task-6
  */
 
 declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
+use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
+use OCA\Filinq\Service\Conversion\SofficeProcessRunner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,11 +32,10 @@ use PHPUnit\Framework\TestCase;
  * One helper process keeps pointing the emitted file's link at a file inside
  * the sandbox and at one outside it, while another reads it. Every read must
  * either return the inside bytes or be refused.
- *
- * @covers \OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
- * @uses   \OCA\Filinq\Service\Conversion\SofficeProcessRunner
  */
+#[CoversClass(LibreOfficeHeadlessBackend::class)]
+#[UsesClass(ConversionFailedException::class)]
+#[UsesClass(SofficeProcessRunner::class)]
 class LibreOfficeEmittedPdfLinkSwapTest extends TestCase {
 
 	/**

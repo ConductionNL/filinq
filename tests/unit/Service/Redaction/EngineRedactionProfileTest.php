@@ -14,10 +14,13 @@ namespace OCA\Filinq\Tests\Unit\Service\Redaction;
 
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Redaction\EngineRedactionProfile;
+use OCA\Filinq\Service\SystemContextSeam;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -25,10 +28,9 @@ use RuntimeException;
 
 /**
  * Tests for EngineRedactionProfile.
- *
- * @covers \OCA\Filinq\Service\Redaction\EngineRedactionProfile
- * @uses \OCA\Filinq\Service\SystemContextSeam
  */
+#[CoversClass(EngineRedactionProfile::class)]
+#[UsesClass(SystemContextSeam::class)]
 class EngineRedactionProfileTest extends TestCase {
 
 	/**

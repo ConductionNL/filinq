@@ -20,10 +20,26 @@ namespace OCA\Filinq\Tests\Unit\AppInfo;
 
 use OCA\Filinq\AppInfo\Application;
 use OCA\Filinq\AppInfo\InitializationGate;
+use OCA\Filinq\AppInfo\ObservabilityRegistrar;
+use OCA\Filinq\AppInfo\OpenRegisterAutoloader;
+use OCA\Filinq\AppInfo\RegistrationBootstrap;
+use OCA\Filinq\Dashboard\DashboardRegistrar;
+use OCA\Filinq\EventListener\DocumentGenerationRegistrar;
+use OCA\Filinq\EventListener\IntegrationLeafRegistrar;
+use OCA\Filinq\EventListener\ListenerRegistrar;
+use OCA\Filinq\EventListener\ObjectEventRegistrar;
+use OCA\Filinq\EventListener\PdfUaEventRegistrar;
+use OCA\Filinq\EventListener\SigningEventRegistrar;
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Filinq\Middleware\MiddlewareRegistrar;
+use OCA\Filinq\Service\ContractBindings;
+use OCA\Filinq\Service\Conversion\PdfConversionRegistrar;
+use OCA\Filinq\Service\ServiceRegistrar;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,23 +47,22 @@ use RuntimeException;
 
 /**
  * The application delegates registration and boot to the registration bootstrap.
- *
- * @covers \OCA\Filinq\AppInfo\Application
- * @uses \OCA\Filinq\AppInfo\ObservabilityRegistrar
- * @uses \OCA\Filinq\AppInfo\OpenRegisterAutoloader
- * @uses \OCA\Filinq\AppInfo\RegistrationBootstrap
- * @uses \OCA\Filinq\Dashboard\DashboardRegistrar
- * @uses \OCA\Filinq\EventListener\DocumentGenerationRegistrar
- * @uses \OCA\Filinq\EventListener\IntegrationLeafRegistrar
- * @uses \OCA\Filinq\EventListener\ListenerRegistrar
- * @uses \OCA\Filinq\EventListener\ObjectEventRegistrar
- * @uses \OCA\Filinq\EventListener\PdfUaEventRegistrar
- * @uses \OCA\Filinq\EventListener\SigningEventRegistrar
- * @uses \OCA\Filinq\Middleware\MiddlewareRegistrar
- * @uses \OCA\Filinq\Service\ContractBindings
- * @uses \OCA\Filinq\Service\Conversion\PdfConversionRegistrar
- * @uses \OCA\Filinq\Service\ServiceRegistrar
  */
+#[CoversClass(Application::class)]
+#[UsesClass(ObservabilityRegistrar::class)]
+#[UsesClass(OpenRegisterAutoloader::class)]
+#[UsesClass(RegistrationBootstrap::class)]
+#[UsesClass(DashboardRegistrar::class)]
+#[UsesClass(DocumentGenerationRegistrar::class)]
+#[UsesClass(IntegrationLeafRegistrar::class)]
+#[UsesClass(ListenerRegistrar::class)]
+#[UsesClass(ObjectEventRegistrar::class)]
+#[UsesClass(PdfUaEventRegistrar::class)]
+#[UsesClass(SigningEventRegistrar::class)]
+#[UsesClass(MiddlewareRegistrar::class)]
+#[UsesClass(ContractBindings::class)]
+#[UsesClass(PdfConversionRegistrar::class)]
+#[UsesClass(ServiceRegistrar::class)]
 class ApplicationTest extends TestCase {
 
 	/**

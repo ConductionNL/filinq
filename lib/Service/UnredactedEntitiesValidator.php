@@ -19,8 +19,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IL10N;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
  */
 class UnredactedEntitiesValidator {
 	/**
@@ -71,8 +71,8 @@ class UnredactedEntitiesValidator {
 	 * @return array{status: int, body: array<string, mixed>}|null HTTP 400 payload for the first
 	 *                                                             invalid entry, null when all valid.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
 	 */
 	public function validate(array $entries): ?array {
 		foreach ($entries as $idx => $entry) {
@@ -93,7 +93,7 @@ class UnredactedEntitiesValidator {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null HTTP 400 payload, or null when valid.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	private function entryError(mixed $entry, int|string $idx): ?array {
 		if (is_array($entry) === false) {
@@ -115,7 +115,7 @@ class UnredactedEntitiesValidator {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null HTTP 400 payload, or null when valid.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	private function validateIdentityFields(array $entry, int|string $idx): ?array {
 		if (isset($entry['entityId']) === false || is_int($entry['entityId']) === false) {
@@ -135,7 +135,7 @@ class UnredactedEntitiesValidator {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null HTTP 400 payload, or null when valid.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	private function validateTextFields(array $entry, int|string $idx): ?array {
 		if ($this->isFilledString(value: ($entry['entityText'] ?? null)) === false) {
@@ -161,7 +161,7 @@ class UnredactedEntitiesValidator {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null HTTP 400 payload, or null when valid.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	private function validatePublicationBases(array $entry, int|string $idx): ?array {
 		if (isset($entry['publicationBases']) === false || is_array($entry['publicationBases']) === false) {
@@ -181,7 +181,7 @@ class UnredactedEntitiesValidator {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null HTTP 400 payload, or null when valid.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	private function validatePublicationBaseItems(array $bases, int|string $idx): ?array {
 		if (empty($bases) === true) {
@@ -207,7 +207,7 @@ class UnredactedEntitiesValidator {
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null HTTP 400 payload, or null when valid.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	private function validateContactFields(array $entry, int|string $idx): ?array {
 		if ($this->isGivenNonString(value: ($entry['contactEmail'] ?? null)) === true) {
@@ -274,7 +274,7 @@ class UnredactedEntitiesValidator {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The 400 payload.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	private function badRequest(string $message): array {
 		return [

@@ -1,4 +1,4 @@
-/**
+/*!
  * The Anonymisation page, the Filinq dashboard and the Nextcloud dashboard
  * tile all mount the one AnonymizationWidget component.
  *
@@ -49,7 +49,7 @@ function tags(node) {
 
 describe('one anonymisation upload widget on every surface', () => {
 	for (const view of [
-		'src/views/anonymization/AnonymizationIndex.vue',
+		'src/views/anonymization/AnonymizationRecentWidget.vue',
 		'src/views/dashboard/DashboardIndex.vue',
 	]) {
 		it(view + ' mounts AnonymizationWidget', () => {

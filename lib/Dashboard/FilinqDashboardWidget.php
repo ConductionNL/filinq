@@ -98,7 +98,7 @@ abstract class FilinqDashboardWidget implements IWidget, IIconWidget {
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
 	 * @spec openspec/specs/dashboard/spec.md
-	 * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-widgets-on-demand/specs/dashboard/spec.md
 	 */
 	public function load(): void {
 		// Only the registrar: Nextcloud runs load() for every enabled widget on every

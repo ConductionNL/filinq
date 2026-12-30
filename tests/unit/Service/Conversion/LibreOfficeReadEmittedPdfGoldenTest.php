@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/pdf-conversion-service/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-pdf-conversion-service/tasks.md#task-6
  */
 
 declare(strict_types=1);
@@ -20,9 +20,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Conversion;
 
 use OCA\Filinq\Exception\ConversionFailedException;
+use OCA\Filinq\Service\Conversion\BackendFailure;
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
+use OCA\Filinq\Service\Conversion\SofficeProcessRunner;
 use OCP\IAppConfig;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -31,12 +35,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Every outcome of readEmittedPdf(), compared with JSON recorded from the
  * implementation before it was split.
- *
- * @covers \OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend
- * @uses   \OCA\Filinq\Exception\ConversionFailedException
- * @uses   \OCA\Filinq\Service\Conversion\SofficeProcessRunner
- * @uses \OCA\Filinq\Service\Conversion\BackendFailure
  */
+#[CoversClass(LibreOfficeHeadlessBackend::class)]
+#[UsesClass(ConversionFailedException::class)]
+#[UsesClass(SofficeProcessRunner::class)]
+#[UsesClass(BackendFailure::class)]
 class LibreOfficeReadEmittedPdfGoldenTest extends TestCase {
 
 	/**

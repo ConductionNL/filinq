@@ -65,6 +65,7 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 	 * @param SigningAuditService      $audit     The hash-chained audit trail
 	 * @param SigningConclusionEmitter $emitter   Tells a waiting consumer app
 	 * @param LoggerInterface          $logger    Logger
+	 * @param SigningDocumentLock|null $documentLock Releases the signing lock of a concluded request; null releases nothing
 	 *
 	 * @return void
 	 */
@@ -75,6 +76,7 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 		private readonly SigningAuditService $audit,
 		private readonly SigningConclusionEmitter $emitter,
 		private readonly LoggerInterface $logger,
+		private readonly ?SigningDocumentLock $documentLock = null,
 	) {
 
 	}//end __construct()
@@ -186,7 +188,7 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 			$request = $this->persist(request: $request, store: $run);
 		}
 
-		$reference = $this->producer->produce(request: $request);
+		$reference = $this->produceUnlocked(request: $request);
 		$request['status'] = 'COMPLETED';
 		$request['signedDocumentRef'] = $reference;
 		$this->persist(request: $request, store: $run);
@@ -196,6 +198,30 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 		return 1;
 
 	}//end sync()
+
+	/**
+	 * Produce the signed artifact with the signing lock released, and take the lock again when that fails.
+	 *
+	 * The signed file is written over the document, so the lock goes first.
+	 *
+	 * @param array<string, mixed> $request The request whose document is locked.
+	 *
+	 * @return mixed The reference of the signed artifact.
+	 */
+	private function produceUnlocked(array $request): mixed {
+		$this->documentLock?->release(request: $request);
+		$produced = false;
+		try {
+			$reference = $this->producer->produce(request: $request);
+			$produced = true;
+			return $reference;
+		} finally {
+			if ($produced === false) {
+				$this->documentLock?->lock(request: $request);
+			}
+		}
+
+	}//end produceUnlocked()
 
 	/**
 	 * Save a request to its register and schema.
@@ -226,6 +252,7 @@ class LibreSignCompletion implements LibreSignCompletionInterface {
 	 */
 	private function cancel(array $request, array $run): void {
 		$request['status'] = 'CANCELLED';
+		$this->documentLock?->release(request: $request);
 		$run['objects']->saveObject(
 			object: $request,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $run['binding']['register'], schema: $run['binding']['schema'])),

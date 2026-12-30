@@ -22,6 +22,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\ScanProfileService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use RuntimeException;
 /**
  * Scan profiles are read from app config, matched to a path by the longest
  * watched folder, and declared with defaults filled in.
- *
- * @covers \OCA\Filinq\Service\ScanProfileService
  */
+#[CoversClass(ScanProfileService::class)]
 class ScanProfileServiceTest extends TestCase {
 
 	/**
@@ -135,6 +135,18 @@ class ScanProfileServiceTest extends TestCase {
 		);
 
 	}//end testAllDropsEntriesWithoutAnId()
+
+	/**
+	 * Profiles stored as a JSON object come back as a list, in their stored order.
+	 *
+	 * @return void
+	 */
+	public function testAllListsProfilesStoredUnderKeys(): void {
+		$raw = json_encode(['b' => ['id' => 'back'], 'x' => ['id' => ''], 'f' => ['id' => 'front']]);
+
+		$this->assertSame([['id' => 'back'], ['id' => 'front']], $this->serviceWith($raw)->all());
+
+	}//end testAllListsProfilesStoredUnderKeys()
 
 	/**
 	 * Find returns the profile with that id, or null.

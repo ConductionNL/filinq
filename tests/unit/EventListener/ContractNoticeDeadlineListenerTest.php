@@ -30,15 +30,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * A contract saved without a notice deadline gets one; nothing else does.
- *
- * @covers \OCA\Filinq\EventListener\ContractNoticeDeadlineListener
- * @uses   \OCA\Filinq\Service\Contract\ContractDates
  */
+#[CoversClass(ContractNoticeDeadlineListener::class)]
+#[UsesClass(ContractDates::class)]
 class ContractNoticeDeadlineListenerTest extends TestCase {
 
 	/**

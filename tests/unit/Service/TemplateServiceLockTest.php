@@ -18,6 +18,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use DateTime;
@@ -28,24 +30,25 @@ use OCA\Filinq\Service\Support\OpenRegisterAccess;
 use OCA\Filinq\Service\TemplateService;
 use OCA\Filinq\Service\TemplateVersionService;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * A live lock held by someone else blocks acquiring and releasing; an expired
  * or unreadable lock does not. Duplicates are saved as a fresh "(kopie)".
- *
- * @covers \OCA\Filinq\Service\TemplateService
- * @uses   \OCA\Filinq\Service\OpenRegisterResolver
- * @uses   \OCA\Filinq\Service\Support\OpenRegisterAccess
  */
+#[CoversClass(TemplateService::class)]
+#[UsesClass(OpenRegisterResolver::class)]
+#[UsesClass(OpenRegisterAccess::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class TemplateServiceLockTest extends TestCase {
 
@@ -153,6 +156,27 @@ class TemplateServiceLockTest extends TestCase {
 	}//end minutesAgo()
 
 	/**
+	 * A template nobody holds is locked by the caller, from now, and the change is stored once.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-acquire-on-an-unlocked-template
+	 */
+	public function testAnUnlockedTemplateIsLockedByTheCaller(): void {
+		$before = new DateTime();
+
+		$locked = $this->service(['id' => 'tpl-1'])->acquireLock('tpl-1', 'alice');
+
+		$this->assertSame('alice', $locked['lockedBy']);
+		$at = DateTime::createFromFormat(DATE_ATOM, $locked['lockedAt']);
+		$this->assertNotFalse($at, 'lockedAt is an ISO-8601 time');
+		$this->assertGreaterThanOrEqual($before->getTimestamp(), $at->getTimestamp());
+		$this->assertLessThanOrEqual(time(), $at->getTimestamp());
+		$this->assertCount(1, $this->saved);
+
+	}//end testAnUnlockedTemplateIsLockedByTheCaller()
+
+	/**
 	 * An unknown template is a 404.
 	 *
 	 * @return void
@@ -170,6 +194,10 @@ class TemplateServiceLockTest extends TestCase {
 	 * A live lock of someone else refuses with a 409 naming the holder.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-acquire-when-another-user-holds-a-fresh-lock
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-lock-expiry-helper
 	 */
 	public function testALiveForeignLockRefusesAcquiring(): void {
 		$lockedAt = $this->minutesAgo(5);
@@ -192,6 +220,10 @@ class TemplateServiceLockTest extends TestCase {
 	 * An expired foreign lock is taken over by the caller.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-acquire-steals-an-expired-lock
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-lock-expiry-helper
 	 */
 	public function testAnExpiredLockIsTakenOver(): void {
 		$result = $this->service(['id' => 'tpl-1', 'name' => 'Brief', 'lockedBy' => 'bob', 'lockedAt' => $this->minutesAgo(30)])
@@ -209,6 +241,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * Releasing someone else's live lock is a 403.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-release-rejected-for-non-holder-of-an-active-lock
 	 */
 	public function testReleasingAForeignLiveLockIsForbidden(): void {
 		$this->expectException(Exception::class);
@@ -223,6 +257,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * The holder releases their own lock.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-release-by-the-holder
 	 */
 	public function testTheHolderReleasesTheirOwnLock(): void {
 		$own = $this->service(['id' => 'tpl-1', 'lockedBy' => 'alice', 'lockedAt' => $this->minutesAgo(1)])->releaseLock('tpl-1', 'alice');
@@ -252,6 +288,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * A lock time that cannot be read counts as expired.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-lock-expiry-helper
 	 */
 	public function testAnUnreadableLockTimeCountsAsExpired(): void {
 		$garbled = $this->service(['id' => 'tpl-2', 'lockedBy' => 'bob', 'lockedAt' => 'not a time'])->releaseLock('tpl-2', 'alice');
@@ -265,6 +303,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * A lock without a lock time is not a live lock, so another user may take it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-lock-expiry-helper
 	 */
 	public function testALockWithoutATimeIsTakenOver(): void {
 		$result = $this->service(['id' => 'tpl-3', 'lockedBy' => 'bob', 'lockedAt' => ''])->acquireLock('tpl-3', 'alice');
@@ -278,6 +318,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * Duplicating an unknown template propagates the 404 and saves nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-duplicate-of-missing-template-returns-404
 	 */
 	public function testDuplicatingAnUnknownTemplateIsNotFound(): void {
 		$service = $this->service(null);
@@ -298,6 +340,10 @@ class TemplateServiceLockTest extends TestCase {
 	 * A duplicate carries the content under a "(kopie)" name, with defaults, and no id or lock.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-duplicate-creates-a-new-template-with-copied-content
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-preview-and-duplication
 	 */
 	public function testDuplicateSavesAFreshCopy(): void {
 		$copy = $this->service([
@@ -328,6 +374,8 @@ class TemplateServiceLockTest extends TestCase {
 	 * A copy of a locked, versioned template starts unlocked and with no version snapshot of its own.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-duplicate-does-not-copy-lock-or-version-history
 	 */
 	public function testADuplicateStartsWithoutLockOrVersionHistory(): void {
 		$versions = $this->createMock(TemplateVersionService::class);

@@ -23,13 +23,12 @@ use OCA\Filinq\BackgroundJob\IntakeRegistryEnrichmentJob;
 use OCA\Filinq\Kernel\Contracts\IntakeRepositoryInterface;
 use OCA\Filinq\Service\RegistryEnrichmentService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\BackgroundJob\IntakeRegistryEnrichmentJob
- */
+#[CoversClass(IntakeRegistryEnrichmentJob::class)]
 class IntakeRegistryEnrichmentJobTest extends TestCase {
 
 	/**

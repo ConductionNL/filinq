@@ -22,6 +22,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\IntakeController;
 use OCA\Filinq\Controller\Support\IntakeHandling;
+use OCA\Filinq\Controller\Support\TranslatableDisplay;
 use OCA\Filinq\Exception\IntakeRefusedException;
 use OCA\Filinq\Kernel\Contracts\IntakeDetachmentServiceInterface;
 use OCA\Filinq\Kernel\Contracts\IntakeRoutingServiceInterface;
@@ -34,18 +35,19 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The worklist answers the Overdue mode, and a deadline moves through the service.
- *
- * @covers \OCA\Filinq\Controller\IntakeController
- * @uses   \OCA\Filinq\Controller\Support\IntakeHandling
- * @uses   \OCA\Filinq\Exception\IntakeRefusedException
- * @uses   \OCA\Filinq\Service\Intake\IntakeNotificationReach
- * @uses   \OCA\Filinq\Controller\Support\TranslatableDisplay
  */
+#[CoversClass(IntakeController::class)]
+#[UsesClass(IntakeHandling::class)]
+#[UsesClass(IntakeRefusedException::class)]
+#[UsesClass(IntakeNotificationReach::class)]
+#[UsesClass(TranslatableDisplay::class)]
 class IntakeControllerSignalsTest extends TestCase {
 
 	/**

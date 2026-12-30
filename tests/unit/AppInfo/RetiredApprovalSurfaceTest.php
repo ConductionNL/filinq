@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\AppInfo;
 
 use OCA\Filinq\EventListener\SigningEventRegistrar;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -38,14 +39,13 @@ use SplFileInfo;
 /**
  * Tests that the retired approval surface is gone and stays gone.
  *
- * @covers \OCA\Filinq\EventListener\SigningEventRegistrar
- *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\AppInfo
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
+#[CoversClass(SigningEventRegistrar::class)]
 final class RetiredApprovalSurfaceTest extends TestCase {
 
 	/**

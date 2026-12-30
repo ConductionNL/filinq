@@ -39,21 +39,22 @@ use OCA\Filinq\Service\Support\IntakeFiling;
 use OCA\Filinq\Service\Support\IntakeRouting;
 use OCA\Filinq\Service\Support\IntakeSignals;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every arrival gets its deadline; an arrival whose bytes came before is marked, never refused.
- *
- * @covers \OCA\Filinq\Service\IntakeService
- * @uses   \OCA\Filinq\Event\IntakeDocumentReceivedEvent
- * @uses   \OCA\Filinq\Event\Support\IntakeArrival
- * @uses   \OCA\Filinq\Exception\IntakeRefusedException
- * @uses   \OCA\Filinq\Service\Support\IntakeFiling
- * @uses   \OCA\Filinq\Service\Support\IntakeRouting
- * @uses   \OCA\Filinq\Service\Support\IntakeSignals
  */
+#[CoversClass(IntakeService::class)]
+#[UsesClass(IntakeDocumentReceivedEvent::class)]
+#[UsesClass(IntakeArrival::class)]
+#[UsesClass(IntakeRefusedException::class)]
+#[UsesClass(IntakeFiling::class)]
+#[UsesClass(IntakeRouting::class)]
+#[UsesClass(IntakeSignals::class)]
 class IntakeServiceSignalsTest extends TestCase {
 
 	/**
@@ -170,6 +171,8 @@ class IntakeServiceSignalsTest extends TestCase {
 	 * The same bytes under another source reference are kept, and marked as a duplicate of the first.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-worklist-signals/spec.md#scenario-the-same-letter-by-scan-and-by-mail
 	 */
 	public function testTheSameBytesAreMarkedAsADuplicate(): void {
 		$this->deadlines->method('deadlineFor')->willReturn('2026-10-19');
@@ -222,6 +225,8 @@ class IntakeServiceSignalsTest extends TestCase {
 	 * A registrar moves a waiting document's deadline and the reason is kept.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-worklist-signals/spec.md#scenario-a-registrar-moves-a-deadline
 	 */
 	public function testADeadlineMovesWithItsReason(): void {
 		$this->repository->method('findByUuid')->with('doc-1')->willReturn(['uuid' => 'doc-1', 'status' => 'received', 'handlingDeadline' => '2026-10-14']);

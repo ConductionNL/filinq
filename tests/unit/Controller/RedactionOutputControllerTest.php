@@ -40,15 +40,15 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * `RedactionOutputController`.
- *
- * @covers \OCA\Filinq\Controller\RedactionOutputController
  */
+#[CoversClass(RedactionOutputController::class)]
 class RedactionOutputControllerTest extends TestCase {
 
 	/**
@@ -127,7 +127,7 @@ class RedactionOutputControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAComposedListIsServed(): void {
 		$composer = $this->composer();
@@ -148,7 +148,7 @@ class RedactionOutputControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAViewThatIsNotReadyIsRefusedWithAConflict(): void {
 		$composer = $this->composer();
@@ -167,7 +167,7 @@ class RedactionOutputControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testTheAgreementIsCheckedForThePersonAsking(): void {
 		$agreements = $this->agreements();
@@ -188,7 +188,7 @@ class RedactionOutputControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAnAcceptanceThatDoesNotFreeTheFileIsAConflict(): void {
 		$agreements = $this->agreements();
@@ -208,7 +208,7 @@ class RedactionOutputControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAnAcceptanceThatFreesTheFileIsServed(): void {
 		$agreements = $this->agreements();
@@ -226,7 +226,7 @@ class RedactionOutputControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testWithNoSessionTheAcceptanceNamesNobody(): void {
 		$agreements = $this->agreements();
@@ -304,6 +304,8 @@ class RedactionOutputControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-anonymise-asks-for-the-review-mark/tasks.md#task-2
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#scenario-a-file-the-caller-cannot-open
 	 */
 	public function testAFileTheCallerCannotOpenIsNotMarked(): void {
 		$guard = $this->guard();

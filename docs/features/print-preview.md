@@ -46,13 +46,6 @@ Templates can be referenced by stored UUID (via Template Management) or passed i
 
 Returns HTTP 400 if neither `templateId` nor `template` is provided.
 
-## Vue Component
-
-A `PrintPreview` Vue component is provided that:
-- Renders the preview in an iframe
-- Provides a print button that triggers the browser print dialog
-- Provides a download button that calls `/api/print/pdf-a`
-
 ## Standards
 
 - **PDF/A-3b (ISO 19005-3)** — Long-term archival compliance enforced by mPDF

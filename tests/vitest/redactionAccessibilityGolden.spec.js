@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: the loss reason sentences and the accessibility notes, recorded on
  * the switch-based implementation.
  *

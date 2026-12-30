@@ -34,13 +34,13 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `documentRegistration` in the shipped register.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DocumentRegistrationSchemaTest extends TestCase {
 
 	/**
@@ -138,6 +138,10 @@ class DocumentRegistrationSchemaTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-26-documents-in-and-out-of-the-building/tasks.md#task-1.5
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-two-units-do-not-share-a-counter
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-a-new-year-starts-a-new-series
 	 */
 	public function testEachUnitHasItsOwnSeriesPerYear(): void {
 		$schema = $this->schema();

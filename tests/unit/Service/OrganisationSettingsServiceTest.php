@@ -26,12 +26,16 @@ use InvalidArgumentException;
 use OCA\Filinq\Exception\OrganisationSettingsDeniedException;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\EffectiveSettings;
+use OCA\Filinq\Service\OrganisationSettingsInput;
 use OCA\Filinq\Service\OrganisationSettingsService;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,14 +45,13 @@ use RuntimeException;
 /**
  * The organisation settings: who may write them, what is stored, and the fail-closed paths.
  *
- * @covers \OCA\Filinq\Service\OrganisationSettingsService
- * @uses   \OCA\Filinq\Service\OrganisationSettingsInput
- * @uses   \OCA\Filinq\Exception\OrganisationSettingsDeniedException
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- *
- * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
  */
+#[CoversClass(OrganisationSettingsService::class)]
+#[UsesClass(OrganisationSettingsInput::class)]
+#[UsesClass(OrganisationSettingsDeniedException::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class OrganisationSettingsServiceTest extends TestCase {
 
 	private const ORG_A = '11111111-1111-4111-8111-111111111111';

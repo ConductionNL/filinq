@@ -16,7 +16,7 @@
  *
  * @link https://filinq.app
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#1-codec-interface--spreadsheet
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#1-codec-interface--spreadsheet
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -128,6 +128,8 @@ class SpreadsheetCodecTest extends TestCase {
 	 * 🔴 CONTROL B: writing a literal over a formula is REFUSED.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-an-agent-writes-a-value-into-a-formula-cell
 	 */
 	public function testWritingOverAFormulaIsRefused(): void {
 		$this->expectException(RuntimeException::class);
@@ -159,6 +161,8 @@ class SpreadsheetCodecTest extends TestCase {
 	 * caller never looked at.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-bulk-write-includes-one-formula-cell
 	 */
 	public function testIntentDoesNotCarryAcrossABulkWrite(): void {
 		$this->expectException(RuntimeException::class);

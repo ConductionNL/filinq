@@ -1,4 +1,4 @@
-/**
+/*!
  * Filinq's operations in the Nextcloud Flow rule builder (flow-operations
  * REQ-DDFLO-001, task 3.1).
  *
@@ -15,6 +15,7 @@
  *
  * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-3.1
  */
+
 import { translate as t } from '@nextcloud/l10n'
 
 const NAMESPACE = 'OCA\\Filinq\\Flow\\Operation\\'

@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md
+ * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,16 +34,16 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the generate endpoints.
- *
- * @covers \OCA\Filinq\Controller\DocumentController
- * @covers \OCA\Filinq\Controller\Support\ControllerFeedback
  */
+#[CoversClass(DocumentController::class)]
+#[CoversClass(ControllerFeedback::class)]
 class DocumentControllerGenerateTraceTest extends TestCase {
 
 	private const FORGED = ['userId' => 'boss', 'requestedBy' => 'boss', 'owner' => 'boss'];

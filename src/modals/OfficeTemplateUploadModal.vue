@@ -95,6 +95,7 @@ export default {
 		/**
 		 * pick.
 		 *
+		 * @param {Event} event The file input change event.
 		 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
 		 */
 		pick(event) {

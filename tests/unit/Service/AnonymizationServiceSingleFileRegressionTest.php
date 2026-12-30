@@ -31,22 +31,22 @@
  * @link https://www.filinq.app
  *
  * @spec openspec/changes/archive/2026-11-25-anonymisation-batch-output-folder-layout/tasks.md
- * @spec openspec/changes/anonymisation-folder-output-folder-layout/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-folder-output-folder-layout/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Regression guard against folder-layout helper leaking into the per-document path.
  *
  * @internal
- *
- * @coversNothing  This is a structural / source-level guard, not a behaviour test.
  */
+#[CoversNothing]
 final class AnonymizationServiceSingleFileRegressionTest extends TestCase {
 	/**
 	 * Path to AnonymizationService source, resolved from this test file's

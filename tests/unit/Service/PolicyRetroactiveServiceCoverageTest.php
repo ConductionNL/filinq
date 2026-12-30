@@ -21,28 +21,30 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use Exception;
-use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\ObjectResultExtractor;
+use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\PolicyRetroactiveService;
+use OCA\Filinq\Service\PolicyRuleNormaliser;
 use OCA\Filinq\Service\SystemContextSeam;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * The retroactive sweep: which in-flight records are loaded, which the rules
  * match, what the force-resolved record looks like, and how failures degrade.
  *
- * @covers \OCA\Filinq\Service\PolicyRetroactiveService
- * @uses   \OCA\Filinq\Service\ObjectResultExtractor
- * @uses   \OCA\Filinq\Service\PolicyRuleNormaliser
- * @uses   \OCA\Filinq\Service\SystemContextSeam
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(PolicyRetroactiveService::class)]
+#[UsesClass(ObjectResultExtractor::class)]
+#[UsesClass(PolicyRuleNormaliser::class)]
+#[UsesClass(SystemContextSeam::class)]
 class PolicyRetroactiveServiceCoverageTest extends TestCase {
 
 	/**
@@ -177,6 +179,8 @@ class PolicyRetroactiveServiceCoverageTest extends TestCase {
 	 * the audit fields preserved; failures are not counted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-new-prohibition-retroactively-resolves-matching-in-flight-records
 	 */
 	public function testSweepForceResolvesOnlyMatchingInFlightRecords(): void {
 		$recordA = [
@@ -610,6 +614,8 @@ class PolicyRetroactiveServiceCoverageTest extends TestCase {
 	 * Standing-consent mutations and rule removals only invalidate the cache.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-new-standing-consent-does-not-override-existing-objection
 	 */
 	public function testStandingConsentAndRemovalOnlyInvalidateCache(): void {
 		$this->matcher->expects($this->exactly(2))->method('invalidateCache');
@@ -645,4 +651,52 @@ class PolicyRetroactiveServiceCoverageTest extends TestCase {
 		$this->assertSame(0, $this->service()->applyProhibitionMutation($this->prohibition()));
 
 	}//end testARecordsOwnKvkNumberIsMatchedOn()
+
+	/**
+	 * A record in objection_received is anonymised by a new prohibition: the notification
+	 * and objection timestamps stay for audit and the objection deadline is cleared.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-new-prohibition-retroactively-resolves-a-record-in-objection-received-state
+	 */
+	public function testARecordInObjectionReceivedIsAnonymisedAndKeepsItsTimestamps(): void {
+		$this->objectService->method('findAll')->willReturn(
+			[
+				[
+					'@self' => ['uuid' => 'rec-o', 'organisation' => 'org-a'],
+					'scope' => 'document',
+					'consentStatus' => 'objection_received',
+					'entityType' => 'PERSON',
+					'entityText' => 'Jan Janssen',
+					'notificationSentAt' => '2026-01-01T00:00:00+00:00',
+					'objectionReceivedAt' => '2026-01-05T00:00:00+00:00',
+					'objectionDeadline' => '2026-02-01T00:00:00+00:00',
+				],
+			]
+		);
+		$this->matcher->method('entityMatchesAnyRule')->willReturn(true);
+
+		$saved = [];
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(
+				function (array $object, ...$rest) use (&$saved): ObjectEntityInterface {
+					$saved[] = $object;
+					return $this->createMock(ObjectEntityInterface::class);
+				}
+			);
+
+		$resolved = $this->service()->applyProhibitionMutation(
+			$this->prohibition(['@self' => [], 'uuid' => 'prohib-3'])
+		);
+
+		$this->assertSame(1, $resolved);
+		$this->assertSame('anonymized', $saved[0]['consentStatus']);
+		$this->assertSame('prohib-3', $saved[0]['policyMatch']);
+		$this->assertSame('2026-01-01T00:00:00+00:00', $saved[0]['notificationSentAt']);
+		$this->assertSame('2026-01-05T00:00:00+00:00', $saved[0]['objectionReceivedAt']);
+		$this->assertNull($saved[0]['objectionDeadline']);
+
+	}//end testARecordInObjectionReceivedIsAnonymisedAndKeepsItsTimestamps()
 }//end class

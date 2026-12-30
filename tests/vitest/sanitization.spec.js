@@ -1,4 +1,4 @@
-/**
+/*!
  * The Sanitize action's calls and the report rows.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

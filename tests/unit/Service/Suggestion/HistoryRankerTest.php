@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/ai-gl-account-suggestion/specs/ai-gl-account-suggestion/spec.md
+ * @spec openspec/changes/archive/2026-07-13-ai-gl-account-suggestion/specs/ai-gl-account-suggestion/spec.md
  */
 
 declare(strict_types=1);
@@ -94,6 +94,8 @@ class HistoryRankerTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-dominant-account-ranked-first-with-rationale
 	 */
 	public function testDominantAccountRankedFirstWithRationale(): void {
 		$result = $this->ranker->rank(bookings: $this->tenBookingFixture());
@@ -118,6 +120,8 @@ class HistoryRankerTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-fewer-than-10-bookings-uses-the-available-window
 	 */
 	public function testFewerThanTenBookingsUsesAvailableWindow(): void {
 		$bookings = [
@@ -136,6 +140,8 @@ class HistoryRankerTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-no-history-yields-no-history-based-candidates
 	 */
 	public function testNoHistoryYieldsEmptyResultWithoutError(): void {
 		$result = $this->ranker->rank(bookings: []);
@@ -146,6 +152,8 @@ class HistoryRankerTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-consumer-supplied-candidate-set-constrains-ranking
 	 */
 	public function testCandidateSetConstrainsRanking(): void {
 		$bookings = [

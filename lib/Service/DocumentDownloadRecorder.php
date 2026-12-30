@@ -127,11 +127,7 @@ class DocumentDownloadRecorder {
 			return true;
 		}
 
-		if (($last['fileId'] ?? null) !== ($record['fileId'] ?? null)) {
-			return true;
-		}
-
-		if (($last['identity'] ?? null) !== ($record['identity'] ?? null)) {
+		if ($this->sameDownloader(record: $record, last: $last) === false) {
 			return true;
 		}
 
@@ -148,4 +144,17 @@ class DocumentDownloadRecorder {
 
 		return (($now - $then) >= self::COLLAPSE_SECONDS);
 	}//end shouldNotify()
+
+	/**
+	 * Whether two download records name the same file and the same person.
+	 *
+	 * @param array<string, mixed> $record The new download.
+	 * @param array<string, mixed> $last   The previous download.
+	 *
+	 * @return bool True when file and identity both match.
+	 */
+	private function sameDownloader(array $record, array $last): bool {
+		return ($last['fileId'] ?? null) === ($record['fileId'] ?? null)
+			&& ($last['identity'] ?? null) === ($record['identity'] ?? null);
+	}//end sameDownloader()
 }//end class

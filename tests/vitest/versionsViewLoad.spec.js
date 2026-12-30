@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: what the versions panel shows after loading, for each answer the
  * version list can give, recorded on the implementation where load() read
  * the failure inline.

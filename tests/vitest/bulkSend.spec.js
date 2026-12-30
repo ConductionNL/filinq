@@ -1,4 +1,4 @@
-/**
+/*!
  * Bulk send service: the calls, the report sentences, and when a batch is done.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

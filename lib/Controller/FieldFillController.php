@@ -14,7 +14,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -53,7 +53,7 @@ use Throwable;
  * and the suggestion store of one field-fill flow; its value objects and exceptions count toward
  * the coupling too.
  *
- * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+ * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
  */
 class FieldFillController extends Controller {
 	use AnswersNotAuthenticated;
@@ -90,7 +90,7 @@ class FieldFillController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the suggestion, or the refusal.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function fields(): JSONResponse {
@@ -119,7 +119,7 @@ class FieldFillController extends Controller {
 	 *
 	 * @return JSONResponse The decided suggestion, or the refusal.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 *
 	 * @no-admin-idor-exempt FieldSuggestionDecisions::readSuggestion() refuses with 403 unless the
 	 * session user asked for the suggestion or is an administrator, and writes the record under the
@@ -148,7 +148,7 @@ class FieldFillController extends Controller {
 	 *
 	 * @return JSONResponse The state.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function status(): JSONResponse {
@@ -161,7 +161,7 @@ class FieldFillController extends Controller {
 	 *
 	 * @return JSONResponse The state after the change, or 503 when there is no model.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	#[AuthorizedAdminSetting(FilinqAdmin::class)]
 	public function setEnabled(): JSONResponse {
@@ -176,7 +176,7 @@ class FieldFillController extends Controller {
 	 *
 	 * @return JSONResponse The profiles.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	#[AuthorizedAdminSetting(FilinqAdmin::class)]
 	public function profiles(): JSONResponse {
@@ -191,7 +191,7 @@ class FieldFillController extends Controller {
 	 *
 	 * @return JSONResponse The stored profile, or 400 for a refused one.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	#[AuthorizedAdminSetting(FilinqAdmin::class)]
 	public function saveProfile(?string $id = null): JSONResponse {

@@ -29,17 +29,18 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Filinq\Service\DigitisationWorklist;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\DigitisationWorklist
- * @uses \OCA\Filinq\Service\SlugSearch
- */
+#[CoversClass(DigitisationWorklist::class)]
+#[UsesClass(SlugSearch::class)]
 class DigitisationWorklistTest extends TestCase {
 
 	/**
@@ -204,6 +205,8 @@ class DigitisationWorklistTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-intake-paper-archive-digitisation/specs/paper-archive-digitisation/spec.md#requirement-an-archivist-runs-a-digitisation-project-req-pad-001
+	 *
+	 * @spec openspec/specs/paper-archive-digitisation/spec.md#scenario-a-checker-sends-a-scan-back
 	 */
 	public function testBoxesAreCountedPerState(): void {
 		$this->found = [
@@ -254,6 +257,8 @@ class DigitisationWorklistTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-intake-paper-archive-digitisation/specs/paper-archive-digitisation/spec.md#requirement-a-sampled-share-is-checked-by-a-person-req-pad-004
+	 *
+	 * @spec openspec/specs/paper-archive-digitisation/spec.md#scenario-a-checker-sends-a-scan-back
 	 */
 	public function testARejectedScanGoesBackToRegistered(): void {
 		$this->objects['paperOriginal/po-1'] = ['project' => 'prj-1', 'box' => '117', 'status' => 'scanned'];

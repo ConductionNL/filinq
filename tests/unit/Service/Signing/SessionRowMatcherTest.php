@@ -20,14 +20,14 @@ namespace OCA\Filinq\Tests\Unit\Service\Signing;
 use ArrayIterator;
 use JsonSerializable;
 use OCA\Filinq\Service\Signing\SessionRowMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * Finding the session row for an external id among mixed result shapes.
- *
- * @covers \OCA\Filinq\Service\Signing\SessionRowMatcher
  */
+#[CoversClass(SessionRowMatcher::class)]
 class SessionRowMatcherTest extends TestCase {
 
 	/**

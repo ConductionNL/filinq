@@ -33,6 +33,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,13 +42,12 @@ use ReflectionMethod;
 
 /**
  * Authenticated seal/revoke endpoints and the public verification surface.
- *
- * @covers \OCA\Filinq\Controller\WaarmerkController
- * @covers \OCA\Filinq\Controller\WaarmerkVerifyController
- * @uses   \OCA\Filinq\Kernel\SealedArtifact
- * @uses   \OCA\Filinq\Service\Waarmerk\SealedFileWriter
- * @uses   \OCA\Filinq\Exception\WaarmerkRefusedException
  */
+#[CoversClass(WaarmerkController::class)]
+#[CoversClass(WaarmerkVerifyController::class)]
+#[UsesClass(SealedArtifact::class)]
+#[UsesClass(SealedFileWriter::class)]
+#[UsesClass(WaarmerkRefusedException::class)]
 class WaarmerkControllerTest extends TestCase {
 
 	/**
@@ -228,6 +229,8 @@ class WaarmerkControllerTest extends TestCase {
 	 * Every outcome is a 200 of the verifier's answer; every non-valid one is throttled, a valid one not.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-the-page-shows-little-and-the-endpoints-resist-probing
 	 */
 	public function testVerifyThrottlesEveryNonValidAnswer(): void {
 		foreach (['valid' => false, 'hash-mismatch' => true, 'revoked' => true, 'unknown' => true] as $status => $throttled) {

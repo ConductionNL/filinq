@@ -148,7 +148,7 @@ A single-document upload MUST NOT ask for a dossier name.
 - WHEN the operator uploads three documents in one action, fills a name and confirms
 - THEN a dossier exists with the three documents in its folder
 - AND a subsequent single-document upload asks for no dossier name
-- @e2e tests/e2e/workflows/dossier-management.spec.ts
+- @e2e exclude covered by Jest src/services/anonymizationUpload.spec.js (jest, `npm test`): 'asks no dossier name for a single document, even if one was typed', 'asks a dossier name for two or more documents in one action' and 'creates a dossier only when a name was given' prove the plan the upload dialog follows (the former link to tests/e2e/workflows/dossier-management.spec.ts pointed at an e2e file with no multi-upload test)
 
 ### Requirement: Dossier-level actions wire existing capabilities (REQ-DDDMU-006)
 

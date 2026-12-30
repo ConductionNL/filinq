@@ -27,7 +27,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/publication-consent-policy-fields/tasks.md
+ * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
@@ -35,13 +35,13 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Filinq\Service\ConsentScopeValidator;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ConsentScopeValidator.
  *
  * @internal
- * @coversDefaultClass \OCA\Filinq\Service\ConsentScopeValidator
  *
  * @category Tests
  * @package  OCA\Filinq\Tests\Unit\Service
@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(ConsentScopeValidator::class)]
 final class ConsentScopeValidatorTest extends TestCase {
 	/**
 	 * Create a ConsentScopeValidator with a no-op IGroupManager stub.
@@ -70,6 +71,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Document-scope rows missing documentId are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scope-document-write-missing-documentid-is-rejected
 	 */
 	public function testDocumentScopeRejectsMissingDocumentId(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -81,6 +84,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Document-scope rows with documentId pass.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-new-scope-document-records-behave-as-today
 	 */
 	public function testDocumentScopeAcceptsValidPayload(): void {
 		$this->makeValidator()->assertValid([
@@ -97,6 +102,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Entity-scope rows carrying documentId are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scope-entity-write-with-documentid-is-rejected
 	 */
 	public function testEntityScopeRejectsDocumentId(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -113,6 +120,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Entity-scope rows missing matchRules are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scopeentity-write-without-matchrules-is-rejected
 	 */
 	public function testEntityScopeRejectsMissingMatchRules(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -127,6 +136,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Entity-scope rows with an empty matchRules array are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scopeentity-write-without-matchrules-is-rejected
 	 */
 	public function testEntityScopeRejectsEmptyMatchRules(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -157,6 +168,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Entity-scope rows missing consentMethod are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scopeentity-write-without-consentmethod-is-rejected
 	 */
 	public function testEntityScopeRejectsMissingConsentMethod(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -171,6 +184,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Entity-scope rows carrying policyMatch are rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-policymatch-on-scope-entity-records-is-rejected
 	 */
 	public function testEntityScopeRejectsPolicyMatch(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -187,6 +202,8 @@ final class ConsentScopeValidatorTest extends TestCase {
 	 * Valid entity-scope rows pass.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scope-entity-records-accept-the-new-field-set
 	 */
 	public function testEntityScopeAcceptsValidPayload(): void {
 		$this->makeValidator()->assertValid([

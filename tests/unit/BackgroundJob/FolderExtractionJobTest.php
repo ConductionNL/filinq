@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,12 +29,16 @@ use OCA\Filinq\BackgroundJob\FolderExtractionJob;
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\BatchAnonymizeService;
 use OCA\Filinq\Service\BatchBackgroundPath;
+use OCA\Filinq\Service\BatchLifecycleService;
+use OCA\Filinq\Service\BatchRetryPolicy;
 use OCA\Filinq\Service\BatchRouting;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\BatchWorkUnit;
 use OCA\Filinq\Service\Conversion\OutputLayoutMover;
 use OCA\Filinq\Service\Redaction\AnonymizationLinkReader;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,14 +46,13 @@ use ReflectionMethod;
 
 /**
  * The job extracts every queued file through the work unit and leaves the batch in review.
- *
- * @covers \OCA\Filinq\BackgroundJob\FolderExtractionJob
- * @uses   \OCA\Filinq\Service\BatchWorkUnit
- * @uses   \OCA\Filinq\Service\BatchAnonymizeService
- * @uses   \OCA\Filinq\Service\BatchBackgroundPath
- * @uses   \OCA\Filinq\Service\BatchLifecycleService
- * @uses   \OCA\Filinq\Service\BatchRetryPolicy
  */
+#[CoversClass(FolderExtractionJob::class)]
+#[UsesClass(BatchWorkUnit::class)]
+#[UsesClass(BatchAnonymizeService::class)]
+#[UsesClass(BatchBackgroundPath::class)]
+#[UsesClass(BatchLifecycleService::class)]
+#[UsesClass(BatchRetryPolicy::class)]
 class FolderExtractionJobTest extends TestCase {
 
 	/**
@@ -160,6 +163,8 @@ class FolderExtractionJobTest extends TestCase {
 	 * Three files are extracted one after another and the batch ends in review, not anonymized.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-background-job-processes-3-files-sequentially
 	 */
 	public function testEveryFileIsExtractedAndTheBatchGoesToReview(): void {
 		$this->store(count: 3);
@@ -211,6 +216,8 @@ class FolderExtractionJobTest extends TestCase {
 	 * One failing file does not stop the others.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-one-file-fails-during-background-extraction
 	 */
 	public function testOneFailingFileDoesNotAbortTheBatch(): void {
 		$this->store(count: 3);

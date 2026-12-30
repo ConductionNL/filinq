@@ -24,7 +24,11 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\BridgeRecordReader;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\StoredRecordFields;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,15 +41,14 @@ use PHPUnit\Framework\TestCase;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @covers \OCA\Filinq\Service\BridgeRecordReader
- * @uses   \OCA\Filinq\Service\StoredRecordFields
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- *
  * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/specs/archiefwet-retention-engine/spec.md#requirement-destruction-dates-propagate-to-the-publication-pipeline-with-source-precedence-req-ddare-007
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(BridgeRecordReader::class)]
+#[UsesClass(StoredRecordFields::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class BridgeRecordReaderTest extends TestCase {
 
 	/**

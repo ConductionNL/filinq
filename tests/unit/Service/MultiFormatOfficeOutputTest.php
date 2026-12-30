@@ -29,21 +29,22 @@ use OCA\Filinq\Service\DocumentService;
 use OCA\Filinq\Service\DocumentStorageService;
 use OCA\Filinq\Service\FormatMatrixService;
 use OCA\Filinq\Service\GeneratedDocumentLogger;
+use OCA\Filinq\Service\MultiFormatJob;
 use OCA\Filinq\Service\MultiFormatOutputProducer;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateRenderer;
 use OCA\Filinq\Service\PdfConversionService;
 use OCA\Filinq\Service\Support\DocumentOutput;
 use OCA\Filinq\Service\TemplateService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\MultiFormatOutputProducer
- * @covers \OCA\Filinq\Service\FormatMatrixService
- * @uses \OCA\Filinq\Service\DocumentGenerationRecord
- * @uses \OCA\Filinq\Service\MultiFormatJob
- * @uses \OCA\Filinq\Service\Support\DocumentOutput
- * @uses \OCA\Filinq\Service\PdfConversionService
- */
+#[CoversClass(MultiFormatOutputProducer::class)]
+#[CoversClass(FormatMatrixService::class)]
+#[UsesClass(DocumentGenerationRecord::class)]
+#[UsesClass(MultiFormatJob::class)]
+#[UsesClass(DocumentOutput::class)]
+#[UsesClass(PdfConversionService::class)]
 class MultiFormatOfficeOutputTest extends TestCase {
 
 	/**
@@ -99,6 +100,8 @@ class MultiFormatOfficeOutputTest extends TestCase {
 	 * Twig template's matrix is the instance's.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-the-converter-command
 	 */
 	public function testTheMatrixGatesOfficeHtmlOnLibreOffice(): void {
 		$libreOffice = $this->createMock(LibreOfficeHeadlessBackend::class);

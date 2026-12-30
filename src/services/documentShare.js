@@ -1,4 +1,4 @@
-/**
+/*!
  * Sharing documents by a link that runs out: the calls behind the Share by
  * link dialog and the Shared links page, and the labels they show.
  *

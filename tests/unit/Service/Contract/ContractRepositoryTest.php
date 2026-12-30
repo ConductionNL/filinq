@@ -22,20 +22,21 @@ namespace OCA\Filinq\Tests\Unit\Service\Contract;
 
 use OCA\Filinq\Service\Contract\ContractRepository;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * How a contract is read and written through OpenRegister.
- *
- * @covers \OCA\Filinq\Service\Contract\ContractRepository
- * @uses   \OCA\Filinq\Service\DocumentObjectServiceResolver
  */
+#[CoversClass(ContractRepository::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
 class ContractRepositoryTest extends TestCase {
 
 	/**

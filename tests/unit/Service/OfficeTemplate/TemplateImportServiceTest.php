@@ -35,16 +35,16 @@ use OCA\Filinq\Service\OfficeTemplate\TextFragmentService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/OfficeFixtures.php';
 
-/**
- * @covers \OCA\Filinq\Service\OfficeTemplate\TemplateImportService
- * @uses   \OCA\Filinq\Service\OfficeTemplate\TemplateImportFiles
- * @uses   \OCA\Filinq\Exception\OfficeSourceRefusedException
- */
+#[CoversClass(TemplateImportService::class)]
+#[UsesClass(TemplateImportFiles::class)]
+#[UsesClass(OfficeSourceRefusedException::class)]
 class TemplateImportServiceTest extends TestCase {
 
 	private TemplatesRegisterObjects&MockObject $objects;
@@ -131,6 +131,8 @@ class TemplateImportServiceTest extends TestCase {
 	 * are skipped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-template-authoring/spec.md#scenario-what-the-job-creates-and-reports
 	 */
 	public function testARunImportsTemplatesAndFragmentsAndReportsEachFile(): void {
 		$zip = OfficeFixtures::package(entries: [

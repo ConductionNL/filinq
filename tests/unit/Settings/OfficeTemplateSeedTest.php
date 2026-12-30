@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Settings;
 
 use OCA\Filinq\Service\OfficeTemplate\MergeTagReader;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class OfficeTemplateSeedTest extends TestCase {
 
 	/**
@@ -51,6 +50,8 @@ class OfficeTemplateSeedTest extends TestCase {
 	 * an absent type reads as Twig because the field is not required.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-the-new-properties-and-their-shapes
 	 */
 	public function testTheOfficeDataModelIsPinned(): void {
 		$schemas = $this->descriptor(file: 'filinq_register.json')['components']['schemas'];

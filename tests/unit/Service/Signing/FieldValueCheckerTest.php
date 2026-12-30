@@ -21,6 +21,8 @@ namespace OCA\Filinq\Tests\Unit\Service\Signing;
 
 use OCA\Filinq\Exception\SigningFieldsRefusedException;
 use OCA\Filinq\Service\Signing\FieldValueChecker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,10 +31,9 @@ use PHPUnit\Framework\TestCase;
  * The stand-in has the shape OpenRegister's formats have (`validate(mixed): bool`,
  * as `BsnFormat`) and runs the ISO 13616 mod-97 check, so a valid and an
  * invalid number can be told apart. filinq itself carries no checksum.
- *
- * @covers \OCA\Filinq\Service\Signing\FieldValueChecker
- * @uses   \OCA\Filinq\Exception\SigningFieldsRefusedException
  */
+#[CoversClass(FieldValueChecker::class)]
+#[UsesClass(SigningFieldsRefusedException::class)]
 class FieldValueCheckerTest extends TestCase {
 
 	/**
@@ -152,6 +153,8 @@ class FieldValueCheckerTest extends TestCase {
 	 * A wrong check digit is refused with the message on that field, and the message holds no value.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-field-validation/spec.md#scenario-a-typing-error-is-caught
 	 */
 	public function testAWrongCheckDigitIsRefusedOnThatField(): void {
 		$refusal = $this->refusal(
@@ -167,6 +170,8 @@ class FieldValueCheckerTest extends TestCase {
 	 * A valid German IBAN passes the any-IBAN check but not the Dutch one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-field-validation/spec.md#scenario-a-foreign-iban-under-the-dutch-check
 	 */
 	public function testAForeignIbanPassesOnlyTheAnyIbanCheck(): void {
 		$refusal = $this->refusal(
@@ -244,6 +249,8 @@ class FieldValueCheckerTest extends TestCase {
 	 * A check OpenRegister lacks refuses the request at creation with a 400 per field.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-field-validation/spec.md#scenario-an-older-openregister
 	 */
 	public function testAMissingFormatRefusesTheRequest(): void {
 		$checker = new FieldValueChecker(formatLookup: fn (string $name): ?object => null);

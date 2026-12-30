@@ -23,27 +23,31 @@ namespace OCA\Filinq\Tests\Unit\BackgroundJob;
 
 use Exception;
 use OCA\Filinq\BackgroundJob\SigningExpirationJob;
+use OCA\Filinq\Kernel\SigningAuditActor;
 use OCA\Filinq\Kernel\SigningAuditEvent;
+use OCA\Filinq\Kernel\SigningAuditSubject;
 use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Service\Signing\SigningRecordReader;
 use OCA\Filinq\Service\SigningAuditService;
 use OCA\Filinq\Service\SigningService;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * One sweep over both open statuses, recorded call by call.
- *
- * @covers \OCA\Filinq\BackgroundJob\SigningExpirationJob
- * @uses   \OCA\Filinq\Kernel\SigningAuditActor
- * @uses   \OCA\Filinq\Kernel\SigningAuditEvent
- * @uses   \OCA\Filinq\Kernel\SigningAuditSubject
- * @uses   \OCA\Filinq\Service\Signing\SigningRecordReader
  */
+#[CoversClass(SigningExpirationJob::class)]
+#[UsesClass(SigningAuditActor::class)]
+#[UsesClass(SigningAuditEvent::class)]
+#[UsesClass(SigningAuditSubject::class)]
+#[UsesClass(SigningRecordReader::class)]
 class SigningExpirationSweepTest extends TestCase {
 
 	/**

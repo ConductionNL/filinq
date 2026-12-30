@@ -1,4 +1,4 @@
-/**
+/*!
  * The wizard's drafts (generate-draft-and-attended-edit REQ-GDA-003): Save
  * and finish later keeps the answers so far and the step, a saved run
  * continues at that step with those answers, Open for editing renders the

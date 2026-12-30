@@ -22,12 +22,11 @@ namespace OCA\Filinq\Tests\Unit\Service\Detection;
 use InvalidArgumentException;
 use OCA\Filinq\Service\Detection\DetectionProviderConfig;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\Detection\DetectionProviderConfig
- */
+#[CoversClass(DetectionProviderConfig::class)]
 class DetectionProviderConfigTest extends TestCase {
 
 	/**

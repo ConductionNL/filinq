@@ -36,16 +36,16 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Filinq\Controller\OfficeTemplatesController
- * @uses   \OCA\Filinq\Controller\TemplateRequestHandler
- * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateReading
- * @uses   \OCA\Filinq\Exception\OfficeSourceRefusedException
- */
+#[CoversClass(OfficeTemplatesController::class)]
+#[UsesClass(TemplateRequestHandler::class)]
+#[UsesClass(OfficeTemplateReading::class)]
+#[UsesClass(OfficeSourceRefusedException::class)]
 class OfficeTemplatesControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -219,6 +219,8 @@ class OfficeTemplatesControllerTest extends TestCase {
 	 * A locked template answers the service's 409.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-versioning-diff-and-locking
 	 */
 	public function testALockedTemplateRefusesANewSource(): void {
 		$this->withUpload();
@@ -268,6 +270,8 @@ class OfficeTemplatesControllerTest extends TestCase {
 	 * resolved data, with the warnings in a header.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-preview-and-duplication
 	 */
 	public function testThePreviewIsTheFilledPdf(): void {
 		$template = ['id' => 't-1', 'templateType' => 'office', 'sourceFileId' => 8];

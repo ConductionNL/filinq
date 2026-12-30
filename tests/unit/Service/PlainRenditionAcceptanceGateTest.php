@@ -28,15 +28,16 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Exception\PlainRenditionRefusedException;
 use OCA\Filinq\Service\PlainRenditionAcceptanceGate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `PlainRenditionAcceptanceGate`.
  *
- * @covers \OCA\Filinq\Service\PlainRenditionAcceptanceGate
- *
- * @uses \OCA\Filinq\Exception\PlainRenditionRefusedException
  */
+#[CoversClass(PlainRenditionAcceptanceGate::class)]
+#[UsesClass(PlainRenditionRefusedException::class)]
 class PlainRenditionAcceptanceGateTest extends TestCase {
 
 	/**
@@ -102,6 +103,8 @@ class PlainRenditionAcceptanceGateTest extends TestCase {
 	 * A machine draft nobody accepted is refused, and says the draft is waiting.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-the-draft-waits-for-a-person
 	 */
 	public function testAnUnacceptedMachineDraftIsRefused(): void {
 		$this->expectException(PlainRenditionRefusedException::class);

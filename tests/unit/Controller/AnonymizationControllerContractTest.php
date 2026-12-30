@@ -28,7 +28,7 @@
  * @link     https://www.filinq.app
  *
  * @spec openspec/specs/anonymization/spec.md
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
  */
 
 declare(strict_types=1);
@@ -37,6 +37,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\AnonymizationController;
 use OCA\Filinq\Controller\Support\AnonymizationServices;
+use OCA\Filinq\Exception\ValidationBlockedException;
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\AnonymizeRequestService;
 use OCA\Filinq\Service\FileListingService;
@@ -327,6 +328,35 @@ class AnonymizationControllerContractTest extends TestCase {
 		$this->assertArrayHasKey('error', $response->getData());
 
 	}//end testUploadSurfacesCodedStorageFailure()
+
+	/**
+	 * A blocking validation finding answers 422 with every finding.
+	 *
+	 * @return void
+	 */
+	public function testUploadAnswers422WithTheBlockingFindings(): void {
+		$tmpPath = $this->makeUploadTempFile('%PDF-1.');
+
+		$this->request->method('getUploadedFile')->willReturn(
+			[
+				'name' => 'secret.pdf',
+				'type' => 'application/pdf',
+				'tmp_name' => $tmpPath,
+				'error' => UPLOAD_ERR_OK,
+				'size' => 7,
+			]
+		);
+		$findings = [['check' => 'pdf-encrypted', 'severity' => 'blocking', 'message' => 'The PDF is encrypted.']];
+		$this->fileService->method('uploadFile')
+			->willThrowException(new ValidationBlockedException('blocked', $findings));
+
+		$response = $this->controller->upload();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame($findings, $response->getData()['validationFindings']);
+		$this->assertArrayHasKey('error', $response->getData());
+
+	}//end testUploadAnswers422WithTheBlockingFindings()
 
 	/**
 	 * An anonymous caller cannot upload into someone else's Filinq folder.

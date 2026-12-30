@@ -24,10 +24,14 @@ use OCA\Filinq\Service\BridgeRecordReader;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\LegalHold\LegalHoldRecordFreeze;
 use OCA\Filinq\Service\RetentionSurfaceService;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\StoredRecordFields;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,13 +40,12 @@ use RuntimeException;
  * The precedence matrix: the zaaksysteem's date, else OpenRegister's
  * archiefactiedatum of a `vernietigen` record, else nothing; and every
  * unreadable source reads as "no date", never as an error.
- *
- * @covers \OCA\Filinq\Service\RetentionSurfaceService
- * @uses   \OCA\Filinq\Service\StoredRecordFields
- * @uses   \OCA\Filinq\Service\BridgeRecordReader
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
  */
+#[CoversClass(RetentionSurfaceService::class)]
+#[UsesClass(StoredRecordFields::class)]
+#[UsesClass(BridgeRecordReader::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
 class RetentionSurfaceServiceTest extends TestCase {
 
 	/**
@@ -183,6 +186,8 @@ class RetentionSurfaceServiceTest extends TestCase {
 	 * The zaaksysteem's date wins over a different engine date, named after the source system.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-the-zaaksysteem-date-comes-from-the-bridge-staging-metadata
 	 */
 	public function testTheZaaksysteemDateTakesPrecedence(): void {
 		$this->retention = ['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => '2033-10-01'];
@@ -254,6 +259,8 @@ class RetentionSurfaceServiceTest extends TestCase {
 	 * A record kept permanently, or with no derived date yet, gives no destruction date.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-only-a-vernietigen-record-yields-an-engine-computed-date
 	 */
 	public function testOnlyAVernietigenRecordWithADateGivesOne(): void {
 		$this->retention = ['archiefnominatie' => 'bewaren', 'archiefactiedatum' => '2033-10-01'];
@@ -299,6 +306,8 @@ class RetentionSurfaceServiceTest extends TestCase {
 	 * The bridge's document schema holds the date a zaaksysteem sends, as a date.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-the-zaaksysteem-date-comes-from-the-bridge-staging-metadata
 	 */
 	public function testTheBridgeDocumentHoldsTheSourceDate(): void {
 		$register = json_decode(json: (string) file_get_contents(filename: __DIR__ . '/../../../lib/Settings/filinq_register.json'), associative: true);

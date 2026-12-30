@@ -20,11 +20,14 @@ namespace OCA\Filinq\Tests\Unit\EventListener;
 require_once __DIR__ . '/FakeEntityRelationDecisionUpdatedEvent.php';
 
 use OCA\Filinq\EventListener\EntityRelationDecisionListener;
+use OCA\Filinq\Service\SkipDecision;
 use OCA\Filinq\Service\SkipDecisionFailures;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -36,11 +39,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Every path through the listener, recorded as the log lines it writes and the
  * consent request it makes.
  *
- * @covers \OCA\Filinq\EventListener\EntityRelationDecisionListener
- * @uses   \OCA\Filinq\Service\SkipDecision
- *
  * @spec openspec/specs/consent-management/spec.md
  */
+#[CoversClass(EntityRelationDecisionListener::class)]
+#[UsesClass(SkipDecision::class)]
 class EntityRelationDecisionListenerTraceTest extends TestCase {
 
 	private const CONFIG = ['register' => 'filinq', 'schema' => 'publicationConsent'];
@@ -138,6 +140,8 @@ class EntityRelationDecisionListenerTraceTest extends TestCase {
 	 *
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-reversal-event-does-not-re-trigger-the-prohibition-handler
 	 */
 	#[DataProvider('scenarios')]
 	public function testTrace(array $case, array $logs, array $creates): void {

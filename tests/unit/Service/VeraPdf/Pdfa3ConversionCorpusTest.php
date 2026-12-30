@@ -134,6 +134,31 @@ final class Pdfa3ConversionCorpusTest extends TestCase {
 	}//end testAnImportedPdfWithEmbeddedFontsPassesVeraPdf()
 
 	/**
+	 * An imported PDF converted with an archival identifier still passes veraPDF.
+	 *
+	 * The identifier is written into the XMP packet in a namespace of its own, so the packet
+	 * must declare it in a PDF/A extension schema (rules 6.6.2.3.1-1 and 6.6.2.3.1-2).
+	 *
+	 * @return void
+	 */
+	public function testAnImportedPdfWithAnIdentifierPassesVeraPdf(): void {
+		$source = $this->pdfService->generatePdfFromHtml(
+			html: (string) file_get_contents(__DIR__ . '/../../../fixtures/verapdf/corpus/decision-letter.html'),
+			options: ['title' => 'Source']
+		);
+		$file   = $this->createMock(File::class);
+		$file->method('getSize')->willReturn(strlen($source));
+		$file->method('getContent')->willReturn($source);
+		$file->method('getName')->willReturn('source.pdf');
+
+		$result = $this->service->convertExistingPdf(source: $file, metadata: ['identifier' => 'ZAAK-2026-001']);
+		$check  = $this->check(bytes: $result['content']);
+
+		self::assertSame(0, $check['exit'], 'the conversion with an identifier fails PDF/A-3b: ' . $check['output']);
+
+	}//end testAnImportedPdfWithAnIdentifierPassesVeraPdf()
+
+	/**
 	 * A source whose fonts are not embedded is reported by veraPDF, not passed.
 	 *
 	 * The fixture is the unembedded-font source the veraPDF report parser tests use. The

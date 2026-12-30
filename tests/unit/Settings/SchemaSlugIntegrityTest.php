@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
+ * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -67,7 +67,7 @@ class SchemaSlugIntegrityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
 	 */
 	public function testEverySchemaCarriesItsOwnKeyAsAStringSlug(): void {
 		$schemas = $this->descriptor()['components']['schemas'];
@@ -89,7 +89,7 @@ class SchemaSlugIntegrityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
 	 */
 	public function testTheTemplateDeclaresSlugAndTenantAsProperties(): void {
 		$template = $this->descriptor()['components']['schemas']['template'];
@@ -113,7 +113,7 @@ class SchemaSlugIntegrityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
+	 * @spec openspec/changes/archive/2026-10-07-filinq-configurable-report-templates/specs/template-management/spec.md#requirement-template-slug-resolution-req-tmpl-13
 	 */
 	public function testEveryConfiguredDisplayFieldIsAProperty(): void {
 		$schemas = $this->descriptor()['components']['schemas'];

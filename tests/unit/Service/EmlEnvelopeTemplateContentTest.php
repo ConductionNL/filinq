@@ -23,31 +23,40 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service;
 
+use OCA\Filinq\Service\Charts\CartesianChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianFrame;
+use OCA\Filinq\Service\Charts\ChartLabelFormatter;
+use OCA\Filinq\Service\Charts\ChartLegendRenderer;
 use OCA\Filinq\Service\Charts\ChartSvgRenderer;
+use OCA\Filinq\Service\Charts\PieChartRenderer;
+use OCA\Filinq\Service\Charts\TableCellFormatter;
 use OCA\Filinq\Service\Charts\TableHtmlRenderer;
 use OCA\Filinq\Service\EmlEnvelopeRenderer;
+use OCA\Filinq\Service\EmlStructureReader;
+use OCA\Filinq\Service\EmlTemplateLoader;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\TemplateRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The envelope HTML for a redacted structure, from the real template.
- *
- * @covers \OCA\Filinq\Service\EmlEnvelopeRenderer
- * @uses   \OCA\Filinq\Service\EmlTemplateLoader
- * @uses   \OCA\Filinq\Service\EmlStructureReader
- * @uses   \OCA\Filinq\Service\PdfService
- * @uses   \OCA\Filinq\Service\TemplateRenderer
- * @uses   \OCA\Filinq\Service\Charts\CartesianChartRenderer
- * @uses   \OCA\Filinq\Service\Charts\CartesianFrame
- * @uses   \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses   \OCA\Filinq\Service\Charts\ChartLegendRenderer
- * @uses   \OCA\Filinq\Service\Charts\ChartSvgRenderer
- * @uses   \OCA\Filinq\Service\Charts\PieChartRenderer
- * @uses   \OCA\Filinq\Service\Charts\TableCellFormatter
- * @uses   \OCA\Filinq\Service\Charts\TableHtmlRenderer
  */
+#[CoversClass(EmlEnvelopeRenderer::class)]
+#[UsesClass(EmlTemplateLoader::class)]
+#[UsesClass(EmlStructureReader::class)]
+#[UsesClass(PdfService::class)]
+#[UsesClass(TemplateRenderer::class)]
+#[UsesClass(CartesianChartRenderer::class)]
+#[UsesClass(CartesianFrame::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ChartLegendRenderer::class)]
+#[UsesClass(ChartSvgRenderer::class)]
+#[UsesClass(PieChartRenderer::class)]
+#[UsesClass(TableCellFormatter::class)]
+#[UsesClass(TableHtmlRenderer::class)]
 class EmlEnvelopeTemplateContentTest extends TestCase {
 
 	/**
@@ -92,6 +101,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * The header block lists the Dutch labels in order, with the redacted values and a minute-precision date.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-standard-eml-produces-full-redacted-header-block
 	 */
 	public function testTheHeaderBlockHasTheLabelsInOrderWithTheRedactedValues(): void {
 		$html = $this->render(headers: $this->fullHeaders(), body: ['plain' => 'x', 'html' => null]);
@@ -121,6 +132,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * Without a Reply-To and a Cc the header block has neither line.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-reply-to-and-cc-omitted-from-rendering-when-empty
 	 */
 	public function testAnEmptyReplyToAndCcAreLeftOut(): void {
 		$headers = ($this->fullHeaders() + []);
@@ -140,6 +153,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * Given both parts, the redacted HTML is rendered with its markup and the plain part is not.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-redacted-html-body-rendered-when-present
 	 */
 	public function testTheRedactedHtmlBodyIsPreferredAndKeepsItsMarkup(): void {
 		$html = $this->render(
@@ -157,6 +172,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * With only a plain part, the body is one pre block that keeps the line breaks and escapes markup.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-redacted-plain-text-fallback-when-only-plain-exists
 	 */
 	public function testAPlainOnlyBodyIsAPreBlockThatKeepsItsLineBreaks(): void {
 		$html = $this->render(
@@ -172,6 +189,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * With no body at all, the notice that the message has no body is shown.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-empty-body-result-shows-a-placeholder
 	 */
 	public function testAnEmptyBodyShowsTheNoBodyNotice(): void {
 		$html = $this->render(headers: $this->fullHeaders(), body: ['plain' => null, 'html' => '  ']);
@@ -186,6 +205,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * An inline image is inlined from the redacted map as a data URI of its sniffed type.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-inline-image-resolved-from-the-redacted-map
 	 */
 	public function testAnInlineImageSrcBecomesADataUriFromTheRedactedMap(): void {
 		$png = base64_decode(

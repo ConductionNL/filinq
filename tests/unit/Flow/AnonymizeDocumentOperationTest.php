@@ -24,10 +24,14 @@ namespace OCA\Filinq\Tests\Unit\Flow;
 
 use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Flow\FlowOperationOutcome;
+use OCA\Filinq\Flow\Operation\AbstractFileOperation;
 use OCA\Filinq\Flow\Operation\AnonymizeDocumentOperation;
 use OCA\Filinq\Kernel\Contracts\AnonymizationServiceInterface;
+use OCA\Filinq\Service\FileEntityStatsService;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -40,13 +44,12 @@ use RuntimeException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Flow\Operation\AnonymizeDocumentOperation
- * @uses   \OCA\Filinq\Flow\Operation\AbstractFileOperation
- * @uses   \OCA\Filinq\Flow\FlowOperationOutcome
- * @uses   \OCA\Filinq\Service\FileEntityStatsService
- * @uses   \OCA\Filinq\Exception\ProhibitionGateException
  */
+#[CoversClass(AnonymizeDocumentOperation::class)]
+#[UsesClass(AbstractFileOperation::class)]
+#[UsesClass(FlowOperationOutcome::class)]
+#[UsesClass(FileEntityStatsService::class)]
+#[UsesClass(ProhibitionGateException::class)]
 class AnonymizeDocumentOperationTest extends TestCase {
 	use FlowOperationDoubles;
 
@@ -86,6 +89,8 @@ class AnonymizeDocumentOperationTest extends TestCase {
 	 * Detection lands the document in review; the summary counts per type and holds no entity value.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-intake-runs-the-full-detection-and-commit-waits-for-the-checked-gate
 	 */
 	public function testIntakeCountsPerTypeAndHoldsNoEntityValue(): void {
 		$this->anonymization->expects($this->once())->method('extractAndDetectEntities')->with(77)->willReturn(
@@ -132,6 +137,8 @@ class AnonymizeDocumentOperationTest extends TestCase {
 	 * A gate that cannot be asked counts as refusing: fail closed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-intake-runs-the-full-detection-and-commit-waits-for-the-checked-gate
 	 */
 	public function testAnUnaskableGateFailsClosed(): void {
 		$this->anonymization->method('extractAndDetectEntities')->willReturn(['entities' => []]);

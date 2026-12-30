@@ -161,6 +161,8 @@ class IntakeDetachmentServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-inbound-documents-and-the-worklist/specs/inbound-auto-classification/spec.md
+	 *
+	 * @spec openspec/specs/inbound-auto-classification/spec.md#scenario-a-document-that-never-had-an-intake-record
 	 */
 	public function testADocumentThatNeverHadAnIntakeRecordGetsOne(): void {
 		$service = $this->service(rows: []);

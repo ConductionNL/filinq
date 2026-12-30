@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,15 +30,15 @@ use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\ProhibitionGateService;
 use OCA\Filinq\Service\ProhibitionPolicyService;
 use OCA\Filinq\Service\RelationSkipDecisionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * What ProhibitionPolicyService::absoluteProhibitionViolations() reports.
- *
- * @covers \OCA\Filinq\Service\ProhibitionPolicyService
  */
+#[CoversClass(ProhibitionPolicyService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\ProhibitionBackstopScan::class)]
 final class ProhibitionBackstopGoldenTest extends TestCase {
 
@@ -53,6 +53,8 @@ final class ProhibitionBackstopGoldenTest extends TestCase {
 	 * Redacted rows, empty values and matches below the threshold are left alone; the rest are reported and logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-direct-or-bypass-is-caught-at-anonymise
 	 */
 	public function testOnlyConfidentUnredactedMatchesAreReported(): void {
 		$rows = [

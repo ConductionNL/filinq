@@ -1,4 +1,4 @@
-/**
+/*!
  * The handling deadline of an intake document as a registrar reads it.
  *
  * The countdown is in working days, the same days the deadline was counted

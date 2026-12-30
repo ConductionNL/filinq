@@ -16,8 +16,8 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-folder-output-folder-layout/tasks.md#task-2
- * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-folder-output-folder-layout/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
  */
 class FolderExtractionJob extends QueuedJob {
 
@@ -81,7 +81,7 @@ class FolderExtractionJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
 	 */
 	protected function run(mixed $argument): void {
 		$batchId = (string)($argument['batchId'] ?? '');
@@ -126,7 +126,7 @@ class FolderExtractionJob extends QueuedJob {
 	 *
 	 * @return bool True when the batch is now extracting and the units may run.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
 	 */
 	private function startExtracting(string $batchId): bool {
 		$batch = $this->stateService->getBatch($batchId);
@@ -155,7 +155,7 @@ class FolderExtractionJob extends QueuedJob {
 	 *
 	 * @return bool True when the job extracts it.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
 	 */
 	private function isExtractable(array $batch): bool {
 		if (($batch['background'] ?? false) === true) {

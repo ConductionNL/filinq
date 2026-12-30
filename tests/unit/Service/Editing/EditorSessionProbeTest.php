@@ -27,6 +27,8 @@ use OCA\Filinq\Service\Editing\EditorSessionProbe;
 use OCP\Files\Lock\ILock;
 use OCP\Files\Lock\ILockManager;
 use OCP\Files\Lock\NoLockProviderException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,11 +37,10 @@ use RuntimeException;
 /**
  * An editor session is read from the app locks on a file, never taken.
  *
- * @covers \OCA\Filinq\Service\Editing\EditorSessionProbe
- * @uses   \OCA\Filinq\Service\Editing\EditorDeliveryRegistry
- *
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-editor-must-remain-the-only-writer-while-it-is-open
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-editor-must-remain-the-only-writer-while-it-is-open
  */
+#[CoversClass(EditorSessionProbe::class)]
+#[UsesClass(EditorDeliveryRegistry::class)]
 class EditorSessionProbeTest extends TestCase {
 
 	/**

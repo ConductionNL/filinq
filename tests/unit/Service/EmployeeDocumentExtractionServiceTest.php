@@ -120,11 +120,14 @@ class EmployeeDocumentExtractionServiceTest extends TestCase {
 	 * REQ-EDE-003: a file without text is unreadable.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/employee-document-extraction/spec.md#scenario-a-scan-without-text
 	 */
 	public function testAFileWithoutTextIsUnreadable(): void {
 		$answer = $this->service(text: '')->extractEmployeeDocument(data: ['fileId' => 7, 'docType' => 'employment-contract'], requestedBy: 'hr');
 
 		$this->assertSame(expected: 'unreadable', actual: $answer['status']);
 		$this->assertStringContainsString(needle: 'could not be read', haystack: $answer['message']);
+		$this->assertSame(expected: [], actual: $answer['fields']);
 	}//end testAFileWithoutTextIsUnreadable()
 }//end class

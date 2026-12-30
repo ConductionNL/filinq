@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Controller;
 
+use OCA\Filinq\Controller\AnswersNotAuthenticated;
 use OCA\Filinq\Controller\VersionController;
 use OCA\Filinq\Exception\ComparisonException;
 use OCA\Filinq\Kernel\Contracts\DocumentVersionServiceInterface;
@@ -33,6 +34,8 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,11 +43,10 @@ use RuntimeException;
 
 /**
  * Characterization of listing and downloading file versions.
- *
- * @covers \OCA\Filinq\Controller\VersionController
- * @uses   \OCA\Filinq\Controller\AnswersNotAuthenticated
- * @uses   \OCA\Filinq\Exception\ComparisonException
  */
+#[CoversClass(VersionController::class)]
+#[UsesClass(AnswersNotAuthenticated::class)]
+#[UsesClass(ComparisonException::class)]
 class VersionControllerListingTraceTest extends TestCase {
 
 	private DocumentVersionServiceInterface&MockObject $service;

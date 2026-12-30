@@ -30,7 +30,7 @@ use OCA\Filinq\Service\Redaction\AnonymizationLinkReader;
  * on after extraction, and which file of a resumed batch already has its
  * redacted copy.
  *
- * @spec openspec/changes/redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
  */
 class BatchBackgroundPath {
 
@@ -58,7 +58,7 @@ class BatchBackgroundPath {
 	 *
 	 * @return bool True above the synchronous cap with the background engine on.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 */
 	public function takes(array $batch): bool {
 		return $this->routing->anonymizesInBackground(fileCount: count((array)($batch['files'] ?? [])));
@@ -75,7 +75,7 @@ class BatchBackgroundPath {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
 	 */
 	public function continuesAfterExtraction(array $batch): bool {
 		return ($batch['background'] ?? false) === true && is_array($batch['anonymizeRequest'] ?? null) === true;
@@ -95,7 +95,7 @@ class BatchBackgroundPath {
 	 *
 	 * @return array<string, mixed> The run summary with `background: true` and the status location.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 */
 	public function enqueue(string $batchId, array $batch, BatchAnonymizeRequest $request): array {
 		$batch['anonymizeRequest'] = [
@@ -130,7 +130,7 @@ class BatchBackgroundPath {
 	 *
 	 * @return BatchAnonymizeRequest|null
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 */
 	public function storedRequest(array $batch): ?BatchAnonymizeRequest {
 		$stored = ($batch['anonymizeRequest'] ?? null);
@@ -162,7 +162,7 @@ class BatchBackgroundPath {
 	 *
 	 * @return array<string, mixed>|null The link, or null when the file still needs anonymizing.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-idempotent-resume-req-ddras-005
 	 */
 	public function existingOutput(array $batch, array $entry): ?array {
 		if (isset($batch['resumedAt']) === false) {

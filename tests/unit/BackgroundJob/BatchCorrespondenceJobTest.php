@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/unit-test-coverage-75/tasks.md#task-6.1
+ * @spec openspec/changes/archive/2026-06-14-unit-test-coverage-75/tasks.md#task-6.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,6 +31,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,6 +50,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[UsesClass(ActingUser::class)]
 class BatchCorrespondenceJobTest extends TestCase {
 
 	/**
@@ -184,8 +186,6 @@ class BatchCorrespondenceJobTest extends TestCase {
 	 * applies that user's read rights, and the job leaves the session as it found it.
 	 *
 	 * @return void
-	 *
-	 * @uses \OCA\Filinq\BackgroundJob\ActingUser
 	 */
 	public function testRunRendersEveryRecipientAsTheOwner(): void {
 		$owner = $this->createMock(IUser::class);

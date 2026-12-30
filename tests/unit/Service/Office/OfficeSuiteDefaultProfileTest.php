@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Office;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
 
@@ -33,9 +34,8 @@ use Symfony\Component\Yaml\Yaml;
  * `profiles:` key. So "neither suite runs by default" holds exactly when the
  * base file carries no suite at all and every suite in the overlay names a
  * profile.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OfficeSuiteDefaultProfileTest extends TestCase {
 
 	/**
@@ -84,6 +84,8 @@ class OfficeSuiteDefaultProfileTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-suite-portability/spec.md
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-neither-suite-starts-by-default
 	 */
 	public function testNeitherSuiteStartsWithoutAProfile(): void {
 		foreach ($this->services('docker-compose.yml') as $name => $service) {

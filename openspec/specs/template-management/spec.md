@@ -73,9 +73,11 @@ Templates are stored as OpenRegister objects with defined properties for name, c
 - AND the schema is searchable
 
 #### Scenario: Required fields validation
+
 - GIVEN a request to create a template
 - WHEN `name`, `content`, or `namespace` is missing
 - THEN a 400 error is returned with the missing field name
+- @e2e exclude service logic with no screen of its own; covered by PHPUnit `tests/unit/Service/TemplateServiceTest.php::testCreateTemplateThrowsWhenNameMissing`, `::testCreateTemplateThrowsWhenContentMissing` and `::testCreateTemplateThrowsWhenNamespaceMissing`
 
 #### Scenario: Page format defaults
 
@@ -105,33 +107,42 @@ Templates are stored as OpenRegister objects with defined properties for name, c
 Full CRUD operations for templates via REST API with pagination and filtering support.
 
 #### Scenario: List templates with namespace filter
+
 - GIVEN templates exist with namespaces "larpingapp" and "opencatalogi"
 - WHEN GET /api/templates?namespace=larpingapp is called
 - THEN only templates with namespace=larpingapp are returned
 - AND the response includes results array and total count
+- @e2e exclude an API route with no screen of its own; covered by PHPUnit `tests/unit/Service/TemplateServiceTest.php::testGetTemplatesByNamespaceFiltersOnTheNamespaceAndAsksForAHundred`, `::testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal` and `tests/unit/Controller/TemplatesControllerTest.php::testIndexReturnsTemplateList`
 
 #### Scenario: Create a template
 - GIVEN an authenticated user
 - WHEN POST /api/templates is called with name, content, and namespace
 - THEN the template is created with a generated UUID
 - AND the full template object is returned
+- @e2e exclude an API route with no screen of its own; covered by PHPUnit `tests/unit/Controller/TemplatesControllerTest.php::testCreateReturnsCreatedTemplate` and `tests/unit/Service/TemplateServiceTest.php::testCreateTemplateWithValidData`
 
 #### Scenario: Get single template
+
 - GIVEN a template with UUID "abc-123" exists
 - WHEN GET /api/templates/abc-123 is called
 - THEN the template object is returned with all fields
+- @e2e exclude an API route with no screen of its own; covered by PHPUnit `tests/unit/Controller/TemplatesControllerTest.php::testShowReturnsTemplate` and `tests/unit/Service/TemplateServiceTest.php::testGetTemplateAnswersEveryFieldOfTheStoredObject`
 
 #### Scenario: Update a template
+
 - GIVEN a template with UUID "abc-123" exists
 - WHEN PUT /api/templates/abc-123 is called with updated content
 - THEN the template content is updated
 - AND the namespace remains unchanged (immutable)
+- @e2e exclude an API route with no screen of its own; covered by PHPUnit `tests/unit/Service/TemplateServiceTest.php::testAnUpdateKeepsTheNamespaceAndTheFieldsNotSent`
 
 #### Scenario: Delete a template
+
 - GIVEN a template with UUID "abc-123" exists
 - WHEN DELETE /api/templates/abc-123 is called
 - THEN the template is deleted from OpenRegister
 - AND subsequent GET requests return 404
+- @e2e exclude an API route with no screen of its own; covered by PHPUnit `tests/unit/Controller/TemplatesControllerTest.php::testDestroyReturnsSuccess`, `tests/unit/Service/TemplateServiceTest.php::testDeleteTemplateReturnsTrue` and `::testGetTemplateThrowsWhenNotFound`
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -245,12 +256,16 @@ TemplateService resolves register and schema configuration via OpenRegisterResol
 - AND these are used for all ObjectService calls
 
 #### Scenario: OpenRegister unavailable
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testGetTemplatesThrowsWhenOpenRegisterNotAvailable (phpunit) — the test asserts a RuntimeException that names the missing service -->
 - GIVEN OpenRegister is not installed
 - WHEN TemplateService attempts to resolve ObjectService
 - THEN a RuntimeException is thrown
 - AND the error is propagated to the caller
 
 #### Scenario: Namespace validation delegation
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testCreateTemplateThrowsWhenNamespaceInvalid (phpunit) — the test asserts the resolver's refusal of an invalid namespace reaches the caller -->
 - GIVEN a namespace is provided during template creation
 - WHEN `OpenRegisterResolver::validateNamespace()` is called
 - THEN the namespace is validated against the allowed pattern
@@ -309,14 +324,19 @@ Template objects from OpenRegister are consistently serialized for API responses
 - WHEN the object has a jsonSerialize() method
 - THEN jsonSerialize() is called for consistent output
 - AND the result is an associative array
+- @e2e exclude service logic with no screen of its own; covered by PHPUnit `tests/unit/Service/TemplateServiceEdgeTest.php::testAnEntityTemplateIsSerialisedWithItsVersion` and `tests/unit/Service/TemplateServiceTest.php::testARawArrayFromTheObjectServiceIsAnsweredAsItIs`
 
 #### Scenario: Non-object results
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testARawArrayFromTheObjectServiceIsAnsweredAsItIs (phpunit) — the test asserts a raw array from the object service is answered as it is for a read and a create -->
 - GIVEN ObjectService returns a raw array instead of an object
 - WHEN the template service processes the result
 - THEN the array is cast and returned as-is
 - AND no error occurs
 
 #### Scenario: Search results serialization
+
+<!-- @e2e exclude covered by tests/unit/Service/TemplateServiceTest.php::testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal (phpunit) — the test asserts the page comes back with its results and its total -->
 - GIVEN a paginated search returns multiple objects
 - WHEN searchObjectsPaginated() returns results
 - THEN the response includes `results` array and `total` count
@@ -414,6 +434,7 @@ Snapshots are stored as OpenRegister objects in the version register/schema retu
 - **THEN** the current template state is saved as a new version with `changelog = "Auto-saved before restore to version <targetVersion>"`
 - **AND** the template's `content`, `name`, `description`, `format`, `orientation` are overwritten with the target version's values via `updateTemplateWithoutVersion()` so no second snapshot is produced
 - **AND** the restored template object is returned
+- @e2e exclude an API route with no screen of its own; covered by PHPUnit `tests/unit/Service/TemplateVersionServiceTest.php::testARestoreSnapshotsTheCurrentStateBeforeWritingTheTargetBack`
 
 #### Notes
 
@@ -432,17 +453,20 @@ The diff endpoint is intentionally thin: the server fetches both versions and re
 
 - **WHEN** `GET /api/templates/{id}/versions/diff?from=A&to=B` is called with empty `from` or `to`
 - **THEN** an `Exception` with code `400` and message `"Both 'from' and 'to' version UUIDs are required"` is raised and returned as a JSON error response
+- @e2e exclude an API route with no screen of its own; covered by PHPUnit `tests/unit/Controller/TemplateVersionsControllerTest.php::testDiffVersionsRequiresBothVersionIds`
 
 #### Scenario: Diff returns paired version payloads
 
 - **WHEN** `GET /api/templates/{id}/versions/diff?from=A&to=B` is called with valid UUIDs
 - **THEN** `TemplateVersionService::getDiff(A, B)` returns `{from: <version A>, to: <version B>}`
 - **AND** the response status is 200
+- @e2e exclude an API route with no screen of its own; covered by PHPUnit `tests/unit/Service/TemplateVersionServiceTest.php::testGetDiffReturnsBothVersions` and `tests/unit/Controller/TemplateVersionsControllerTest.php::testDiffVersionsReturnsBothVersions`
 
 #### Scenario: Diff propagates not-found
 
 - **WHEN** either `from` or `to` UUID is unknown
 - **THEN** the underlying `getVersion()` 404 propagates and is rendered by `TemplateRequestHandler::buildErrorResponse()` as a 404 JSON error
+- @e2e exclude an API route with no screen of its own; covered by PHPUnit `tests/unit/Controller/TemplateVersionsControllerTest.php::testDiffVersionsSurfacesServiceStatusCode` and `tests/unit/Service/TemplateVersionServiceTest.php::testGetVersionThrowsWhenNotFound`
 
 #### Notes
 
@@ -496,6 +520,7 @@ A lock is represented by two fields on the template object: `lockedBy` (user id)
 - **WHEN** `POST /api/templates/{id}/lock` is called and the template has no `lockedBy`
 - **THEN** `lockedBy` is set to the requesting user id and `lockedAt` to `now` (ISO-8601, `DateTime::format('c')`)
 - **AND** the updated template is returned with status 200
+- @e2e exclude an API route with no screen of its own; covered by PHPUnit `tests/unit/Service/TemplateServiceLockTest.php::testAnUnlockedTemplateIsLockedByTheCaller` and `tests/unit/Controller/TemplatesControllerLockingTest.php::testLockReturnsLockedTemplate`
 
 #### Scenario: Acquire when another user holds a fresh lock
 
@@ -518,6 +543,7 @@ A lock is represented by two fields on the template object: `lockedBy` (user id)
 
 - **WHEN** `POST /api/templates/{id}/unlock` is called by the current `lockedBy`
 - **THEN** `lockedBy` and `lockedAt` are set to `null` and the updated template is returned
+- @e2e exclude an API route with no screen of its own; covered by PHPUnit `tests/unit/Service/TemplateServiceLockTest.php::testTheHolderReleasesTheirOwnLock` and `tests/unit/Controller/TemplatesControllerLockingTest.php::testUnlockReturnsUnlockedTemplate`
 
 #### Scenario: Release rejected for non-holder of an active lock
 
@@ -554,23 +580,27 @@ Filinq SHALL centralise list-parameter parsing, body-parameter parsing, and exce
 - **WHEN** `parseListParams()` is called with `namespace=larpingapp` and an empty `_search`
 - **THEN** the returned `filters` contains `namespace` only (not `_search`)
 - **AND** `limit` and `offset` default to `20` and `0` when the request omits them
+- @e2e exclude service logic with no screen of its own; covered by PHPUnit `tests/unit/Controller/TemplateRequestHandlerTest.php::testAnEmptySearchIsNotAFilter` and `::testParseListParamsWithDefaults`
 
 #### Scenario: Body parser strips framework + caller-listed keys
 
 - **WHEN** `parseBodyParams(request, stripKeys: ['id'])` is called on `PUT /api/templates/{id}`
 - **THEN** the returned array omits `_route` and `id`
 - **AND** all other body fields pass through unchanged
+- @e2e exclude service logic with no screen of its own; covered by PHPUnit `tests/unit/Controller/TemplateRequestHandlerTest.php::testParseBodyParamsStripsKeys`
 
 #### Scenario: Error helper clamps status code
 
 - **WHEN** `buildErrorResponse(new Exception("nope", 418), "x: ")` is called
 - **THEN** the response status is `418` and body is `{"error":"nope"}`
 - **AND** the logger receives `"x: nope"` with the exception in context
+- @e2e exclude service logic with no screen of its own; covered by PHPUnit `tests/unit/Controller/TemplateRequestHandlerTest.php::testAnErrorKeepsItsOwnClientOrServerStatus` and `::testBuildErrorResponseReturnsProperStatusCode`
 
 #### Scenario: Error helper defaults to 500
 
 - **WHEN** the exception code is `0` or outside `[400, 600)`
 - **THEN** the response status is `500`
+- @e2e exclude service logic with no screen of its own; covered by PHPUnit `tests/unit/Controller/TemplateRequestHandlerTest.php::testBuildErrorResponseDefaults500` and `::testACodeOutsideTheErrorRangeAnswers500`
 
 #### Notes
 

@@ -220,6 +220,36 @@ class LeafIntegrationsConfigurationTest extends TestCase {
 	}//end testNoMailTemplateAdvancesARecord()
 
 	/**
+	 * A consent may exist without a deadline, and the calendar and deck leaves
+	 * sit beside the record's own fields instead of replacing them.
+	 *
+	 * The deadline stays a property of the consent (the leaf reads it, it does
+	 * not hold a copy), it is not required, so a record without one is valid and
+	 * the calendar leaf has nothing to show; and the schema declares the deck
+	 * leaf only as a way to track follow-ups, with no property that a card could
+	 * write to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integrations/specs/publication-consent/spec.md
+	 */
+	public function testAConsentWithoutADeadlineIsValidAndTheLeavesHoldNoCopyOfIt(): void {
+		$consent = $this->schemas()['publicationConsent'];
+
+		$this->assertArrayHasKey('objectionDeadline', $consent['properties']);
+		$this->assertNotContains('objectionDeadline', ($consent['required'] ?? []), 'a record without a deadline must be valid');
+		$this->assertContains('calendar', $consent['configuration']['linkedTypes']);
+		$this->assertContains('deck', $consent['configuration']['linkedTypes']);
+
+		$copies = array_filter(
+			array_keys($consent['properties']),
+			static fn (string $property): bool => preg_match('/deck|card|calendar/i', $property) === 1
+		);
+		$this->assertSame([], array_values($copies), 'a leaf must not get a second copy of the record on the schema');
+
+	}//end testAConsentWithoutADeadlineIsValidAndTheLeavesHoldNoCopyOfIt()
+
+	/**
 	 * The agent-facing surface is untouched by this change.
 	 *
 	 * `signerRecord` and `publicationConsent` are excluded from the MCP surface

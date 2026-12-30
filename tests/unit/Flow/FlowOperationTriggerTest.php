@@ -25,6 +25,7 @@ use OCA\Filinq\Flow\FlowOperationJob;
 use OCA\Filinq\Flow\FlowOperationRunRepository;
 use OCA\Filinq\Flow\FlowOperationTrigger;
 use OCA\Filinq\Flow\FlowOutputGuard;
+use OCA\Filinq\Flow\Operation\AbstractFileOperation;
 use OCA\Filinq\Flow\Operation\RunOcrOperation;
 use OCA\Filinq\Kernel\Contracts\OcrRunServiceInterface;
 use OCP\BackgroundJob\IJobList;
@@ -35,6 +36,8 @@ use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\SystemTag\MapperEvent;
 use OCP\WorkflowEngine\IRuleMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,12 +51,11 @@ use RuntimeException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Flow\FlowOperationTrigger
- * @uses   \OCA\Filinq\Flow\FlowOutputGuard
- * @uses   \OCA\Filinq\Flow\Operation\AbstractFileOperation
- * @uses   \OCA\Filinq\Flow\Operation\RunOcrOperation
  */
+#[CoversClass(FlowOperationTrigger::class)]
+#[UsesClass(FlowOutputGuard::class)]
+#[UsesClass(AbstractFileOperation::class)]
+#[UsesClass(RunOcrOperation::class)]
 class FlowOperationTriggerTest extends TestCase {
 	use FlowOperationDoubles;
 
@@ -243,6 +245,8 @@ class FlowOperationTriggerTest extends TestCase {
 	 * A folder is ignored, and so is an event no rule matched.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-matching-goes-through-the-rule-matcher-and-folders-are-ignored
 	 */
 	public function testFoldersAndUnmatchedEventsAreIgnored(): void {
 		$this->runs->expects($this->never())->method('save');

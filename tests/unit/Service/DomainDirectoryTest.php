@@ -30,15 +30,15 @@ use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\DomainDirectory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * `DomainDirectory`.
- *
- * @covers \OCA\Filinq\Service\DomainDirectory
  */
+#[CoversClass(DomainDirectory::class)]
 class DomainDirectoryTest extends TestCase {
 
 	/**

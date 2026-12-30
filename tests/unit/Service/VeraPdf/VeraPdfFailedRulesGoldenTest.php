@@ -20,15 +20,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\VeraPdf;
 
 use OCA\Filinq\Service\VeraPdf\VeraPdfReportParser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Every rule summary list through parse(), compared with JSON recorded from
  * the implementation before failedRules() was split.
- *
- * @covers \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
  */
+#[CoversClass(VeraPdfReportParser::class)]
 class VeraPdfFailedRulesGoldenTest extends TestCase {
 
 	/**

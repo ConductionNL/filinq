@@ -34,15 +34,15 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Characterization of the print preview and PDF/A download endpoints.
- *
- * @covers \OCA\Filinq\Controller\PrintController
  */
+#[CoversClass(PrintController::class)]
 class PrintControllerTraceTest extends TestCase {
 
 	private const RECORD = [
@@ -136,6 +136,8 @@ class PrintControllerTraceTest extends TestCase {
 	 * An inline template uses the request's options, and non-array options read as empty.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/print-preview/spec.md#scenario-preview-with-inline-template
 	 */
 	public function testPreviewOfAnInlineTemplate(): void {
 		$this->templates->expects($this->never())->method('getTemplate');
@@ -157,6 +159,8 @@ class PrintControllerTraceTest extends TestCase {
 	 * Neither a template id nor content answers 400 on both endpoints, logged per endpoint.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/print-preview/spec.md#scenario-missing-template-reference
 	 */
 	public function testNoTemplateAnswers400(): void {
 		$messages = [];
@@ -185,6 +189,8 @@ class PrintControllerTraceTest extends TestCase {
 	 * The PDF/A download forces pdfa on, sets the title and names the file.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/print-preview/spec.md#scenario-pdfa-download-from-print-controller
 	 */
 	public function testDownloadPdfAOfAStoredTemplate(): void {
 		$this->templates->method('getTemplate')->with('t1')->willReturn(self::RECORD);
@@ -205,6 +211,8 @@ class PrintControllerTraceTest extends TestCase {
 	 * An inline download overrides any pdfa option and defaults the filename.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/print-preview/spec.md#scenario-pdfa-flag-forced
 	 */
 	public function testDownloadPdfAOfAnInlineTemplate(): void {
 		$this->pdf->expects($this->once())->method('renderPdf')

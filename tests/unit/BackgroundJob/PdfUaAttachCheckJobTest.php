@@ -22,13 +22,18 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\BackgroundJob;
 
 use OCA\Filinq\BackgroundJob\AttachedPdfUaCheck;
+use OCA\Filinq\BackgroundJob\JobQueue;
 use OCA\Filinq\BackgroundJob\PdfUaAttachCheckJob;
+use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCA\Filinq\Service\VeraPdf\AccessibilityGuidance;
 use OCA\Filinq\Service\VeraPdf\ConformanceGuidance;
 use OCA\Filinq\Service\VeraPdf\PdfUaVerdictTagger;
+use OCA\Filinq\Service\VeraPdf\VeraPdfProcess;
+use OCA\Filinq\Service\VeraPdf\VeraPdfReportParser;
 use OCA\Filinq\Service\VeraPdf\VeraPdfService;
 use OCA\Filinq\Tests\Unit\Service\SubjectErasure\SubjectErasureDoubles;
 use OCA\Filinq\Tests\Unit\Service\VeraPdf\VeraPdfDoubles;
@@ -40,26 +45,26 @@ use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagNotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\Filinq\BackgroundJob\PdfUaAttachCheckJob
- * @covers \OCA\Filinq\Service\VeraPdf\PdfUaVerdictTagger
- * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService
- * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
- * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityGuidance
- * @uses \OCA\Filinq\BackgroundJob\AttachedPdfUaCheck
- * @uses \OCA\Filinq\BackgroundJob\JobQueue
- * @uses \OCA\Filinq\Exception\VeraPdfException
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\VeraPdf\ConformanceGuidance
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfProcess
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfService
- */
+#[CoversClass(PdfUaAttachCheckJob::class)]
+#[CoversClass(PdfUaVerdictTagger::class)]
+#[UsesClass(AccessibilityConformanceService::class)]
+#[UsesClass(AccessibilityConformanceReportRepository::class)]
+#[UsesClass(AccessibilityGuidance::class)]
+#[UsesClass(AttachedPdfUaCheck::class)]
+#[UsesClass(JobQueue::class)]
+#[UsesClass(VeraPdfException::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(ConformanceGuidance::class)]
+#[UsesClass(VeraPdfProcess::class)]
+#[UsesClass(VeraPdfReportParser::class)]
+#[UsesClass(VeraPdfService::class)]
 class PdfUaAttachCheckJobTest extends TestCase {
 	use SubjectErasureDoubles;
 	use VeraPdfDoubles;
@@ -253,6 +258,13 @@ class PdfUaAttachCheckJobTest extends TestCase {
 
 	}//end testANonCompliantFileIsTaggedNietConform()
 
+	/**
+	 * Without a validator the file is tagged as not checked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-exactly-one-pdfua-tag-per-checked-file
+	 */
 	public function testNoValidatorTagsNotChecked(): void {
 		$this->config[VeraPdfService::CFG_BINARY_PATH] = '/nonexistent/verapdf';
 
@@ -273,6 +285,13 @@ class PdfUaAttachCheckJobTest extends TestCase {
 
 	}//end testOutputItCannotReadTagsNotChecked()
 
+	/**
+	 * The tags are exclusive.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-exactly-one-pdfua-tag-per-checked-file
+	 */
 	public function testTheTagsAreExclusive(): void {
 		putenv('FAKE_VERAPDF_REPORT=pdfua1-not-conformant.json');
 		$this->runJob(fileId: 812);

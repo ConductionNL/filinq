@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: running OCR from the file viewer page and from the My documents
  * list. Each page runs OCR for a processed file, an unreadable file, a refusal
  * that switches OCR off (409, 503) and one that does not (500, no response);

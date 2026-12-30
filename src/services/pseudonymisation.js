@@ -1,4 +1,4 @@
-/**
+/*!
  * Reversible pseudonymisation: whether a redacted copy kept a key, and restore it.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

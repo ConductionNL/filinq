@@ -7,7 +7,7 @@ of its text, with what the clerk can do with it: accept it as it is, correct it
 first, or dismiss it. The card never decides anything: it emits the choice and
 the fields, and the dialog sends them.
 
-@spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+@spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 -->
 
 <template>
@@ -118,7 +118,7 @@ export default {
 		 * The editable fields that carry a value.
 		 *
 		 * @return {Array<string>} The field keys to show.
-		 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 		 */
 		shownKeys() {
 			return this.editableKeys.filter(
@@ -135,7 +135,7 @@ export default {
 		 * Open the correction form, starting from the suggested fields.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 		 */
 		startCorrecting() {
 			this.draft = { ...this.fields }
@@ -148,7 +148,7 @@ export default {
 		 * @param {string} key The field.
 		 * @param {string} value The value.
 		 * @return {void}
-		 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 		 */
 		setDraft(key, value) {
 			this.draft = { ...this.draft, [key]: value }
@@ -158,7 +158,7 @@ export default {
 		 * Emit the accepted fields, corrected or as suggested.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+		 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 		 */
 		accept() {
 			this.$emit(

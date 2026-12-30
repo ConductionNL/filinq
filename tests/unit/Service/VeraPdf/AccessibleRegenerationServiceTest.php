@@ -26,12 +26,16 @@ use OCA\Filinq\Exception\AccessibleRegenerationRefused;
 use OCA\Filinq\Exception\VeraPdfException;
 use OCA\Filinq\Kernel\Contracts\DocumentServiceInterface;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCA\Filinq\Service\VeraPdf\AccessibilityGuidance;
 use OCA\Filinq\Service\VeraPdf\AccessibleRegenerationService;
 use OCA\Filinq\Service\VeraPdf\ConformanceGuidance;
 use OCA\Filinq\Service\VeraPdf\PdfUaVerdictTagger;
+use OCA\Filinq\Service\VeraPdf\VeraPdfProcess;
+use OCA\Filinq\Service\VeraPdf\VeraPdfReportParser;
+use OCA\Filinq\Service\VeraPdf\VeraPdfService;
 use OCA\Filinq\Tests\Unit\Service\SubjectErasure\SubjectErasureDoubles;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -39,24 +43,24 @@ use OCP\Files\File;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\VeraPdf\AccessibleRegenerationService
- * @covers \OCA\Filinq\Exception\AccessibleRegenerationRefused
- * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService
- * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
- * @uses   \OCA\Filinq\Service\VeraPdf\PdfUaVerdictTagger
- * @uses \OCA\Filinq\Exception\VeraPdfException
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\VeraPdf\AccessibilityGuidance
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfProcess
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfService
- * @uses \OCA\Filinq\Service\VeraPdf\ConformanceGuidance
- */
+#[CoversClass(AccessibleRegenerationService::class)]
+#[CoversClass(AccessibleRegenerationRefused::class)]
+#[UsesClass(AccessibilityConformanceService::class)]
+#[UsesClass(AccessibilityConformanceReportRepository::class)]
+#[UsesClass(PdfUaVerdictTagger::class)]
+#[UsesClass(VeraPdfException::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(AccessibilityGuidance::class)]
+#[UsesClass(VeraPdfProcess::class)]
+#[UsesClass(VeraPdfReportParser::class)]
+#[UsesClass(VeraPdfService::class)]
+#[UsesClass(ConformanceGuidance::class)]
 class AccessibleRegenerationServiceTest extends TestCase {
 	use SubjectErasureDoubles;
 	use VeraPdfDoubles;

@@ -24,6 +24,7 @@ namespace OCA\Filinq\Tests\Unit\Controller\Support;
 
 use OCA\Filinq\Controller\Support\OutputFormatChoice;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,9 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Controller\Support\OutputFormatChoice
  */
+#[CoversClass(OutputFormatChoice::class)]
 class OutputFormatChoiceTest extends TestCase {
 
 	/**
@@ -102,6 +102,8 @@ class OutputFormatChoiceTest extends TestCase {
 	 * A malformed tenant default falls back to pdf-only instead of refusing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-default-mode-is-pdf-only
 	 */
 	public function testAMalformedTenantDefaultFallsBackToPdfOnly(): void {
 		$this->assertSame('pdf-only', $this->choice(stored: 'tiff')->resolve(params: []));

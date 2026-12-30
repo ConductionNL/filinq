@@ -22,9 +22,17 @@
 
 namespace OCA\Filinq\Tests\Unit\Settings;
 
+use OCA\Filinq\Service\Charts\CartesianChartRenderer;
+use OCA\Filinq\Service\Charts\CartesianFrame;
+use OCA\Filinq\Service\Charts\ChartLabelFormatter;
+use OCA\Filinq\Service\Charts\ChartLegendRenderer;
 use OCA\Filinq\Service\Charts\ChartSvgRenderer;
+use OCA\Filinq\Service\Charts\PieChartRenderer;
+use OCA\Filinq\Service\Charts\TableCellFormatter;
 use OCA\Filinq\Service\Charts\TableHtmlRenderer;
 use OCA\Filinq\Service\TemplateRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -33,18 +41,17 @@ use Psr\Log\LoggerInterface;
  * the data humaniq sends: merged values, "niet opgegeven" for what is
  * missing, and never a BSN.
  *
- * @covers \OCA\Filinq\Service\TemplateRenderer
- * @uses   \OCA\Filinq\Service\Charts\ChartSvgRenderer
- * @uses   \OCA\Filinq\Service\Charts\TableHtmlRenderer
- * @uses \OCA\Filinq\Service\Charts\CartesianChartRenderer
- * @uses \OCA\Filinq\Service\Charts\CartesianFrame
- * @uses \OCA\Filinq\Service\Charts\ChartLabelFormatter
- * @uses \OCA\Filinq\Service\Charts\ChartLegendRenderer
- * @uses \OCA\Filinq\Service\Charts\PieChartRenderer
- * @uses \OCA\Filinq\Service\Charts\TableCellFormatter
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(TemplateRenderer::class)]
+#[UsesClass(ChartSvgRenderer::class)]
+#[UsesClass(TableHtmlRenderer::class)]
+#[UsesClass(CartesianChartRenderer::class)]
+#[UsesClass(CartesianFrame::class)]
+#[UsesClass(ChartLabelFormatter::class)]
+#[UsesClass(ChartLegendRenderer::class)]
+#[UsesClass(PieChartRenderer::class)]
+#[UsesClass(TableCellFormatter::class)]
 class EmployerStatementTemplateTest extends TestCase {
 
 	/**
@@ -149,6 +156,30 @@ class EmployerStatementTemplateTest extends TestCase {
 		$this->assertStringNotContainsString('123456782', $html, 'the statement never carries a BSN');
 
 	}//end testAPermanentContractMergesEverything()
+
+	/**
+	 * A permanent contract rendered without a statement block shows what humaniq sends and reads "niet opgegeven" for the rest.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/hr-document-templates/spec.md#scenario-a-statement-for-a-permanent-contract
+	 */
+	public function testAPermanentContractWithoutAStatementBlockSaysNotStatedForTheRest(): void {
+		$html = $this->render(
+			[
+				'employer' => ['name' => 'Gemeente Zuiddrecht', 'kvkNumber' => '12345678'],
+				'Employee' => ['firstName' => 'Piet', 'lastName' => 'Jansen', 'dateOfBirth' => '1985-06-30', 'grossMonthlySalary' => 3800, 'bsn' => '123456782'],
+				'EmploymentContract' => ['type' => 'permanent', 'startDate' => '2024-03-01', 'endDate' => null, 'hoursPerWeek' => 36],
+			]
+		);
+
+		foreach (['Naam: Gemeente Zuiddrecht', 'KvK-nummer: 12345678', 'Naam: Piet Jansen', 'Geboortedatum: 30-06-1985', 'Soort dienstverband: onbepaalde tijd', 'Ingangsdatum: 01-03-2024', 'Uren per week: 36', 'Bruto maandsalaris: &euro; 3.800,00', 'Vakantietoeslag: niet opgegeven'] as $expected) {
+			$this->assertStringContainsString($expected, $html);
+		}
+
+		$this->assertStringNotContainsString('123456782', $html, 'the statement never carries a BSN');
+
+	}//end testAPermanentContractWithoutAStatementBlockSaysNotStatedForTheRest()
 
 	/**
 	 * A fixed-term contract shows its end date, and every item humaniq does not hold reads "niet opgegeven".

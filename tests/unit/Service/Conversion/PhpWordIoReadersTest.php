@@ -21,14 +21,14 @@ use OCA\Filinq\Service\Conversion\PhpWordIo;
 use PhpOffice\PhpWord\IOFactory;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\Reader\MsDoc;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Each reader name opens its own format.
- *
- * @covers \OCA\Filinq\Service\Conversion\PhpWordIo
  */
+#[CoversClass(PhpWordIo::class)]
 class PhpWordIoReadersTest extends TestCase {
 
 	/**

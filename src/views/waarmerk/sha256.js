@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -13,7 +13,7 @@
  * @param {SubtleCrypto} subtle The WebCrypto implementation.
  * @return {Promise<string>} The lowercase hex digest.
  *
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 export async function sha256Hex(file, subtle = globalThis.crypto?.subtle) {
 	if (!subtle) {

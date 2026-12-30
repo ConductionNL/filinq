@@ -27,28 +27,30 @@ use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\PolicyCrudService;
 use OCA\Filinq\Service\PolicyMatchService;
 use OCA\Filinq\Service\SettingsService;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * The policy CRUD layer: listing and lookup through OpenRegister's slug-aware
  * calls, the per-surface permission gates, payload shaping and the standing
  * consent scope guard.
  *
- * @covers \OCA\Filinq\Service\PolicyCrudService
- * @uses \OCA\Filinq\Service\SettingsService
- * @uses \OCA\Filinq\Service\SlugSearch
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(PolicyCrudService::class)]
+#[UsesClass(SettingsService::class)]
+#[UsesClass(SlugSearch::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\PolicyPermissionGate::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\RegisterOptions::class)]
 class PolicyCrudServiceCoverageTest extends TestCase {
@@ -552,6 +554,8 @@ class PolicyCrudServiceCoverageTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scopeentity-write-with-valid-fields-succeeds
 	 */
 	public function testAValidStandingConsentIsSavedAndDropsTheRuleCache(): void {
 		$this->loginAsMemberOf('filinq-standing-consent-admins');
@@ -646,6 +650,8 @@ class PolicyCrudServiceCoverageTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-standing-consent-write-requires-standing-consent-permission
 	 */
 	public function testAConsentOfficerCannotWriteAStandingConsent(): void {
 		$this->loginAsMemberOf('filinq-consent-officers');

@@ -26,12 +26,15 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\AnonymizationController;
 use OCA\Filinq\Controller\Support\AnonymizationServices;
+use OCA\Filinq\Controller\Support\UploadFailureAnswer;
 use OCA\Filinq\Kernel\Contracts\AnonymizationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\AnonymizeRequestServiceInterface;
 use OCA\Filinq\Kernel\Contracts\FileListingServiceInterface;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,10 +42,10 @@ use RuntimeException;
 
 /**
  * Characterization of the upload endpoint.
- *
- * @covers \OCA\Filinq\Controller\AnonymizationController
- * @covers \OCA\Filinq\Controller\Support\AnonymizationServices
  */
+#[CoversClass(AnonymizationController::class)]
+#[CoversClass(AnonymizationServices::class)]
+#[UsesClass(UploadFailureAnswer::class)]
 class AnonymizationControllerUploadTraceTest extends TestCase {
 
 	private FileListingServiceInterface&MockObject $files;

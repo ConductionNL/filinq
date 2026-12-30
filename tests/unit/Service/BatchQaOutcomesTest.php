@@ -12,7 +12,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,11 +23,15 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\BatchQaOutcomes;
+use OCA\Filinq\Service\BatchReportAggregator;
 use OCA\Filinq\Service\BatchReportService;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
 use OCA\Filinq\Service\ReportOrganisationLabel;
+use OCA\Filinq\Service\SlugSearch;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -36,14 +40,13 @@ use RuntimeException;
 
 /**
  * A sample's outcome comes from its documentReview, and the report carries it.
- *
- * @covers \OCA\Filinq\Service\BatchQaOutcomes
- * @covers \OCA\Filinq\Service\BatchReportService
- * @uses   \OCA\Filinq\Service\BatchReportAggregator
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\ReportOrganisationLabel
  */
+#[CoversClass(BatchQaOutcomes::class)]
+#[CoversClass(BatchReportService::class)]
+#[UsesClass(BatchReportAggregator::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(ReportOrganisationLabel::class)]
 class BatchQaOutcomesTest extends TestCase {
 
 	/**

@@ -35,9 +35,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\WaitingWorkService
- */
 #[CoversClass(WaitingWorkService::class)]
 class WaitingWorkServiceTest extends TestCase {
 
@@ -97,6 +94,8 @@ class WaitingWorkServiceTest extends TestCase {
 	 * Three kinds of waiting work, each with its reason, signatures first.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-three-kinds-of-waiting-work
 	 */
 	public function testThreeKindsOfWaitingWorkAreListedWithTheirReason(): void {
 		$this->folder->expects($this->once())->method('folder')->with(userId: 'bea', limit: 200)->willReturn(

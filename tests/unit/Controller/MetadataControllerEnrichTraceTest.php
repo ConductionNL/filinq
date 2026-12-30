@@ -35,6 +35,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,10 +43,9 @@ use RuntimeException;
 
 /**
  * Characterization of the enrich endpoint.
- *
- * @covers \OCA\Filinq\Controller\MetadataController
- * @covers \OCA\Filinq\Controller\Support\MetadataServices
  */
+#[CoversClass(MetadataController::class)]
+#[CoversClass(MetadataServices::class)]
 class MetadataControllerEnrichTraceTest extends TestCase {
 
 	private const PARAMS = [
@@ -95,6 +95,8 @@ class MetadataControllerEnrichTraceTest extends TestCase {
 	 * Enriched metadata is saved under the request's object, register and schema.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-trigger-enrichment-for-an-object
 	 */
 	public function testEnrichedMetadataIsSavedAndReported(): void {
 		$this->metadata->expects($this->once())->method('enhanceMetadata')
@@ -126,6 +128,8 @@ class MetadataControllerEnrichTraceTest extends TestCase {
 	 * Nothing to enrich saves nothing and still reports the classification.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-no-enrichment-needed
 	 */
 	public function testNothingToEnrichSavesNothing(): void {
 		$this->metadata->method('enhanceMetadata')->willReturn([]);

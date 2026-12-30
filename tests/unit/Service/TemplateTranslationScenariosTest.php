@@ -25,6 +25,7 @@ use OCA\Filinq\Service\TemplateLanguageService;
 use OCA\OpenRegister\Service\LanguageService;
 use OCP\IConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,11 +40,10 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @covers \OCA\Filinq\Service\TemplateLanguageService
- * @covers \OCA\Filinq\Middleware\LanguageNegotiationMiddleware
- *
  * @spec openspec/specs/register-i18n/spec.md
  */
+#[CoversClass(TemplateLanguageService::class)]
+#[CoversClass(LanguageNegotiationMiddleware::class)]
 final class TemplateTranslationScenariosTest extends TestCase {
 
 	/**
@@ -70,6 +70,8 @@ final class TemplateTranslationScenariosTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-template-title-in-dutch-and-english
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-english-as-secondary-language
 	 */
 	public function testTemplateTitleIsServedInTheViewersLanguage(): void {
 		$title = [
@@ -94,6 +96,8 @@ final class TemplateTranslationScenariosTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-template-description-translation
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-english-as-secondary-language
 	 */
 	public function testTemplateDescriptionShowsTheEnglishTranslation(): void {
 		$description = [
@@ -180,6 +184,8 @@ final class TemplateTranslationScenariosTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-no-accept-language-header
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-dutch-as-primary-language
 	 */
 	public function testRequestWithoutLanguagePreferenceDefaultsToDutch(): void {
 		$request = $this->createMock(IRequest::class);

@@ -33,36 +33,44 @@ use OCA\Filinq\Service\Publication\PdfUaReadinessCheck;
 use OCA\Filinq\Service\Publication\PublicationReadiness;
 use OCA\Filinq\Service\Publication\PublicationStore;
 use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
+use OCA\Filinq\Service\SlugSearch;
+use OCA\Filinq\Service\Validation\ArchivalChecks;
+use OCA\Filinq\Service\Validation\DocumentFileInspector;
+use OCA\Filinq\Service\Validation\PdfUaChecks;
+use OCA\Filinq\Service\Validation\ValidationProfileResolver;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository;
 use OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService;
 use OCA\Filinq\Service\VeraPdf\AccessibilityGuidance;
 use OCA\Filinq\Service\VeraPdf\ConformanceGuidance;
+use OCA\Filinq\Service\VeraPdf\VeraPdfProcess;
+use OCA\Filinq\Service\VeraPdf\VeraPdfReportParser;
+use OCA\Filinq\Service\VeraPdf\VeraPdfService;
 use OCA\Filinq\Tests\Unit\Service\SubjectErasure\SubjectErasureDoubles;
 use OCA\Filinq\Tests\Unit\Service\VeraPdf\VeraPdfDoubles;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Publication\PublicationReadiness
- * @covers \OCA\Filinq\Service\Publication\PdfUaReadinessCheck
- * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceService
- * @uses   \OCA\Filinq\Service\VeraPdf\AccessibilityConformanceReportRepository
- * @uses   \OCA\Filinq\Service\DocumentValidationService
- * @uses \OCA\Filinq\Service\DocumentObjectServiceResolver
- * @uses \OCA\Filinq\Service\SlugSearch
- * @uses \OCA\Filinq\Service\Validation\ArchivalChecks
- * @uses \OCA\Filinq\Service\Validation\DocumentFileInspector
- * @uses \OCA\Filinq\Service\Validation\PdfUaChecks
- * @uses \OCA\Filinq\Service\Validation\ValidationProfileResolver
- * @uses \OCA\Filinq\Service\VeraPdf\AccessibilityGuidance
- * @uses \OCA\Filinq\Service\VeraPdf\ConformanceGuidance
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfProcess
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfReportParser
- * @uses \OCA\Filinq\Service\VeraPdf\VeraPdfService
- */
+#[CoversClass(PublicationReadiness::class)]
+#[CoversClass(PdfUaReadinessCheck::class)]
+#[UsesClass(AccessibilityConformanceService::class)]
+#[UsesClass(AccessibilityConformanceReportRepository::class)]
+#[UsesClass(DocumentValidationService::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
+#[UsesClass(SlugSearch::class)]
+#[UsesClass(ArchivalChecks::class)]
+#[UsesClass(DocumentFileInspector::class)]
+#[UsesClass(PdfUaChecks::class)]
+#[UsesClass(ValidationProfileResolver::class)]
+#[UsesClass(AccessibilityGuidance::class)]
+#[UsesClass(ConformanceGuidance::class)]
+#[UsesClass(VeraPdfProcess::class)]
+#[UsesClass(VeraPdfReportParser::class)]
+#[UsesClass(VeraPdfService::class)]
 class PublicationReadinessTest extends TestCase {
 	use SubjectErasureDoubles;
 	use VeraPdfDoubles;
@@ -217,6 +225,13 @@ class PublicationReadinessTest extends TestCase {
 
 	}//end testADocumentNotWithheldIsMarkedSo()
 
+	/**
+	 * A failed PDF/UA verdict is a reason not to hand off.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-a-failing-pdf-warns-before-hand-off
+	 */
 	public function testAFailedPdfUaVerdictIsAReason(): void {
 		$this->checked(fileId: 701, report: 'pdfua1-conformant.json');
 		$this->checked(fileId: 702, report: 'pdfua1-not-conformant.json');

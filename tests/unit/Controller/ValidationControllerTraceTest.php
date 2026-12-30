@@ -35,6 +35,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,9 +43,8 @@ use RuntimeException;
 
 /**
  * Characterization of the on-demand validation endpoint.
- *
- * @covers \OCA\Filinq\Controller\ValidationController
  */
+#[CoversClass(ValidationController::class)]
 class ValidationControllerTraceTest extends TestCase {
 
 	private const FORGED = ['userId' => 'bob', 'requestedBy' => 'bob', 'owner' => 'bob'];

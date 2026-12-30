@@ -1,4 +1,4 @@
-/**
+/*!
  * Format matrix: which output formats the server can make now.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

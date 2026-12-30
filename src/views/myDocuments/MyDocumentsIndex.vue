@@ -107,7 +107,7 @@ import { fileViewerStore, myDocumentsStore } from '../../store/store.js'
 									'This file carries an organisation waarmerk',
 								)
 							">
-							{{ t('filinq', 'Waarmerk') }}
+							{{ t('filinq', 'Seal') }}
 						</span>
 						<span
 							v-if="ocrBadgeFor(row)"
@@ -829,6 +829,7 @@ export default {
 			/**
 			 * Read the OCR status when the files on screen change.
 			 *
+			 * @param {Array<object>} rows The rows now shown.
 			 * @spec openspec/changes/archive/2026-09-29-ocr-trigger-surface/tasks.md#task-3.1
 			 */
 			handler(rows) {
@@ -843,7 +844,7 @@ export default {
 	/**
 	 * Load the documents and which of them carry a waarmerk.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 	 */
 	mounted() {
 		myDocumentsStore.fetchDocuments()
@@ -970,7 +971,7 @@ export default {
 		 * Which files carry an active waarmerk, for the badge. A failure leaves no badges.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		async loadSealedIds() {
 			try {
@@ -988,7 +989,7 @@ export default {
 		 *
 		 * @param {object} row The document row.
 		 * @return {void}
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		openWaarmerk(row) {
 			this.waarmerk = {
@@ -1003,7 +1004,7 @@ export default {
 		 *
 		 * @param {object} result The seal result.
 		 * @return {void}
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		onSealed(result) {
 			this.sealedIds = { ...this.sealedIds, [String(result.fileId)]: true }

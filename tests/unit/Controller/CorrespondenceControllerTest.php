@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/unit-test-coverage-75/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-06-14-unit-test-coverage-75/tasks.md#task-5.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

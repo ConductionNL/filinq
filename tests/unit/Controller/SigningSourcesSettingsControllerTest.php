@@ -27,14 +27,13 @@ use OCA\Filinq\Service\SigningSourceTally;
 use OCA\Filinq\Settings\FilinqAdmin;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Controller\SigningSourcesSettingsController
- */
+#[CoversClass(SigningSourcesSettingsController::class)]
 final class SigningSourcesSettingsControllerTest extends TestCase {
 
 	private function controller(SigningSourceTally $tally, ?LoggerInterface $logger = null): SigningSourcesSettingsController {

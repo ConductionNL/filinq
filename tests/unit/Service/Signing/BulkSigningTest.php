@@ -21,14 +21,14 @@ use Exception;
 use OCA\Filinq\Kernel\Contracts\SigningServiceInterface;
 use OCA\Filinq\Service\Signing\BulkSigning;
 use OCA\Filinq\Service\SigningActorResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One outcome per request when the current user signs several at once.
- *
- * @covers \OCA\Filinq\Service\Signing\BulkSigning
  */
+#[CoversClass(BulkSigning::class)]
 class BulkSigningTest extends TestCase {
 
 	/**

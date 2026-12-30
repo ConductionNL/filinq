@@ -1,4 +1,4 @@
-/**
+/*!
  * Mixin for the entity-policy form modal (publish always, publish never):
  * an NcDialog form whose record carries a list of match rules.
  *

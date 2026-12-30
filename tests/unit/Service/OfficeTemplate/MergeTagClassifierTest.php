@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\OfficeTemplate;
 
 use OCA\Filinq\Service\OfficeTemplate\MergeTagClassifier;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Filinq\Service\OfficeTemplate\MergeTagClassifier
- */
+#[CoversClass(MergeTagClassifier::class)]
 class MergeTagClassifierTest extends TestCase {
 
 	/**

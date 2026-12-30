@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: the match mode and active badges of the custom dictionary index and
  * detail pages, rendered for every match mode and active state.
  *

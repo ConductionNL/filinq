@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
 use OCA\Filinq\Service\Editing\XmlBlockScanner;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A truncated part yields the complete blocks before the truncation and nothing past it.
- *
- * @covers \OCA\Filinq\Service\Editing\XmlBlockScanner
  */
+#[CoversClass(XmlBlockScanner::class)]
 class XmlBlockScannerTruncationTest extends TestCase {
 
 	/**

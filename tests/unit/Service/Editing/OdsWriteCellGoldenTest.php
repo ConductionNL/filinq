@@ -11,7 +11,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -21,17 +21,19 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\Service\Editing;
 
+use OCA\Filinq\Service\Editing\OdsCellRunSplitter;
 use OCA\Filinq\Service\Editing\OdsSpreadsheetCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Every write in tests/fixtures/ods/write-cell-golden.json yields its recorded XML byte for byte.
- *
- * @covers \OCA\Filinq\Service\Editing\OdsSpreadsheetCodec
- * @uses   \OCA\Filinq\Service\Editing\OdsCellRunSplitter
  */
+#[CoversClass(OdsSpreadsheetCodec::class)]
+#[UsesClass(OdsCellRunSplitter::class)]
 class OdsWriteCellGoldenTest extends TestCase {
 
 	/**

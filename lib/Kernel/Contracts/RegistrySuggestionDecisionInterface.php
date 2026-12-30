@@ -53,7 +53,7 @@ interface RegistrySuggestionDecisionInterface {
 	 * @SuppressWarnings(PHPMD.NPathComplexity) The method is a sequence of guard clauses, each
 	 * refusing or answering early.
 	 *
-	 * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+	 * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
 	 */
 	public function decide(string $uuid, int $index, string $decision, array $fields = []): array;
 }//end interface

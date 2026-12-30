@@ -1,4 +1,4 @@
-/**
+/*!
  * Folder anonymise writes only the files a person checked, and names the rest.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

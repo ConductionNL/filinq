@@ -239,6 +239,8 @@ class CorrespondenceServiceTest extends TestCase {
 	 * Test single PDF generation
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-pdf-output-default
 	 */
 	public function testGeneratePdf(): void {
 		$template = [
@@ -286,6 +288,8 @@ class CorrespondenceServiceTest extends TestCase {
 	 * Test HTML output format
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-html-preview-output
 	 */
 	public function testGenerateHtml(): void {
 		$template = [
@@ -323,6 +327,8 @@ class CorrespondenceServiceTest extends TestCase {
 	 * Email output drops the page-specific CSS and keeps the template's inline styles.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-email-body-generation
 	 */
 	public function testGenerateEmailStripsPageStylingAndKeepsInlineStyles(): void {
 		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Test', 'content' => 'x']);
@@ -390,6 +396,8 @@ class CorrespondenceServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-multi-format-output/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-correspondence-docx-behaviour-survives-the-extraction
 	 */
 	public function testDocxGoesThroughTheSharedConverter(): void {
 		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Test', 'content' => '<p>Hello</p>']);
@@ -414,7 +422,7 @@ class CorrespondenceServiceTest extends TestCase {
 			$this->fail('A DOCX letter was made without LibreOffice.');
 		} catch (\Exception $e) {
 			$this->assertSame(503, $e->getCode());
-			$this->assertSame(\OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend::UNAVAILABLE_REASON, $e->getMessage());
+			$this->assertSame('LibreOffice is not available on this server', $e->getMessage());
 		}
 
 	}//end testDocxGoesThroughTheSharedConverter()
@@ -441,6 +449,8 @@ class CorrespondenceServiceTest extends TestCase {
 	 * Test synchronous batch for small recipient list
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-synchronous-batch-for-small-recipient-list
 	 */
 	public function testBatchSyncForSmallList(): void {
 		$template = [
@@ -483,6 +493,8 @@ class CorrespondenceServiceTest extends TestCase {
 	 * Test async batch for large recipient list
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-asynchronous-batch-for-large-recipient-list
 	 */
 	public function testBatchAsyncForLargeList(): void {
 		$this->jobList->expects($this->once())
@@ -701,6 +713,8 @@ class CorrespondenceServiceTest extends TestCase {
 	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-no-dispatch
 	 */
 	public function testAnAgentLetterIsSavedInFilesAndAnsweredByFileId(): void {
 		$this->userSession = $this->sessionOf(uid: 'alice');
@@ -733,6 +747,10 @@ class CorrespondenceServiceTest extends TestCase {
 	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-generation-is-additive-never-destructive
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-generation-is-not-idempotent
 	 */
 	public function testTheSameAgentCallTwiceWritesTwoNewFilesAndTwoNewEntries(): void {
 		$this->userSession = $this->sessionOf(uid: 'alice');
@@ -781,6 +799,10 @@ class CorrespondenceServiceTest extends TestCase {
 	 * @spec openspec/specs/filinq-mcp-surface/spec.md#requirement-filinq-exposes-one-curated-document-generation-tool
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-no-dispatch
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-no-signature-side-effect
 	 */
 	public function testTheLetterServiceHasNoWayToSendOrToSign(): void {
 		$types = [];
@@ -843,6 +865,8 @@ class CorrespondenceServiceTest extends TestCase {
 	 * status is stored and read back, and an unknown job has no status.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-asynchronous-batch-for-large-recipient-list
 	 */
 	public function testConfiguredBatchLimitQueuesAndJobStatusRoundTrips(): void {
 		$stored = [];
@@ -909,6 +933,8 @@ class CorrespondenceServiceTest extends TestCase {
 	 * the margins, and data-resolution errors come back as warnings.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-huisstijl-applied-to-letter
 	 */
 	public function testANamedHuisstijlWrapsTheLetterAndSetsMargins(): void {
 		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'BODY']);
@@ -944,6 +970,8 @@ class CorrespondenceServiceTest extends TestCase {
 	 * Without a house style the letter is the bare rendered template and the PDF options carry no margin or header.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-no-huisstijl-configured
 	 */
 	public function testALetterWithoutAHuisstijlHasNoHeaderFooterOrMargin(): void {
 		$this->templateSvc->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'name' => 'Brief', 'content' => 'BODY']);

@@ -1,4 +1,4 @@
-/**
+/*!
  * The banner reads the backend the server read, never a guessed one.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

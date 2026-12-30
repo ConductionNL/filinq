@@ -23,12 +23,11 @@ namespace OCA\Filinq\Tests\Unit\Service\Validation;
 use OCA\Filinq\Service\Validation\DocumentFileInspector;
 use OCP\Files\File;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Filinq\Service\Validation\DocumentFileInspector
- */
+#[CoversClass(DocumentFileInspector::class)]
 class DocumentFileInspectorTest extends TestCase {
 
 	/**

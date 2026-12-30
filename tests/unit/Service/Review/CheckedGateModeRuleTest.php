@@ -25,16 +25,16 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Service\Review;
 
 use OCA\Filinq\Service\Review\CheckedGateModeRule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The gate-mode setting rule and the advisory report helper.
  *
- * @covers \OCA\Filinq\Service\Review\CheckedGateModeRule
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(CheckedGateModeRule::class)]
 class CheckedGateModeRuleTest extends TestCase {
 
 	/**

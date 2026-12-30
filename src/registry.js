@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -74,10 +74,9 @@ import { defineAsyncComponent } from 'vue'
  */
 const lazy = (loader) => defineAsyncComponent(loader)
 
-const PrintPreview = lazy(() => import('./components/PrintPreview.vue'))
 const DossierFormModal = lazy(() => import('./dialogs/DossierFormModal.vue'))
-const AnonymizationIndex = lazy(
-	() => import('./views/anonymization/AnonymizationIndex.vue'),
+const AnonymizationRecentWidget = lazy(
+	() => import('./views/anonymization/AnonymizationRecentWidget.vue'),
 )
 const FolderAnonymizationView = lazy(
 	() => import('./views/anonymization/FolderAnonymizationView.vue'),
@@ -117,7 +116,6 @@ const EmailIngestion = lazy(
 )
 const EntitySearch = lazy(() => import('./views/entitySearch/EntitySearch.vue'))
 const FlowDetailSidebar = lazy(() => import('./views/flows/FlowDetailSidebar.vue'))
-const ComponentGallery = lazy(() => import('./views/gallery/ComponentGallery.vue'))
 const IntakeIndex = lazy(() => import('./views/intake/IntakeIndex.vue'))
 const IntakeChannels = lazy(
 	() => import('./views/intakeChannels/IntakeChannels.vue'),
@@ -132,8 +130,8 @@ const MyDocumentsIndex = lazy(
 const SharedLinksIndex = lazy(
 	() => import('./views/myDocuments/SharedLinksIndex.vue'),
 )
-const OrganisationSettings = lazy(
-	() => import('./views/organisation/OrganisationSettings.vue'),
+const OrganisationSettingsSection = lazy(
+	() => import('./views/organisation/OrganisationSettingsSection.vue'),
 )
 const PolicyRuleIndex = lazy(() => import('./views/policy/PolicyRuleIndex.vue'))
 const PrintJobs = lazy(() => import('./views/printJobs/PrintJobs.vue'))
@@ -168,7 +166,10 @@ export default {
 	DashboardIndex: { kind: 'page', component: DashboardIndex },
 	ConsentIndex: { kind: 'page', component: ConsentIndex },
 	ConsentDetail: { kind: 'page', component: ConsentDetail },
-	AnonymizationIndex: { kind: 'page', component: AnonymizationIndex },
+	AnonymizationRecentWidget: {
+		kind: 'page',
+		component: AnonymizationRecentWidget,
+	},
 	ReviewWorkbench: { kind: 'page', component: ReviewWorkbench },
 	FolderAnonymizationView: { kind: 'page', component: FolderAnonymizationView },
 	TemplateDetail: { kind: 'page', component: TemplateDetail },
@@ -188,16 +189,20 @@ export default {
 	ContractPipeline: { kind: 'page', component: ContractPipeline },
 	SubjectErasures: { kind: 'page', component: SubjectErasures },
 	EmailIngestion: { kind: 'page', component: EmailIngestion },
-	OrganisationSettings: { kind: 'page', component: OrganisationSettings },
+	// The body of the OrganisationSettings `type: "settings"` page. It is
+	// `kind: "page"` because CnSettingsPage resolves a section component
+	// against `customComponents`, which src/main.js builds from those entries.
+	OrganisationSettingsSection: {
+		kind: 'page',
+		component: OrganisationSettingsSection,
+	},
 	IntakeChannels: { kind: 'page', component: IntakeChannels },
 	MailArchiveImport: { kind: 'page', component: MailArchiveImport },
 	ClassificationPending: { kind: 'page', component: ClassificationPending },
 	EntitySearch: { kind: 'page', component: EntitySearch },
 	PublicationsPage: { kind: 'page', component: PublicationsPage },
-	PrintPreview: { kind: 'page', component: PrintPreview },
 	ComparisonView: { kind: 'page', component: ComparisonView },
 	VersionsView: { kind: 'page', component: VersionsView },
-	ComponentGallery: { kind: 'page', component: ComponentGallery },
 	CorrespondenceIndex: { kind: 'page', component: CorrespondenceIndex },
 	DraftEditor: { kind: 'page', component: DraftEditor },
 	ProhibitionIndex: { kind: 'page', component: PolicyRuleIndex },

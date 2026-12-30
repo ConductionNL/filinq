@@ -63,6 +63,8 @@ class SubjectErasurePreviewTest extends TestCase {
 	 * Each document is listed with its count, version state and obligations.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-the-operator-sees-the-blast-radius-first
 	 */
 	public function testEachDocumentIsListedWithWhatAnOperatorNeeds(): void {
 		$built = $this->preview->build(
@@ -82,6 +84,8 @@ class SubjectErasurePreviewTest extends TestCase {
 	 * see and the job runs over everything they cannot.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-the-cap-is-stated-not-hidden
 	 */
 	public function testACappedPreviewSaysSoAndSaysHowManyThereReallyAre(): void {
 		$built = $this->preview->build(documents: $this->documents(count: 450), cap: 200);

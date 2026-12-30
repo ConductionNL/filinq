@@ -32,7 +32,7 @@ use Exception;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-007
+ * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-007
  */
 class SyncBulkGeneration {
 
@@ -61,7 +61,7 @@ class SyncBulkGeneration {
 	 *
 	 * @return array{results: array, total: int, completed: int, errors: int}
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-007
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-007
 	 */
 	public function run(
 		string $templateId,
@@ -115,7 +115,7 @@ class SyncBulkGeneration {
 	 *
 	 * @return array<string, mixed> The success or error item.
 	 *
-	 * @spec openspec/changes/document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-007
+	 * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/specs/document-creatie-sjablonen/spec.md#req-ddob-007
 	 */
 	private function generateBulkItem(array $bulk, mixed $objectId): array {
 		$options  = $bulk['options'];

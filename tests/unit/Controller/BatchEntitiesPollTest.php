@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\BatchAnonymizationController;
+use OCA\Filinq\Controller\Support\OutputFormatChoice;
+use OCA\Filinq\Controller\Support\SanitizeChoice;
 use OCA\Filinq\Kernel\Contracts\AnonymizationProfileServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchAnonymizeServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchExtractionServiceInterface;
@@ -35,11 +37,14 @@ use OCA\Filinq\Kernel\Contracts\BatchUploadServiceInterface;
 use OCA\Filinq\Kernel\Contracts\EntityConsolidationServiceInterface;
 use OCA\Filinq\Kernel\Contracts\FolderBatchServiceInterface;
 use OCA\Filinq\Service\BatchRequestService;
+use OCA\Filinq\Service\UnredactedEntitiesValidator;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,14 +52,13 @@ use Psr\Log\LoggerInterface;
 /**
  * GET /api/anonymization/batch/{batchId}/entities, over the real request service.
  *
- * @covers \OCA\Filinq\Controller\BatchAnonymizationController
- * @uses \OCA\Filinq\Service\BatchRequestService
- * @uses \OCA\Filinq\Controller\Support\OutputFormatChoice
- * @uses \OCA\Filinq\Controller\Support\SanitizeChoice
- * @uses \OCA\Filinq\Service\UnredactedEntitiesValidator
- *
  * @psalm-suppress PropertyNotSetInConstructor
  */
+#[CoversClass(BatchAnonymizationController::class)]
+#[UsesClass(BatchRequestService::class)]
+#[UsesClass(OutputFormatChoice::class)]
+#[UsesClass(SanitizeChoice::class)]
+#[UsesClass(UnredactedEntitiesValidator::class)]
 class BatchEntitiesPollTest extends TestCase {
 
 	/**
@@ -170,6 +174,8 @@ class BatchEntitiesPollTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#poll-entities-during-extraction-partial-results
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-poll-entities-after-2-of-5-files-extracted
 	 */
 	public function testPollingDuringExtractionIsPartial(): void {
 		$this->state->method('getBatch')->willReturn($this->batch(status: 'extracting'));
@@ -190,6 +196,8 @@ class BatchEntitiesPollTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#poll-entities-after-extraction-complete
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-poll-entities-after-all-files-extracted
 	 */
 	public function testPollingInReviewIsComplete(): void {
 		$this->state->method('getBatch')->willReturn($this->batch(status: 'review'));

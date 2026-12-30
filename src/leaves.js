@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  * registrations and nothing else. No router, no pinia, no app shell, no
  * `./manifest.json`, no component library.
  */
+
 import { loadTranslations } from '@nextcloud/l10n'
 import { registerDocumentIntakeLeaf } from './integrations/registerDocumentIntakeLeaf.js'
 import { registerDocumentsLeaf } from './integrations/registerDocumentsLeaf.js'

@@ -163,6 +163,10 @@ class DocumentRegisterSchemaTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-document-register/tasks.md#task-2.3
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-classify-a-document-by-type
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-seed-data-present-after-import
 	 */
 	public function testTheCanonicalTypesAreSeeded(): void {
 		$types = $this->seeds(schema: 'managedDocumentType');
@@ -190,6 +194,10 @@ class DocumentRegisterSchemaTest extends TestCase {
 	 * The sample documents differ in status and confidentiality, name seeded types, and relate to something.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-classify-a-document-by-type
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-seed-data-present-after-import
 	 */
 	public function testTheSampleDocumentsAreClassifiedAndRelated(): void {
 		$documents = $this->seeds(schema: 'managedDocument');

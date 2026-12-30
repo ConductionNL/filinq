@@ -23,23 +23,25 @@ namespace OCA\Filinq\Tests\Unit\Service\OfficeTemplate;
 
 use OCA\Filinq\Service\Conversion\LibreOfficeHeadlessBackend;
 use OCA\Filinq\Service\OfficeTemplate\MergeTagReader;
+use OCA\Filinq\Service\OfficeTemplate\OfficeBlockItems;
+use OCA\Filinq\Service\OfficeTemplate\OfficeFillRun;
 use OCA\Filinq\Service\OfficeTemplate\OfficeSourceStore;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateFiller;
 use OCA\Filinq\Service\OfficeTemplate\OfficeTemplateRenderer;
 use OCA\Filinq\Service\OfficeTemplate\TextFragmentService;
 use OCA\Filinq\Service\PdfConversionService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/OfficeFixtures.php';
 
-/**
- * @covers \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateRenderer
- * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeTemplateFiller
- * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeFillRun
- * @uses   \OCA\Filinq\Service\OfficeTemplate\OfficeBlockItems
- * @uses   \OCA\Filinq\Service\OfficeTemplate\MergeTagReader
- */
+#[CoversClass(OfficeTemplateRenderer::class)]
+#[UsesClass(OfficeTemplateFiller::class)]
+#[UsesClass(OfficeFillRun::class)]
+#[UsesClass(OfficeBlockItems::class)]
+#[UsesClass(MergeTagReader::class)]
 class OfficeTemplateOutputScenariosTest extends TestCase {
 
 	/**
@@ -72,6 +74,8 @@ class OfficeTemplateOutputScenariosTest extends TestCase {
 	 * ODF output converts the filled DOCX (data resolved) to an .odt.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-odf-output
 	 */
 	public function testOdfIsTheFilledDocxConvertedToOdt(): void {
 		$seen = [];
@@ -92,6 +96,8 @@ class OfficeTemplateOutputScenariosTest extends TestCase {
 	 * HTML output converts the filled DOCX, so the resolved data is in the input.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-office-template-delivers-html-via-docxhtml
 	 */
 	public function testHtmlIsDerivedFromTheFilledDocxWithTheResolvedData(): void {
 		$seen = [];

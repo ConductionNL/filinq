@@ -31,15 +31,15 @@ namespace OCA\Filinq\Tests\Unit\Service;
 use OCA\Filinq\Service\DomainDirectory;
 use OCA\Filinq\Service\DomainFolderReconciler;
 use OCA\Filinq\Service\DomainFolderService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * `DomainFolderReconciler`.
- *
- * @covers \OCA\Filinq\Service\DomainFolderReconciler
  */
+#[CoversClass(DomainFolderReconciler::class)]
 class DomainFolderReconcilerTest extends TestCase {
 
 	/**

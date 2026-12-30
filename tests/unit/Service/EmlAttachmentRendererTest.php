@@ -21,15 +21,15 @@ use OCA\Filinq\Service\EmlAttachmentRenderer;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\TemplateRenderer;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * PDFs, images, word-processor files and text render; other types do not.
- *
- * @covers \OCA\Filinq\Service\EmlAttachmentRenderer
  */
+#[CoversClass(EmlAttachmentRenderer::class)]
 class EmlAttachmentRendererTest extends TestCase {
 
 	/**

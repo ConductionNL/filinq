@@ -37,6 +37,7 @@ use OCA\Filinq\Service\Validation\ValidationProfileResolver;
 use OCP\EventDispatcher\GenericEvent;
 use OCP\WorkflowEngine\IManager;
 use OCP\WorkflowEngine\IRuleMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
@@ -48,13 +49,12 @@ use UnexpectedValueException;
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
- *
- * @covers \OCA\Filinq\Flow\Operation\AbstractFileOperation
- * @covers \OCA\Filinq\Flow\Operation\AnonymizeDocumentOperation
- * @covers \OCA\Filinq\Flow\Operation\RunOcrOperation
- * @covers \OCA\Filinq\Flow\Operation\ConvertToPdfaOperation
- * @covers \OCA\Filinq\Flow\Operation\RunValidationOperation
  */
+#[CoversClass(AbstractFileOperation::class)]
+#[CoversClass(AnonymizeDocumentOperation::class)]
+#[CoversClass(RunOcrOperation::class)]
+#[CoversClass(ConvertToPdfaOperation::class)]
+#[CoversClass(RunValidationOperation::class)]
 class OperationValidationTest extends TestCase {
 	use FlowOperationDoubles;
 
@@ -94,6 +94,8 @@ class OperationValidationTest extends TestCase {
 	 * Each operation names itself, binds to the file entity and offers itself in both scopes only.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-each-operation-is-a-file-operation-in-both-scopes
 	 */
 	public function testEveryOperationIsAFileOperationInTheAdminAndThePersonalScope(): void {
 		$names = [];
@@ -184,6 +186,8 @@ class OperationValidationTest extends TestCase {
 	 * A target folder must stay inside the owner's tree.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-conversion-services-and-the-target-folder
 	 */
 	public function testTheTargetFolderCannotLeaveTheOwnersTree(): void {
 		$pdfa = $this->operations()['pdfa'];

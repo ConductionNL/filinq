@@ -23,18 +23,19 @@ use OCA\Filinq\Service\Signing\FieldPlacementCheck;
 use OCA\Filinq\Service\Signing\FieldPlacementRenderer;
 use OCA\Filinq\Service\Signing\FieldPlacements;
 use OCA\Filinq\Service\Signing\FieldValueChecker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Accepting field placements on a signing request.
- *
- * @covers \OCA\Filinq\Service\Signing\FieldPlacementCheck
- * @uses   \OCA\Filinq\Service\Signing\FieldPlacements
- * @uses   \OCA\Filinq\Service\Signing\FieldValueChecker
- * @uses   \OCA\Filinq\Exception\SigningFieldsRefusedException
  */
+#[CoversClass(FieldPlacementCheck::class)]
+#[UsesClass(FieldPlacements::class)]
+#[UsesClass(FieldValueChecker::class)]
+#[UsesClass(SigningFieldsRefusedException::class)]
 class FieldPlacementCheckTest extends TestCase {
 
 	/**
@@ -179,6 +180,8 @@ class FieldPlacementCheckTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-signing-field-validation/tasks.md#task-2.1
+	 *
+	 * @spec openspec/specs/signing-field-validation/spec.md#scenario-an-older-openregister
 	 */
 	public function testACheckThisServerCannotRunIsRefused(): void {
 		$field = ['type' => 'text', 'label' => 'Account for the payment', 'required' => true, 'validation' => 'iban-nl'] + $this->placement(page: 1);

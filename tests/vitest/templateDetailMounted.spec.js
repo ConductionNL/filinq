@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: what the template editor does when it mounts — which template it
  * loads, how the form is filled, the edit lock it takes and whether it finds
  * a wizard — recorded on the implementation where mounted() did it inline.

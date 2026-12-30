@@ -18,6 +18,7 @@ The system SHALL allow authenticated users to create a signing request for a doc
 - **AND** a SignerRecord object is created with status "PENDING"
 - **AND** the document file is locked for editing via ILockManager
 - **AND** a SigningAuditEntry is created recording the initiation
+- @e2e exclude covered in part by tests/unit/Service/SigningServiceTest.php::testCreateRequestHappyPath (phpunit); the request is stored as PENDING for its initiator and one CREATED audit entry is written; the signer record, the file lock and the HTTP route are not asserted there
 
 #### Scenario: Create a signing request with sequential multi-signer
 - **WHEN** a user creates a signing request with signers [A, B, C] in sequential mode
@@ -38,12 +39,14 @@ The system SHALL enforce a strict status machine for signing requests: DRAFT -> 
 - **AND** signer B receives a notification to sign
 - **AND** the SigningRequest status changes to "IN_PROGRESS"
 - **AND** a SigningAuditEntry records signer A's signature
+- @e2e exclude covered in part by tests/unit/Service/SigningServiceTest.php::testAPartialSignatureMovesTheRequestInProgressAndStopsAtTheFirstUnsigned (phpunit); after a partial signature the request is IN_PROGRESS and not COMPLETED; the signer's timestamp, the notification to signer B and the audit entry are not asserted there
 
 #### Scenario: All signers complete
 - **WHEN** the last signer in a request signs the document
 - **THEN** the SigningRequest status changes to "COMPLETED"
 - **AND** the document file lock is released
 - **AND** the signed PDF is stored as a new file version in Nextcloud
+- @e2e exclude covered in part by tests/unit/Service/SigningServiceTest.php::testASingleSignerRequestStepsThroughInProgressToCompleted (phpunit) and tests/unit/Service/SigningServiceTest.php::testCompletingSignatureStoresArtifactAndSetsRef (phpunit); the request steps IN_PROGRESS then COMPLETED and the signed artifact is stored; the file lock release is not asserted there
 
 #### Scenario: First signer declines before anybody signed
 - **WHEN** the first signer declines a PENDING signing request that nobody has signed yet
@@ -57,6 +60,7 @@ The system SHALL enforce a strict status machine for signing requests: DRAFT -> 
 - **AND** the SigningRequest status changes to "DECLINED"
 - **AND** the request initiator receives a notification with the decline reason
 - **AND** the document file lock is released
+- @e2e exclude covered in part by tests/unit/Service/SigningServiceTest.php::testDeclineHappyPathFromInProgress (phpunit); the request becomes DECLINED with the reason and a DECLINED audit entry carries the reason; the signer record, the initiator notification and the lock release are not asserted there
 
 #### Scenario: Signing request expires
 - **WHEN** a signing request passes its deadline without all signatures

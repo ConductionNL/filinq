@@ -39,7 +39,7 @@ interface BatchRoutingInterface {
 	 *
 	 * @return bool False only when `batch.engine` is `legacy-sync`.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
 	 */
 	public function backgroundEnabled(): bool;
 }//end interface

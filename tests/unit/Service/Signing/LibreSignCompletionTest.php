@@ -27,6 +27,7 @@ use OCA\Filinq\Service\SignedArtifactProducer;
 use OCA\Filinq\Service\Signing\LibreSignClient;
 use OCA\Filinq\Service\Signing\LibreSignCompletion;
 use OCA\Filinq\Service\Signing\LibreSignProvider;
+use OCA\Filinq\Service\Signing\SigningDocumentLock;
 use OCA\Filinq\Service\Signing\SigningProviderFactory;
 use OCA\Filinq\Service\SigningAuditService;
 use OCA\Filinq\Service\SigningConclusionEmitter;
@@ -84,10 +85,11 @@ class LibreSignCompletionTest extends TestCase {
 	 *
 	 * @param int   $libreSignStatus The status LibreSign reports
 	 * @param array $requests        The open requests in the register
+	 * @param SigningDocumentLock|null $documentLock The signing lock double, null for none
 	 *
 	 * @return LibreSignCompletion
 	 */
-	private function completion(int $libreSignStatus, array $requests): LibreSignCompletion {
+	private function completion(int $libreSignStatus, array $requests, ?SigningDocumentLock $documentLock=null): LibreSignCompletion {
 		$client = $this->createMock(LibreSignClient::class);
 		$client->method('validate')->willReturn(['status' => $libreSignStatus, 'nodeId' => 7, 'signers' => []]);
 		$client->method('downloadSigned')->willReturn('%PDF-1.7 signed by LibreSign');
@@ -167,7 +169,8 @@ class LibreSignCompletionTest extends TestCase {
 				logger: new NullLogger(),
 				eventFactory: new SigningConcludedEventFactory()
 			),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			documentLock: $documentLock
 		);
 
 	}//end completion()
@@ -197,6 +200,8 @@ class LibreSignCompletionTest extends TestCase {
 	 * Completed LibreSign signature is stored and audited.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/libresign-signing-provider/spec.md#scenario-completed-libresign-signature-is-stored-and-audited
 	 */
 	public function testACompletedLibreSignSignatureIsStoredAndAudited(): void {
 		$concluded = $this->completion(3, [$this->request(), $this->request(provider: 'native')])->syncAll();
@@ -218,6 +223,40 @@ class LibreSignCompletionTest extends TestCase {
 	}//end testACompletedLibreSignSignatureIsStoredAndAudited()
 
 	/**
+	 * The signing lock is released before LibreSign's signed file is written over the document.
+	 *
+	 * @return void
+	 */
+	public function testTheLockIsReleasedBeforeTheSignedFileIsStored(): void {
+		$lock = $this->createMock(SigningDocumentLock::class);
+		$lock->expects($this->once())->method('release')->willReturnCallback(
+			function (array $request): bool {
+				$this->assertSame('%PDF-original', $this->document, 'the lock must go before the signed file is written');
+				return true;
+			}
+		);
+		$lock->expects($this->never())->method('lock');
+
+		$this->assertSame(1, $this->completion(3, [$this->request()], $lock)->syncAll());
+		$this->assertSame('%PDF-1.7 signed by LibreSign', $this->document);
+
+	}//end testTheLockIsReleasedBeforeTheSignedFileIsStored()
+
+	/**
+	 * A request LibreSign cancelled releases its signing lock.
+	 *
+	 * @return void
+	 */
+	public function testACancelledRequestReleasesItsLock(): void {
+		$lock = $this->createMock(SigningDocumentLock::class);
+		$lock->expects($this->once())->method('release')->with($this->callback(static fn (array $request): bool => $request['id'] === 'req-libresign'));
+
+		$this->assertSame(1, $this->completion(6, [$this->request()], $lock)->syncAll());
+		$this->assertSame(['CANCELLED'], array_column($this->saved, 'status'));
+
+	}//end testACancelledRequestReleasesItsLock()
+
+	/**
 	 * A request LibreSign has not finished is left alone.
 	 *
 	 * @return void
@@ -235,6 +274,8 @@ class LibreSignCompletionTest extends TestCase {
 	 * A request withdrawn in LibreSign is cancelled here too.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/libresign-signing-provider/spec.md#scenario-a-request-withdrawn-in-libresign-is-cancelled
 	 */
 	public function testARequestCancelledInLibreSignIsCancelled(): void {
 		$this->assertSame(1, $this->completion(6, [$this->request()])->syncAll());

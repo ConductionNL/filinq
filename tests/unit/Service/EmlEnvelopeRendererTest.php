@@ -22,8 +22,12 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use Mpdf\Mpdf;
 use OCA\Filinq\Service\EmlEnvelopeRenderer;
+use OCA\Filinq\Service\EmlStructureReader;
+use OCA\Filinq\Service\EmlTemplateLoader;
 use OCA\Filinq\Service\PdfService;
 use OCA\Filinq\Service\TemplateRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,12 +38,11 @@ use RuntimeException;
  * (headers, body mode, inline images resolved to data URIs), falls back to a
  * minimal header-only envelope when Twig fails, and never emits body content
  * in that fallback.
- *
- * @covers \OCA\Filinq\Service\EmlEnvelopeRenderer
- * @uses   \OCA\Filinq\Service\EmlTemplateLoader
- * @uses   \OCA\Filinq\Service\EmlStructureReader
- * @uses   \OCA\Filinq\Service\PdfService
  */
+#[CoversClass(EmlEnvelopeRenderer::class)]
+#[UsesClass(EmlTemplateLoader::class)]
+#[UsesClass(EmlStructureReader::class)]
+#[UsesClass(PdfService::class)]
 class EmlEnvelopeRendererTest extends TestCase {
 
 	/**
@@ -141,6 +144,8 @@ class EmlEnvelopeRendererTest extends TestCase {
 	 * replaced by a data URI of the sniffed MIME type and unresolved refs kept.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-broken-cid-reference-renders-mpdf-placeholder
 	 */
 	public function testRenderResolvesInlineImagesInAnHtmlBody(): void {
 		$png = "\x89PNG-bytes";
