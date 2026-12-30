@@ -18,6 +18,7 @@ namespace OCA\Filinq\Tests\Unit\Mcp;
 
 use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
 use OCA\Filinq\Service\Mcp\FilinqScannableServices;
+use OCA\Filinq\Service\AgentUser;
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\FileEntityStatsService;
 use OCA\Filinq\Service\FileListingService;
@@ -111,6 +112,7 @@ class McpGenerationToolsTest extends TestCase {
 			$type = $parameter->getType();
 			self::assertInstanceOf(ReflectionNamedType::class, $type);
 			$args[] = match ($type->getName()) {
+				AgentUser::class => null,
 				LoggerInterface::class => $this->logger,
 				ContainerInterface::class => $container,
 				FileEntityStatsService::class => new FileEntityStatsService($this->logger, $container, $this->createMock(\OCP\App\IAppManager::class)),

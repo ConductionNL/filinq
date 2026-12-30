@@ -120,7 +120,7 @@ class ReviewRenditionService {
 	 * @param ReviewRenditionRepository    $repository The current rendition per source.
 	 * @param IRootFolder                  $rootFolder Resolves a stored rendition's file.
 	 * @param LoggerInterface              $logger     Logger for diagnostics.
-	 * @param RenditionFileChecks|null     $checks     The checks on a stored or would-be rendition file.
+	 * @param RenditionFileChecks          $checks     The checks on a stored or would-be rendition file.
 	 *
 	 * @return void
 	 */
