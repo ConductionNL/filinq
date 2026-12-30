@@ -268,16 +268,86 @@ class Pdfa3MetadataAssembler {
 			return '';
 		}
 
-		$xml = '   <rdf:Description rdf:about="" xmlns:docudesk="https://www.docudesk.app/ns/mdto/1.0/">' . "\n";
-		foreach ($this->textFields(metadata: $archivalFields) as $field) {
-			$escaped = htmlspecialchars($field['text'], (ENT_QUOTES | ENT_XML1), 'UTF-8');
-			$xml .= '    <docudesk:' . $field['tag'] . '>' . $escaped . '</docudesk:' . $field['tag'] . '>' . "\n";
+		$fields = $this->textFields(metadata: $archivalFields);
+		if (empty($fields) === true) {
+			return '';
 		}
 
-		$xml .= '   </rdf:Description>' . "\n";
+		return $this->buildExtensionSchema(tags: array_column($fields, 'tag')) . $this->valueBlock(fields: $fields);
+	}//end buildMdtoXmpRdf()
+
+	/**
+	 * The description that holds the archival field values.
+	 *
+	 * @param array<int,array{tag: string, text: string}> $fields The fields.
+	 *
+	 * @return string RDF/XML description.
+	 */
+	private function valueBlock(array $fields): string {
+		$xml = '   <rdf:Description rdf:about="" xmlns:docudesk="https://www.docudesk.app/ns/mdto/1.0/">' . "\n";
+		foreach ($fields as $field) {
+			$xml .= $this->fieldXml(field: $field);
+		}
+
+		return $xml . '   </rdf:Description>' . "\n";
+	}//end valueBlock()
+
+	/**
+	 * One archival field as an XMP element.
+	 *
+	 * @param array{tag: string, text: string} $field The field.
+	 *
+	 * @return string The element and its line break.
+	 */
+	private function fieldXml(array $field): string {
+		$escaped = htmlspecialchars($field['text'], (ENT_QUOTES | ENT_XML1), 'UTF-8');
+
+		return '    <docudesk:' . $field['tag'] . '>' . $escaped . '</docudesk:' . $field['tag'] . '>' . "\n";
+	}//end fieldXml()
+
+	/**
+	 * The PDF/A extension schema that declares the archival namespace.
+	 *
+	 * PDF/A-3b (rules 6.6.2.3.1-1 and 6.6.2.3.1-2) refuses an XMP property in a
+	 * namespace the standard does not define unless the packet declares it, so
+	 * every archival field written is declared here as a text property.
+	 *
+	 * @param array<int,string> $tags The local names of the archival fields written.
+	 *
+	 * @return string RDF/XML description holding the extension schema.
+	 */
+	private function buildExtensionSchema(array $tags): string {
+		$xml  = '   <rdf:Description rdf:about="" xmlns:pdfaExtension="http://www.aiim.org/pdfa/ns/extension/"';
+		$xml .= ' xmlns:pdfaSchema="http://www.aiim.org/pdfa/ns/schema#"';
+		$xml .= ' xmlns:pdfaProperty="http://www.aiim.org/pdfa/ns/property#">' . "\n";
+		$xml .= '    <pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType="Resource">' . "\n";
+		$xml .= '     <pdfaSchema:schema>MDTO archival metadata</pdfaSchema:schema>' . "\n";
+		$xml .= '     <pdfaSchema:namespaceURI>https://www.docudesk.app/ns/mdto/1.0/</pdfaSchema:namespaceURI>' . "\n";
+		$xml .= '     <pdfaSchema:prefix>docudesk</pdfaSchema:prefix>' . "\n";
+		$xml .= '     <pdfaSchema:property><rdf:Seq>' . "\n" . $this->propertyDeclarations(tags: $tags);
+		$xml .= '     </rdf:Seq></pdfaSchema:property>' . "\n";
+		$xml .= '    </rdf:li></rdf:Bag></pdfaExtension:schemas>' . "\n";
+
+		return $xml . '   </rdf:Description>' . "\n";
+	}//end buildExtensionSchema()
+
+	/**
+	 * One text property declaration per distinct tag.
+	 *
+	 * @param array<int,string> $tags The local names of the archival fields written.
+	 *
+	 * @return string The declarations, one per line.
+	 */
+	private function propertyDeclarations(array $tags): string {
+		$xml = '';
+		foreach (array_unique($tags) as $tag) {
+			$xml .= '      <rdf:li rdf:parseType="Resource"><pdfaProperty:name>' . $tag . '</pdfaProperty:name>';
+			$xml .= '<pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category>';
+			$xml .= '<pdfaProperty:description>Archival metadata field ' . $tag . '</pdfaProperty:description></rdf:li>' . "\n";
+		}
 
 		return $xml;
-	}//end buildMdtoXmpRdf()
+	}//end propertyDeclarations()
 
 	/**
 	 * Serialise the MDTO/archival metadata array into a small XML
