@@ -101,6 +101,8 @@ const PAGES_ADDED = [
 	['DestructionCertificates', '/destruction-certificates'],
 	// archiefwet-retention-engine 3.3
 	['TransferDue', '/transfer-due'],
+	// declarative-pages-own-gap: the entity search detail
+	['EntitySearchDetail', '/entity-search/:id'],
 ]
 
 const MENU_ADDED = [

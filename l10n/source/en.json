@@ -1,5 +1,7 @@
 {
     "translations": {
+        "You may not search detected entities.": "You may not search detected entities.",
+        "No entity matches this value.": "No entity matches this value.",
         "Anonymisation decisions": "Anonymisation decisions",
         "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.",
         "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.": "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.",

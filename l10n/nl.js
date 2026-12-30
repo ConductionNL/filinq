@@ -4108,6 +4108,8 @@ OC.L10N.register(
         "_{shown} of {total} call_::_{shown} of {total} calls_": ["{shown} van {total} aanroep","{shown} van {total} aanroepen"],
         "_{count} package · {installed} installed_::_{count} packages · {installed} installed_": ["{count} pakket · {installed} geïnstalleerd","{count} pakketten · {installed} geïnstalleerd"],
         "__nextcloud-vue-l10n__": "1",
+        "You may not search detected entities.": "Je mag geen gevonden entiteiten doorzoeken.",
+        "No entity matches this value.": "Geen entiteit past bij deze waarde.",
         "Anonymisation decisions": "Anonimiseringsbesluiten",
         "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "Het verzoek om toestemming voor publicatie kon niet worden aangemaakt. Je besluit om deze entiteit niet te anonimiseren blijft staan: zet het uit en weer aan om het opnieuw te proberen.",
         "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.": "\"%1$s\" mag niet ongeanonimiseerd worden gepubliceerd: verbodsregel \"%2$s\" is van toepassing, dus het wordt toch geanonimiseerd.",

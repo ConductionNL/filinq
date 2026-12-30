@@ -113,7 +113,9 @@ const DraftEditor = lazy(() => import('./views/drafts/DraftEditor.vue'))
 const EmailIngestion = lazy(
 	() => import('./views/emailIngestion/EmailIngestion.vue'),
 )
-const EntitySearch = lazy(() => import('./views/entitySearch/EntitySearch.vue'))
+const EntityOccurrences = lazy(
+	() => import('./views/entitySearch/EntityOccurrences.vue'),
+)
 const FlowDetailSidebar = lazy(() => import('./views/flows/FlowDetailSidebar.vue'))
 const IntakeIndex = lazy(() => import('./views/intake/IntakeIndex.vue'))
 const IntakeChannels = lazy(
@@ -202,7 +204,7 @@ export default {
 	IntakeChannels: { kind: 'page', component: IntakeChannels },
 	MailArchiveImport: { kind: 'page', component: MailArchiveImport },
 	ClassificationPending: { kind: 'page', component: ClassificationPending },
-	EntitySearch: { kind: 'page', component: EntitySearch },
+	EntityOccurrences: { kind: 'section', component: EntityOccurrences },
 	PublicationsPage: { kind: 'page', component: PublicationsPage },
 	ComparisonView: { kind: 'page', component: ComparisonView },
 	VersionsView: { kind: 'page', component: VersionsView },

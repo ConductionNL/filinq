@@ -104,10 +104,10 @@ describe('entity search service', () => {
 		expect(otherLabel('email', 1)).toBe('Emails: 1')
 	})
 
-	it('the page shows unreadable documents as a count, never by name', () => {
+	it('the occurrences section shows unreadable documents as a count, never by name', () => {
 		const page = readFileSync(
 			new URL(
-				'../../src/views/entitySearch/EntitySearch.vue',
+				'../../src/views/entitySearch/EntityOccurrences.vue',
 				import.meta.url,
 			),
 			'utf8',
@@ -125,5 +125,42 @@ describe('entity search service', () => {
 			'utf8',
 		)
 		expect(app).toContain('entitySearch: { allowed: false }')
+	})
+})
+
+describe('EntityOccurrences', () => {
+	it('turns the readable documents into rows with dossier, label and highest confidence', async () => {
+		const { documentRowsOf } = await import('../../src/services/entitySearch.js')
+		const rows = documentRowsOf({
+			documents: [
+				{
+					fileId: 7,
+					name: 'Besluit.pdf',
+					dossier: { name: 'Bouwvergunning' },
+					anonymisation: { state: 'anonymised' },
+					riskLevel: 'high',
+					occurrences: [{ confidence: 0.81 }, { confidence: 0.934 }],
+				},
+				{
+					fileId: 8,
+					name: 'Brief.docx',
+					dossier: null,
+					anonymisation: { state: 'none' },
+					occurrences: [{ confidence: 0.5 }],
+				},
+			],
+		})
+		expect(
+			rows.map((row) => [
+				row.fileId,
+				row.dossierName,
+				row.anonymisationLabel,
+				row.confidence,
+			]),
+		).toEqual([
+			[7, 'Bouwvergunning', 'Anonymised copy exists', '0.93'],
+			[8, '', 'Not anonymised', '0.50'],
+		])
+		expect(documentRowsOf({})).toEqual([])
 	})
 })
