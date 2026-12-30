@@ -538,6 +538,7 @@ export default {
 		 * The draft request for the letter on screen.
 		 *
 		 * @return {object} Template, data references, options and origin.
+		 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-3.3
 		 */
 		draftRequest() {
 			return {
@@ -558,6 +559,7 @@ export default {
 		 *
 		 * @param {object} result The refusal (`status`, `error`).
 		 * @return {string} The message.
+		 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-3.3
 		 */
 		openErrorFor(result) {
 			if (result.status === 409) {

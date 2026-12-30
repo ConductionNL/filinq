@@ -181,35 +181,40 @@ export default {
 		 * Ask the server to generate the chosen template and read the answer.
 		 *
 		 * @return {Promise<{failed: boolean, message: string}>} What the user is told.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
 		 */
 		async generateOutcome() {
 			const response = await fetch(
 				generateUrl('/apps/filinq/api/documents/generate'),
-				{
-					method: 'POST',
-					headers: {
-						requesttoken: this.requestToken(),
-						Accept: 'application/json',
-						'Content-Type': 'application/json',
-					},
-					body: JSON.stringify(
-						buildGenerateRequest({
-							template: this.chosen,
-							host: this.host(),
-						}),
-					),
-				},
+				this.generateRequestInit(),
 			)
 			const body = await response.json().catch(() => ({}))
 			const file = response.ok ? storedFile(body) : null
 			if (!file) {
 				return failedOutcome()
 			}
+			const name = file.name || this.chosen.name
+			return { failed: false, message: t('filinq', 'Generated {name}', { name }) }
+		},
+
+		/**
+		 * The POST that asks the server to generate the chosen template for this host.
+		 *
+		 * @return {RequestInit} The fetch options.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-template-library-leaf/tasks.md#task-2.2
+		 */
+		generateRequestInit() {
 			return {
-				failed: false,
-				message: t('filinq', 'Generated {name}', {
-					name: file.name || this.chosen.name,
-				}),
+				method: 'POST',
+				headers: {
+					requesttoken: this.requestToken(),
+					Accept: 'application/json',
+					'Content-Type': 'application/json',
+				},
+
+				body: JSON.stringify(buildGenerateRequest({ template: this.chosen, host: this.host() })),
 			}
 		},
 	},

@@ -527,6 +527,7 @@ export const useMyDocumentsStore = defineStore('myDocuments', {
 		 * @param {string} targetPath Path of the folder to list.
 		 * @param {object} user       Current user (for the WebDAV URL).
 		 * @return {Promise<Array<object>>} The documents, unsorted.
+		 * @spec openspec/specs/anonymization-link/spec.md#requirement-bidirectional-lookup-via-or-search-api-req-alink-03
 		 */
 		async listFolderDocuments(targetPath, user) {
 			// Fetch the pairing in parallel with the listing so the outputs

@@ -29,6 +29,7 @@ import { saveSupplement } from '../services/mdto.js'
  * The aggregation level and the description of the supplement.
  *
  * @return {object} The two properties.
+ * @spec openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/tasks.md#3-frontend
  */
 function levelProperties() {
 	return {
@@ -42,11 +43,7 @@ function levelProperties() {
 			},
 			order: 1,
 		},
-		omschrijving: {
-			type: 'string',
-			title: t('filinq', 'Description'),
-			order: 2,
-		},
+		omschrijving: { type: 'string', title: t('filinq', 'Description'), order: 2 },
 	}
 }
 
@@ -54,30 +51,18 @@ function levelProperties() {
  * The language and the period the supplement covers.
  *
  * @return {object} The three properties.
+ * @spec openspec/changes/archive/2026-11-25-tmlo-mdto-metadata/tasks.md#3-frontend
  */
 function languageAndCoverageProperties() {
 	return {
 		taal: {
 			type: 'string',
 			title: t('filinq', 'Language'),
-			description: t(
-				'filinq',
-				'Language of the record as an RFC 5646 code, e.g. nl or en-GB.',
-			),
+			description: t('filinq', 'Language of the record as an RFC 5646 code, e.g. nl or en-GB.'),
 			order: 3,
 		},
-		dekkingInTijdBegin: {
-			type: 'string',
-			format: 'date',
-			title: t('filinq', 'Coverage start'),
-			order: 4,
-		},
-		dekkingInTijdEind: {
-			type: 'string',
-			format: 'date',
-			title: t('filinq', 'Coverage end'),
-			order: 5,
-		},
+		dekkingInTijdBegin: { type: 'string', format: 'date', title: t('filinq', 'Coverage start'), order: 4 },
+		dekkingInTijdEind: { type: 'string', format: 'date', title: t('filinq', 'Coverage end'), order: 5 },
 	}
 }
 
