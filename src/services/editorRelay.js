@@ -430,6 +430,74 @@ function toast(kind, message) {
  */
 
 /**
+ * The page and the seams a relay reports and delivers through.
+ *
+ * @typedef {object} RelaySeams
+ * @property {Window} root The page's window.
+ * @property {function(object, object, object): Promise<{applied: number}>} deliver Applies a delivery through a handle.
+ * @property {function(number): Promise<object>} readText Reads the stored document back by file id.
+ * @property {function(string, string): void} notify Tells the user: `(kind, message)`.
+ */
+
+/**
+ * Report an outcome to the page.
+ *
+ * @param {Window} root The page's window.
+ * @param {object} outcome The outcome.
+ * @return {object} The outcome.
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ */
+function report(root, outcome) {
+	try {
+		root.dispatchEvent(
+			new root.CustomEvent(DELIVERY_EVENT, { detail: outcome }),
+		)
+	} catch {
+		// Nothing listens, or the page has no events: the toast still tells the user.
+	}
+	return outcome
+}
+
+/**
+ * Tell the user the change was not made because the document is not open here.
+ *
+ * @param {RelaySeams} seams The page and its seams.
+ * @param {{fileId: number, name: string, suite: string}} labels The delivery's labels.
+ * @return {object} The reported outcome.
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ */
+function refuseNoEditor({ root, notify }, { fileId, name, suite }) {
+	const message = t(
+		'filinq',
+		'"{name}" is open in {suite}, but not on this page, so the change was not made. Ask again from the page with the open document.',
+		{ name, suite },
+	)
+	notify('error', message)
+	return report(root, { fileId, status: 'no-editor', message })
+}
+
+/**
+ * Deliver the edit through the open editor and report whether it landed.
+ *
+ * @param {RelaySeams} seams The page and its seams.
+ * @param {{delivery: object, handle: object, labels: {fileId: number, name: string}}} target The delivery, the open editor's handle and the delivery's labels.
+ * @return {Promise<object>} The reported outcome.
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+ */
+async function applyDelivery({ root, deliver, readText, notify }, { delivery, handle, labels }) {
+	const { fileId, name } = labels
+	try {
+		const { applied } = await deliver(delivery, handle, { read: () => readText(fileId) })
+		notify('success', t('filinq', 'The change was made in "{name}". You can undo it in the editor.', { name }))
+		return report(root, { fileId, status: 'applied', applied })
+	} catch (error) {
+		const message = String(error?.message ?? error)
+		notify('error', message)
+		return report(root, { fileId, status: 'refused', message })
+	}
+}
+
+/**
  * A relay over one page.
  *
  * @param {object} options The page and its seams.
@@ -450,67 +518,7 @@ export function createEditorRelay({
 	notify = toast,
 	translations = () => Promise.resolve(),
 }) {
-	/**
-	 * Report an outcome to the page and the user.
-	 *
-	 * @param {object} outcome The outcome.
-	 * @return {object} The outcome.
-	 */
-	function report(outcome) {
-		try {
-			root.dispatchEvent(
-				new root.CustomEvent(DELIVERY_EVENT, { detail: outcome }),
-			)
-		} catch {
-			// Nothing listens, or the page has no events: the toast still tells the user.
-		}
-		return outcome
-	}
-
-	/**
-	 * Tell the user the change was not made because the document is not open here.
-	 *
-	 * @param {{fileId: number, name: string, suite: string}} labels The delivery's labels.
-	 * @return {object} The reported outcome.
-	 */
-	function refuseNoEditor({ fileId, name, suite }) {
-		const message = t(
-			'filinq',
-			'"{name}" is open in {suite}, but not on this page, so the change was not made. Ask again from the page with the open document.',
-			{ name, suite },
-		)
-		notify('error', message)
-		return report({ fileId, status: 'no-editor', message })
-	}
-
-	/**
-	 * Deliver the edit through the open editor and report whether it landed.
-	 *
-	 * @param {object} delivery The delivery.
-	 * @param {object} handle The open editor's handle.
-	 * @param {{fileId: number, name: string}} labels The delivery's labels.
-	 * @return {Promise<object>} The reported outcome.
-	 */
-	async function applyDelivery(delivery, handle, { fileId, name }) {
-		try {
-			const { applied } = await deliver(delivery, handle, {
-				read: () => readText(fileId),
-			})
-			notify(
-				'success',
-				t(
-					'filinq',
-					'The change was made in "{name}". You can undo it in the editor.',
-					{ name },
-				),
-			)
-			return report({ fileId, status: 'applied', applied })
-		} catch (error) {
-			const message = String(error?.message ?? error)
-			notify('error', message)
-			return report({ fileId, status: 'refused', message })
-		}
-	}
+	const seams = { root, deliver, readText, notify }
 
 	return {
 		/**
@@ -561,9 +569,9 @@ export function createEditorRelay({
 			const labels = deliveryLabels(delivery)
 			const handle = findEditorHandle(delivery.adapter, root)
 			if (handle === null) {
-				return refuseNoEditor(labels)
+				return refuseNoEditor(seams, labels)
 			}
-			return applyDelivery(delivery, handle, labels)
+			return applyDelivery(seams, { delivery, handle, labels })
 		},
 	}
 }

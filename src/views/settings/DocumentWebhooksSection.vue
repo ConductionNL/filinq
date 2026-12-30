@@ -289,33 +289,37 @@ export default {
 		 * Say what is missing from the add form, if anything.
 		 *
 		 * @return {boolean} True when the form is refused, with its message set.
+		 * @spec openspec/changes/archive/2026-11-25-connect-document-webhooks/specs/document-webhooks/spec.md#requirement-an-admin-sets-up-a-receiver-from-filinq-s-settings-req-cdw-003
 		 */
 		refuseForm() {
 			if (this.form.secret.trim() === '') {
-				this.secretError = t(
-					'filinq',
-					'Type a secret so the receiver can check each delivery',
-				)
+				this.secretError = t('filinq', 'Type a secret so the receiver can check each delivery')
 				return true
 			}
-			if (
-				this.form.name.trim() === ''
-				|| this.form.url.trim() === ''
-				|| this.form.events.length === 0
-			) {
-				this.formError = t(
-					'filinq',
-					'Type a name and a URL and pick at least one event',
-				)
+			if (this.formIncomplete()) {
+				this.formError = t('filinq', 'Type a name and a URL and pick at least one event')
 				return true
 			}
 			return false
 		},
 
 		/**
+		 * Whether the add form lacks a name, a URL or an event.
+		 *
+		 * @return {boolean} True when one of them is missing.
+		 * @spec openspec/changes/archive/2026-11-25-connect-document-webhooks/specs/document-webhooks/spec.md#requirement-an-admin-sets-up-a-receiver-from-filinq-s-settings-req-cdw-003
+		 */
+		formIncomplete() {
+			return this.form.name.trim() === ''
+				|| this.form.url.trim() === ''
+				|| this.form.events.length === 0
+		},
+
+		/**
 		 * The webhook the add form describes.
 		 *
 		 * @return {object} The request body.
+		 * @spec openspec/changes/archive/2026-11-25-connect-document-webhooks/specs/document-webhooks/spec.md#requirement-an-admin-sets-up-a-receiver-from-filinq-s-settings-req-cdw-003
 		 */
 		receiverBody() {
 			return {

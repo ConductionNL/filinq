@@ -19,25 +19,13 @@ import { matchRuleForm } from '../mixins/matchRuleForm.js'
  * The fields of a publish-never rule that say who it is about and why.
  *
  * @return {Array<object>} The field definitions.
+ * @spec openspec/specs/entity-publication-policies/spec.md#requirement-three-separate-admin-surfaces-must-exist
  */
 function prohibitionPartyFields() {
 	return [
-		{
-			key: 'primaryName',
-			label: t('filinq', 'Primary name (Dutch)'),
-			required: true,
-		},
-		{
-			key: 'entityType',
-			label: t('filinq', 'Entity type'),
-			options: 'entityTypeOptions',
-			required: true,
-		},
-		{
-			key: 'reason',
-			label: t('filinq', 'Reason (markdown allowed)'),
-			required: true,
-		},
+		{ key: 'primaryName', label: t('filinq', 'Primary name (Dutch)'), required: true },
+		{ key: 'entityType', label: t('filinq', 'Entity type'), options: 'entityTypeOptions', required: true },
+		{ key: 'reason', label: t('filinq', 'Reason (markdown allowed)'), required: true },
 	]
 }
 
@@ -45,27 +33,15 @@ function prohibitionPartyFields() {
  * The fields of a publish-never rule that carry its authority and validity.
  *
  * @return {Array<object>} The field definitions.
+ * @spec openspec/specs/entity-publication-policies/spec.md#requirement-three-separate-admin-surfaces-must-exist
  */
 function prohibitionDetailFields() {
 	return [
-		{
-			key: 'legalAuthority',
-			label: t('filinq', 'Legal authority (court order, statute, …)'),
-		},
-		{
-			key: 'caseReference',
-			label: t('filinq', 'Case reference (optional)'),
-		},
-		{
-			key: 'severity',
-			label: t('filinq', 'Severity'),
-			options: 'severityOptions',
-		},
+		{ key: 'legalAuthority', label: t('filinq', 'Legal authority (court order, statute, …)') },
+		{ key: 'caseReference', label: t('filinq', 'Case reference (optional)') },
+		{ key: 'severity', label: t('filinq', 'Severity'), options: 'severityOptions' },
 		{ key: 'jurisdiction', label: t('filinq', 'Jurisdiction (optional)') },
-		{
-			key: 'validUntil',
-			label: t('filinq', 'Valid until (ISO 8601, optional)'),
-		},
+		{ key: 'validUntil', label: t('filinq', 'Valid until (ISO 8601, optional)') },
 	]
 }
 
@@ -73,26 +49,13 @@ function prohibitionDetailFields() {
  * The fields of a publish-always rule that say who consented and how.
  *
  * @return {Array<object>} The field definitions.
+ * @spec openspec/specs/entity-publication-policies/spec.md#requirement-three-separate-admin-surfaces-must-exist
  */
 function consentPartyFields() {
 	return [
-		{
-			key: 'entityText',
-			label: t('filinq', 'Entity text (display name)'),
-			required: true,
-		},
-		{
-			key: 'entityType',
-			label: t('filinq', 'Entity type'),
-			options: 'entityTypeOptions',
-			required: true,
-		},
-		{
-			key: 'consentMethod',
-			label: t('filinq', 'Consent method'),
-			options: 'consentMethodOptions',
-			required: true,
-		},
+		{ key: 'entityText', label: t('filinq', 'Entity text (display name)'), required: true },
+		{ key: 'entityType', label: t('filinq', 'Entity type'), options: 'entityTypeOptions', required: true },
+		{ key: 'consentMethod', label: t('filinq', 'Consent method'), options: 'consentMethodOptions', required: true },
 	]
 }
 
@@ -100,29 +63,15 @@ function consentPartyFields() {
  * The fields of a publish-always rule that carry the consent document, scope and validity.
  *
  * @return {Array<object>} The field definitions.
+ * @spec openspec/specs/entity-publication-policies/spec.md#requirement-three-separate-admin-surfaces-must-exist
  */
 function consentTermsFields() {
 	return [
-		{
-			key: 'consentDocument',
-			label: t('filinq', 'Consent document (file id or URL)'),
-		},
-		{
-			key: 'consentScope',
-			label: t(
-				'filinq',
-				"Consent scope (e.g. '2024-2025 municipal decisions')",
-			),
-		},
+		{ key: 'consentDocument', label: t('filinq', 'Consent document (file id or URL)') },
+		{ key: 'consentScope', label: t('filinq', "Consent scope (e.g. '2024-2025 municipal decisions')") },
 		{ key: 'legalBasis', label: t('filinq', 'Legal basis') },
-		{
-			key: 'validFrom',
-			label: t('filinq', 'Valid from (ISO 8601, optional)'),
-		},
-		{
-			key: 'validUntil',
-			label: t('filinq', 'Valid until (ISO 8601, optional)'),
-		},
+		{ key: 'validFrom', label: t('filinq', 'Valid from (ISO 8601, optional)') },
+		{ key: 'validUntil', label: t('filinq', 'Valid until (ISO 8601, optional)') },
 	]
 }
 

@@ -1222,25 +1222,14 @@ export default {
 		 * @param {number} total How many items were asked to be deleted.
 		 * @param {number} failedCount How many of them failed.
 		 * @return {void}
+		 * @spec exclude UI toast wording for the bulk delete outcome; no Filinq domain semantics.
 		 */
 		showBulkDeleteOutcome(total, failedCount) {
 			if (failedCount > 0) {
-				showError(
-					n(
-						'filinq',
-						'Failed to delete {count} item',
-						'Failed to delete {count} items',
-						failedCount,
-						{ count: failedCount },
-					),
-				)
+				showError(n('filinq', 'Failed to delete {count} item', 'Failed to delete {count} items', failedCount, { count: failedCount }))
 				return
 			}
-			showSuccess(
-				n('filinq', 'Deleted {count} item', 'Deleted {count} items', total, {
-					count: total,
-				}),
-			)
+			showSuccess(n('filinq', 'Deleted {count} item', 'Deleted {count} items', total, { count: total }))
 		},
 
 		/**

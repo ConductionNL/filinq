@@ -1014,11 +1014,11 @@ function relationIdsOf(entity) {
  * Record a persisted skip/include decision (and its bases) on the entity row.
  *
  * @param {object} entity Decorated entity row (mutated).
- * @param {boolean} skip Whether the entity is skipped.
- * @param {Array<string>|undefined} bases The grounds persisted with it, if any.
+ * @param {{skip: boolean, bases: (Array<string>|undefined)}} decision Whether the entity is skipped, and the grounds persisted with it, if any.
  * @return {void}
+ * @spec openspec/specs/anonymization-entity-review/spec.md#requirement-entity-toggle-in-review
  */
-function recordDecision(entity, skip, bases) {
+function recordDecision(entity, { skip, bases }) {
 	entity._decisionSkip = skip
 	entity.skipAnonymization = skip
 	entity.included = !skip
@@ -2032,7 +2032,7 @@ export const useAnonymizationStore = defineStore('anonymization', {
 					bad.body?.error || 'Kon de wijziging niet opslaan'
 				return bad
 			}
-			recordDecision(entity, skip, bases)
+			recordDecision(entity, { skip, bases })
 			return { ok: true, status: 200, body: {} }
 		},
 
