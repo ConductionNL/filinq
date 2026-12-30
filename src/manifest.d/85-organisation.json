@@ -13,10 +13,19 @@
 		{
 			"id": "OrganisationSettings",
 			"route": "/organisation-settings",
-			"type": "custom",
+			"type": "settings",
 			"title": "Organisation settings",
-			"component": "OrganisationSettings",
-			"_note": "The active organisation's overrides of the objection period, the anonymisation profile and the default huisstijl (multi-tenant-hardening REQ-DDMTH-007/-008). type:custom because the save goes through filinq's api/organisation-settings, which admits only an admin of the active organisation or an instance admin; the schema itself grants writes to instance admins only. Every member sees the page read-only."
+			"description": "Settings that apply to your active organisation only. A field left empty uses the setting of the whole instance.",
+			"icon": "OfficeBuildingCog",
+			"config": {
+				"showSaveBar": false,
+				"sections": [
+					{
+						"component": "OrganisationSettingsSection"
+					}
+				]
+			},
+			"_note": "The active organisation's overrides of the objection period, the anonymisation profile and the default huisstijl (multi-tenant-hardening REQ-DDMTH-007/-008), as a type:settings page whose one section is the registered OrganisationSettingsSection. The section saves through filinq's api/organisation-settings itself, which admits only an admin of the active organisation or an instance admin; the schema grants writes to instance admins only. So the page has no saveEndpoint and no save bar: every member sees the section read-only, an editor saves from the section."
 		}
 	]
 }
