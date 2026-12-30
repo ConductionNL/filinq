@@ -31,3 +31,25 @@ so only an admin of the active organisation or an instance admin can save.
 - **WHEN** the Organisation settings page loads
 - **THEN** the fields are disabled, the read-only note shows and there is no Save button
 - **AND** the page has no page-level save bar or save endpoint that could bypass the admin check
+
+### Requirement: The Dashboard is a manifest dashboard page
+
+The page at `/` SHALL be declared in the manifest as a `type: "dashboard"` page whose consent KPI
+tiles are shared `stat` widgets, whose pending list is a shared `object-table` widget and whose one
+custom cell is the registered `DashboardAnonymizationWidget`. `DashboardIndex` SHALL NOT be a routed
+`type: "custom"` page. The counts and the list SHALL come from OpenRegister's read rule on the
+`publicationConsent` schema, so each reader counts and sees only the consents they may read.
+
+#### Scenario: The Dashboard loads
+- **GIVEN** the page `Dashboard` on `/`
+- **WHEN** it loads
+- **THEN** four stat tiles show the total, pending, approved and objected consents, and each opens the consent overview
+- **AND** the pending list shows at most ten pending consents, each opening its consent detail page, or "No pending consents"
+- **AND** the quick anonymisation cell shows the upload drop zone
+- **AND** `DashboardIndex` is no longer a routed `type: "custom"` page
+
+#### Scenario: Only an admin sees the anonymiser backend warning
+- **GIVEN** the anonymiser backend reports a warning
+- **WHEN** the Dashboard loads for an admin
+- **THEN** the warning shows above the quick upload, and dismissing it hides it
+- **AND** a user who is not an admin does not see it

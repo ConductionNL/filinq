@@ -1,5 +1,5 @@
-- [ ] `Dashboard`: declare as dashboard page: CnStatsBlock widgets (stats from consent counters) + table widget (recent activity) + AnonymizationWidget as custom widget.
+- [x] `Dashboard`: declare as dashboard page: CnStatsBlock widgets (stats from consent counters) + table widget (recent activity) + AnonymizationWidget as custom widget.
 - [x] `Anonymization`: declare as dashboard-style page hosting AnonymizationWidget as a widget.
 - [x] `OrganisationSettings`: declare as settings page with CnSettingsSection fields.
-- [ ] Delete the components and CSS that are no longer used, and update or remove their specs (`AnonymizationIndex` done; `OrganisationSettings` reduced to its registered section `OrganisationSettingsSection`).
-- [ ] Spec delta and tests (Anonymization and OrganisationSettings done).
+- [x] Delete the components and CSS that are no longer used, and update or remove their specs (`AnonymizationIndex` and `DashboardIndex` deleted; `OrganisationSettings` reduced to its registered section `OrganisationSettingsSection`).
+- [x] Spec delta and tests (Anonymization, OrganisationSettings and Dashboard).
