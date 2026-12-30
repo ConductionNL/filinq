@@ -202,6 +202,44 @@ const SCALAR_PROPOSALS = [
 	'dekkingInTijdEind',
 ]
 
+// The supplement rows: what each shows, and the proposal whose presence
+// flags it as unconfirmed. Labels are read when asked, so they follow the
+// user's language.
+const SUPPLEMENT_ROWS = [
+	{
+		key: 'aggregatieniveau',
+		label: () => t('filinq', 'Aggregation level'),
+		value: (supplement) => supplement.aggregatieniveau,
+		proposal: 'aggregatieniveau',
+	},
+	{
+		key: 'omschrijving',
+		label: () => t('filinq', 'Description'),
+		value: (supplement) => supplement.omschrijving,
+	},
+	{
+		key: 'taal',
+		label: () => t('filinq', 'Language'),
+		value: (supplement) => supplement.taal,
+	},
+	{
+		key: 'dekkingInTijd',
+		label: () => t('filinq', 'Coverage in time'),
+		value: (supplement) =>
+			[supplement.dekkingInTijdBegin, supplement.dekkingInTijdEind]
+				.filter(Boolean)
+				.join(' – '),
+		proposal: 'dekkingInTijdBegin',
+	},
+	{
+		key: 'archiefvormer',
+		label: () => t('filinq', 'Archive creator'),
+		value: (supplement) =>
+			supplement.archiefvormerOverride
+			|| t('filinq', 'The organisation configured in OpenRegister'),
+	},
+]
+
 // Loaded when the form opens: the form library is only needed then, and the
 // panel sits in the file sidebar, which loads on every file view.
 const MdtoSupplementModal = defineAsyncComponent(
@@ -299,50 +337,13 @@ export default {
 		supplementRows() {
 			const supplement = this.status?.supplement || {}
 			const unconfirmed = supplement.proposals || []
-			const coverage = [
-				supplement.dekkingInTijdBegin,
-				supplement.dekkingInTijdEind,
-			]
-				.filter(Boolean)
-				.join(' – ')
-			return [
-				{
-					key: 'aggregatieniveau',
-					label: t('filinq', 'Aggregation level'),
-					value: supplement.aggregatieniveau,
-					unconfirmed: unconfirmed.includes('aggregatieniveau'),
-				},
-				{
-					key: 'omschrijving',
-					label: t('filinq', 'Description'),
-					value: supplement.omschrijving,
-					unconfirmed: false,
-				},
-				{
-					key: 'taal',
-					label: t('filinq', 'Language'),
-					value: supplement.taal,
-					unconfirmed: false,
-				},
-				{
-					key: 'dekkingInTijd',
-					label: t('filinq', 'Coverage in time'),
-					value: coverage,
-					unconfirmed: unconfirmed.includes('dekkingInTijdBegin'),
-				},
-				{
-					key: 'archiefvormer',
-					label: t('filinq', 'Archive creator'),
-					value:
-						supplement.archiefvormerOverride
-						|| t(
-							'filinq',
-							'The organisation configured in OpenRegister',
-						),
-
-					unconfirmed: false,
-				},
-			]
+			return SUPPLEMENT_ROWS.map((row) => ({
+				key: row.key,
+				label: row.label(),
+				value: row.value(supplement),
+				unconfirmed:
+					row.proposal !== undefined && unconfirmed.includes(row.proposal),
+			}))
 		},
 
 		/**

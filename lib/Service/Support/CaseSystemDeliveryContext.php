@@ -69,24 +69,38 @@ final class CaseSystemDeliveryContext {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md
 	 */
-	public function of(array $options, string $format): array {
+	public function forDelivery(array $options, string $format): array {
 		$userId = (string) ($options['userId'] ?? '');
-		$author = $userId;
-		$user   = null;
-		if ($userId !== '' && $this->users !== null) {
-			$user = $this->users->get($userId);
-		}
-
-		if ($user !== null) {
-			$author = $user->getDisplayName();
-		}
 
 		return [
-			'author' => $author,
+			'author' => $this->authorName(userId: $userId),
 			'generatedBy' => $userId,
 			'createdAt' => date('Y-m-d'),
 			'mimeType' => (self::MIME_TYPES[$format] ?? 'application/octet-stream'),
 		];
 
-	}//end of()
+	}//end forDelivery()
+
+	/**
+	 * The display name of the generating user, or the user id when no user resolves.
+	 *
+	 * @param string $userId The generating user's id, empty when unknown.
+	 *
+	 * @return string The author a delivery names.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md
+	 */
+	private function authorName(string $userId): string {
+		if ($userId === '' || $this->users === null) {
+			return $userId;
+		}
+
+		$user = $this->users->get($userId);
+		if ($user === null) {
+			return $userId;
+		}
+
+		return $user->getDisplayName();
+
+	}//end authorName()
 }//end class

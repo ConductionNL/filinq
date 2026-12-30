@@ -251,7 +251,7 @@ class CaseSystemDeliveryService implements CaseSystemDeliveryServiceInterface {
 		$delivery = $this->deliver(
 			document: $document + ['fileId' => $stored['fileId'], 'filePath' => ($stored['path'] ?? '')],
 			destination: $destination,
-			context: $this->deliveryContext->of(options: $options, format: (string) ($generation['format'] ?? ''))
+			context: $this->deliveryContext->forDelivery(options: $options, format: (string) ($generation['format'] ?? ''))
 		);
 		$outcome['delivery'] = $delivery;
 		$outcome['document'] = $this->link(document: $document, deliveryId: (string) ($delivery['id'] ?? ''));

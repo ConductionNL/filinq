@@ -268,35 +268,13 @@ export default {
 		async save() {
 			this.secretError = ''
 			this.formError = ''
-			if (this.form.secret.trim() === '') {
-				this.secretError = t(
-					'filinq',
-					'Type a secret so the receiver can check each delivery',
-				)
-				return
-			}
-			if (
-				this.form.name.trim() === ''
-				|| this.form.url.trim() === ''
-				|| this.form.events.length === 0
-			) {
-				this.formError = t(
-					'filinq',
-					'Type a name and a URL and pick at least one event',
-				)
+			if (this.refuseForm()) {
 				return
 			}
 
 			this.busy = true
 			try {
-				const { data } = await axios.post(this.url(), {
-					name: this.form.name.trim(),
-					url: this.form.url.trim(),
-					method: 'POST',
-					events: [...this.form.events],
-					secret: this.form.secret,
-					enabled: true,
-				})
+				const { data } = await axios.post(this.url(), this.receiverBody())
 				this.receivers.push(data)
 				this.form = emptyForm()
 				showSuccess(t('filinq', 'Receiver added'))
@@ -304,6 +282,53 @@ export default {
 				showError(t('filinq', 'Could not add the receiver'))
 			} finally {
 				this.busy = false
+			}
+		},
+
+		/**
+		 * Say what is missing from the add form, if anything.
+		 *
+		 * @return {boolean} True when the form is refused, with its message set.
+		 * @spec openspec/changes/archive/2026-11-25-connect-document-webhooks/specs/document-webhooks/spec.md#requirement-an-admin-sets-up-a-receiver-from-filinq-s-settings-req-cdw-003
+		 */
+		refuseForm() {
+			if (this.form.secret.trim() === '') {
+				this.secretError = t('filinq', 'Type a secret so the receiver can check each delivery')
+				return true
+			}
+			if (this.formIncomplete()) {
+				this.formError = t('filinq', 'Type a name and a URL and pick at least one event')
+				return true
+			}
+			return false
+		},
+
+		/**
+		 * Whether the add form lacks a name, a URL or an event.
+		 *
+		 * @return {boolean} True when one of them is missing.
+		 * @spec openspec/changes/archive/2026-11-25-connect-document-webhooks/specs/document-webhooks/spec.md#requirement-an-admin-sets-up-a-receiver-from-filinq-s-settings-req-cdw-003
+		 */
+		formIncomplete() {
+			return this.form.name.trim() === ''
+				|| this.form.url.trim() === ''
+				|| this.form.events.length === 0
+		},
+
+		/**
+		 * The webhook the add form describes.
+		 *
+		 * @return {object} The request body.
+		 * @spec openspec/changes/archive/2026-11-25-connect-document-webhooks/specs/document-webhooks/spec.md#requirement-an-admin-sets-up-a-receiver-from-filinq-s-settings-req-cdw-003
+		 */
+		receiverBody() {
+			return {
+				name: this.form.name.trim(),
+				url: this.form.url.trim(),
+				method: 'POST',
+				events: [...this.form.events],
+				secret: this.form.secret,
+				enabled: true,
 			}
 		},
 

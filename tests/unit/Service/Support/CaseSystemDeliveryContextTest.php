@@ -47,7 +47,7 @@ class CaseSystemDeliveryContextTest extends TestCase {
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->with(value: 'griffier')->willReturn(value: $user);
 
-		$context = (new CaseSystemDeliveryContext(users: $users))->of(options: ['userId' => 'griffier'], format: 'pdf');
+		$context = (new CaseSystemDeliveryContext(users: $users))->forDelivery(options: ['userId' => 'griffier'], format: 'pdf');
 
 		$this->assertSame(expected: 'Griffier Gerrit', actual: $context['author']);
 		$this->assertSame(expected: 'griffier', actual: $context['generatedBy']);
@@ -65,9 +65,9 @@ class CaseSystemDeliveryContextTest extends TestCase {
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->willReturn(value: null);
 
-		$unknown = (new CaseSystemDeliveryContext(users: $users))->of(options: ['userId' => 'gone'], format: 'pdf');
-		$without = (new CaseSystemDeliveryContext())->of(options: ['userId' => 'griffier'], format: 'pdf');
-		$none    = (new CaseSystemDeliveryContext(users: $users))->of(options: [], format: 'pdf');
+		$unknown = (new CaseSystemDeliveryContext(users: $users))->forDelivery(options: ['userId' => 'gone'], format: 'pdf');
+		$without = (new CaseSystemDeliveryContext())->forDelivery(options: ['userId' => 'griffier'], format: 'pdf');
+		$none    = (new CaseSystemDeliveryContext(users: $users))->forDelivery(options: [], format: 'pdf');
 
 		$this->assertSame(expected: 'gone', actual: $unknown['author']);
 		$this->assertSame(expected: 'griffier', actual: $without['author']);
@@ -84,13 +84,13 @@ class CaseSystemDeliveryContextTest extends TestCase {
 	public function testEachFormatHasItsMimeType(): void {
 		$context = new CaseSystemDeliveryContext();
 
-		$this->assertSame(expected: 'application/vnd.oasis.opendocument.text', actual: $context->of(options: [], format: 'odf')['mimeType']);
-		$this->assertSame(expected: 'text/html', actual: $context->of(options: [], format: 'html')['mimeType']);
+		$this->assertSame(expected: 'application/vnd.oasis.opendocument.text', actual: $context->forDelivery(options: [], format: 'odf')['mimeType']);
+		$this->assertSame(expected: 'text/html', actual: $context->forDelivery(options: [], format: 'html')['mimeType']);
 		$this->assertSame(
 			expected: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-			actual: $context->of(options: [], format: 'docx')['mimeType']
+			actual: $context->forDelivery(options: [], format: 'docx')['mimeType']
 		);
-		$this->assertSame(expected: 'application/octet-stream', actual: $context->of(options: [], format: 'zip')['mimeType']);
+		$this->assertSame(expected: 'application/octet-stream', actual: $context->forDelivery(options: [], format: 'zip')['mimeType']);
 
 	}//end testEachFormatHasItsMimeType()
 }//end class
