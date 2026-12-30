@@ -107,7 +107,7 @@ import { fileViewerStore, myDocumentsStore } from '../../store/store.js'
 									'This file carries an organisation waarmerk',
 								)
 							">
-							{{ t('filinq', 'Waarmerk') }}
+							{{ t('filinq', 'Seal') }}
 						</span>
 						<span
 							v-if="ocrBadgeFor(row)"
