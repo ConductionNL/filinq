@@ -51,6 +51,13 @@ class MailArchiveWorkspace {
 	private array $copies = [];
 
 	/**
+	 * Opens an archive's stream and copies it into the workspace.
+	 *
+	 * @var ArchiveStreamCopier
+	 */
+	private readonly ArchiveStreamCopier $streams;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRootFolder         $rootFolder The file tree.
@@ -64,6 +71,7 @@ class MailArchiveWorkspace {
 		private readonly MailArchiveSplitter $splitter,
 		private readonly string $tempRoot = '',
 	) {
+		$this->streams = new ArchiveStreamCopier();
 
 	}//end __construct()
 
@@ -164,108 +172,17 @@ class MailArchiveWorkspace {
 			return $this->copies[$fileId];
 		}
 
-		$source = $this->openSource(archive: $archive);
-		$uri    = $this->plainFileUri(source: $source);
+		$source = $this->streams->open(archive: $archive);
+		$uri    = $this->streams->plainFileUri(source: $source);
 		if ($uri !== null) {
 			return $uri;
 		}
 
-		$this->copies[$fileId] = $this->safeCopy(source: $source, fileId: $fileId);
+		$this->copies[$fileId] = $this->streams->copy(source: $source, fileId: $fileId, root: $this->root());
 
 		return $this->copies[$fileId];
 
 	}//end localPath()
-
-	/**
-	 * Open the archive for reading.
-	 *
-	 * @param File $archive The archive.
-	 *
-	 * @return resource The open stream.
-	 *
-	 * @throws MailArchiveRefused When the archive cannot be read.
-	 */
-	private function openSource(File $archive) {
-		try {
-			$source = $archive->fopen('r');
-		} catch (Throwable $e) {
-			throw new MailArchiveRefused(MailArchiveSplitter::UNREADABLE);
-		}
-
-		if (is_resource($source) === false) {
-			throw new MailArchiveRefused(MailArchiveSplitter::UNREADABLE);
-		}
-
-		return $source;
-	}//end openSource()
-
-	/**
-	 * The file's own path when the stream is a plain local file, else null.
-	 *
-	 * On local storage the stream is the file itself, so it is read in place
-	 * and the stream is closed; on any other storage the stream stays open.
-	 *
-	 * @param resource $source The open stream.
-	 *
-	 * @return string|null The path, or null when the stream is not a plain local file.
-	 */
-	private function plainFileUri($source): ?string {
-		$meta = stream_get_meta_data($source);
-		$uri  = (string) ($meta['uri'] ?? '');
-		if ($meta['wrapper_type'] !== 'plainfile' || $uri === '' || is_file($uri) === false) {
-			return null;
-		}
-
-		fclose($source);
-
-		return $uri;
-	}//end plainFileUri()
-
-	/**
-	 * Copy the stream into the workspace, refusing on any failure.
-	 *
-	 * @param resource $source The open stream.
-	 * @param int      $fileId The archive's file id.
-	 *
-	 * @return string The path of the copy.
-	 *
-	 * @throws MailArchiveRefused When the copy cannot be made.
-	 */
-	private function safeCopy($source, int $fileId): string {
-		try {
-			return $this->copyStream(source: $source, fileId: $fileId);
-		} catch (MailArchiveRefused $e) {
-			throw $e;
-		} catch (Throwable $e) {
-			throw new MailArchiveRefused(MailArchiveSplitter::UNREADABLE);
-		}
-	}//end safeCopy()
-
-	/**
-	 * Copy an open stream into a fresh file in the workspace, closing the stream.
-	 *
-	 * @param resource $source The open source stream.
-	 * @param int      $fileId The archive's file id, for the copy's name.
-	 *
-	 * @return string The copy's path.
-	 *
-	 * @throws MailArchiveRefused When the copy cannot be opened.
-	 */
-	private function copyStream($source, int $fileId): string {
-		$copy = $this->root() . '/filinq-mail-archive-copy-' . $fileId . '-' . bin2hex(random_bytes(4));
-		$target = fopen($copy, 'wb');
-		if (is_resource($target) === false) {
-			fclose($source);
-			throw new MailArchiveRefused(MailArchiveSplitter::UNREADABLE);
-		}
-
-		stream_copy_to_stream($source, $target);
-		fclose($source);
-		fclose($target);
-
-		return $copy;
-
-	}//end copyStream()
 
 	/**
 	 * Write one message as an `.eml` into the archive's messages folder, below its archive folder.
