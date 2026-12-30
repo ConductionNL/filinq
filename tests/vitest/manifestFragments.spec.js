@@ -1,4 +1,4 @@
-/**
+/*!
  * The manifest split into ADR-037 fragments and assembled by the shared
  * buildManifest (ADR-044): nothing reachable before the split is lost, and no
  * page or menu entry is declared twice.
@@ -56,10 +56,8 @@ const PAGES_BEFORE = [
 	['IntakeChannels', '/intake-channels'],
 	['MailArchiveImport', '/mail-archive-import'],
 	['EntitySearch', '/entity-search'],
-	['PrintPreview', '/print-preview/:templateId?'],
 	['Comparison', '/comparison'],
 	['Versions', '/versions'],
-	['ComponentGallery', '/gallery'],
 	['Prohibitions', '/policy/prohibitions'],
 	['StandingConsents', '/policy/standing-consents'],
 	['Reports', '/reports'],

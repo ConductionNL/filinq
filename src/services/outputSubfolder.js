@@ -1,4 +1,4 @@
-/**
+/*!
  * The output subfolder name check of the admin settings.
  *
  * Batch and folder anonymisation write redacted copies to

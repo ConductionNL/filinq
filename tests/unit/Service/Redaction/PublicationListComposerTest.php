@@ -82,6 +82,8 @@ class PublicationListComposerTest extends TestCase {
 	 * A list composes itself over a view whose records are all redacted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#scenario-a-woo-publicatielijst-composes-itself
 	 */
 	public function testAPublicationListComposesItself(): void {
 		$this->views->method('records')->willReturn(
@@ -112,6 +114,8 @@ class PublicationListComposerTest extends TestCase {
 	 * The original is nowhere in the composed list.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#scenario-an-original-is-never-referenced
 	 */
 	public function testTheOriginalIsNotReachableFromTheList(): void {
 		$this->views->method('records')->willReturn(
@@ -142,6 +146,8 @@ class PublicationListComposerTest extends TestCase {
 	 * A record with no redacted copy stops the whole list.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#scenario-a-record-that-is-not-ready-stops-the-list
 	 */
 	public function testARecordThatIsNotReadyStopsTheList(): void {
 		$this->views->method('records')->willReturn(

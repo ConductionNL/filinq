@@ -97,6 +97,7 @@ Inside a publication-clearance flow, for every detected PERSON or ORGANIZATION e
 - **WHEN** the entity is detected during publication preparation
 - **THEN** a `publicationConsent` record is created with `scope: "document"`, `consentStatus: "consent_given"`, `notificationStatus: "skipped"`, `publicationDecision: "publish_with_consent"`, and `policyMatch` referencing `R-STANDING-1`
 - **AND** no notification is sent
+- @e2e exclude detection-time matching with no rendered surface; covered by PHPUnit `tests/unit/Service/ConsentServiceTest.php::testStandingConsentMatchPreEmptsTheWooWorkflowOnCreate`
 
 ### Requirement: Conflict resolution MUST be prohibition-wins, deterministically
 
@@ -116,6 +117,7 @@ When a detected entity matches BOTH a `publicationProhibition` rule and an activ
 - **WHEN** the entity is detected during publication preparation
 - **THEN** the resulting per-document `publicationConsent.policyMatch` references the rule with the lower UUID (lexicographic ordering) for deterministic test outcomes
 - **AND** the audit log records both `R-PROHIBIT-3` and `R-PROHIBIT-4`
+- @e2e exclude covered in part by tests/unit/Service/PolicyMatchServiceTest.php::testLowerUuidWinsOnMultiMatch (phpunit); the rule with the lexicographically lowest UUID is the match; the audit log naming both rules is not asserted
 
 ### Requirement: Detector MUST consult an in-memory rule cache
 
@@ -156,18 +158,21 @@ A rule with `validFrom` in the future or `validUntil` in the past MUST NOT match
 - **WHEN** an entity matching the rule is detected today during publication preparation
 - **THEN** the rule does NOT match
 - **AND** detection falls through to standing-consent / WOO workflow
+- @e2e exclude match-time evaluation with no rendered surface; covered by PHPUnit `tests/unit/Service/PolicyMatchServiceTest.php::testFutureValidFromDoesNotMatch`
 
 #### Scenario: Rule with past validUntil does not match
 
 - **GIVEN** a `publicationProhibition` rule with `validUntil: "2020-01-01T00:00:00Z"`, `active: true`
 - **WHEN** an entity matching the rule is detected today
 - **THEN** the rule does NOT match
+- @e2e exclude match-time evaluation with no rendered surface; covered by PHPUnit `tests/unit/Service/PolicyMatchServiceTest.php::testExpiredValidUntilDoesNotMatch`
 
 #### Scenario: Rule with active false does not match
 
 - **GIVEN** a `publicationProhibition` rule with `active: false` and otherwise-valid time bounds
 - **WHEN** an entity matching the rule is detected
 - **THEN** the rule does NOT match
+- @e2e exclude match-time evaluation with no rendered surface; covered by PHPUnit `tests/unit/Service/PolicyMatchServiceTest.php::testInactiveRulesAreSkipped`
 
 #### Scenario: Standing consent with past validUntil does not match
 
@@ -175,6 +180,7 @@ A rule with `validFrom` in the future or `validUntil` in the past MUST NOT match
 - **WHEN** an entity matching the standing consent is detected today
 - **THEN** the standing consent does NOT match
 - **AND** detection falls through to the WOO workflow
+- @e2e exclude match-time evaluation with no rendered surface; covered by PHPUnit `tests/unit/Service/PolicyMatchServiceTest.php::testAnExpiredStandingConsentDoesNotMatch`
 
 ### Requirement: Adding a prohibition MUST force-resolve in-flight per-document records
 
@@ -196,6 +202,7 @@ When a `publicationProhibition` record is created (or an existing one is updated
 - **THEN** the existing record transitions to `consentStatus: "anonymized"`, `policyMatch` populated
 - **AND** the existing `notificationSentAt` and `objectionReceivedAt` timestamps are preserved for audit
 - **AND** `objectionDeadline` is cleared
+- @e2e exclude retroactive sweep with no rendered surface; covered by PHPUnit `tests/unit/Service/PolicyRetroactiveServiceCoverageTest.php::testARecordInObjectionReceivedIsAnonymisedAndKeepsItsTimestamps`
 
 ### Requirement: Adding a standing consent MUST NOT alter in-flight records
 
@@ -207,6 +214,7 @@ When a `scope: "entity"` `publicationConsent` record is created (or updated to `
 - **WHEN** an admin creates a new `scope: "entity"` `publicationConsent` matching "M. Jansen"
 - **THEN** the existing per-document record is unchanged
 - **AND** the standing consent applies to future detections of "M. Jansen" only
+- @e2e exclude retroactive sweep with no rendered surface; covered by PHPUnit `tests/unit/Service/PolicyRetroactiveServiceTest.php::testStandingConsentMutationOnlyInvalidatesCache` (no record is searched or written)
 
 ### Requirement: Rule removal or expiry MUST NOT alter past records
 

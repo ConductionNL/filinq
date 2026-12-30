@@ -80,6 +80,8 @@ class DocumentCopyControllerTest extends TestCase {
 	 * A refused check answers 403, and nobody signed in answers 401 without asking the service.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-merge/spec.md#scenario-no-write-on-the-target-no-copy
 	 */
 	public function testRefusals(): void {
 		$service = $this->createMock(DocumentCopyService::class);

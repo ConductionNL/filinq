@@ -1,4 +1,4 @@
-/**
+/*!
  * The standing consent store: active counts, and each request's state, local list update and rethrown failure.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

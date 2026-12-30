@@ -132,6 +132,8 @@ class UploadPolicyServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-an-executable-is-refused
 	 */
 	public function testAnExecutableRenamedToPdfIsRefusedByItsBytes(): void {
 		$service = $this->service(policy: $this->standardPolicy());
@@ -186,6 +188,8 @@ class UploadPolicyServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-case-documents-and-the-flat-list/specs/document-register/spec.md
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-too-large-is-too-large
 	 */
 	public function testAFileOverTheMaximumIsRefused(): void {
 		$policy = ($this->standardPolicy() + []);

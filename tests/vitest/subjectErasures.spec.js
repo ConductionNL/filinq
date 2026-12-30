@@ -1,4 +1,4 @@
-/**
+/*!
  * The erasure page's service: the calls, the refusal it shows, and the
  * exclusions the preview choices make. And that the page never offers the run
  * before a preview state, nor an exclusion without a reason.

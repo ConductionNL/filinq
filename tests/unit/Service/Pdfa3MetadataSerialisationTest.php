@@ -132,9 +132,33 @@ class Pdfa3MetadataSerialisationTest extends TestCase {
 
 		$this->assembler()->applyMetadata($mpdf, $this->metadata(), 'Standaard');
 
-		$this->assertSame(self::XMP, $xmp);
+		$this->assertStringEndsWith(self::XMP, (string) $xmp);
 
 	}//end testTheXmpBlock()
+
+	/**
+	 * Every field written is declared once in a PDF/A extension schema for its namespace.
+	 *
+	 * @return void
+	 */
+	public function testTheXmpPacketDeclaresEveryFieldInAnExtensionSchema(): void {
+		$xmp = null;
+		$mpdf = $this->createMock(Mpdf::class);
+		$mpdf->method('SetAdditionalXmpRdf')->willReturnCallback(
+			static function (string $value) use (&$xmp): void {
+				$xmp = $value;
+			}
+		);
+
+		$this->assembler()->applyMetadata($mpdf, $this->metadata(), 'Standaard');
+
+		$this->assertStringContainsString('<pdfaSchema:namespaceURI>https://www.docudesk.app/ns/mdto/1.0/</pdfaSchema:namespaceURI>', (string) $xmp);
+		$this->assertStringContainsString('<pdfaSchema:prefix>docudesk</pdfaSchema:prefix>', (string) $xmp);
+		$this->assertSame(1, substr_count((string) $xmp, '<pdfaProperty:name>identifier</pdfaProperty:name>'));
+		$this->assertSame(1, substr_count((string) $xmp, '<pdfaProperty:name>space</pdfaProperty:name>'), 'a repeated key is declared once');
+		$this->assertSame(10, substr_count((string) $xmp, '<pdfaProperty:valueType>Text</pdfaProperty:valueType>'));
+
+	}//end testTheXmpPacketDeclaresEveryFieldInAnExtensionSchema()
 
 	/**
 	 * Only standard keys give no XMP block at all.

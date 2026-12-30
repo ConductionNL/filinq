@@ -136,6 +136,8 @@ class PackageMetadataCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-rich-editing/spec.md
+	 *
+	 * @spec openspec/specs/document-rich-editing/spec.md#scenario-keywords-resolve-to-each-formats-own-element
 	 */
 	public function testKeywordsResolveToTheFormatsOwnElement(): void {
 		$odt = $this->package(
@@ -159,6 +161,8 @@ class PackageMetadataCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-rich-editing/spec.md
+	 *
+	 * @spec openspec/specs/document-rich-editing/spec.md#scenario-the-body-survives-a-metadata-write
 	 */
 	public function testWritingMetadataLeavesOtherPartsUntouched(): void {
 		$body = '<w:document><w:body><w:p><w:r><w:t>Hello</w:t></w:r></w:p></w:body></w:document>';
@@ -265,6 +269,8 @@ class PackageMetadataCodecTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-rich-editing/spec.md
+	 *
+	 * @spec openspec/specs/document-rich-editing/spec.md#scenario-an-unknown-field-is-refused-by-name
 	 */
 	public function testUnknownFieldIsRefusedByName(): void {
 		$bytes = $this->package(['word/document.xml' => '<w:document/>']);

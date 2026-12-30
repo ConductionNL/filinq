@@ -99,6 +99,8 @@ class ProcessingCertificateServiceTest extends TestCase {
 	 * Only recorded fields and well-formed type keys reach the certificate; no mapping ref, no value.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-the-certificates-recorded-sources
 	 */
 	public function testCertificateDataIsMinimised(): void {
 		$data = $this->service(link: null, node: null)->certificateData(link: $this->link());

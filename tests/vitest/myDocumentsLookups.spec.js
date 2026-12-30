@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The My Documents store's counterpart lookups, overview stats, folder
  * navigation and WebDAV deletes.
  *

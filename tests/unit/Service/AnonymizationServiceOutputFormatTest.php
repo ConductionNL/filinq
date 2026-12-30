@@ -146,6 +146,10 @@ class AnonymizationServiceOutputFormatTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-3
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-explicit-outputformat-preserve-keeps-native-format
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-422-does-not-happen-for-preserve
 	 */
 	public function testPdfConversionGateGuardExists(): void {
 		foreach (['pdf-only', 'pdf'] as $format) {

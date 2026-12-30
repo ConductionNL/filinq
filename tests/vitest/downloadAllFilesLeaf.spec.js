@@ -1,4 +1,4 @@
-/**
+/*!
  * The download-all-files leaf: the preflight it reads, the warning it derives,
  * and what it shows after the archive request — success, refusal, unreadable
  * or unreachable.

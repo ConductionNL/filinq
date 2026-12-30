@@ -209,6 +209,12 @@ class TemplateServiceTest extends TestCase {
 	 * Test that createTemplate throws when namespace is missing
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-required-fields-validation
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-namespace-required-on-create
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-create-template-with-validation
 	 */
 	public function testCreateTemplateThrowsWhenNamespaceMissing(): void {
 		$this->expectException(Exception::class);
@@ -226,6 +232,8 @@ class TemplateServiceTest extends TestCase {
 	 * Test that createTemplate throws when namespace is invalid
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-namespace-validation-delegation
 	 */
 	public function testCreateTemplateThrowsWhenNamespaceInvalid(): void {
 		$this->expectException(Exception::class);
@@ -246,6 +254,10 @@ class TemplateServiceTest extends TestCase {
 	 * Test that createTemplate throws when name is missing
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-required-fields-validation
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-create-template-with-validation
 	 */
 	public function testCreateTemplateThrowsWhenNameMissing(): void {
 		$this->expectException(Exception::class);
@@ -263,6 +275,10 @@ class TemplateServiceTest extends TestCase {
 	 * Test that createTemplate throws when content is missing
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-required-fields-validation
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-create-template-with-validation
 	 */
 	public function testCreateTemplateThrowsWhenContentMissing(): void {
 		$this->expectException(Exception::class);
@@ -283,6 +299,8 @@ class TemplateServiceTest extends TestCase {
 	 * that depends on it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-openregister-unavailable
 	 */
 	public function testGetTemplatesThrowsWhenOpenRegisterNotAvailable(): void {
 		$this->expectException(RuntimeException::class);
@@ -322,6 +340,10 @@ class TemplateServiceTest extends TestCase {
 	 * Test that getTemplate throws when template not found
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-delete-a-template
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-get-template-with-not-found-handling
 	 */
 	public function testGetTemplateThrowsWhenNotFound(): void {
 		$this->expectException(Exception::class);
@@ -395,6 +417,8 @@ class TemplateServiceTest extends TestCase {
 	 * not the incoming payload.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-template-version-on-update
 	 */
 	public function testUpdateTemplateSnapshotsExistingStateIntoVersionHistory(): void {
 		$existing = [
@@ -455,6 +479,10 @@ class TemplateServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/template-management/spec.md#namespace-immutable-on-update
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-update-a-template
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-update-template-preserves-existing-data
 	 */
 	public function testAnUpdateKeepsTheNamespaceAndTheFieldsNotSent(): void {
 		$existing = [
@@ -532,6 +560,8 @@ class TemplateServiceTest extends TestCase {
 	 * Test deleteTemplate returns true on success
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-delete-a-template
 	 */
 	public function testDeleteTemplateReturnsTrue(): void {
 		$mockObjectService = $this->createMock(ObjectService::class);
@@ -633,6 +663,10 @@ class TemplateServiceTest extends TestCase {
 	 * A consumer app's lookup is scoped to its namespace and asks for up to 100 templates.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-list-templates-with-namespace-filter
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-consumer-app-fetches-templates
 	 */
 	public function testGetTemplatesByNamespaceFiltersOnTheNamespaceAndAsksForAHundred(): void {
 		$asked = null;
@@ -662,6 +696,17 @@ class TemplateServiceTest extends TestCase {
 	 * The listing hands the namespace, the search text, the limit and the offset to the query builder and answers the page with its total.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-email-templates-listed-by-namespace
+	 * @spec openspec/specs/template-management/spec.md#scenario-list-templates-with-namespace-filter
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-paginated-listing
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-search-by-text
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-combined-filter-and-search
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-search-results-serialization
 	 */
 	public function testGetTemplatesForwardsFiltersSearchAndPaginationAndKeepsTheTotal(): void {
 		$asked = null;
@@ -766,4 +811,50 @@ class TemplateServiceTest extends TestCase {
 		$this->assertSame(['oud', 11, 'aaa', 1, 'office'], [$template['content'], $template['sourceFileId'], $template['contentHash'], $template['version'], $template['templateType']]);
 		$this->assertArrayNotHasKey('editor', $template);
 	}//end testAnOlderOfficeVersionRendersItsOwnSource()
+
+	/**
+	 * Reading one template answers every field of the stored object.
+	 *
+	 * Scenario: Get single template (template-management).
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-get-single-template
+	 */
+	public function testGetTemplateAnswersEveryFieldOfTheStoredObject(): void {
+		$stored = ['id' => 'abc-123', 'namespace' => 'larpingapp', 'name' => 'Sheet', 'content' => '<p>x</p>', 'description' => 'd'];
+		$entity = $this->createMock(ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn($stored);
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->expects($this->once())->method('find')->willReturn($entity);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockRegisterResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
+
+		$this->assertSame($stored, $this->templateService->getTemplate('abc-123'));
+	}//end testGetTemplateAnswersEveryFieldOfTheStoredObject()
+
+	/**
+	 * A raw array from the object service is answered as it is, with no error.
+	 *
+	 * Scenario: Non-object results (template-management).
+	 *
+	 * @spec openspec/specs/template-management/spec.md
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-non-object-results
+	 */
+	public function testARawArrayFromTheObjectServiceIsAnsweredAsItIs(): void {
+		$stored = ['id' => 'abc-123', 'namespace' => 'larpingapp', 'name' => 'Sheet', 'content' => '<p>x</p>'];
+		$mockObjectService = $this->createMock(ObjectService::class);
+		$mockObjectService->method('find')->willReturn($stored);
+		$mockObjectService->method('saveObject')->willReturn($stored);
+		$this->setUpWithOpenRegister($mockObjectService);
+		$this->mockRegisterResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg-1', 'schema' => 'schema-1']);
+
+		$this->assertSame($stored, $this->templateService->getTemplate('abc-123'));
+		$this->assertSame($stored, $this->templateService->createTemplate(['namespace' => 'larpingapp', 'name' => 'Sheet', 'content' => '<p>x</p>']));
+	}//end testARawArrayFromTheObjectServiceIsAnsweredAsItIs()
 }//end class

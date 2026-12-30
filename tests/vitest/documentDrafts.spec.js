@@ -1,4 +1,4 @@
-/**
+/*!
  * The draft calls (generate-draft-and-attended-edit): opening a generation
  * for editing goes to the app's route, saving moves the expiry 30 days on and
  * writes back only the draft's own fields, a wizard run is saved in stage

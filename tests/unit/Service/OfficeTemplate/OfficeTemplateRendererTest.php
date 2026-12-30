@@ -92,6 +92,8 @@ class OfficeTemplateRendererTest extends TestCase {
 	 * DOCX output is the filled source, with the namespace's fragments.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-office-template-delivers-its-filled-source-as-editable-docx
 	 */
 	public function testDocxIsTheFilledSourceWithItsFragments(): void {
 		$this->store->method('read')->with(42)->willReturn(OfficeFixtures::docx(paragraphs: ['Geachte ${aanvrager.naam},', '${fragment:groet}']));
@@ -115,6 +117,8 @@ class OfficeTemplateRendererTest extends TestCase {
 	 * accessibility options, and deletes both working files.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-template-authoring/spec.md#scenario-how-tags-are-filled
 	 */
 	public function testPdfGoesThroughTheCascadeAndCleansUp(): void {
 		$this->store->method('read')->willReturn(OfficeFixtures::docx(paragraphs: ['${naam}']));
@@ -209,6 +213,8 @@ class OfficeTemplateRendererTest extends TestCase {
 	 * Only office templates are office templates; absent type reads as Twig.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-template-authoring/spec.md#scenario-a-template-without-a-type-stays-twig
 	 */
 	public function testAbsentTypeReadsAsTwig(): void {
 		$this->assertTrue($this->renderer()->isOffice(template: ['templateType' => 'office']));

@@ -1,4 +1,4 @@
-/**
+/*!
  * Guided document wizards: the API calls and the runner's skip logic.
  *
  * `visibleKeys` and `translateAnswers` follow the server's WizardConditions

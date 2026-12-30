@@ -1,4 +1,4 @@
-/**
+/*!
  * The SPA entry: the effective manifest built by the shared buildManifest
  * pipeline from the bundled base, its manifest.d fragments and
  * menu-layout.json, a route per manifest page under the app's base path, the app mounted with the page

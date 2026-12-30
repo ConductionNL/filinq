@@ -1,4 +1,4 @@
-/**
+/*!
  * Sanitization: the calls behind the Sanitize action and the report panel,
  * and the words for what was removed.
  *

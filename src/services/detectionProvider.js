@@ -1,4 +1,4 @@
-/**
+/*!
  * Detection provider: the calls behind the admin section that picks an
  * organisation's entity-detection engine, and the notice the review shows
  * about which engine produced a document's entities.

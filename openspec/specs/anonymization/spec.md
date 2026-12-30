@@ -878,7 +878,7 @@ The 422 body shape MUST be:
 - **AND** `blockingConsents[]` lists only relation B's consent
 - **AND** no file mutation occurs
 
-@e2e exclude a pre-flight check of the anonymise endpoint with no screen of its own; proven by tests/unit/Service/SkipRelationConsentClassifierTest.php (every state of the table and the mixed case), tests/unit/Service/SkipRelationConsentGateTest.php (reads the file's relations and records, a missing record proceeds with a warning) and tests/unit/Service/AnonymizeRequestSkipConsentTest.php (the 422 body) (phpunit)
+@e2e exclude a pre-flight check of the anonymise endpoint with no screen of its own; proven by tests/unit/Service/SkipRelationConsentClassifierTest.php (every state of the table and the mixed case), tests/unit/Service/SkipRelationConsentGateTest.php (reads the file's relations and records, a missing record proceeds with a warning) tests/unit/Service/AnonymizeRequestSkipConsentTest.php (the 422 body) and tests/unit/Controller/AnonymizationControllerSkipConsentTest.php (through the endpoint: a pending consent in its window and an objection under review answer 422 without reaching the anonymisation service, a consent past its window goes on) (phpunit)
 
 ### Requirement: The anonymise endpoint's success-path shape MUST be unchanged
 

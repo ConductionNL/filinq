@@ -1,4 +1,4 @@
-/**
+/*!
  * Subject erasure: the calls behind the erasure page, and the exclusions it builds.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

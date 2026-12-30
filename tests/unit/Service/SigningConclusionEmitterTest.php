@@ -86,6 +86,8 @@ class SigningConclusionEmitterTest extends TestCase {
 	 * A request without a source app emits nothing and logs nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-an-internal-request-does-not-emit
 	 */
 	public function testAnInternalRequestEmitsNothing(): void {
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');

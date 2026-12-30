@@ -1,4 +1,4 @@
-/**
+/*!
  * A dossier transferred to the e-depot is read only on its page: no status
  * change, no rename, no document added or removed, each refusal said in
  * words. OpenRegister refuses the write itself with 409 OBJECT_TRANSFERRED;

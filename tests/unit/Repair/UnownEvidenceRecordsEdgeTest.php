@@ -114,6 +114,8 @@ class UnownEvidenceRecordsEdgeTest extends TestCase {
 	 * nothing, reads no owner, and lets the upgrade go on.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consumer-schema-authorization-audit/spec.md#scenario-openregister-is-not-installed
 	 */
 	public function testAnUnreadableDatabaseChangesNothing(): void {
 		$db = $this->createMock(originalClassName: IDBConnection::class);

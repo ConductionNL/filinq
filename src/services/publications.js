@@ -1,4 +1,4 @@
-/**
+/*!
  * Woo publications: the calls the pages make.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

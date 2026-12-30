@@ -1,4 +1,4 @@
-/**
+/*!
  * Anonymisation upload allow-list + file partitioning.
  *
  * Anonymisation only produces real redactions for formats the backend can

@@ -326,7 +326,9 @@
                     "userId": "alice",
                     "displayName": "Alice",
                     "order": 0,
-                    "status": "PENDING"
+                    "status": "PENDING",
+                    "documentName": "besluit.pdf",
+                    "deadline": "<time>"
                 },
                 "register": "filinq",
                 "schema": "signerRecord",
@@ -346,7 +348,7 @@
                     "provider": "native",
                     "deadline": "<time>",
                     "signerIds": [
-                        "saved-5"
+                        "saved-7"
                     ],
                     "guardianConsentAge": 16,
                     "assuranceFloor": "low",
@@ -412,7 +414,7 @@
                 "provider": "native",
                 "deadline": "<time>",
                 "signerIds": [
-                    "saved-5"
+                    "saved-7"
                 ],
                 "guardianConsentAge": 16,
                 "assuranceFloor": "low",

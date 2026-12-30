@@ -145,6 +145,8 @@ class EditorEditPlanTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
+	 *
+	 * @spec openspec/specs/edit-through-the-open-editor/spec.md#scenario-manipulation-logic-sees-no-suite
 	 */
 	public function testTheManipulationCodeNamesNoSuite(): void {
 		$root = dirname(__DIR__, 4);

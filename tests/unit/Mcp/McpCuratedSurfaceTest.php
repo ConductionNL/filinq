@@ -79,6 +79,8 @@ class McpCuratedSurfaceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/filinq-mcp-surface/spec.md#no-batch-tool
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-the-curated-surface-is-audited-for-refused-capabilities
 	 */
 	public function testNoCuratedToolGeneratesInBatch(): void {
 		$tools = self::tools();

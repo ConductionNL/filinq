@@ -65,6 +65,8 @@ class LegalHoldCaseSchemaTest extends TestCase {
 	 * Active to released is the only transition, and released is terminal.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/e-discovery-legal-hold/spec.md#scenario-released-is-terminal
 	 */
 	public function testReleasedIsTerminal(): void {
 		$lifecycle = $this->descriptor()['components']['schemas']['legalHoldCase']['x-openregister-lifecycle'];

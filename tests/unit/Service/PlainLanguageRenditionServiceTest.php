@@ -106,6 +106,8 @@ class PlainLanguageRenditionServiceTest extends TestCase {
 	 * A template with no counterpart plans nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-no-counterpart-no-invention
 	 */
 	public function testNoCounterpartPlansNothing(): void {
 		$plan = $this->service()->plan(
@@ -210,6 +212,8 @@ class PlainLanguageRenditionServiceTest extends TestCase {
 	 * A machine draft nobody accepted does not leave.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-the-draft-waits-for-a-person
 	 */
 	public function testAnUnacceptedMachineDraftIsHeld(): void {
 		$this->expectException(PlainRenditionRefusedException::class);
@@ -225,6 +229,8 @@ class PlainLanguageRenditionServiceTest extends TestCase {
 	 * An accepted machine draft carries who accepted it and when.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-acceptance-is-recorded
 	 */
 	public function testAnAcceptedMachineDraftRecordsThePersonAndTheMoment(): void {
 		$plan = $this->service()->plan(
@@ -265,6 +271,8 @@ class PlainLanguageRenditionServiceTest extends TestCase {
 	 * A plain rendition older than the formal document reads as stale.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-a-correction-takes-the-twin-with-it
 	 */
 	public function testAPlainRenditionLeftBehindReadsAsStale(): void {
 		$service = $this->service();

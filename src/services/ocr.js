@@ -1,4 +1,4 @@
-/**
+/*!
  * OCR: the calls the pages make, and what an extraction result says about a scan.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

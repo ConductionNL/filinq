@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden: how every filinq leaf mounts, unmounts and registers, recorded on
  * the implementation where each leaf file carried its own copy.
  *

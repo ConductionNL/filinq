@@ -1,4 +1,4 @@
-/**
+/*!
  * Reversible pseudonymisation in the file viewer: the status and restore
  * calls, the refusal the server answers with, and the warning after a
  * reversible run that kept no key.

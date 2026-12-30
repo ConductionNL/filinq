@@ -213,6 +213,8 @@ class BatchAnonymizationControllerContractTest extends TestCase {
 	 * `fileCount` is derived from the stored batch, not from the request.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-upload-multiple-files-as-a-batch
 	 */
 	public function testBatchUploadReturnsBatchMetadata(): void {
 		$files = [['name' => 'a.pdf'], ['name' => 'b.pdf']];
@@ -265,6 +267,10 @@ class BatchAnonymizationControllerContractTest extends TestCase {
 	 * written — the size limit is enforced server-side, not only in the UI.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-max-batch-size-from-admin-config
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-exceed-maximum-batch-size
 	 */
 	public function testBatchUploadRejectsOversizedBatch(): void {
 		$this->uploadService->method('collectFiles')->willReturn(
@@ -375,6 +381,8 @@ class BatchAnonymizationControllerContractTest extends TestCase {
 	 * in a terminal state is 50% progress and 7 entities.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-query-batch-status-during-extraction
 	 */
 	public function testBatchStatusReturnsAggregatedSnapshot(): void {
 		$this->stateService->method('getBatch')->with('batch-1')->willReturn(
@@ -408,6 +416,8 @@ class BatchAnonymizationControllerContractTest extends TestCase {
 	 * that the UI would render as "0 files, done".
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-query-expired-batch
 	 */
 	public function testBatchStatusReturnsNotFoundForUnknownBatch(): void {
 		$this->stateService->method('getBatch')->willReturn(null);
@@ -462,6 +472,8 @@ class BatchAnonymizationControllerContractTest extends TestCase {
 	 * the batch id — not a JSON envelope the browser would render as text.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-download-batch-report
 	 */
 	public function testBatchReportReturnsCsvDownload(): void {
 		$csv = "file,entities\na.pdf,3\n";

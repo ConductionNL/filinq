@@ -1,4 +1,4 @@
-/**
+/*!
  * The draft editor's behaviour (generate-draft-and-attended-edit): it shows
  * a draft's saved text, says not found for a draft that is not the user's,
  * sends a wizard run still being answered back to the wizard, saves only a

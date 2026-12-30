@@ -212,6 +212,8 @@ class FinalDocumentUnfreezeServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-an-unfreeze-leaves-a-scar
 	 */
 	public function testAnUnfreezeIsRecordedWithPersonMomentAndReason(): void {
 		$service = $this->service(holdsRight: true, rows: [$this->finalRecord()]);

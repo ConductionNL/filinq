@@ -70,6 +70,8 @@ final class TemplateTranslationScenariosTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-template-title-in-dutch-and-english
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-english-as-secondary-language
 	 */
 	public function testTemplateTitleIsServedInTheViewersLanguage(): void {
 		$title = [
@@ -94,6 +96,8 @@ final class TemplateTranslationScenariosTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-template-description-translation
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-english-as-secondary-language
 	 */
 	public function testTemplateDescriptionShowsTheEnglishTranslation(): void {
 		$description = [
@@ -180,6 +184,8 @@ final class TemplateTranslationScenariosTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-no-accept-language-header
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-dutch-as-primary-language
 	 */
 	public function testRequestWithoutLanguagePreferenceDefaultsToDutch(): void {
 		$request = $this->createMock(IRequest::class);

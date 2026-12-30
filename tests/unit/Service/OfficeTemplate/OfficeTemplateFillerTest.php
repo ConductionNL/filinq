@@ -81,6 +81,8 @@ class OfficeTemplateFillerTest extends TestCase {
 	 * shows a marker and a warning; a fragment inside a fragment is left out.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-template-authoring/spec.md#scenario-fragment-fields-and-nesting
 	 */
 	public function testFragmentsAreFilledAndAMissingOneIsMarked(): void {
 		$docx = OfficeFixtures::docx(paragraphs: ['${fragment:ondertekening}', '${fragment:bestaat-niet}']);

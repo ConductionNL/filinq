@@ -175,6 +175,8 @@ class FinalDocumentCorrectionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-a-corrected-besluit-keeps-its-predecessor
 	 */
 	public function testACorrectionSupersedesTheFinalVersion(): void {
 		$result = $this->service(rows: [$this->finalRecord()])
@@ -192,6 +194,8 @@ class FinalDocumentCorrectionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-a-corrected-besluit-keeps-its-predecessor
 	 */
 	public function testTheSupersededVersionStaysFinalAndIsNeverOverwritten(): void {
 		$service = $this->service(rows: [$this->finalRecord()]);

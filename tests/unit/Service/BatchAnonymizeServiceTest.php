@@ -115,6 +115,8 @@ class BatchAnonymizeServiceTest extends TestCase {
 	 * Test anonymizeBatch skips files with error status
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-skip-error-files-during-batch-anonymization
 	 */
 	public function testAnonymizeBatchSkipsErrorFiles(): void {
 		$batch = [
@@ -290,6 +292,8 @@ class BatchAnonymizeServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-batch-anonymise-honours-flag-per-batch
 	 */
 	public function testAppendBasisSummaryFlagForwardedToEachFile(): void {
 		$batch = [
@@ -350,6 +354,8 @@ class BatchAnonymizeServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-8
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-append-failure-surfaces-as-a-warning-not-an-error
 	 */
 	public function testPerFileSummaryWarningPropagated(): void {
 		$batch = [

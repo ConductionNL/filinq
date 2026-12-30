@@ -304,6 +304,8 @@ class RedactionOutputControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-anonymise-asks-for-the-review-mark/tasks.md#task-2
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#scenario-a-file-the-caller-cannot-open
 	 */
 	public function testAFileTheCallerCannotOpenIsNotMarked(): void {
 		$guard = $this->guard();

@@ -147,6 +147,8 @@ class ConvertToPdfaOperationTest extends TestCase {
 	 * A PDF is converted directly and the copy written beside it as <name>.pdfa.pdf.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-conversion-services-and-the-target-folder
 	 */
 	public function testAPdfGetsASiblingPdfaCopy(): void {
 		$source = $this->source('besluit-2026-114.pdf', 'application/pdf');
@@ -194,6 +196,8 @@ class ConvertToPdfaOperationTest extends TestCase {
 	 * A person's PDF of the same name beside a DOCX is never replaced: the run fails and nothing converts.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-conversion-services-and-the-target-folder
 	 */
 	public function testAPersonsSiblingPdfIsNeverReplaced(): void {
 		$source = $this->source('besluit.docx', 'application/msword');
@@ -232,6 +236,8 @@ class ConvertToPdfaOperationTest extends TestCase {
 	 * A target path that is a file fails the run before anything converts.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-conversion-services-and-the-target-folder
 	 */
 	public function testATargetThatIsAFileFailsTheRun(): void {
 		$source = $this->source('besluit.pdf', 'application/pdf');
@@ -250,6 +256,8 @@ class ConvertToPdfaOperationTest extends TestCase {
 	 * A target path climbing out of the owner's tree is refused at run time too.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-the-conversion-services-and-the-target-folder
 	 */
 	public function testAClimbingTargetIsRefusedAtRunTime(): void {
 		$source = $this->source('besluit.pdf', 'application/pdf');

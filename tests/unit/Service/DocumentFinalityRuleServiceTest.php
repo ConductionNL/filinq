@@ -115,6 +115,8 @@ class DocumentFinalityRuleServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-the-decision-freezes-the-besluit
 	 */
 	public function testTheDeclaredStatusFreezesTheBesluit(): void {
 		$finalised = $this->service(rows: [$this->declaration()])->applyStateChange(
@@ -136,6 +138,8 @@ class DocumentFinalityRuleServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-no-declaration-no-automatic-freeze
 	 */
 	public function testNoDeclarationMeansNoAutomaticFreeze(): void {
 		$finalised = $this->service(rows: [])->applyStateChange(

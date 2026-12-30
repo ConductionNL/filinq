@@ -112,6 +112,10 @@ class SubjectErasureCertifierTest extends TestCase {
 	 * Erased, refused and failed documents each land in the certificate, with refusals itemised per obligation.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-the-data-subject-can-be-told-what-happened
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-the-archivist-can-see-the-records-stayed
 	 */
 	public function testTheCertificateNamesWhatWasErasedAndWhatWasRefused(): void {
 		$this->publications->method('listRecords')->willReturn([]);
@@ -141,6 +145,7 @@ class SubjectErasureCertifierTest extends TestCase {
 		self::assertSame('erasureCertificate', $certificate['schema']);
 		self::assertSame('req-1', $certificate['request']);
 		self::assertSame('2026-11-13T10:00:00+00:00', $certificate['issuedAt']);
+		self::assertSame('privacy-officer', $certificate['actor']);
 		self::assertSame('art. 17 AVG', $certificate['ground']);
 		self::assertSame([['document' => 'doc-a', 'occurrences' => 3]], $certificate['erased']);
 		self::assertSame(
@@ -162,6 +167,8 @@ class SubjectErasureCertifierTest extends TestCase {
 	 * An erased document with a live publication of itself needs republishing; one only withdrawn, or another document's, does not.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-published-copies-are-named-for-republication
 	 */
 	public function testAnErasedDocumentStillPublishedNeedsRepublishing(): void {
 		$this->publications->method('listRecords')->willReturnCallback(

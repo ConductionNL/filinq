@@ -58,6 +58,8 @@ class CvProfileParserTest extends TestCase {
 	 * The spec's CV: a master's degree and two jobs, the second still running.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/cv-profile-extraction/spec.md#scenario-a-cv-with-a-masters-degree-and-two-jobs
 	 */
 	public function testACvWithAMastersDegreeAndTwoJobs(): void {
 		$text = implode(
@@ -135,6 +137,8 @@ class CvProfileParserTest extends TestCase {
 	 * from the education dates.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/cv-profile-extraction/spec.md#scenario-a-cv-without-a-work-experience-heading
 	 */
 	public function testYearsWithoutAnExperienceHeadingAreUnknown(): void {
 		$this->assertNull(actual: $this->parser->experienceYears(text: "Opleiding\nHBO 2010 - 2014\n", today: $this->today));

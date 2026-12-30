@@ -1,4 +1,4 @@
-/**
+/*!
  * The thin HTTP clients for intake, finality, versions and Woo bases: each
  * hits the right URL with the right verb and body, and normalises an answer
  * whose shape it cannot trust.

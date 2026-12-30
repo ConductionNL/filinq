@@ -199,6 +199,7 @@ categories and retention.
 - GIVEN an operator acting on a data subject's erasure request
 - WHEN they open the request
 - THEN the subject, the ground and the requester are recorded before anything is previewed
+- @e2e exclude an erasure job with no screen of its own; covered by PHPUnit `tests/unit/Service/SubjectErasure/SubjectErasureRunTest.php::testTheRequestIsARecordBeforeAnythingIsLookedUp`
 
 #### Scenario: The activity is declared
 
@@ -222,18 +223,21 @@ runs.
 - GIVEN a subject appearing in eighty documents
 - WHEN the preview is produced
 - THEN each document is listed with its occurrence count, its version state and any obligation on it
+- @e2e exclude an erasure job with no screen of its own; covered by PHPUnit `tests/unit/Service/SubjectErasure/SubjectErasureRunTest.php::testThePreviewShowsTheBlastRadiusAndWritesNothing` and `tests/unit/Service/SubjectErasure/SubjectErasurePreviewTest.php::testEachDocumentIsListedWithWhatAnOperatorNeeds`
 
 #### Scenario: A common surname is not erased wholesale
 
 - GIVEN occurrences matched on a name that also belongs to somebody else
 - WHEN the operator reviews the preview
 - THEN they exclude those occurrences with a reason, and the job does not touch them
+- @e2e exclude an erasure job with no screen of its own; covered by PHPUnit `tests/unit/Service/SubjectErasure/SubjectErasureRunTest.php::testAnExcludedOccurrenceIsLeftAndNeedsAReason` and `tests/unit/Service/SubjectErasure/SubjectErasureDocumentStepTest.php::testExclusionsLeaveTheDocumentUntouchedAndUnaudited`
 
 #### Scenario: The cap is stated, not hidden
 
 - GIVEN a subject appearing in more documents than the preview cap
 - WHEN the preview is produced
 - THEN it states the cap and the full count
+- @e2e exclude an erasure job with no screen of its own; covered by PHPUnit `tests/unit/Service/SubjectErasure/SubjectErasurePreviewTest.php::testACappedPreviewSaysSoAndSaysHowManyThereReallyAre` and `::testAShortPreviewIsNotReportedAsTruncated`
 
 ### Requirement: The records stay while the person goes (REQ-EPR-03)
 
@@ -249,18 +253,21 @@ No document record MUST be deleted by the erasure.
 - GIVEN a case whose documents name the subject
 - WHEN the erasure runs
 - THEN every document record still exists, and the subject's name is in none of their content
+- @e2e exclude an erasure job with no screen of its own; covered by PHPUnit `tests/unit/Service/SubjectErasure/SubjectErasureRunTest.php::testTheRecordsStayWhileThePersonGoes`
 
 #### Scenario: A final besluit is superseded, not edited
 
 - GIVEN a besluit whose current version is final
 - WHEN the erasure reaches it
 - THEN a new version carries the anonymised content, references the superseded one, and the superseded version record remains
+- @e2e exclude an erasure job with no screen of its own; covered by PHPUnit `tests/unit/Service/SubjectErasure/SubjectErasureRunTest.php::testAFinalBesluitIsSupersededNotEdited` and `tests/unit/Service/SubjectErasure/SubjectErasureDocumentStepTest.php::testAFinalVersionGetsANewVersion`
 
 #### Scenario: A run that stops says where
 
 - GIVEN a job interrupted halfway
 - WHEN it is resumed
 - THEN it continues from where it stopped and the request's progress reflects what completed
+- @e2e exclude an erasure job with no screen of its own; covered by PHPUnit `tests/unit/Service/SubjectErasure/SubjectErasureRunTest.php::testAStoppedRunSaysWhereAndResumes` and `tests/unit/Service/SubjectErasure/SubjectErasureJobTest.php::testItResumesAtTheLastDocumentRatherThanAfterIt`
 
 ### Requirement: An obligation refuses, and the refusal is a decision (REQ-EPR-04)
 
@@ -275,6 +282,7 @@ MUST be recorded.
 - GIVEN a document under a legal hold
 - WHEN the erasure runs
 - THEN the document is untouched and is listed with the hold named
+- @e2e exclude an erasure job with no screen of its own; covered by PHPUnit `tests/unit/Service/SubjectErasure/SubjectErasureRunTest.php::testALegalHoldWins` and `tests/unit/Service/SubjectErasure/SubjectErasureDocumentStepTest.php::testAHeldDocumentIsRefusedAndAudited`
 
 #### Scenario: The way back is closed
 
@@ -296,15 +304,18 @@ outlive the erasure.
 - GIVEN a completed erasure
 - WHEN the certificate is read
 - THEN it names the documents, the counts, the moment, the actor and the ground
+- @e2e exclude an erasure job with no screen of its own; covered by PHPUnit `tests/unit/Service/SubjectErasure/SubjectErasureCertifierTest.php::testTheCertificateNamesWhatWasErasedAndWhatWasRefused`
 
 #### Scenario: The archivist can see the records stayed
 
 - GIVEN the same certificate
 - WHEN an archivist reads it
 - THEN it shows that no document record was deleted, and which documents were refused and why
+- @e2e exclude an erasure job with no screen of its own; covered by PHPUnit `tests/unit/Service/SubjectErasure/SubjectErasureCertifierTest.php::testTheCertificateNamesWhatWasErasedAndWhatWasRefused` (no document record deleted, the refusals with their reasons) and `tests/unit/Service/SubjectErasure/SubjectErasureRulesTest.php::testTheCertificateCarriesTheRefusals`
 
 #### Scenario: Published copies are named for republication
 
 - GIVEN a subject appearing in two already-published documents
 - WHEN the erasure completes
 - THEN the certificate lists both as needing republication
+- @e2e exclude an erasure job with no screen of its own; covered by PHPUnit `tests/unit/Service/SubjectErasure/SubjectErasureCertifierTest.php::testAnErasedDocumentStillPublishedNeedsRepublishing`

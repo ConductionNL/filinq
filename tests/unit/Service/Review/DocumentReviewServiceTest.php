@@ -676,6 +676,8 @@ class DocumentReviewServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-5.3
+	 *
+	 * @spec openspec/specs/anonymization-review-workbench/spec.md#scenario-an-uncertain-finding-blocks-the-check-until-decided
 	 */
 	public function testAnUndecidedUncertainFindingBlocksTheCheck(): void {
 		$this->certainFrom = '0.9';

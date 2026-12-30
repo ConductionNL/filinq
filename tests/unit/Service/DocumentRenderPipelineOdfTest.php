@@ -65,6 +65,8 @@ class DocumentRenderPipelineOdfTest extends TestCase {
 	 * is a warning the generation response can carry.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-charts/spec.md#scenario-odf-output-of-a-twig-chart-template-carries-a-rasterised-chart
 	 */
 	public function testOdfOutputRasterizesAndReportsWarnings(): void {
 		$rasterizer = $this->createMock(SvgRasterizer::class);

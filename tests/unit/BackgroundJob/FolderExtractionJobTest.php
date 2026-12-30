@@ -163,6 +163,8 @@ class FolderExtractionJobTest extends TestCase {
 	 * Three files are extracted one after another and the batch ends in review, not anonymized.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-background-job-processes-3-files-sequentially
 	 */
 	public function testEveryFileIsExtractedAndTheBatchGoesToReview(): void {
 		$this->store(count: 3);
@@ -214,6 +216,8 @@ class FolderExtractionJobTest extends TestCase {
 	 * One failing file does not stop the others.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-one-file-fails-during-background-extraction
 	 */
 	public function testOneFailingFileDoesNotAbortTheBatch(): void {
 		$this->store(count: 3);

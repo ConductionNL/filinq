@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/changes/archive/2026-10-09-signing-folder-across-cases/tasks.md#task-1.2
  */
+
 import { translate as t } from '@nextcloud/l10n'
 import CnFilinqSigningFolderWidget from './CnFilinqSigningFolderWidget.vue'
 import { integrationRegistry, leafMounter } from './leafHost.js'

@@ -1,4 +1,4 @@
-/**
+/*!
  * The download-all-files leaf: what the preflight warns about, and how the
  * manifest is read back.
  *

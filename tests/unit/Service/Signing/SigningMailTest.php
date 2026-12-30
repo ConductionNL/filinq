@@ -145,6 +145,8 @@ class SigningMailTest extends TestCase {
 	 * Only the first signer of a sequential request is mailed at creation, bound to the request.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-create-a-signing-request-with-sequential-multi-signer
 	 */
 	public function testOnlyTheFirstSignerOfASequentialRequestIsMailedAtCreation(): void {
 		$this->mail->expects($this->once())->method('toAddress')
@@ -187,6 +189,8 @@ class SigningMailTest extends TestCase {
 	 * Every signer of a parallel request is mailed once, at creation.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-create-a-signing-request-with-parallel-multi-signer
 	 */
 	public function testEverySignerOfAParallelRequestIsMailedOnceAtCreation(): void {
 		$this->mail->expects($this->exactly(count: 2))->method('toAddress')->willReturn('dispatched');

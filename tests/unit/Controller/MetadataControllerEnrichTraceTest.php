@@ -95,6 +95,8 @@ class MetadataControllerEnrichTraceTest extends TestCase {
 	 * Enriched metadata is saved under the request's object, register and schema.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-trigger-enrichment-for-an-object
 	 */
 	public function testEnrichedMetadataIsSavedAndReported(): void {
 		$this->metadata->expects($this->once())->method('enhanceMetadata')
@@ -126,6 +128,8 @@ class MetadataControllerEnrichTraceTest extends TestCase {
 	 * Nothing to enrich saves nothing and still reports the classification.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-no-enrichment-needed
 	 */
 	public function testNothingToEnrichSavesNothing(): void {
 		$this->metadata->method('enhanceMetadata')->willReturn([]);

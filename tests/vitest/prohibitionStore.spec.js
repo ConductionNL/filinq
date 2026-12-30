@@ -1,4 +1,4 @@
-/**
+/*!
  * The prohibition store: active counts, and each request's state, local list update, fallback and rethrow.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

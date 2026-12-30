@@ -93,6 +93,8 @@ class GuardedWriterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
+	 *
+	 * @spec openspec/specs/document-rich-editing/spec.md#scenario-a-stale-version-refuses-a-metadata-write
 	 */
 	public function testAStaleVersionRefusesTheWrite(): void {
 		$transformed = false;

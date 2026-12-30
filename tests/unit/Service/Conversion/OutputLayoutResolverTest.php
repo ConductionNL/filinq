@@ -92,6 +92,8 @@ final class OutputLayoutResolverTest extends TestCase {
 	 * Trailing `_anonymized` is stripped from the base name (no `_anonymized_anonymized`).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-legacy-_anonymized-suffixed-source-filename-strips-the-suffix
 	 */
 	public function testTrailingAnonymizedIsStripped(): void {
 		$resolver = $this->buildResolver();
@@ -126,6 +128,29 @@ final class OutputLayoutResolverTest extends TestCase {
 		self::assertSame('/Files/cases/redacted/Report.pdf', $path);
 
 	}//end testCustomSubfolderNameHonoured()
+
+	/**
+	 * With `output_subfolder_name` unset the subfolder is `anonymised`, read with that default and no warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-default-is-anonymised
+	 */
+	public function testTheSubfolderDefaultsToAnonymised(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->expects(self::once())
+			->method('getValueString')
+			->with('filinq', 'anonymisation.output_subfolder_name', 'anonymised')
+			->willReturnArgument(2);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::never())->method('warning');
+
+		$resolver = new OutputLayoutResolver($config, $logger);
+
+		self::assertSame('anonymised', $resolver->readSubfolderName());
+
+	}//end testTheSubfolderDefaultsToAnonymised()
 
 	/**
 	 * An invalid configured subfolder name falls back to the default and emits a warning.

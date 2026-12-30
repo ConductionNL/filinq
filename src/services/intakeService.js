@@ -1,4 +1,4 @@
-/**
+/*!
  * Intake service, a thin client over the Filinq intake endpoints. A document
  * that arrived through a scanner, a mailbox or digital post waits in the inbox
  * until a clerk assigns it to a record or rejects it with a reason.

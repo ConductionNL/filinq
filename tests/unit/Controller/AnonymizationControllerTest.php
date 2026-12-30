@@ -437,6 +437,8 @@ class AnonymizationControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-stray-bases-field-on-a-payload-entry-is-silently-ignored
 	 */
 	public function testAnonymizeIgnoresStrayNonArrayBases(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -495,6 +497,8 @@ class AnonymizationControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-stray-bases-field-on-a-payload-entry-is-silently-ignored
 	 */
 	public function testAnonymizeSucceedsWhenBasesIsValidStringArray(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -550,6 +554,8 @@ class AnonymizationControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-4
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-anonymise-request-without-bases-works-exactly-as-before
 	 */
 	public function testAnonymizeSucceedsWhenBasesAbsent(): void {
 		$this->mockRequest->method('getParams')->willReturn(
@@ -581,6 +587,10 @@ class AnonymizationControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-appendbasissummary-omitted-preserves-pre-change-behaviour
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-pre-change-client-unaffected
 	 */
 	public function testAnonymizeFlagDefaultsToFalse(): void {
 		$entities = [['type' => 'PERSON', 'text' => 'John']];

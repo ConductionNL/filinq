@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: the dossier status labels and badge colours both dossier views
  * show, recorded before they moved to one module.
  *

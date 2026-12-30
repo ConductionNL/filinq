@@ -129,6 +129,14 @@ class EmlAttachmentRendererGoldenTest extends TestCase {
 	 *
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-redacted-but-non-renderable-attachment-gets-a-placeholder
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-oversized-redacted-attachment-gets-a-placeholder
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-unsupported-attachment-produces-placeholder-no-content
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-beyond-depth-nested-eml-gets-a-placeholder-only
 	 */
 	#[DataProvider('dividerCases')]
 	public function testDivider(array $divider, string $template, bool $writeFails): void {

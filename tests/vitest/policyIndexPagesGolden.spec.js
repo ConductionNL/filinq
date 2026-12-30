@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: the script logic of the four admin index pages (publish always,
  * publish never, consent workflow, custom dictionaries), recorded on the
  * per-page implementations. The stores are recording fakes.

@@ -1,4 +1,4 @@
-/**
+/*!
  * The detection backend state the settings endpoint reports, as the
  * warning banner reads it.
  *

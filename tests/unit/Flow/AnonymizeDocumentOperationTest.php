@@ -89,6 +89,8 @@ class AnonymizeDocumentOperationTest extends TestCase {
 	 * Detection lands the document in review; the summary counts per type and holds no entity value.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-intake-runs-the-full-detection-and-commit-waits-for-the-checked-gate
 	 */
 	public function testIntakeCountsPerTypeAndHoldsNoEntityValue(): void {
 		$this->anonymization->expects($this->once())->method('extractAndDetectEntities')->with(77)->willReturn(
@@ -135,6 +137,8 @@ class AnonymizeDocumentOperationTest extends TestCase {
 	 * A gate that cannot be asked counts as refusing: fail closed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-operations/spec.md#scenario-intake-runs-the-full-detection-and-commit-waits-for-the-checked-gate
 	 */
 	public function testAnUnaskableGateFailsClosed(): void {
 		$this->anonymization->method('extractAndDetectEntities')->willReturn(['entities' => []]);

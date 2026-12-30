@@ -124,4 +124,30 @@ class FilinqDashboardWidgetTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: Util::$recordedScripts);
 
 	}//end testLoadBuildsNoUrl()
+
+	/**
+	 * Each widget shows the dark app icon, as an absolute URL.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-dashboard-widget-icon
+	 */
+	public function testEveryWidgetUsesTheDarkAppIcon(): void {
+		foreach ([AnonymizationWidget::class, FileEntitiesWidget::class] as $widgetClass) {
+			$urls = $this->createMock(IURLGenerator::class);
+			$urls->expects($this->once())->method('imagePath')
+				->with('filinq', 'app-dark.svg')
+				->willReturn('/apps/filinq/img/app-dark.svg');
+			$urls->expects($this->once())->method('getAbsoluteURL')
+				->with('/apps/filinq/img/app-dark.svg')
+				->willReturn('https://cloud.example/apps/filinq/img/app-dark.svg');
+
+			$this->assertSame(
+				expected: 'https://cloud.example/apps/filinq/img/app-dark.svg',
+				actual: (new $widgetClass($urls))->getIconUrl(),
+				message: $widgetClass
+			);
+		}
+
+	}//end testEveryWidgetUsesTheDarkAppIcon()
 }//end class

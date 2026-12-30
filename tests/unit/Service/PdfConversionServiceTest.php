@@ -90,6 +90,8 @@ class PdfConversionServiceTest extends TestCase {
 	 * backends are not consulted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-office-app-wins-for-docx-when-configured
 	 */
 	public function testFirstSuccessShortCircuitsCascade(): void {
 		$source = $this->fileMock('application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'doc.docx', '/u/admin/doc.docx');
@@ -118,6 +120,12 @@ class PdfConversionServiceTest extends TestCase {
 	 * `available: false`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-backend-reports-unavailable-when-binary-missing
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-disabled-backend-is-skipped
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-or-anonymise-eml-api-not-yet-applied
 	 */
 	public function testUnavailableBackendFallsThroughToNext(): void {
 		$source = $this->fileMock('text/html', 'page.html', '/u/admin/page.html');
@@ -174,6 +182,10 @@ class PdfConversionServiceTest extends TestCase {
 	 * cascade continues to the next backend.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-service-throws-on-backend-runtime-error
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-backend-timeout-is-enforced
 	 */
 	public function testConvertExceptionFallsThroughToNextBackend(): void {
 		$source = $this->fileMock('application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'x.docx', '/u/admin/x.docx');
@@ -203,6 +215,12 @@ class PdfConversionServiceTest extends TestCase {
 	 * available/supports/reason shape.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-service-throws-on-unsupported-input
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-service-throws-on-backend-runtime-error
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-exception-payload-lists-every-attempted-backend
 	 */
 	public function testNoSuccessThrowsAggregateException(): void {
 		$source = $this->fileMock('application/vnd.ms-excel', 'sheet.xls', '/u/admin/sheet.xls');

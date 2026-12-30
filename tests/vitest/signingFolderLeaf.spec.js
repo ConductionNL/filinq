@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The signing folder leaf: what it reads, where it links, and that it reaches
  * OpenRegister's integration registry under its id.
  *

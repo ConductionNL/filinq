@@ -1,4 +1,4 @@
-/**
+/*!
  * Bulk send: the calls behind the bulk send dialog, and how it shows a batch.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

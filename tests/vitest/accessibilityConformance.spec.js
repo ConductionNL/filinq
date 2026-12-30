@@ -1,4 +1,4 @@
-/**
+/*!
  * The PDF/UA report helpers: the routes called, the state line that is a
  * verdict only when the validator gave one, the source labels, the honest
  * guidance, and the regenerate action offered for generated PDFs only.
