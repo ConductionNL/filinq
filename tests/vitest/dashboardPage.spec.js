@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/declarative-pages/specs/declarative-pages/spec.md#requirement-the-dashboard-is-a-manifest-dashboard-page
+ * @spec openspec/specs/declarative-pages/spec.md#requirement-the-dashboard-is-a-manifest-dashboard-page
  */
 
 import { readFileSync } from 'node:fs'

@@ -33,7 +33,7 @@ import { useSettingsStore } from '../../store/modules/settings.js'
  * manifest dashboard page; this is the one cell it cannot declare, because
  * the warning depends on the settings the store loads.
  *
- * @spec openspec/changes/declarative-pages/specs/declarative-pages/spec.md#requirement-the-dashboard-is-a-manifest-dashboard-page
+ * @spec openspec/specs/declarative-pages/spec.md#requirement-the-dashboard-is-a-manifest-dashboard-page
  */
 export default {
 	name: 'DashboardAnonymizationWidget',
