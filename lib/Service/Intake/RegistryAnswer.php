@@ -53,17 +53,7 @@ final class RegistryAnswer {
 	public static function company(array $row): array {
 		$name = self::text(value: ($row['naam'] ?? ($row['handelsnaam'] ?? '')));
 
-		$address = [];
-		if (is_array($row['adres'] ?? null) === true) {
-			$address = $row['adres'];
-			if (is_array($address['binnenlandsAdres'] ?? null) === true) {
-				$address = $address['binnenlandsAdres'];
-			}
-		}
-
-		if ($address === []) {
-			$address = $row;
-		}
+		$address = self::companyAddress(row: $row);
 
 		return [
 			'name' => $name,
@@ -76,6 +66,30 @@ final class RegistryAnswer {
 		];
 
 	}//end company()
+
+	/**
+	 * The part of a company row that holds its address.
+	 *
+	 * @param array<string, mixed> $row The registry row.
+	 *
+	 * @return array<string, mixed> The domestic address, the address, or the row itself.
+	 */
+	private static function companyAddress(array $row): array {
+		$address = [];
+		if (is_array($row['adres'] ?? null) === true) {
+			$address = $row['adres'];
+			if (is_array($address['binnenlandsAdres'] ?? null) === true) {
+				$address = $address['binnenlandsAdres'];
+			}
+		}
+
+		if ($address === []) {
+			return $row;
+		}
+
+		return $address;
+
+	}//end companyAddress()
 
 	/**
 	 * The name and residential address of a BRP person, nothing else.

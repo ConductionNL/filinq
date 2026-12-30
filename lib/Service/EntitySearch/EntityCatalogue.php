@@ -104,17 +104,20 @@ class EntityCatalogue {
 			return null;
 		}
 
-		try {
-			$organisations = $this->container->get(self::ORGANISATIONS)->getUserOrganisations();
-		} catch (Throwable $e) {
-			throw new EntitySearchRefusedException(
-				reason: EntitySearchRefusedException::REASON_CATALOGUE_UNAVAILABLE,
-				message: 'The caller\'s organisations could not be read: ' . $e->getMessage()
-			);
-		}
+		return $this->uuidsOf(organisations: $this->readOrganisations());
 
+	}//end scope()
+
+	/**
+	 * The uuids of the organisations that carry one.
+	 *
+	 * @param array<int|string, mixed> $organisations The organisations as OpenRegister hands them over.
+	 *
+	 * @return array<int, string> The non-empty uuids.
+	 */
+	private function uuidsOf(array $organisations): array {
 		$uuids = [];
-		foreach ((array) $organisations as $organisation) {
+		foreach ($organisations as $organisation) {
 			if (is_object($organisation) === false || is_callable([$organisation, 'getUuid']) === false) {
 				continue;
 			}
@@ -126,8 +129,25 @@ class EntityCatalogue {
 		}
 
 		return $uuids;
+	}//end uuidsOf()
 
-	}//end scope()
+	/**
+	 * The organisations of the caller, as OpenRegister hands them over.
+	 *
+	 * @return array<int|string, mixed> The organisations.
+	 *
+	 * @throws EntitySearchRefusedException When the organisations cannot be read.
+	 */
+	private function readOrganisations(): array {
+		try {
+			return (array) $this->container->get(self::ORGANISATIONS)->getUserOrganisations();
+		} catch (Throwable $e) {
+			throw new EntitySearchRefusedException(
+				reason: EntitySearchRefusedException::REASON_CATALOGUE_UNAVAILABLE,
+				message: 'The caller\'s organisations could not be read: ' . $e->getMessage()
+			);
+		}
+	}//end readOrganisations()
 
 	/**
 	 * Entities whose value contains the query, newest first.

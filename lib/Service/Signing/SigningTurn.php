@@ -71,21 +71,36 @@ final class SigningTurn {
 			return;
 		}
 
-		$waitingFor = self::unsignedAmong(
-			ids: self::placedBefore(positions: $positions, signerId: $signerId),
-			signers: $signers
+		self::assertNoneWaiting(
+			waitingFor: self::unsignedAmong(
+				ids: self::placedBefore(positions: $positions, signerId: $signerId),
+				signers: $signers
+			)
 		);
-
-		if ($waitingFor !== []) {
-			// 409, as the accept act's order check: the request is fine, the
-			// signer only has to wait, so callers answer a conflict, not a 500.
-			throw new RuntimeException(
-				'It is not this signer\'s turn yet: this request is signed in order, and '
-				. implode(', ', $waitingFor) . ' must sign first.',
-				409
-			);
-		}
 	}//end assertTurn()
+
+	/**
+	 * Refuse the signature when any earlier signer is still unsigned.
+	 *
+	 * @param list<string> $waitingFor The names of the signers whose turn comes first.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException Naming the signers whose turn comes first.
+	 */
+	private static function assertNoneWaiting(array $waitingFor): void {
+		if ($waitingFor === []) {
+			return;
+		}
+
+		// 409, as the accept act's order check: the request is fine, the
+		// signer only has to wait, so callers answer a conflict, not a 500.
+		throw new RuntimeException(
+			'It is not this signer\'s turn yet: this request is signed in order, and '
+			. implode(', ', $waitingFor) . ' must sign first.',
+			409
+		);
+	}//end assertNoneWaiting()
 
 	/**
 	 * The ids of the signers placed before the given one.

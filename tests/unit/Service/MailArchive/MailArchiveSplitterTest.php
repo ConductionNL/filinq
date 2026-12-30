@@ -144,6 +144,23 @@ class MailArchiveSplitterTest extends TestCase {
 	}//end testTheFormatIsDetectedFromTheContent()
 
 	/**
+	 * An empty or unreadable file is an MBOX only when its name says so.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyFileIsAnMboxOnlyByItsName(): void {
+		$empty = $this->dir . '/empty.dat';
+		file_put_contents($empty, '');
+
+		$this->assertSame('mbox', $this->splitter()->detectFormat($empty, 'Inbox.MBX'));
+		$this->assertSame('mbox', $this->splitter()->detectFormat($this->dir . '/missing.dat', 'old.mbox'));
+
+		$this->expectException(MailArchiveRefused::class);
+		$this->splitter()->detectFormat($empty, 'notes.txt');
+
+	}//end testAnEmptyFileIsAnMboxOnlyByItsName()
+
+	/**
 	 * An MBOX splits into its five messages; a quoted `>From ` loses one `>`.
 	 *
 	 * @return void

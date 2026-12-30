@@ -38,7 +38,6 @@ use RuntimeException;
 /**
  * The controller passes only the schema's fields and maps each refusal to its status.
  *
- *
  * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
  */
 #[CoversClass(OrganisationSettingsController::class)]
