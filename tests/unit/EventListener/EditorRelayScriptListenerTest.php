@@ -35,7 +35,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The relay is loaded on the signed-in pages of the declared editor apps and of Files, nowhere else.
  *
- *
  * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
  */
 #[CoversClass(EditorRelayScriptListener::class)]
