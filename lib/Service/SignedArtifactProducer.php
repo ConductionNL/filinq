@@ -40,7 +40,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Exception\DocumentFinalException;
-use OCA\Filinq\Service\Signing\LibreSignProvider;
 use OCA\Filinq\Service\Signing\NativeSigningProvider;
 use OCA\Filinq\Service\Signing\SigningProviderFactory;
 use OCP\Files\IRootFolder;
@@ -65,6 +64,11 @@ use RuntimeException;
  */
 class SignedArtifactProducer {
 	use SigningArtifactInputs;
+
+	/**
+	 * The provider identifier of LibreSign, the same value as LibreSignProvider::IDENTIFIER.
+	 */
+	private const LIBRESIGN_PROVIDER = 'libresign';
 
 	/**
 	 * Constructor.
@@ -164,7 +168,7 @@ class SignedArtifactProducer {
 		$context = $this->buildContext(request: $request, verifiedActor: $verifiedActor);
 		$context += $this->placementContext(request: $request, signers: $signers);
 
-		if ($verificationToken !== null && $providerName !== LibreSignProvider::IDENTIFIER) {
+		if ($verificationToken !== null && $providerName !== self::LIBRESIGN_PROVIDER) {
 			// Without a QR placement wired in, the document is signed as it is.
 			$originalContent = ($this->qrPlacement?->apply(content: $originalContent, document: [$verificationToken, $fileId]) ?? $originalContent);
 		}
@@ -301,12 +305,12 @@ class SignedArtifactProducer {
 	 * @spec openspec/changes/archive/2026-09-29-libresign-signing-provider/tasks.md#task-3.1
 	 */
 	public function delegate(array $request, array $signers): array {
-		if (($request['provider'] ?? '') !== LibreSignProvider::IDENTIFIER) {
+		if (($request['provider'] ?? '') !== self::LIBRESIGN_PROVIDER) {
 			return $request;
 		}
 
 		$file = $this->resolveDocumentFile(fileId: (int)($request['documentFileId'] ?? 0), request: $request);
-		$result = $this->providerFactory->getProvider(identifier: LibreSignProvider::IDENTIFIER)->initiateSigning(
+		$result = $this->providerFactory->getProvider(identifier: self::LIBRESIGN_PROVIDER)->initiateSigning(
 			documentPath: '',
 			documentName: (string)($request['documentName'] ?? ''),
 			signers: $signers,

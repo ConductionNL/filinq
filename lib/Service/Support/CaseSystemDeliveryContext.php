@@ -69,7 +69,7 @@ final class CaseSystemDeliveryContext {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-generate-store-in-case-system/specs/case-system-delivery/spec.md
 	 */
-	public function of(array $options, string $format): array {
+	public function forDelivery(array $options, string $format): array {
 		$userId = (string) ($options['userId'] ?? '');
 		$author = $userId;
 		$user   = null;
@@ -88,5 +88,5 @@ final class CaseSystemDeliveryContext {
 			'mimeType' => (self::MIME_TYPES[$format] ?? 'application/octet-stream'),
 		];
 
-	}//end of()
+	}//end forDelivery()
 }//end class
