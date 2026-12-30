@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The organisation settings page: it shows the active organisation's
+ * The body of the organisation settings page: it shows the active organisation's
  * overrides, lets only an editor save, sends empty fields as "inherit",
  * shows an empty state without an active organisation, and reports a
  * refused save.
@@ -12,7 +12,7 @@
 
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import OrganisationSettings from './OrganisationSettings.vue'
+import OrganisationSettingsSection from './OrganisationSettingsSection.vue'
 import { renderStubbed } from '../../../tests/jest/renderGolden.js'
 import { toForm, toPayload } from '../../services/organisationSettings.js'
 
@@ -33,7 +33,6 @@ jest.mock('@nextcloud/vue', () => ({
 	NcTextField: {},
 }))
 jest.mock('@conduction/nextcloud-vue', () => ({
-	CnPageHeader: {},
 	CnSettingsSection: {},
 }))
 
@@ -68,7 +67,7 @@ function answers(view) {
  * @return {Promise<object>} The render.
  */
 async function render() {
-	const page = await renderStubbed(OrganisationSettings)
+	const page = await renderStubbed(OrganisationSettingsSection)
 	await flush()
 	await flush()
 	return page

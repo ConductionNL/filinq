@@ -130,8 +130,8 @@ const MyDocumentsIndex = lazy(
 const SharedLinksIndex = lazy(
 	() => import('./views/myDocuments/SharedLinksIndex.vue'),
 )
-const OrganisationSettings = lazy(
-	() => import('./views/organisation/OrganisationSettings.vue'),
+const OrganisationSettingsSection = lazy(
+	() => import('./views/organisation/OrganisationSettingsSection.vue'),
 )
 const PolicyRuleIndex = lazy(() => import('./views/policy/PolicyRuleIndex.vue'))
 const PrintJobs = lazy(() => import('./views/printJobs/PrintJobs.vue'))
@@ -189,7 +189,13 @@ export default {
 	ContractPipeline: { kind: 'page', component: ContractPipeline },
 	SubjectErasures: { kind: 'page', component: SubjectErasures },
 	EmailIngestion: { kind: 'page', component: EmailIngestion },
-	OrganisationSettings: { kind: 'page', component: OrganisationSettings },
+	// The body of the OrganisationSettings `type: "settings"` page. It is
+	// `kind: "page"` because CnSettingsPage resolves a section component
+	// against `customComponents`, which src/main.js builds from those entries.
+	OrganisationSettingsSection: {
+		kind: 'page',
+		component: OrganisationSettingsSection,
+	},
 	IntakeChannels: { kind: 'page', component: IntakeChannels },
 	MailArchiveImport: { kind: 'page', component: MailArchiveImport },
 	ClassificationPending: { kind: 'page', component: ClassificationPending },

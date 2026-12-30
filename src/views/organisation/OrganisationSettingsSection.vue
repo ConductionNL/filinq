@@ -2,26 +2,18 @@
 SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 
-The settings of the active organisation: its objection period, its
+The body of the Organisation settings page (a manifest `type: "settings"`
+page, src/manifest.d/85-organisation.json): the settings of the active organisation: its objection period, its
 anonymisation profile and its default huisstijl, each inheriting the
 instance setting when left empty. Every member reads them; only an admin of
 the organisation (or an instance admin) can save, which the server enforces.
 
 @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
+@spec openspec/changes/declarative-pages/specs/declarative-pages/spec.md#requirement-the-organisation-settings-page-is-a-manifest-settings-page
 -->
 
 <template>
 	<div class="organisation-settings" data-testid="organisation-settings">
-		<CnPageHeader
-			:title="t('filinq', 'Organisation settings')"
-			:description="
-				t(
-					'filinq',
-					'Settings that apply to your active organisation only. A field left empty uses the setting of the whole instance.',
-				)
-			"
-			icon="OfficeBuildingCog" />
-
 		<CnSettingsSection
 			:name="organisationLabel"
 			:loading="loading"
@@ -121,7 +113,7 @@ the organisation (or an instance admin) can save, which the server enforces.
 </template>
 
 <script>
-import { CnPageHeader, CnSettingsSection } from '@conduction/nextcloud-vue'
+import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
@@ -134,9 +126,8 @@ import {
 } from '../../services/organisationSettings.js'
 
 export default {
-	name: 'OrganisationSettings',
+	name: 'OrganisationSettingsSection',
 	components: {
-		CnPageHeader,
 		CnSettingsSection,
 		NcButton,
 		NcSelect,
@@ -272,10 +263,6 @@ export default {
 </script>
 
 <style scoped>
-.organisation-settings {
-	padding: 0 16px 16px;
-}
-
 .organisation-settings__form {
 	display: flex;
 	flex-direction: column;

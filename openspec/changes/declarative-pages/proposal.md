@@ -5,6 +5,9 @@ manifest pages of the shared types, with the app's own components reduced to the
 mount. This change is built page by page; the first page is Anonymization, which is now a
 `type: "dashboard"` page whose one widget is the registered `AnonymizationRecentWidget`
 (the upload drop zone with its recent documents). The old `AnonymizationIndex` page component
-is deleted. The Dashboard and OrganisationSettings pages are still to do.
+is deleted. The second is OrganisationSettings, now a `type: "settings"` page whose one section is
+the registered `OrganisationSettingsSection` (the old page body without its own header); the section
+keeps saving through filinq's `api/organisation-settings` with its admin check, so the page declares no
+save endpoint and no save bar. The Dashboard page is still to do.
 
 Story: ConductionNL/filinq#3431.
