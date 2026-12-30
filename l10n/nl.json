@@ -151,6 +151,7 @@
         "Your acceptance could not be recorded, so the file was not downloaded. Try again in a moment.": "Je aanvaarding kon niet worden vastgelegd, dus het bestand is niet gedownload. Probeer het zo meteen opnieuw.",
         "Due for review": "Te herzien",
         "File name": "Bestandsnaam",
+        "Text": "Tekst",
         "Generate document": "Document genereren",
         "Render a Filinq template for each item and file the document with its object.": "Vul voor elk item een Filinq-sjabloon in en sla het document op bij het bijbehorende object.",
         "The id of a Filinq template. Leave empty when you use a slug or inline text.": "Het id van een Filinq-sjabloon. Laat leeg als je een slug of eigen sjabloontekst gebruikt.",
