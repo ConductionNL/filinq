@@ -1,4 +1,4 @@
-/**
+/*!
  * The signing store: pending and completed getters, each request's endpoint, state and failure answer, and the step-up hint of a refused signature.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

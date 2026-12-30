@@ -1,4 +1,4 @@
-/**
+/*!
  * Email ingestion: the calls behind the status page and the inbox mapping,
  * and the words for a row's state.
  *

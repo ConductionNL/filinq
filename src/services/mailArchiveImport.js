@@ -1,4 +1,4 @@
-/**
+/*!
  * Mail archive import: the calls behind the import page, and the words and
  * numbers it shows for an import.
  *

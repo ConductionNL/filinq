@@ -1,4 +1,4 @@
-/**
+/*!
  * Draw the image-region overlays of one page into its overlay layer.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

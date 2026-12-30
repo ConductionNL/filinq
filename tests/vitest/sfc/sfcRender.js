@@ -1,4 +1,4 @@
-/**
+/*!
  * Render a Vue single-file component's template to HTML in node, with every
  * imported UI component replaced by a stub element.
  *

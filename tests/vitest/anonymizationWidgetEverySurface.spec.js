@@ -1,4 +1,4 @@
-/**
+/*!
  * The Anonymisation page, the Filinq dashboard and the Nextcloud dashboard
  * tile all mount the one AnonymizationWidget component.
  *

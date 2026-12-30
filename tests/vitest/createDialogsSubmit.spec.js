@@ -1,4 +1,4 @@
-/**
+/*!
  * What the new legal hold and new erasure dialogs send and keep when they
  * are submitted, before their shared submit step moved to a mixin.
  *

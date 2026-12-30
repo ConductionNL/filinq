@@ -1,4 +1,4 @@
-/**
+/*!
  * Woo publications in the browser: what a record means, and where the pages hang.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

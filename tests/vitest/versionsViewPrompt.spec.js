@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: the versions panel's reason dialog — the copy per action and what
  * submitting it calls, emits and shows — recorded on the implementation
  * where both were if/else chains.

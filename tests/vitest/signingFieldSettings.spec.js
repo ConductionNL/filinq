@@ -1,4 +1,4 @@
-/**
+/*!
  * Signer-filled text fields: the settings the placement editor sets and
  * sends, and what the "Fill in and sign" dialog sends and reads back.
  *

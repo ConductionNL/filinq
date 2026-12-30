@@ -1,4 +1,4 @@
-/**
+/*!
  * The title cache: a schema or register id stands in until its title is read,
  * every id is asked for once, and an unreadable title leaves the id.
  *

@@ -1,4 +1,4 @@
-/**
+/*!
  * The entity search page's service: the calls, the access check that hides the
  * menu entry, and the labels. And that the page never renders a file name the
  * server did not send (unreadable documents are a count only).

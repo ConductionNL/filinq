@@ -1,4 +1,4 @@
-/**
+/*!
  * Document version service — thin client over the Filinq version endpoints,
  * which delegate to Nextcloud `files_versions`. No Filinq-owned version store.
  *

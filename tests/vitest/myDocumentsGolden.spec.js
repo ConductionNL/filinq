@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden: the My Documents listing, the dossier annotation, the recent
  * anonymized list and the orphaned-output detection, recorded on the
  * implementation with three inline PROPFIND parsers.

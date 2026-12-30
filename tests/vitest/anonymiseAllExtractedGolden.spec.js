@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden: which entries the anonymisation store's anonymiseAllExtracted runs,
  * reports and counts, recorded on the implementation where the batch was
  * set up and counted inline.

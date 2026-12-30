@@ -1,4 +1,4 @@
-/**
+/*!
  * Tests for the anonymisation upload allow-list + file partitioning.
  *
  * Verifies ODT (OpenDocument Text) is accepted alongside docx/pdf/txt/eml

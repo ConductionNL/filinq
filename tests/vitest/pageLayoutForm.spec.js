@@ -1,4 +1,4 @@
-/**
+/*!
  * The page layout admin form: what it sends, and what the two-page preview shows.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

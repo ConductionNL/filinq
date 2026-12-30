@@ -1,4 +1,4 @@
-/**
+/*!
  * The assign dialog shows the registry and party suggestions of an arriving
  * document, and the clerk accepts, corrects or dismisses each one through the
  * server (intake-base-registry-enrichment REQ-IBR-004, REQ-IDW-03).

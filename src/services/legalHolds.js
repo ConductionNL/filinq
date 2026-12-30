@@ -1,4 +1,4 @@
-/**
+/*!
  * Legal hold cases: the calls behind the hold register, and the labels it shows.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

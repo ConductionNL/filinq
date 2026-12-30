@@ -1,4 +1,4 @@
-/**
+/*!
  * A loaded pdf.js document is kept out of Vue's reactivity.
  *
  * pdf.js keeps its state in private class fields (`#field`). Read through a

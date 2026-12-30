@@ -1,4 +1,4 @@
-/**
+/*!
  * Accessibility findings and lint in the UI: the accessibility group sits
  * between the document and the archival checks, every accessibility check
  * id the server sends has a label, the publication warning takes only

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: what fetchSettings does with every response shape, recorded on the
  * implementation with the explicit null checks.
  *

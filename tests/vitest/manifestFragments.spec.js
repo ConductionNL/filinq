@@ -1,4 +1,4 @@
-/**
+/*!
  * The manifest split into ADR-037 fragments and assembled by the shared
  * buildManifest (ADR-044): nothing reachable before the split is lost, and no
  * page or menu entry is declared twice.

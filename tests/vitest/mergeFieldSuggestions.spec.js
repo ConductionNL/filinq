@@ -1,4 +1,4 @@
-/**
+/*!
  * The merge field dialog offers the legal basis and the objection deadline.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

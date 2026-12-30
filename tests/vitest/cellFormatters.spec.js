@@ -1,4 +1,4 @@
-/**
+/*!
  * The app's cell formatters: a list on one line, and counts grouped by keys;
  * and the destruction certificates page that names them is served them.
  *

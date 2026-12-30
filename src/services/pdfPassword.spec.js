@@ -1,4 +1,4 @@
-/**
+/*!
  * Tests for removing the password of a PDF (intake-pdf-password-removal, task 2.1).
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

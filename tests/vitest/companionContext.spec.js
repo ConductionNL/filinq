@@ -1,4 +1,4 @@
-/**
+/*!
  * The AI companion knows which document or folder a filinq page shows: the
  * file viewer points it at the open file, a dossier at its home folder, and
  * leaving the page takes the file back out.

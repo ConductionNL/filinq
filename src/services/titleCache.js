@@ -1,4 +1,4 @@
-/**
+/*!
  * Titles of OpenRegister schemas and registers by id, for places that are
  * handed only the id and must answer at once, such as a table cell formatter.
  *

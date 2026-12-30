@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: the requests and state the correspondence store's generate and
  * generateBatch actions produce, recorded on the implementation where each
  * action built its options and read its error inline.
