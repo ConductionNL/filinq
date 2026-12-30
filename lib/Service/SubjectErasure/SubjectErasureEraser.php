@@ -25,6 +25,7 @@ use OCA\Filinq\Service\FinalDocumentRepository;
 use OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
+use OCP\IUser;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
@@ -300,6 +301,24 @@ class SubjectErasureEraser {
 			throw new RuntimeException('The content was erased, but the file has no owner, so its earlier versions could not be removed.');
 		}
 
+		$deleted = $this->deleteVersionsOf(manager: $manager, owner: $owner, file: $file);
+
+		return $deleted;
+
+	}//end purgeEarlierVersions()
+
+	/**
+	 * Delete every earlier version of a file.
+	 *
+	 * @param object $manager The version manager.
+	 * @param IUser  $owner   The file's owner.
+	 * @param File   $file    The rewritten file.
+	 *
+	 * @return int How many versions were deleted.
+	 *
+	 * @throws RuntimeException When one could not be deleted.
+	 */
+	private function deleteVersionsOf(object $manager, IUser $owner, File $file): int {
 		$deleted = 0;
 		try {
 			foreach ($manager->getVersionsForFile($owner, $file) as $version) {
@@ -316,7 +335,7 @@ class SubjectErasureEraser {
 
 		return $deleted;
 
-	}//end purgeEarlierVersions()
+	}//end deleteVersionsOf()
 
 	/**
 	 * The first value still readable in the copy, or null. PDF is checked by

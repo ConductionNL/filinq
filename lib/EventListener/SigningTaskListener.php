@@ -48,7 +48,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\EventListener;
 
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -117,6 +116,13 @@ class SigningTaskListener implements IEventListener {
 	private const STATE_COMPLETED = 'completed';
 
 	/**
+	 * Whether a sequence's anchor object is a Filinq signing request.
+	 *
+	 * @var SigningSequenceOwnership
+	 */
+	private readonly SigningSequenceOwnership $ownership;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SignerEventTranslator $translator Translates the extracted
@@ -134,11 +140,12 @@ class SigningTaskListener implements IEventListener {
 	 */
 	public function __construct(
 		private readonly SignerEventTranslator $translator,
-		private readonly SettingsServiceInterface $settingsService,
+		SettingsServiceInterface $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly SignerSequenceTasks $sequenceTasks,
 		private readonly SignerApprovals $approvals = new SignerApprovals(),
 	) {
+		$this->ownership = new SigningSequenceOwnership(settingsService: $settingsService, logger: $logger);
 
 	}//end __construct()
 
@@ -195,7 +202,7 @@ class SigningTaskListener implements IEventListener {
 
 		$sequenceUuid = (string) ($this->read(subject: $task, getter: 'getSequenceUuid') ?? '');
 		$objectUuid = (string) ($this->read(subject: $task, getter: 'getObjectUuid') ?? '');
-		if ($this->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
+		if ($this->ownership->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
 			return;
 		}
 
@@ -286,7 +293,7 @@ class SigningTaskListener implements IEventListener {
 			'sequenceUuid' => (string) ($this->read(subject: $task, getter: 'getSequenceUuid') ?? ''),
 			'objectUuid' => (string) ($this->read(subject: $task, getter: 'getObjectUuid') ?? ''),
 		];
-		if ($this->isFilinqSequenceTask(sequenceUuid: $ids['sequenceUuid'], objectUuid: $ids['objectUuid']) === false) {
+		if ($this->ownership->isFilinqSequenceTask(sequenceUuid: $ids['sequenceUuid'], objectUuid: $ids['objectUuid']) === false) {
 			return;
 		}
 
@@ -407,7 +414,7 @@ class SigningTaskListener implements IEventListener {
 
 		$sequenceUuid = (string) ($this->read(subject: $sequence, getter: 'getUuid') ?? '');
 		$objectUuid = (string) ($this->read(subject: $sequence, getter: 'getAnchorObjectUuid') ?? '');
-		if ($this->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
+		if ($this->ownership->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
 			return null;
 		}
 
@@ -508,51 +515,4 @@ class SigningTaskListener implements IEventListener {
 	private function read(object $subject, string $getter): mixed {
 		return (new TaskEventValues())->read(subject: $subject, getter: $getter);
 	}//end read()
-
-	/**
-	 * Decide whether a sequence task (or a sequence) belongs to a filinq
-	 * signing-request.
-	 *
-	 * It does iff BOTH hold: the task is part of a sequence (plain workflow
-	 * tasks never reach the object lookup), and its anchor object resolves
-	 * in the configured signingRequest register/schema. With the binding
-	 * unconfigured every event is foreign — fail closed, exactly as the
-	 * retired slug filter did.
-	 *
-	 * @param string $sequenceUuid The task's sequence uuid ('' when none).
-	 * @param string $objectUuid The anchor object uuid ('' when none).
-	 *
-	 * @return bool True when the event targets a filinq signing-request.
-	 *
-	 * @spec openspec/specs/signing-via-or-approval-with-provider-plugins/spec.md
-	 */
-	private function isFilinqSequenceTask(string $sequenceUuid, string $objectUuid): bool {
-		if ($sequenceUuid === '' || $objectUuid === '') {
-			return false;
-		}
-
-		$binding = $this->settingsService->resolveSigningRequestBinding();
-		if ($binding === null) {
-			return false;
-		}
-
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			return false;
-		}
-
-		try {
-			return $objectService->find(
-				id: $objectUuid,
-				options: new ObjectFindOptions(register: $binding['register'], schema: $binding['schema']),
-				_rbac: false
-			) !== null;
-		} catch (Throwable $e) {
-			// A lookup failure cannot prove ownership: fail closed.
-			$this->logger->warning(
-				'SigningTaskListener: ownership lookup failed for object ' . $objectUuid . ': ' . $e->getMessage()
-			);
-			return false;
-		}
-	}//end isFilinqSequenceTask()
 }//end class

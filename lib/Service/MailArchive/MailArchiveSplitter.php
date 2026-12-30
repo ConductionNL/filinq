@@ -60,6 +60,13 @@ class MailArchiveSplitter {
 	public const REASON_UNSUPPORTED_FORMAT = 'unsupported-format';
 
 	/**
+	 * Reads an MBOX file in units.
+	 *
+	 * @var MboxStreamReader
+	 */
+	private readonly MboxStreamReader $mbox;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReadpstCommand $readpst The PST converter.
@@ -69,6 +76,7 @@ class MailArchiveSplitter {
 	public function __construct(
 		private readonly ReadpstCommand $readpst,
 	) {
+		$this->mbox = new MboxStreamReader();
 
 	}//end __construct()
 
@@ -85,10 +93,44 @@ class MailArchiveSplitter {
 	 * @spec openspec/changes/archive/2026-11-25-intake-mailbox-archive-import/tasks.md#2-1
 	 */
 	public function detectFormat(string $path, string $fileName): string {
-		$head = '';
-		if (is_file($path) === true && is_readable($path) === true) {
-			$head = (string) file_get_contents($path, false, null, 0, 5);
+		$head = $this->readHead(path: $path);
+		$format = $this->formatOfHead(head: $head);
+		if ($format === null && $head === '' && in_array(strtolower(pathinfo($fileName, PATHINFO_EXTENSION)), ['mbox', 'mbx'], true) === true) {
+			$format = self::FORMAT_MBOX;
 		}
+
+		if ($format === null) {
+			throw new MailArchiveRefused(self::UNKNOWN_FORMAT);
+		}
+
+		return $format;
+
+	}//end detectFormat()
+
+	/**
+	 * The archive's first five bytes, or an empty string when the file cannot be read.
+	 *
+	 * @param string $path The local archive file.
+	 *
+	 * @return string The first bytes.
+	 */
+	private function readHead(string $path): string {
+		if (is_file($path) === false || is_readable($path) === false) {
+			return '';
+		}
+
+		return (string) file_get_contents($path, false, null, 0, 5);
+
+	}//end readHead()
+
+	/**
+	 * The format a file's first bytes name, or null when they name none.
+	 *
+	 * @param string $head The first five bytes.
+	 *
+	 * @return string|null One of the FORMAT_ constants, or null.
+	 */
+	private function formatOfHead(string $head): ?string {
 		if (str_starts_with($head, '!BDN') === true) {
 			return self::FORMAT_PST;
 		}
@@ -101,14 +143,9 @@ class MailArchiveSplitter {
 			return self::FORMAT_MBOX;
 		}
 
-		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-		if (in_array($extension, ['mbox', 'mbx'], true) === true && $head === '') {
-			return self::FORMAT_MBOX;
-		}
+		return null;
 
-		throw new MailArchiveRefused(self::UNKNOWN_FORMAT);
-
-	}//end detectFormat()
+	}//end formatOfHead()
 
 	/**
 	 * Whether a PST can be converted on this server.
@@ -199,119 +236,13 @@ class MailArchiveSplitter {
 	 */
 	public function next(array $source, MailArchiveRead $read): array {
 		return match ($source['format']) {
-			self::FORMAT_MBOX => $this->nextFromMbox(path: $source['path'], read: $read),
+			self::FORMAT_MBOX => $this->mbox->next(path: $source['path'], read: $read),
 			self::FORMAT_ZIP => $this->nextFromZip(path: $source['path'], read: $read),
 			self::SOURCE_DIRECTORY => $this->nextFromDirectory(path: $source['path'], read: $read),
 			default => throw new MailArchiveRefused(self::UNKNOWN_FORMAT),
 		};
 
 	}//end next()
-
-	/**
-	 * Stream an MBOX from a byte offset, splitting on `From ` at line start.
-	 *
-	 * Quoted `>From ` lines are unescaped by one level, which reads both
-	 * mboxrd and mboxo correctly.
-	 *
-	 * @param string          $path The MBOX file.
-	 * @param MailArchiveRead $read The archive's single folder, the limit, the cursor (`offset` and `ordinal`) and whether to return the bytes.
-	 *
-	 * @return array{messages: list<array<string, string>>, cursor: array<string, int>, done: bool} The unit.
-	 */
-	private function nextFromMbox(string $path, MailArchiveRead $read): array {
-		$handle = $this->openMbox(path: $path);
-		[$position, $ordinal] = [(int) ($read->cursor()['offset'] ?? 0), (int) ($read->cursor()['ordinal'] ?? 0)];
-		fseek($handle, $position);
-
-		[$messages, $current] = [[], null];
-		while (($line = fgets($handle)) !== false) {
-			$position += strlen($line);
-			if (str_starts_with($line, 'From ') === true) {
-				if ($current !== null) {
-					$messages[] = $this->mboxMessage(read: $read, ordinal: ++$ordinal, raw: $current);
-					if (count($messages) >= $read->limit) {
-						fclose($handle);
-						return ['messages' => $messages, 'cursor' => ['offset' => ($position - strlen($line)), 'ordinal' => $ordinal], 'done' => false];
-					}
-				}
-
-				$current = '';
-				continue;
-			}
-
-			if ($current !== null) {
-				$current .= (string) preg_replace('/^>(>*From )/', '$1', $line);
-			}
-		}//end while
-
-		fclose($handle);
-
-		return $this->mboxTail(read: $read, run: [$messages, $current, $position, $ordinal]);
-
-	}//end nextFromMbox()
-
-	/**
-	 * The final unit of an MBOX run: the last message, when one is pending, and the closing cursor.
-	 *
-	 * @param MailArchiveRead $read The read.
-	 * @param array           $run  The messages so far, the last unflushed message or null, the end position and the ordinal so far.
-	 *
-	 * @return array{messages: list<array<string, string>>, cursor: array<string, int>, done: bool} The unit.
-	 */
-	private function mboxTail(MailArchiveRead $read, array $run): array {
-		[$messages, $raw, $position, $ordinal] = $run;
-		if ($raw !== null) {
-			$messages[] = $this->mboxMessage(read: $read, ordinal: ++$ordinal, raw: $raw);
-		}
-
-		return ['messages' => $messages, 'cursor' => ['offset' => $position, 'ordinal' => $ordinal], 'done' => true];
-
-	}//end mboxTail()
-
-	/**
-	 * Open an MBOX file for reading.
-	 *
-	 * @param string $path The MBOX file.
-	 *
-	 * @return resource The open handle.
-	 *
-	 * @throws MailArchiveRefused When the file is missing or unreadable.
-	 */
-	private function openMbox(string $path) {
-		$handle = false;
-		if (is_file($path) === true && is_readable($path) === true) {
-			$handle = fopen($path, 'rb');
-		}
-
-		if ($handle === false) {
-			throw new MailArchiveRefused(self::UNREADABLE);
-		}
-
-		return $handle;
-
-	}//end openMbox()
-
-	/**
-	 * One MBOX message, without the blank separator line before the next `From `.
-	 *
-	 * @param MailArchiveRead $read    The folder, and whether to return the bytes.
-	 * @param int             $ordinal The message's position in the archive, from 1.
-	 * @param string          $raw     The message lines.
-	 *
-	 * @return array<string, string> The message.
-	 */
-	private function mboxMessage(MailArchiveRead $read, int $ordinal, string $raw): array {
-		// Drop the one blank separator line: a CRLF after a CRLF, else a LF after a LF.
-		$raw = (string) preg_replace('/(?<=\r\n)\r\n\z|(?<=\n)\n\z/', '', $raw);
-
-		$message = ['folder' => $read->rootName, 'name' => sprintf('%s-%06d.eml', $read->rootName, $ordinal)];
-		if ($read->withContent() === true) {
-			$message['raw'] = $raw;
-		}
-
-		return $message;
-
-	}//end mboxMessage()
 
 	/**
 	 * Read ZIP entries from an entry index; the entry's directory is its folder.

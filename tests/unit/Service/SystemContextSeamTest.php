@@ -36,7 +36,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * The seam elevates through OpenRegister, logs reason and caller, and refuses a missing reason.
  *
- *
  * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-openregister-enforcement-is-on-by-default-bypasses-are-removed-req-ddmth-002
  */
 #[CoversClass(SystemContextSeam::class)]

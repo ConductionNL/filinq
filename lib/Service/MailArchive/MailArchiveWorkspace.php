@@ -51,6 +51,13 @@ class MailArchiveWorkspace {
 	private array $copies = [];
 
 	/**
+	 * Opens an archive's stream and copies it into the workspace.
+	 *
+	 * @var ArchiveStreamCopier
+	 */
+	private readonly ArchiveStreamCopier $streams;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRootFolder         $rootFolder The file tree.
@@ -64,6 +71,7 @@ class MailArchiveWorkspace {
 		private readonly MailArchiveSplitter $splitter,
 		private readonly string $tempRoot = '',
 	) {
+		$this->streams = new ArchiveStreamCopier();
 
 	}//end __construct()
 
@@ -164,58 +172,17 @@ class MailArchiveWorkspace {
 			return $this->copies[$fileId];
 		}
 
-		try {
-			$source = $archive->fopen('r');
-			if (is_resource($source) === false) {
-				throw new MailArchiveRefused(MailArchiveSplitter::UNREADABLE);
-			}
-
-			// On local storage the stream is the file itself: read it in place.
-			$meta = stream_get_meta_data($source);
-			$uri = (string) ($meta['uri'] ?? '');
-			if ($meta['wrapper_type'] === 'plainfile' && $uri !== '' && is_file($uri) === true) {
-				fclose($source);
-				return $uri;
-			}
-
-			$copy = $this->copyStream(source: $source, fileId: $fileId);
-		} catch (MailArchiveRefused $e) {
-			throw $e;
-		} catch (Throwable $e) {
-			throw new MailArchiveRefused(MailArchiveSplitter::UNREADABLE);
-		}//end try
-
-		$this->copies[$fileId] = $copy;
-
-		return $copy;
-
-	}//end localPath()
-
-	/**
-	 * Copy an open stream into a fresh file in the workspace, closing the stream.
-	 *
-	 * @param resource $source The open source stream.
-	 * @param int      $fileId The archive's file id, for the copy's name.
-	 *
-	 * @return string The copy's path.
-	 *
-	 * @throws MailArchiveRefused When the copy cannot be opened.
-	 */
-	private function copyStream($source, int $fileId): string {
-		$copy = $this->root() . '/filinq-mail-archive-copy-' . $fileId . '-' . bin2hex(random_bytes(4));
-		$target = fopen($copy, 'wb');
-		if (is_resource($target) === false) {
-			fclose($source);
-			throw new MailArchiveRefused(MailArchiveSplitter::UNREADABLE);
+		$source = $this->streams->open(archive: $archive);
+		$uri    = $this->streams->plainFileUri(source: $source);
+		if ($uri !== null) {
+			return $uri;
 		}
 
-		stream_copy_to_stream($source, $target);
-		fclose($source);
-		fclose($target);
+		$this->copies[$fileId] = $this->streams->copy(source: $source, fileId: $fileId, root: $this->root());
 
-		return $copy;
+		return $this->copies[$fileId];
 
-	}//end copyStream()
+	}//end localPath()
 
 	/**
 	 * Write one message as an `.eml` into the archive's messages folder, below its archive folder.

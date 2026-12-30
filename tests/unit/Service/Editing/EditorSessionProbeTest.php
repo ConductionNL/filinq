@@ -37,7 +37,6 @@ use RuntimeException;
 /**
  * An editor session is read from the app locks on a file, never taken.
  *
- *
  * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-the-editor-must-remain-the-only-writer-while-it-is-open
  */
 #[CoversClass(EditorSessionProbe::class)]

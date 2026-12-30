@@ -31,7 +31,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Anchored edits become text-to-match replacements, or are refused by name.
  *
- *
  * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-edit-must-be-expressed-as-text-to-match-never-as-an-offset
  */
 #[CoversClass(EditorEditPlan::class)]

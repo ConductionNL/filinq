@@ -142,13 +142,25 @@ class NativeSigningProvider implements SigningProviderInterface {
 
 		$this->persistSession(session: $session);
 
+		return $this->createdResult(externalId: $externalId);
+
+	}//end initiateSigning()
+
+	/**
+	 * The result of a created signing session.
+	 *
+	 * @param string $externalId The session's identifier
+	 *
+	 * @return array<string, mixed> Result with signing session identifier
+	 */
+	private function createdResult(string $externalId): array {
 		return [
 			'success' => true,
 			'externalId' => $externalId,
 			'message' => 'Native SES signing session created',
 		];
 
-	}//end initiateSigning()
+	}//end createdResult()
 
 	/**
 	 * Refuse a signature level the native provider cannot produce.

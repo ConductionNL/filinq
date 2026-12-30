@@ -393,10 +393,7 @@ class SignedArtifactProducer {
 				continue;
 			}
 
-			$placement = ($placements[$entry['placement']] ?? null);
-			if (is_array($placement) === true && ($placement['type'] ?? null) === 'text'
-				&& (int) ($placement['signerIndex'] ?? -1) === $signerIndex
-			) {
+			if ($this->isTextFieldOf(placement: ($placements[$entry['placement']] ?? null), signerIndex: $signerIndex) === true) {
 				$values[$entry['placement']] = $entry['value'];
 			}
 		}
@@ -404,4 +401,19 @@ class SignedArtifactProducer {
 		return $values;
 
 	}//end typedValues()
+
+	/**
+	 * Whether a placement is a text field that belongs to one signer.
+	 *
+	 * @param mixed $placement   The placement, when there is one.
+	 * @param int   $signerIndex The signer's index.
+	 *
+	 * @return bool True for a text placement of that signer.
+	 */
+	private function isTextFieldOf(mixed $placement, int $signerIndex): bool {
+		return is_array($placement) === true
+			&& ($placement['type'] ?? null) === 'text'
+			&& (int) ($placement['signerIndex'] ?? -1) === $signerIndex;
+
+	}//end isTextFieldOf()
 }//end class
