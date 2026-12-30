@@ -93,7 +93,7 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->anonymization = $this->createMock(originalClassName: AnonymizationService::class);
+		$this->anonymization = $this->createMock(type: AnonymizationService::class);
 
 	}//end setUp()
 
@@ -164,20 +164,20 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 	 * @return AnonymizationController
 	 */
 	private function controller(array $consents): AnonymizationController {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn(['entities' => [['text' => 'Utrecht', 'type' => 'LOCATION']]]);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('operator');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$folder = $this->createMock(originalClassName: Folder::class);
-		$folder->method('getById')->willReturn([$this->createMock(originalClassName: File::class)]);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$folder = $this->createMock(type: Folder::class);
+		$folder->method('getById')->willReturn([$this->createMock(type: File::class)]);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->willReturn($folder);
 
 		$requestService = new AnonymizeRequestService(
@@ -190,11 +190,11 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 		);
 
 		return new AnonymizationController(
-			services: new AnonymizationServices(anonymization: $this->anonymization, files: $this->createMock(originalClassName: FileListingService::class)),
+			services: new AnonymizationServices(anonymization: $this->anonymization, files: $this->createMock(type: FileListingService::class)),
 			request: $request,
 			logger: $logger,
 			l10n: $l10n,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			anonymizeRequest: $requestService
 		);
 
@@ -232,11 +232,11 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 				return [];
 			}
 		};
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturn($mapper);
-		$crud = $this->createMock(originalClassName: ConsentCrudService::class);
+		$crud = $this->createMock(type: ConsentCrudService::class);
 		$crud->method('getConsentConfig')->willReturn(['register' => 'consent', 'schema' => 'publicationConsent']);
-		$store = $this->createMock(originalClassName: ConsentService::class);
+		$store = $this->createMock(type: ConsentService::class);
 		$store->method('getConsentsByDocument')->willReturn($consents);
 
 		return new SkipRelationConsentGate(locator: $locator, consentConfig: $crud, consents: $store, logger: $logger);

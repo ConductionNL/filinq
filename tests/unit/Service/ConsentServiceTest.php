@@ -463,7 +463,7 @@ class ConsentServiceTest extends TestCase {
 	 */
 	public function testTheStoredDeadlineIsTheCalculatedOneInIso8601(): void {
 		$deadline = new \DateTime('2027-02-08T10:30:00+00:00');
-		$checker = $this->createMock(originalClassName: ObjectionDeadlineChecker::class);
+		$checker = $this->createMock(type: ObjectionDeadlineChecker::class);
 		$checker->expects($this->once())->method('calculateDeadline')->willReturn($deadline);
 		$this->mockDeadlineChecker = $checker;
 		$bag = $this->buildService(searchResults: []);

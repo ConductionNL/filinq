@@ -74,8 +74,8 @@ class ChosenFileOrderTest extends TestCase {
 		$a = ['fileId' => 1, 'name' => 'a'];
 		$b = ['fileId' => 2, 'name' => 'b'];
 
-		$this->assertLessThan(expected: 0, actual: (new ChosenFileOrder())->byNameThenId(a: $a, b: $b));
-		$this->assertGreaterThan(expected: 0, actual: (new ChosenFileOrder())->byNameThenId(a: $b, b: $a));
+		$this->assertLessThan(maximum: 0, actual: (new ChosenFileOrder())->byNameThenId(a: $a, b: $b));
+		$this->assertGreaterThan(minimum: 0, actual: (new ChosenFileOrder())->byNameThenId(a: $b, b: $a));
 		$this->assertSame(expected: 0, actual: (new ChosenFileOrder())->byNameThenId(a: $a, b: $a));
 
 	}//end testByNameThenIdComparisonSign()

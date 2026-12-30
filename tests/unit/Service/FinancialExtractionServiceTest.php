@@ -240,7 +240,7 @@ TEXT;
 		$this->assertTrue(condition: $reconciled['reconciled']);
 		foreach (['totalExcl', 'totalVat', 'totalIncl'] as $field) {
 			$this->assertGreaterThan(
-				expected: $unreconciled['fieldConfidence'][$field],
+				minimum: $unreconciled['fieldConfidence'][$field],
 				actual: $reconciled['fieldConfidence'][$field],
 				message: $field.' is raised only when the totals reconcile'
 			);

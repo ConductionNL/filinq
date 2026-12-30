@@ -42,10 +42,10 @@ class CaseSystemDeliveryContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAuthorIsTheDisplayNameOfAKnownUser(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getDisplayName')->willReturn(value: 'Griffier Gerrit');
-		$users = $this->createMock(originalClassName: IUserManager::class);
-		$users->method('get')->with(value: 'griffier')->willReturn(value: $user);
+		$users = $this->createMock(type: IUserManager::class);
+		$users->method('get')->with('griffier')->willReturn(value: $user);
 
 		$context = (new CaseSystemDeliveryContext(users: $users))->forDelivery(options: ['userId' => 'griffier'], format: 'pdf');
 
@@ -62,7 +62,7 @@ class CaseSystemDeliveryContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAuthorIsTheIdWhenNoUserCanBeNamed(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturn(value: null);
 
 		$unknown = (new CaseSystemDeliveryContext(users: $users))->forDelivery(options: ['userId' => 'gone'], format: 'pdf');

@@ -453,7 +453,7 @@ class ConsentUpdateHandlerTest extends TestCase {
 		$stored->setObject(['consentStatus' => 'no_response', 'publicationDecision' => 'pending', 'objectionDeadline' => '2020-01-01T00:00:00+00:00', 'policyMatch' => null]);
 
 		$saved = [];
-		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objects = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objects->method('find')->willReturn($stored);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object = [], ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true) use (&$saved) {
