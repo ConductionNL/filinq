@@ -151,6 +151,8 @@ class BatchAnonymizationControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-the-batch-anonymise-endpoint-must-accept-outputformat-pdf-only-and-default-to-it
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-batch-rejects-an-invalid-value
 	 */
 	public function testAnInvalidOutputFormatIsRefusedCitingTheAllowedValues(): void {
 		$response = $this->controller(outcome: [], params: ['outputFormat' => 'rtf'])->batchAnonymize(batchId: 'b-1');
@@ -165,6 +167,8 @@ class BatchAnonymizationControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-the-batch-anonymise-endpoint-must-accept-outputformat-pdf-only-and-default-to-it
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-batch-default-mode-is-pdf-only
 	 */
 	public function testABatchWithoutAnOutputFormatRunsAsPdfOnly(): void {
 		$response = $this->controller(

@@ -339,6 +339,8 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 	 * envelope, and the original is never embedded as a file.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-redacted-pdf-attachment-renders-as-appended-pages-no-verbatim-embedding
 	 */
 	public function testARedactedPdfAttachmentAddsADividerAndItsPagesWithoutEmbedding(): void {
 		$this->buildService();
@@ -373,6 +375,8 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 	 * divider and their pages, the failing one a divider with a notice, and nothing is embedded.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-one-redacted-attachment-fails-to-render
 	 */
 	public function testOneCorruptAttachmentAmongThreeLeavesTheOthersRendered(): void {
 		$this->buildService();
@@ -406,6 +410,8 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 	 * A redacted image attachment is a divider page and a single page showing the image.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-redacted-image-attachment-renders-as-a-single-page
 	 */
 	public function testARedactedImageAttachmentIsOneDividerAndOnePage(): void {
 		$this->buildService();
@@ -435,6 +441,8 @@ class EmlPdfAssemblyServiceTest extends TestCase {
 	 * The assembled file declares PDF/A-3b in its XMP metadata and holds no embedded attachment file.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-eml-assembly-output-declares-pdfa-3b
 	 */
 	public function testTheAssembledPdfDeclaresPdfA3bAndEmbedsNothing(): void {
 		$this->buildService();

@@ -760,6 +760,8 @@ class ScanBatchServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-intake-paper-archive-digitisation/specs/paper-archive-digitisation/spec.md#requirement-a-scan-of-an-original-is-filed-on-the-projects-record-req-pad-003
+	 *
+	 * @spec openspec/specs/paper-archive-digitisation/spec.md#scenario-a-scanned-box-lands-on-the-dossier
 	 */
 	public function testAV2SegmentIsFiledOnTheProjectAndAV1SegmentGoesToTheInbox(): void {
 		$projectFiles = [];

@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: what the folder anonymisation store's createDossier sends and
  * keeps, recorded on the implementation where the payload and UUID were read
  * inline.

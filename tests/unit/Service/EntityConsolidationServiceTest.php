@@ -15,7 +15,7 @@
  * @link https://www.filinq.app
  *
  * @spec openspec/changes/enhanced-anonymization/specs/anonymization-entity-review/spec.md
- * @spec openspec/changes/unit-test-coverage-75/tasks.md#task-4.4
+ * @spec openspec/changes/archive/2026-06-14-unit-test-coverage-75/tasks.md#task-4.4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -206,6 +206,9 @@ class EntityConsolidationServiceTest extends TestCase {
 	 * low-confidence entries are excluded, and failing hint lookups read as no hint.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-entity-review/spec.md#scenario-apply-confidence-threshold
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-apply-minimum-confidence-filter-on-partial-results
 	 */
 	public function testConsolidateEntitiesMergesAndSurvivesFailingHints(): void {
 		$serialisable = new class implements \JsonSerializable {

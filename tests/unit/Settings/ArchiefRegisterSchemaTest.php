@@ -131,6 +131,8 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * register: the app declares exactly one (DossierRegisterConfigTest).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-one-hard-validated-register-with-a-bumped-version
 	 */
 	public function testTheRegisterCarriesTheThreeSchemas(): void {
 		$register = $this->register();
@@ -160,6 +162,8 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * Every field OpenRegister reads from a selectielijst row is declared.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-selectielijst-entry-schema-holds-every-field-openregister-reads-and-its-import-writes
 	 */
 	public function testTheSelectielijstEntryHoldsEveryFieldOpenRegisterReads(): void {
 		$schema = $this->schema(slug: 'selectielijstEntry');
@@ -177,6 +181,8 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * An imported row is accepted, and a term that is not an ISO-8601 duration is not.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-selectielijst-entry-schema-holds-every-field-openregister-reads-and-its-import-writes
 	 */
 	public function testAnImportedRowValidatesAndAProseTermDoesNot(): void {
 		$row = [
@@ -210,6 +216,8 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * with no key left undeclared.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-destruction-list-and-certificate-schemas-match-the-shapes-destructionservice-writes
 	 */
 	public function testAListThroughItsLifeValidates(): void {
 		$drawnUp = [
@@ -256,6 +264,8 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * that schema accepts it; the certificate schema accepts it as well.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-destruction-list-and-certificate-schemas-match-the-shapes-destructionservice-writes
 	 */
 	public function testTheCertificateValidatesInBothHomes(): void {
 		$certificate = [
@@ -362,6 +372,8 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-document-register/tasks.md#task-2.3
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-placeholder-category-codes-are-allowed-only-during-authoring
 	 */
 	public function testNoShippedCategoryIsAPlaceholder(): void {
 		$register = $this->register();
@@ -395,6 +407,8 @@ class ArchiefRegisterSchemaTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-document-register/tasks.md#task-2.3
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-a-placeholder-or-wrong-code-is-a-production-blocker-not-a-cosmetic-gap
 	 */
 	public function testEveryCategoryPointedAtIsAShippedRow(): void {
 		$register = $this->register();

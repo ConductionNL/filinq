@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -79,6 +79,36 @@ export async function fetchVerdict(token, http = axios) {
 	}
 }
 
+/** Headline per overall status; the text is read when asked, so it follows the user's language. */
+const HEADLINES = {
+	verified: {
+		type: 'success',
+		text: () =>
+			t('filinq', 'The document content is unchanged since it was signed.'),
+	},
+	tampered: {
+		type: 'error',
+		text: () =>
+			t('filinq', 'The document content was changed after it was signed.'),
+	},
+	mixed: {
+		type: 'warning',
+		text: () =>
+			t('filinq', 'Not every signature on this document could be confirmed.'),
+	},
+	unverifiable: {
+		type: 'warning',
+		text: () =>
+			t('filinq', 'The signatures on this document cannot be checked here.'),
+	},
+}
+
+/** The headline for any status that is not one of the above. */
+const NO_MATCH_HEADLINE = {
+	type: 'info',
+	text: () => t('filinq', 'No signed document matches this link.'),
+}
+
 /**
  * The headline and note-card type for the document's overall status.
  *
@@ -87,45 +117,10 @@ export async function fetchVerdict(token, http = axios) {
  * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-3.1
  */
 export function verdictHeadline(status) {
-	switch (status) {
-		case 'verified':
-			return {
-				type: 'success',
-				text: t(
-					'filinq',
-					'The document content is unchanged since it was signed.',
-				),
-			}
-		case 'tampered':
-			return {
-				type: 'error',
-				text: t(
-					'filinq',
-					'The document content was changed after it was signed.',
-				),
-			}
-		case 'mixed':
-			return {
-				type: 'warning',
-				text: t(
-					'filinq',
-					'Not every signature on this document could be confirmed.',
-				),
-			}
-		case 'unverifiable':
-			return {
-				type: 'warning',
-				text: t(
-					'filinq',
-					'The signatures on this document cannot be checked here.',
-				),
-			}
-		default:
-			return {
-				type: 'info',
-				text: t('filinq', 'No signed document matches this link.'),
-			}
-	}
+	const headline = Object.hasOwn(HEADLINES, status)
+		? HEADLINES[status]
+		: NO_MATCH_HEADLINE
+	return { type: headline.type, text: headline.text() }
 }
 
 /**

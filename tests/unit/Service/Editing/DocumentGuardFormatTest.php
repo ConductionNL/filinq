@@ -12,7 +12,7 @@
  *
  * @link https://filinq.app
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#3-refusals
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#3-refusals
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -97,6 +97,9 @@ class DocumentGuardFormatTest extends TestCase {
 	 * while claiming to be a plain .docx. The refusal reads the bytes.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-macro-bearing-file-is-targeted
+	 * @spec openspec/specs/document-editing/spec.md#scenario-a-files-extension-misrepresents-its-content
 	 */
 	public function testAMacroPackageRenamedToDocxIsStillRefused(): void {
 		$file = $this->file(

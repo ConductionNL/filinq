@@ -17,7 +17,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 class FinalDocumentUnfreezeService implements FinalDocumentUnfreezeServiceInterface {
 
@@ -78,7 +78,7 @@ class FinalDocumentUnfreezeService implements FinalDocumentUnfreezeServiceInterf
 	 *
 	 * @throws RuntimeException When the caller lacks the right, gives no reason, or the version is not final.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function unfreeze(int $fileId, string $reason): array {
 		$actor = $this->requireRight();
@@ -165,7 +165,7 @@ class FinalDocumentUnfreezeService implements FinalDocumentUnfreezeServiceInterf
 	 *
 	 * @throws RuntimeException When the incoming record would clear the mark.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function refuseClearingTheMark(array $incoming, array $stored): void {
 		if ((bool)($stored['unfrozen'] ?? false) === false) {
@@ -189,7 +189,7 @@ class FinalDocumentUnfreezeService implements FinalDocumentUnfreezeServiceInterf
 	 *
 	 * @return bool True when the acting user may unfreeze.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function mayUnfreeze(): bool {
 		$user = $this->userSession->getUser();
@@ -212,7 +212,7 @@ class FinalDocumentUnfreezeService implements FinalDocumentUnfreezeServiceInterf
 	 *
 	 * @throws RuntimeException When the caller does not hold the right.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function requireRight(): array {
 		$user = $this->userSession->getUser();
@@ -259,7 +259,7 @@ class FinalDocumentUnfreezeService implements FinalDocumentUnfreezeServiceInterf
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function writeAudit(array $record, array $actor, string $reason, string $moment): void {
 		$this->logger->warning(

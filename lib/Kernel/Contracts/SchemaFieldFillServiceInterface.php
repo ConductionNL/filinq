@@ -41,7 +41,7 @@ interface SchemaFieldFillServiceInterface {
 	 *
 	 * @return array{enabled: bool, provider: string|null, available: bool} The state.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function status(): array;
 
@@ -54,7 +54,7 @@ interface SchemaFieldFillServiceInterface {
 	 *
 	 * @throws FieldFillRefused 503 when it is switched on without a text model.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function setEnabled(bool $enabled): array;
 
@@ -72,7 +72,7 @@ interface SchemaFieldFillServiceInterface {
 	 * @throws FieldFillRefused 503 without a model, 404 for a record or file the user cannot read,
 	 *                          409 without a profile, 422 when no text could be read.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function suggest(int $fileId, string $register, string $schema, string $objectId, string $userId): array;
 
@@ -89,7 +89,7 @@ interface SchemaFieldFillServiceInterface {
 	 *                          or a record the user may not change, 409 when already decided,
 	 *                          400 for a missing decision or a changed value that does not fit.
 	 *
-	 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 	 */
 	public function decide(string $id, array $decisions, string $userId): array;
 }//end interface

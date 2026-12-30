@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-background-extraction-via-queuedjob
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -163,6 +163,8 @@ class FolderExtractionJobTest extends TestCase {
 	 * Three files are extracted one after another and the batch ends in review, not anonymized.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-background-job-processes-3-files-sequentially
 	 */
 	public function testEveryFileIsExtractedAndTheBatchGoesToReview(): void {
 		$this->store(count: 3);
@@ -214,6 +216,8 @@ class FolderExtractionJobTest extends TestCase {
 	 * One failing file does not stop the others.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-one-file-fails-during-background-extraction
 	 */
 	public function testOneFailingFileDoesNotAbortTheBatch(): void {
 		$this->store(count: 3);

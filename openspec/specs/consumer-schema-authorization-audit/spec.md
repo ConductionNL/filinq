@@ -41,6 +41,8 @@ un-thought-about schema at a time.
 
 #### Scenario: The cascade change is deployable
 
+<!-- @e2e exclude covered by tests/unit/Settings/SchemaAuthorizationCoverageTest.php::testRegisterVersionCoversTheCascade (phpunit) — the test fails when the register's info.version is below 7.9.0, the version the cascade landed in, so an existing install would keep its open schemas; it is a floor on the version, not a check that every later cascade edit bumped it -->
+
 - **GIVEN** an `authorization` block added to a schema
 - **WHEN** the register is imported
 - **THEN** the register's `info.version` MUST have been bumped, or the import is skipped and the change never reaches a running instance
@@ -66,6 +68,8 @@ IDORs** once the gate stopped accepting a `401` as a guard.
 - **WHEN** `bob` requests the endpoint with `alice`'s object id
 - **THEN** the request MUST be refused
 - **AND** the refusal MUST NOT reveal whether the id exists
+
+- @e2e exclude refusal of a template read is server-side logic, not visible in a browser — covered by PHPUnit (tests/unit/Service/TemplateServiceReadRefusalTest.php::testARefusalAnswersLikeAnUnknownId)
 
 #### Scenario: A 401 does not satisfy the requirement
 

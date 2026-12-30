@@ -1,4 +1,4 @@
-/**
+/*!
  * "In the case system" on My Documents and the delivery counts on the
  * documents report: one lookup per page, and two stat widgets that count
  * waiting and failed deliveries.

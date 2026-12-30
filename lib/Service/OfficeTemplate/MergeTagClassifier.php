@@ -181,14 +181,26 @@ class MergeTagClassifier {
 			return true;
 		}
 
-		$nested = $this->nestedProperties(definition: $properties[$name]);
+		return $this->nestedPathExists(parts: $parts, definition: $properties[$name]);
+	}//end pathExists()
+
+	/**
+	 * Whether the rest of a path resolves inside a property; a property without nested properties takes any rest.
+	 *
+	 * @param list<string> $parts      The rest of the path.
+	 * @param mixed        $definition The property's definition.
+	 *
+	 * @return bool True when the path resolves.
+	 */
+	private function nestedPathExists(array $parts, mixed $definition): bool {
+		$nested = $this->nestedProperties(definition: $definition);
 
 		if (is_array($nested) === false || $nested === []) {
 			return true;
 		}
 
 		return $this->pathExists(parts: $parts, properties: $nested);
-	}//end pathExists()
+	}//end nestedPathExists()
 
 	/**
 	 * The properties a schema property nests, directly or through its items.

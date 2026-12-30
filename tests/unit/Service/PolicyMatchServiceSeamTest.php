@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The rule load runs as the system through the seam and passes no bypass flag.
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-openregister-enforcement-is-on-by-default-bypasses-are-removed-req-ddmth-002
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-openregister-enforcement-is-on-by-default-bypasses-are-removed-req-ddmth-002
  */
 #[CoversClass(PolicyMatchService::class)]
 #[UsesClass(SystemContextSeam::class)]

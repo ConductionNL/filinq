@@ -19,7 +19,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -51,7 +51,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+ * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
  */
 class FinalDocumentController extends Controller {
 
@@ -86,7 +86,7 @@ class FinalDocumentController extends Controller {
 	 *
 	 * @return JSONResponse The state, or a localised error.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function show(int $fileId): JSONResponse {
@@ -127,7 +127,7 @@ class FinalDocumentController extends Controller {
 	 *
 	 * @return JSONResponse The stored final version, or a localised error.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function finalise(int $fileId): JSONResponse {
@@ -162,7 +162,7 @@ class FinalDocumentController extends Controller {
 	 *
 	 * @return JSONResponse The correction, or a localised error.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function correct(int $fileId): JSONResponse {
@@ -197,7 +197,7 @@ class FinalDocumentController extends Controller {
 	 *
 	 * @return JSONResponse The unfrozen version, or a localised error.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function unfreeze(int $fileId): JSONResponse {
@@ -269,7 +269,7 @@ class FinalDocumentController extends Controller {
 	 *
 	 * @return JSONResponse The stored declaration, or a localised error.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function declareRule(): JSONResponse {
@@ -307,7 +307,7 @@ class FinalDocumentController extends Controller {
 	 *
 	 * @return array{declaringApp: string, typeReference: string, finalStates: array<mixed>, documentRole: string, reasonTemplate: string}
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function declarationRequest(): array {
 		$states = $this->request->getParam('finalStates', []);
@@ -330,7 +330,7 @@ class FinalDocumentController extends Controller {
 	 *
 	 * @return JSONResponse The versions this call made final, or a localised error.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	#[NoAdminRequired]
 	public function applyStateChange(): JSONResponse {

@@ -144,6 +144,28 @@ class MetadataServiceTest extends TestCase {
 	}//end testEnhanceMetadataWithEmptyText()
 
 	/**
+	 * Without any text the text-based enrichment (language, keywords, topic) is not run at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-no-text-content-available
+	 */
+	public function testWithoutTextNoTextBasedEnrichmentRuns(): void {
+		$this->mockTextExtractor->method('extractTextContent')->willReturn('');
+		$this->mockTextExtractor->method('normalizeDateFields')->willReturn([]);
+		$this->mockTextAnalysis->expects($this->never())->method('detectLanguage');
+		$this->mockTextAnalysis->expects($this->never())->method('extractKeywords');
+		$this->mockTextAnalysis->expects($this->never())->method('classifyTopic');
+
+		$result = $this->service->enhanceMetadata(objectData: ['title' => 'Only a title']);
+
+		$this->assertArrayNotHasKey(key: 'language', array: $result);
+		$this->assertArrayNotHasKey(key: 'keywords', array: $result);
+		$this->assertArrayNotHasKey(key: 'topic', array: $result);
+
+	}//end testWithoutTextNoTextBasedEnrichmentRuns()
+
+	/**
 	 * Test enhanceMetadata with documentType
 	 *
 	 * @return void
@@ -167,6 +189,8 @@ class MetadataServiceTest extends TestCase {
 	 * Test enhanceMetadata does not override existing fields
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-skip-detection-for-pre-populated-field
 	 */
 	public function testEnhanceMetadataDoesNotOverrideExisting(): void {
 		$this->mockTextExtractor->method('extractTextContent')
@@ -186,6 +210,31 @@ class MetadataServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('language', $result);
 
 	}//end testEnhanceMetadataDoesNotOverrideExisting()
+
+	/**
+	 * A document that already has keywords is not asked for new ones, and its keywords are not replaced.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-skip-extraction-for-pre-populated-field
+	 */
+	public function testExistingKeywordsAreNotExtractedAgain(): void {
+		$this->mockTextExtractor->method('extractTextContent')
+			->willReturn('Dit is een testtekst over privacy.');
+		$this->mockTextExtractor->method('normalizeDateFields')
+			->willReturn([]);
+		$this->mockTextAnalysis->method('detectLanguage')->willReturn('nl');
+		$this->mockTextAnalysis->expects($this->never())->method('extractKeywords');
+
+		$result = $this->service->enhanceMetadata([
+			'content' => 'Dit is een testtekst over privacy.',
+			'keywords' => ['woo', 'besluit'],
+		]);
+
+		$this->assertArrayNotHasKey('keywords', $result);
+		$this->assertArrayHasKey('language', $result);
+
+	}//end testExistingKeywordsAreNotExtractedAgain()
 
 	/**
 	 * An object that is not readable is passed up as not-found without an error log.

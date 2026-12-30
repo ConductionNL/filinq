@@ -334,6 +334,8 @@ class SettingsInitializerFlowTest extends TestCase {
 	 * Provisioning fails here (no RegisterService) and is only logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-new-version-is-shipped
 	 */
 	public function testImport(): void {
 		$version = $this->shippedVersion();
@@ -394,6 +396,8 @@ class SettingsInitializerFlowTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-auto-initialization-on-boot-req-set-03
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-first-boot-binds-the-object-types-to-the-apps-register
 	 */
 	public function testBindingsAreProvisionedOncePerVersion(): void {
 		$version = $this->shippedVersion();

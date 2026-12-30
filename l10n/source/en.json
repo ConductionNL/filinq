@@ -1,5 +1,8 @@
 {
     "translations": {
+        "Anonymisation decisions": "Anonymisation decisions",
+        "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.",
+        "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.": "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.",
         "Found in an image on page {page}": "Found in an image on page {page}",
         "Het bestandstype zonder tekstroute waarom de extractie leeg bleef, bijvoorbeeld application/zip; leeg bij een bestand dat gelezen kon worden": "The file type with no text path that left the extraction empty, for example application/zip; empty for a file that could be read",
         "Unsupported file type": "Unsupported file type",
@@ -1793,6 +1796,7 @@
         "No import content provided": "No import content provided",
         "No legal bases (grondslagen) are available yet. Add base records to the dossier register to map them here.": "No legal bases (grondslagen) are available yet. Add base records to the dossier register to map them here.",
         "No pending consents": "No pending consents",
+        "Open the consent overview": "Open the consent overview",
         "No pending signing requests": "No pending signing requests",
         "No preview yet": "No preview yet",
         "No processed files yet": "No processed files yet",
@@ -2953,6 +2957,8 @@
         "Documents awaiting my signature": "Documents awaiting my signature",
         "Sign": "Sign",
         "Decline to sign": "Decline to sign",
+        "Give consent": "Give consent",
+        "Object": "Object",
         "View document": "View document",
         "Check before anonymising": "Check before anonymising",
         "Look at every finding, then mark the document as checked. Anonymising is possible after that.": "Look at every finding, then mark the document as checked. Anonymising is possible after that.",
@@ -3073,7 +3079,6 @@
         "User id of whoever revoked it.": "User id of whoever revoked it.",
         "User id of whoever sealed it.": "User id of whoever sealed it.",
         "Verification code": "Verification code",
-        "Waarmerk": "Waarmerk",
         "What was sealed: a document, an anonymisation processing certificate, or a signing evidence document.": "What was sealed: a document, an anonymisation processing certificate, or a signing evidence document.",
         "When the seal was made.": "When the seal was made.",
         "When the seal was revoked.": "When the seal was revoked.",

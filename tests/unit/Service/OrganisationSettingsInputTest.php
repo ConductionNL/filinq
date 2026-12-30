@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Only the schema's fields reach the store, each inside the schema's range.
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
  */
 #[CoversClass(OrganisationSettingsInput::class)]
 class OrganisationSettingsInputTest extends TestCase {

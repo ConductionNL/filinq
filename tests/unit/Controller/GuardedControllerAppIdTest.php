@@ -68,6 +68,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesClass(DocumentReviewService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\PublicationCatalogController::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\PublicationDeliveryController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\PublishedCopyDelivery::class)]
 final class GuardedControllerAppIdTest extends TestCase {
 
 	/**

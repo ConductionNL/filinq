@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden: the highlight segments and the highlighted DOM, recorded on the
  * single-function implementations.
  *

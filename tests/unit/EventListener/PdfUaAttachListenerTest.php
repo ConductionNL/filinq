@@ -115,6 +115,13 @@ class PdfUaAttachListenerTest extends TestCase {
 
 	}//end file()
 
+	/**
+	 * The listener only queues.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-exactly-one-pdfua-tag-per-checked-file
+	 */
 	public function testTheListenerOnlyQueues(): void {
 		$conformance = $this->createMock(AccessibilityConformanceService::class);
 		$conformance->expects($this->never())->method($this->anything());

@@ -1,11 +1,15 @@
 {
     "translations": {
+        "Anonymisation decisions": "Anonymisierungsentscheidungen",
+        "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "Die Anfrage zur Veröffentlichungszustimmung konnte nicht erstellt werden. Deine Entscheidung, diese Entität nicht zu anonymisieren, bleibt bestehen: Schalte sie aus und wieder ein, um es erneut zu versuchen.",
+        "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.": "„%1$s“ darf nicht unanonymisiert veröffentlicht werden: Die Verbotsregel „%2$s“ gilt, daher wird es doch anonymisiert.",
         "The signing request was withdrawn.": "Die Signaturanfrage wurde zurückgezogen.",
         "Documents waiting to be filed": "Dokumente, die auf Ablage warten",
         "Waiting for your signature": "Wartet auf Ihre Unterschrift",
         "This dossier does not exist or you may not read it.": "Dieses Dossier existiert nicht oder Sie dürfen es nicht lesen.",
         "answered": "beantwortet",
         "required": "erforderlich",
+        "Count": "Anzahl",
         "Report": "Bericht",
         "signed": "unterschrieben",
         "Accept": "Annehmen",
@@ -87,6 +91,7 @@
         "equals": "ist gleich",
         "Failed to create signing request": "Signaturanfrage konnte nicht erstellt werden",
         "inactive": "inaktiv",
+        "Namespace": "Namensraum",
         "pending": "ausstehend",
         "policy": "Richtlinie",
         "records": "Datensätze",

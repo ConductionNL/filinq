@@ -1,4 +1,4 @@
-/**
+/*!
  * Accessibility after redaction: what the sidebar and the publication page say.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

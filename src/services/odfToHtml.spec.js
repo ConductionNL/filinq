@@ -1,4 +1,4 @@
-/**
+/*!
  * Tests for the ODF → HTML / text transform used by the ODT preview.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

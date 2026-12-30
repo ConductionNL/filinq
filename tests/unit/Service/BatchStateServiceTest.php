@@ -140,6 +140,8 @@ class BatchStateServiceTest extends TestCase {
 	 * Test getMaxFiles returns configured value
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-max-batch-size-from-admin-config
 	 */
 	public function testGetMaxFilesReturnsConfiguredValue(): void {
 		// Canonical key carries the admin override; legacy fallback never reached.
@@ -161,6 +163,8 @@ class BatchStateServiceTest extends TestCase {
 	 * Test getMaxFiles returns default 100 when not configured
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-exceed-maximum-batch-size
 	 */
 	public function testGetMaxFilesReturnsDefault(): void {
 		$this->mockAppConfig->method('getValueString')
@@ -184,6 +188,8 @@ class BatchStateServiceTest extends TestCase {
 	 * notice losing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-max-batch-size-from-admin-config
 	 */
 	public function testGetMaxFilesFallsBackToTheLegacyKeyWhenTheCanonicalOneIsUnset(): void {
 		$this->mockAppConfig->method('getValueString')
@@ -253,6 +259,8 @@ class BatchStateServiceTest extends TestCase {
 	 * Test getBatch returns null when cache miss
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-query-expired-batch
 	 */
 	public function testGetBatchReturnsNullOnCacheMiss(): void {
 		$this->mockCache->method('get')->willReturn(null);

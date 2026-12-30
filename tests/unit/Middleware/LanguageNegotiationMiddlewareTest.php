@@ -88,6 +88,13 @@ final class LanguageNegotiationMiddlewareTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The lang query parameter overrides Accept-Language.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-query-parameter-override
+	 */
 	public function testQueryLangOverridesAcceptLanguage(): void {
 		$request = $this->buildRequest(
 			headers: ['Accept-Language' => 'en-GB,en;q=0.9'],
@@ -101,6 +108,13 @@ final class LanguageNegotiationMiddlewareTest extends TestCase {
 		self::assertSame('query', $this->languageService->getRequestedLanguageSource());
 	}
 
+	/**
+	 * Language query parameter alias resolves.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-query-parameter-override
+	 */
 	public function testLanguageQueryParameterAliasResolves(): void {
 		$request = $this->buildRequest(params: ['language' => 'de']);
 		$middleware = $this->buildMiddleware($request);
@@ -111,6 +125,15 @@ final class LanguageNegotiationMiddlewareTest extends TestCase {
 		self::assertSame('query', $this->languageService->getRequestedLanguageSource());
 	}
 
+	/**
+	 * The Accept-Language header decides the language when no query parameter overrides it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-accept-language-header
+	 *
+	 * @spec openspec/specs/filinq-or-adoption/spec.md#scenario-api-respects-accept-language
+	 */
 	public function testAcceptLanguageHeaderResolvesWhenNoQueryOverride(): void {
 		$request = $this->buildRequest(headers: ['Accept-Language' => 'nl,en;q=0.8']);
 		$middleware = $this->buildMiddleware($request);
@@ -190,6 +213,13 @@ final class LanguageNegotiationMiddlewareTest extends TestCase {
 		self::assertTrue($this->languageService->shouldReturnAllTranslations());
 	}
 
+	/**
+	 * After the controller runs, a Content-Language header is added.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-accept-language-header
+	 */
 	public function testAfterControllerAddsContentLanguageHeader(): void {
 		$request = $this->buildRequest(params: ['_lang' => 'fr']);
 		$middleware = $this->buildMiddleware($request);

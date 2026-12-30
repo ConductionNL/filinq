@@ -16,7 +16,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use InvalidArgumentException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
  */
 final class OrganisationSettingsInput {
 
@@ -69,7 +69,7 @@ final class OrganisationSettingsInput {
 	 *
 	 * @throws InvalidArgumentException When a value is out of range.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-per-organisation-settings-are-stored-as-organisationsettings-objects-req-ddmth-007
 	 */
 	public static function fields(array $input, string $defaultName, array $maxLength): array {
 		$name = self::text(value: ($input['name'] ?? null), field: 'name', max: (int)($maxLength['name'] ?? 255));

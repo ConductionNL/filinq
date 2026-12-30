@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
@@ -60,7 +60,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
  */
 class ConsentServiceTest extends TestCase {
 
@@ -373,7 +373,11 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-first-call-creates-a-new-record
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-direct-api-caller-with-unique-key-creates-a-record-as-before
 	 */
 	public function testCreateConsentRequestCreatesNewRecordWhenNoneExists(): void {
 		$bag = $this->buildService(searchResults: []);
@@ -394,11 +398,96 @@ class ConsentServiceTest extends TestCase {
 	}//end testCreateConsentRequestCreatesNewRecordWhenNoneExists()
 
 	/**
+	 * A new consent for a detected person is stored pending, with an objection deadline.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-create-consent-for-a-detected-person
+	 */
+	public function testANewConsentForADetectedPersonIsStoredPending(): void {
+		$bag = $this->buildService(searchResults: []);
+
+		$bag['service']->createConsentRequest(
+			documentId: 'doc-1',
+			entityType: 'PERSON',
+			entityText: 'Jan de Vries',
+			register: 'reg-1',
+			schema: 'sch-1'
+		);
+
+		$saved = $bag['capturedSaveArg'];
+		$this->assertSame(expected: 'doc-1', actual: $saved['documentId']);
+		$this->assertSame(expected: 'PERSON', actual: $saved['entityType']);
+		$this->assertSame(expected: 'Jan de Vries', actual: $saved['entityText']);
+		$this->assertSame(expected: 'pending', actual: $saved['consentStatus']);
+		$this->assertSame(expected: 'pending', actual: $saved['notificationStatus']);
+		$this->assertSame(expected: 'pending', actual: $saved['publicationDecision']);
+		$this->assertArrayHasKey(key: 'objectionDeadline', array: $saved);
+
+	}//end testANewConsentForADetectedPersonIsStoredPending()
+
+	/**
+	 * Contact fields in the extra data are merged in and the base consent data is kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-create-consent-with-extra-data
+	 */
+	public function testExtraContactDataIsMergedIntoTheNewConsent(): void {
+		$bag = $this->buildService(searchResults: []);
+
+		$bag['service']->createConsentRequest(
+			documentId: 'doc-1',
+			entityType: 'PERSON',
+			entityText: 'Jan de Vries',
+			register: 'reg-1',
+			schema: 'sch-1',
+			extra: ['contactEmail' => 'jan@example.org', 'contactAddress' => 'Dorpsstraat 1, Utrecht']
+		);
+
+		$saved = $bag['capturedSaveArg'];
+		$this->assertSame(expected: 'jan@example.org', actual: $saved['contactEmail']);
+		$this->assertSame(expected: 'Dorpsstraat 1, Utrecht', actual: $saved['contactAddress']);
+		$this->assertSame(expected: 'pending', actual: $saved['consentStatus']);
+		$this->assertSame(expected: 'pending', actual: $saved['notificationStatus']);
+		$this->assertArrayHasKey(key: 'objectionDeadline', array: $saved);
+
+	}//end testExtraContactDataIsMergedIntoTheNewConsent()
+
+	/**
+	 * The stored deadline is the one the checker calculates, in ISO 8601 form.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-custom-objection-period
+	 */
+	public function testTheStoredDeadlineIsTheCalculatedOneInIso8601(): void {
+		$deadline = new \DateTime('2027-02-08T10:30:00+00:00');
+		$checker = $this->createMock(originalClassName: ObjectionDeadlineChecker::class);
+		$checker->expects($this->once())->method('calculateDeadline')->willReturn($deadline);
+		$this->mockDeadlineChecker = $checker;
+		$bag = $this->buildService(searchResults: []);
+
+		$bag['service']->createConsentRequest(
+			documentId: 'doc-1',
+			entityType: 'PERSON',
+			entityText: 'Jan de Vries',
+			register: 'reg-1',
+			schema: 'sch-1'
+		);
+
+		$this->assertSame(expected: '2027-02-08T10:30:00+00:00', actual: $bag['capturedSaveArg']['objectionDeadline']);
+
+	}//end testTheStoredDeadlineIsTheCalculatedOneInIso8601()
+
+	/**
 	 * Existing (documentId, entityKey) → updates the record, wasUpdated=true.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-re-event-for-the-same-entity-updates-the-existing-record
 	 */
 	public function testCreateConsentRequestUpdatesExistingRecord(): void {
 		$existingData = [
@@ -437,7 +526,9 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-workflow-state-preserved-across-re-events
 	 */
 	public function testCreateConsentRequestPreservesWorkflowStateOnUpdate(): void {
 		$existingData = [
@@ -494,7 +585,9 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-policymatch-is-set-on-update-when-newly-applicable
 	 */
 	public function testPolicyMatchIsSetOnUpdateWhenNewlyApplicable(): void {
 		$existingData = [
@@ -542,7 +635,9 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-policymatch-is-not-cleared-on-update-when-no-longer-matching
 	 */
 	public function testPolicyMatchIsNotClearedOnUpdateWhenNoLongerMatching(): void {
 		$existingData = [
@@ -595,6 +690,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
 	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 * @spec openspec/specs/consent-management/spec.md#scenario-standing-consent-match-resolves-to-existing-consent-given-status
 	 */
 	public function testStandingConsentMatchPreEmptsTheWooWorkflowOnCreate(): void {
 		$standingConsentResult = [
@@ -637,6 +733,7 @@ class ConsentServiceTest extends TestCase {
 			array: $capturedSaveArg,
 			message: 'A pre-empted record must carry no objection deadline.'
 		);
+		$this->assertNull(actual: $capturedSaveArg['notificationSentAt'] ?? null, message: 'A pre-empted record was never notified.');
 		$this->assertSame(
 			expected: 'standing-uuid-7',
 			actual: $capturedSaveArg['policyMatch'] ?? null,
@@ -655,6 +752,14 @@ class ConsentServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-pending-record-does-not-trigger-smtp
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-unmatched-entity-follows-the-existing-flow
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-no-policy-match-falls-through-to-woo-workflow
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-existing-woo-flow-is-unaffected-for-unmatched-entities
 	 */
 	public function testNoPolicyMatchStillStartsTheWooWorkflowOnCreate(): void {
 		$bag = $this->buildService(policyResult: null);
@@ -702,7 +807,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
 	 */
 	public function testProhibitionMatchThrowsPolicyRejectedException(): void {
 		$this->expectException(exception: PolicyRejectedException::class);
@@ -732,7 +837,9 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-prohibition-match-throws-typed-exception
 	 */
 	public function testPolicyRejectedExceptionCarriesRuleDetails(): void {
 		$prohibitionResult = [
@@ -766,7 +873,9 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-match-falls-back-to-entitytext-when-entitykey-is-null
 	 */
 	public function testEntityKeyNullFallsBackToEntityText(): void {
 		$existingData = [
@@ -799,7 +908,9 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-6
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scopeentity-records-are-not-matched
 	 */
 	public function testScopeEntityRecordsAreNotMatchedByIdempotencyLookup(): void {
 		// SearchObjects returns a scope=entity record (standing consent for same entity).
@@ -1332,6 +1443,8 @@ class ConsentServiceTest extends TestCase {
 	 * A prohibition refuses the request unwrapped and unlogged, before any lookup or write.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-prohibition-match-throws-typed-exception
 	 */
 	public function testAProhibitionIsRefusedBeforeAnyLookupAndIsNotLogged(): void {
 		$objectService = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);

@@ -16,7 +16,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/ai-gl-account-suggestion/specs/ai-gl-account-suggestion/spec.md
+ * @spec openspec/changes/archive/2026-07-13-ai-gl-account-suggestion/specs/ai-gl-account-suggestion/spec.md
  */
 
 declare(strict_types=1);
@@ -44,6 +44,8 @@ class SupplierIdentityResolverTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-kvk-preferred-over-iban-and-name
 	 */
 	public function testKvkPreferredOverIbanAndName(): void {
 		$result = $this->resolver->resolve([
@@ -59,6 +61,8 @@ class SupplierIdentityResolverTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-iban-used-when-kvk-absent
 	 */
 	public function testIbanUsedWhenKvkAbsent(): void {
 		$result = $this->resolver->resolve([
@@ -74,6 +78,8 @@ class SupplierIdentityResolverTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-normalised-name-as-last-resort
 	 */
 	public function testNormalisedNameAsLastResort(): void {
 		$result = $this->resolver->resolve([
@@ -89,6 +95,8 @@ class SupplierIdentityResolverTest extends TestCase {
 
 	/**
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-no-resolvable-identity
 	 */
 	public function testNoResolvableIdentityReturnsNull(): void {
 		$result = $this->resolver->resolve([

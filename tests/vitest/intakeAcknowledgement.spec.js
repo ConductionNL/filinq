@@ -1,4 +1,4 @@
-/**
+/*!
  * The inbox shows whether the sender was told a document arrived, and opens
  * the copy with the received stamp.
  *

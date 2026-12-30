@@ -103,6 +103,8 @@ class PlainRenditionAcceptanceGateTest extends TestCase {
 	 * A machine draft nobody accepted is refused, and says the draft is waiting.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-the-draft-waits-for-a-person
 	 */
 	public function testAnUnacceptedMachineDraftIsRefused(): void {
 		$this->expectException(PlainRenditionRefusedException::class);

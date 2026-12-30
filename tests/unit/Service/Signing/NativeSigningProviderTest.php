@@ -165,6 +165,8 @@ class NativeSigningProviderTest extends TestCase {
 	 * rewritten portal identity field invalidates verification.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-signing-surface/spec.md#scenario-a-rewritten-portal-signer-identity-fails-evidence-validation
 	 */
 	public function testProduceSignedArtifactBindsPortalIdentityIntoMac(): void {
 		$secret = 'unit-test-signing-secret';

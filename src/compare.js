@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  * chunks, so the host loads ONE file: it cannot know Filinq's shared chunk
  * names, and a missing chunk would leave the dialog empty without an error.
  */
+
 import { loadTranslations } from '@nextcloud/l10n'
 import { createApp } from 'vue'
 import DocumentCompare from './components/compare/DocumentCompare.vue'

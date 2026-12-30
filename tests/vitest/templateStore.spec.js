@@ -1,4 +1,4 @@
-/**
+/*!
  * The template store: language negotiation headers, the served-language flags, filtered listing, item writes, versions, preview and the edit lock.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

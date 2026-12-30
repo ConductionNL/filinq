@@ -24,7 +24,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 class CustomDictionaryDetectionRunner {
 
@@ -99,7 +99,7 @@ class CustomDictionaryDetectionRunner {
 	 *
 	 * @return string|null Null on success (or when skipped), a warning message on failure.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	public function run(int $fileId, ?array $entityTypeWhitelist): ?string {
 		if ($entityTypeWhitelist !== null && in_array(self::ENTITY_TYPE, $entityTypeWhitelist, true) === false) {
@@ -129,7 +129,7 @@ class CustomDictionaryDetectionRunner {
 	 *
 	 * @throws Throwable When OpenRegister or a matcher fails.
 	 *
-	 * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+	 * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
 	 */
 	private function detect(int $fileId): void {
 		$dictionaries = $this->customDictionary->listActiveDictionariesForDetection();

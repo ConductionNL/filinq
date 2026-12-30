@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: what resolveI18nValue returns for every kind of value and active
  * language, recorded on the implementation where the language pick ran
  * inline.

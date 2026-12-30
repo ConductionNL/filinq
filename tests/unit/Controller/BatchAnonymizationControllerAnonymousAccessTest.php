@@ -41,6 +41,8 @@ class BatchAnonymizationControllerAnonymousAccessTest extends TestCase {
 	 * The upload endpoint must not be a public page.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-batch-upload-requires-authentication
 	 */
 	public function testBatchUploadIsNotAPublicPage(): void {
 		$method = new ReflectionMethod(BatchAnonymizationController::class, 'batchUpload');
@@ -54,6 +56,8 @@ class BatchAnonymizationControllerAnonymousAccessTest extends TestCase {
 	 * No public method of the controller, and not the class, may opt out of authentication.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-batch-upload-requires-authentication
 	 */
 	public function testNoBatchEndpointIsAPublicPage(): void {
 		$class = new ReflectionClass(BatchAnonymizationController::class);

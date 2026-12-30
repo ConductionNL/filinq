@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden: how the anonymisation store turns an extract response into review
  * rows, through upload, open, re-analyse and re-anonymise, recorded on the
  * implementation where each action applied the response inline.

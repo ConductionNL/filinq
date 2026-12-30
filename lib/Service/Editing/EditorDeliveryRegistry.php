@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/edit-through-the-open-editor/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use JsonException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
  */
 class EditorDeliveryRegistry {
 
@@ -75,7 +75,7 @@ class EditorDeliveryRegistry {
 	 *
 	 * @return list<string> The lock owners, lowercase.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	public function owners(): array {
 		return array_keys(array_filter($this->editors(), static fn (array $editor): bool => $editor['adapter'] !== null));
@@ -89,7 +89,7 @@ class EditorDeliveryRegistry {
 	 *
 	 * @return array{suite: string, adapter: string|null}|null The suite name and its delivery adapter (null: named, no delivery).
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	public function forLockOwner(string $owner): ?array {
 		$key = strtolower(trim($owner));
@@ -163,7 +163,7 @@ class EditorDeliveryRegistry {
 	 *
 	 * @return array{suite: string, adapter: string|null}|null The editor.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/tasks.md#3-deliver-the-edit-through-the-editor
 	 */
 	private function entryOf(mixed $entry): ?array {
 		if (is_array($entry) === false || array_key_exists('adapter', $entry) === false) {

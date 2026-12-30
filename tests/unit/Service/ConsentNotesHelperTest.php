@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-7
  */
 
 namespace OCA\Filinq\Tests\Unit\Service;
@@ -43,7 +43,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @psalm-suppress PropertyNotSetInConstructor
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-7
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-7
  */
 class ConsentNotesHelperTest extends TestCase {
 
@@ -74,7 +74,7 @@ class ConsentNotesHelperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-7
 	 */
 	public function testMultiElementBasesProducesSentinelRegion(): void {
 		$result = $this->helper->updateSentinelRegion(
@@ -110,7 +110,7 @@ class ConsentNotesHelperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-7
 	 */
 	public function testOperatorContentOutsideBracketsIsPreserved(): void {
 		$operatorContent = 'This is my operator note about the entity.';
@@ -140,7 +140,7 @@ class ConsentNotesHelperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-7
 	 */
 	public function testResubmitWithSameBasesIsIdempotent(): void {
 		$operatorContent = 'Operator-authored note.';
@@ -162,7 +162,7 @@ class ConsentNotesHelperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-7
 	 */
 	public function testShrinkToOneElementRemovesSentinelRegion(): void {
 		$operatorContent = 'Operator note stays.';
@@ -206,7 +206,7 @@ class ConsentNotesHelperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-7
 	 */
 	public function testShrinkToZeroRemovesSentinelRegion(): void {
 		$withSentinel = $this->helper->updateSentinelRegion(
@@ -228,7 +228,7 @@ class ConsentNotesHelperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-7
 	 */
 	public function testStripNoopWhenNoSentinelPresent(): void {
 		$notes = 'Just operator notes, no sentinel here.';
@@ -242,7 +242,7 @@ class ConsentNotesHelperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-7
 	 */
 	public function testStripRemovesMultiLineSentinelBlock(): void {
 		$notes = "Operator text.\n\n"
@@ -269,7 +269,7 @@ class ConsentNotesHelperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-4
 	 */
 	public function testTruncateShortStringUnchanged(): void {
 		$value = 'Short string';
@@ -283,7 +283,7 @@ class ConsentNotesHelperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-4
 	 */
 	public function testTruncateExactlyAtMaxLengthUnchanged(): void {
 		$value = str_repeat(string: 'A', times: ConsentNotesHelper::LEGAL_BASIS_MAX_LENGTH);
@@ -297,7 +297,7 @@ class ConsentNotesHelperTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-4
 	 */
 	public function testTruncateLongStringAtWordBoundary(): void {
 		// Build a string slightly over 500 chars with spaces to allow word-boundary truncation.

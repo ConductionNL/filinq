@@ -86,6 +86,24 @@ const RECORD_PAGES = {
 	anonymizationLink: () => '/apps/filinq/anonymization',
 }
 
+// The kinds a scan counts, each worded in the plural form of its count; read
+// when asked so it follows the user's language.
+const COUNT_KINDS = [
+	{
+		kind: 'missing',
+		label: (count) => n('filinq', '%n missing file', '%n missing files', count),
+	},
+	{
+		kind: 'changed',
+		label: (count) => n('filinq', '%n changed file', '%n changed files', count),
+	},
+	{
+		kind: 'orphaned',
+		label: (count) =>
+			n('filinq', '%n orphaned file', '%n orphaned files', count),
+	},
+]
+
 export default {
 	name: 'IntegrityScanSection',
 	components: {
@@ -112,38 +130,10 @@ export default {
 		 */
 		counts() {
 			const run = this.run || {}
-			return [
-				{
-					kind: 'missing',
-					value: run.missing || 0,
-					label: n(
-						'filinq',
-						'%n missing file',
-						'%n missing files',
-						run.missing || 0,
-					),
-				},
-				{
-					kind: 'changed',
-					value: run.changed || 0,
-					label: n(
-						'filinq',
-						'%n changed file',
-						'%n changed files',
-						run.changed || 0,
-					),
-				},
-				{
-					kind: 'orphaned',
-					value: run.orphaned || 0,
-					label: n(
-						'filinq',
-						'%n orphaned file',
-						'%n orphaned files',
-						run.orphaned || 0,
-					),
-				},
-			]
+			return COUNT_KINDS.map(({ kind, label }) => {
+				const value = run[kind] || 0
+				return { kind, value, label: label(value) }
+			})
 		},
 
 		/**

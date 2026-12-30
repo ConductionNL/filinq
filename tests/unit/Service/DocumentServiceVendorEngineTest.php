@@ -133,6 +133,8 @@ class DocumentServiceVendorEngineTest extends TestCase {
 	 * No engine, and engine `filinq`, render exactly as before; the vendor is never asked.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-no-engine-renders-as-before
 	 */
 	public function testWithoutAnEngineFilinqRenders(): void {
 		$vendor = $this->vendorMock();

@@ -245,7 +245,19 @@ class SigningService implements SigningServiceInterface {
 	}//end createRequest()
 
 	/**
-	 * Write the CREATED audit entry and mail the first turn.
+	 * A declined request is terminal: let its document go and emit the conclusion for a delegated request.
+	 *
+	 * @param array<string, mixed> $request The declined request.
+	 *
+	 * @return void
+	 */
+	private function concludeDeclined(array $request): void {
+		$this->outputs->documentLock?->release(request: $request);
+		$this->outputs->emitter->emitIfDelegated(request: $request, status: 'declined');
+	}//end concludeDeclined()
+
+	/**
+	 * Lock the document, write the CREATED audit entry and mail the first turn.
 	 *
 	 * @param array<string, array<string, mixed>> $drafted The request as drafted (`request`) and as stored (`created`)
 	 * @param array<int, string>                  $by      The initiator user id, display name and start path
@@ -254,6 +266,7 @@ class SigningService implements SigningServiceInterface {
 	 */
 	private function announceCreated(array $drafted, array $by): void {
 		$created = $drafted['created'];
+		$this->outputs->documentLock?->lock(request: $drafted['request']);
 		$this->newParts()->logCreated(
 			request: $drafted['request'],
 			by: [
@@ -283,7 +296,7 @@ class SigningService implements SigningServiceInterface {
 		$createdRequest = $this->records()->toArray(object: $savedRequest);
 
 		$requestId = (string)($createdRequest['id'] ?? $createdRequest['uuid'] ?? '');
-		$createdRequest['signerIds'] = $this->signerWriter()->persistSigners(requestId: $requestId, entries: $toStore['entries']);
+		$createdRequest['signerIds'] = $this->signerWriter(request: $toStore['request'])->persistSigners($requestId, $toStore['entries']);
 		$objectService->saveObject(
 			object: $createdRequest,
 			options: new ObjectSaveOptions(target: $target),
@@ -753,7 +766,7 @@ class SigningService implements SigningServiceInterface {
 
 		// Cross-app delegated-signing contract: a declined request is terminal —
 		// emit SigningConcludedEvent (status=declined) for a delegated request.
-		$this->outputs->emitter->emitIfDelegated(request: $request, status: 'declined');
+		$this->concludeDeclined(request: $request);
 		$this->completion()->mailDeclined(request: $request + ['id' => $requestId], decline: [$signer, $actorDisplayName, $reason]);
 
 		$this->declines()->logDeclined(act: $act, declined: ['reason' => $reason, 'identityEvidence' => $signer['identityEvidence']]);
@@ -954,10 +967,12 @@ class SigningService implements SigningServiceInterface {
 	/**
 	 * The writer of a new request's signer records, built per call.
 	 *
+	 * @param array<string, mixed> $request The request being stored, for the fields its reminders name.
+	 *
 	 * @return SignerRecordWriter The writer.
 	 */
-	private function signerWriter(): SignerRecordWriter {
-		return new SignerRecordWriter(settingsService: $this->settingsService);
+	private function signerWriter(array $request = []): SignerRecordWriter {
+		return new SignerRecordWriter(settingsService: $this->settingsService, request: $request);
 
 	}//end signerWriter()
 
@@ -1001,7 +1016,7 @@ class SigningService implements SigningServiceInterface {
 	 *
 	 * @param array<string, mixed> $request The persisted (EXPIRED) signing-request array
 	 *
-	 * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
 	 *
 	 * @return void
 	 */

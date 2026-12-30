@@ -1,4 +1,4 @@
-/**
+/*!
  * The wizard runner's skip logic, answer translation, question forms and calls.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

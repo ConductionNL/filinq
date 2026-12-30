@@ -57,7 +57,7 @@ use Throwable;
  * its value objects and exceptions count toward the coupling too, and splitting it would split that
  * flow.
  *
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
  */
 class WaarmerkController extends Controller {
 	use AnswersNotAuthenticated;
@@ -97,7 +97,7 @@ class WaarmerkController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -127,7 +127,7 @@ class WaarmerkController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	#[NoAdminRequired]
 	public function show(string $id): JSONResponse {
@@ -157,7 +157,7 @@ class WaarmerkController extends Controller {
 	 * @SuppressWarnings(PHPMD.StaticAccess) SealedArtifact is a stateless helper or named constructor;
 	 * an instance would add nothing.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	#[NoAdminRequired]
 	public function seal(): JSONResponse {
@@ -197,7 +197,7 @@ class WaarmerkController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-can-be-revoked-and-revocation-dominates-verification-req-ddwmk-005
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-waarmerk-can-be-revoked-and-revocation-dominates-verification-req-ddwmk-005
 	 */
 	#[NoAdminRequired]
 	public function revoke(string $id): JSONResponse {
@@ -227,7 +227,7 @@ class WaarmerkController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-anonymization-runs-can-be-certified-with-a-sealed-processing-certificate-req-ddwmk-003
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-anonymization-runs-can-be-certified-with-a-sealed-processing-certificate-req-ddwmk-003
 	 */
 	#[NoAdminRequired]
 	public function certify(string $linkId): JSONResponse {

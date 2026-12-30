@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/document-output-destinations-and-bulk-retention/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-10-07-document-output-destinations-and-bulk-retention/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -101,6 +101,8 @@ class DocumentStorageServiceTest extends TestCase {
 	 * Test validateTargetPath rejects a leading slash.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-path-traversal-targetpath-is-rejected
 	 */
 	public function testRejectsAbsoluteTargetPath(): void {
 		$this->expectException(Exception::class);
@@ -114,6 +116,8 @@ class DocumentStorageServiceTest extends TestCase {
 	 * Test validateTargetPath rejects a ".." path segment.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-path-traversal-targetpath-is-rejected
 	 */
 	public function testRejectsPathTraversalTargetPath(): void {
 		$this->expectException(Exception::class);
@@ -127,6 +131,8 @@ class DocumentStorageServiceTest extends TestCase {
 	 * Test validateTargetPath rejects a disallowed character.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-path-traversal-targetpath-is-rejected
 	 */
 	public function testRejectsDisallowedCharset(): void {
 		$this->expectException(Exception::class);
@@ -227,6 +233,8 @@ class DocumentStorageServiceTest extends TestCase {
 	 * Test store() dedupes a filename on collision via getNonExistingName().
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-a-second-generation-with-the-same-filename-is-deduped-not-overwritten
 	 */
 	public function testDedupesFilenameOnCollision(): void {
 		$userFolder = $this->createMock(Folder::class);

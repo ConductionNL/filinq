@@ -145,6 +145,8 @@ class DocumentUnlinkScenarioTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-register/spec.md
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-an-unlinked-document-is-not-deleted
 	 */
 	public function testAnUnlinkedDocumentStaysAndIsInItsCreatorsList(): void {
 		$this->store['record-1'] = [

@@ -104,6 +104,8 @@ class IntakeAcknowledgementServiceTest extends TestCase {
 	 * acknowledgement and the outcome is sent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-acknowledgement/spec.md#scenario-a-mailed-letter-is-acknowledged
 	 */
 	public function testAMailedLetterIsAcknowledgedToItsAddress(): void {
 		$service = $this->service();
@@ -184,6 +186,8 @@ class IntakeAcknowledgementServiceTest extends TestCase {
 	 * A scanned letter from a sender without an e-mail address is queued as a letter.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-acknowledgement/spec.md#scenario-a-paper-letter-gets-a-letter-back
 	 */
 	public function testAPaperLetterIsQueuedAsALetter(): void {
 		$service = $this->service();
@@ -282,6 +286,8 @@ class IntakeAcknowledgementServiceTest extends TestCase {
 	 * A send the mail server refuses is failed with the send unit's reason.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-acknowledgement/spec.md#scenario-a-failed-send-does-not-lose-the-letter
 	 */
 	public function testAFailingSendIsRecordedWithItsReason(): void {
 		$service = $this->service();

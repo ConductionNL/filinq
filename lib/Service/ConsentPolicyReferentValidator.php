@@ -21,7 +21,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
  */
 class ConsentPolicyReferentValidator {
 	/**
@@ -76,7 +76,7 @@ class ConsentPolicyReferentValidator {
 	 *
 	 * @throws InvalidArgumentException When data violates scope constraints.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
 	 */
 	public function validatePublicationConsentData(array $data): void {
 		$scope = ($data['scope'] ?? null);

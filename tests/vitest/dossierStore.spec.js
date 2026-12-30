@@ -1,4 +1,4 @@
-/**
+/*!
  * The dossier store: the getters, opening a dossier on its first present document, every write adopting the returned dossier into the list, and the fail-safe removal mode.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

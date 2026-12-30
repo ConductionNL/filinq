@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden: which viewer opens a file, recorded on the if-chain implementation.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

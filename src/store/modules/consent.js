@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 /* eslint-disable no-console */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -142,7 +143,7 @@ export const useConsentStore = defineStore('consent', {
 		 * Create a new consent record.
 		 *
 		 * @param data
-		 * @spec openspec/changes/publication-consent-policy-fields/tasks.md#task-11
+		 * @spec openspec/changes/archive/2026-06-14-publication-consent-policy-fields/tasks.md#task-11
 		 */
 		async createConsent(data) {
 			this.loading = true

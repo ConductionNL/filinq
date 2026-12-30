@@ -1,4 +1,4 @@
-/**
+/*!
  * Archival wiring: OpenRegister's archival settings and the one explicit
  * admin action that points them at filinq's selectielijst and destruction
  * list schemas.

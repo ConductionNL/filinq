@@ -519,7 +519,29 @@ export default {
 		async openForEditing() {
 			this.opening = true
 			this.openError = ''
-			const result = await createDraft({
+			const result = await createDraft(this.draftRequest())
+			this.opening = false
+			if (!result.ok) {
+				if (result.status === 409) {
+					this.templateEditable = false
+				}
+				this.openError = this.openErrorFor(result)
+				return
+			}
+			this.$router.push({
+				name: 'DraftEditor',
+				params: { id: String(result.data?.id || '') },
+			})
+		},
+
+		/**
+		 * The draft request for the letter on screen.
+		 *
+		 * @return {object} Template, data references, options and origin.
+		 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-3.3
+		 */
+		draftRequest() {
+			return {
 				templateId: this.store.templateId,
 				dataRefs: this.store.dataRefs,
 				options: {
@@ -527,30 +549,29 @@ export default {
 					huisstijlId: this.store.huisstijlId || undefined,
 					caseReference: this.store.caseReference || undefined,
 				},
+
 				origin: 'correspondence',
-			})
-			this.opening = false
-			if (!result.ok) {
-				if (result.status === 409) {
-					this.templateEditable = false
-				}
-				this.openError =
-					result.status === 409
-						? t(
-								'filinq',
-								'This template has a plain-language version. Generate it directly.',
-							)
-						: result.error
-							|| t(
-								'filinq',
-								'The letter could not be opened for editing.',
-							)
-				return
 			}
-			this.$router.push({
-				name: 'DraftEditor',
-				params: { id: String(result.data?.id || '') },
-			})
+		},
+
+		/**
+		 * What a refused draft says: the plain-language hint for a 409, else the server's reason.
+		 *
+		 * @param {object} result The refusal (`status`, `error`).
+		 * @return {string} The message.
+		 * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-3.3
+		 */
+		openErrorFor(result) {
+			if (result.status === 409) {
+				return t(
+					'filinq',
+					'This template has a plain-language version. Generate it directly.',
+				)
+			}
+			return (
+				result.error
+				|| t('filinq', 'The letter could not be opened for editing.')
+			)
 		},
 
 		/**

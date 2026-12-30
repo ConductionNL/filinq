@@ -1,4 +1,4 @@
-/**
+/*!
  * PdfViewer.renderPage replaces a page wrapper's previous content with the
  * freshly rendered canvas and text layer.
  *

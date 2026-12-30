@@ -181,7 +181,7 @@ class BatchStateRepository {
 	 *
 	 * @throws RuntimeException When OpenRegister is not available.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 	 */
 	public function findAll(array $filters=[]): array {
 		if ($this->isAvailable() === false) {
@@ -213,7 +213,7 @@ class BatchStateRepository {
 	 *
 	 * @return array<int, array<string, mixed>> The batches, oldest first.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-per-batch-progress-reporting-req-ddras-003
 	 */
 	private function batchesOldestFirst(array $rows): array {
 		$batches = [];

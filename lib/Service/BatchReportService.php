@@ -89,7 +89,7 @@ class BatchReportService implements BatchReportServiceInterface {
 	 * @throws Exception When the batch cannot be found or is not yet completed.
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-completion-report
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#3-backend-per-organisation-behaviour
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#3-backend-per-organisation-behaviour
 	 */
 	public function generateReport(string $batchId): string {
 		$batch = $this->stateService->getBatch($batchId);
@@ -210,7 +210,7 @@ class BatchReportService implements BatchReportServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-throughput-and-failure-reporting-req-ddras-006
 	 */
 	private function writeSummary($output, array $summary): void {
 		$this->putCsvRow(output: $output, row: []);

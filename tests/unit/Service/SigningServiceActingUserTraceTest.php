@@ -90,6 +90,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningDelegation::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRecordReader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRequestReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\NewRequestDraft::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningRecordSteps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\SigningDeclineRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Signing\RequestCancellation::class)]
 class SigningServiceActingUserTraceTest extends TestCase {
 	use RecordsCalls;
 

@@ -406,6 +406,30 @@ class LegalBasesSummaryServiceTest extends TestCase {
 	}//end testBesideFileSummaryTotalsAndRefreshes()
 
 	/**
+	 * A preserve-format summary is written under the anonymised file's own name
+	 * plus `_grondslagen.pdf`, so `foo_anonymized.docx` gets
+	 * `foo_anonymized_grondslagen.pdf` beside it.
+	 *
+	 * @return void
+	 */
+	public function testThePreserveFormatSummaryNameIsTheAnonymisedNameWithTheSuffix(): void {
+		$data = $this->createMock(DossierSummaryDataService::class);
+		$data->method('loadAnonymisedEntitiesForFile')->willReturn([['count' => 1, 'bases' => ['persoonsgegevens']]]);
+		$data->method('resolveBaseLabels')->willReturn(['persoonsgegevens' => ['name' => 'Persoonsgegevens', 'description' => 'Art. 5.1.2.e']]);
+		$data->method('groupBasesByName')->willReturn([['name' => 'Persoonsgegevens', 'description' => 'Art. 5.1.2.e']]);
+		$this->mockPdfWriter->method('renderPerDocumentPdf')->willReturn('%PDF');
+		$anonymised = $this->createMock(\OCP\Files\File::class);
+		$anonymised->method('getName')->willReturn('foo_anonymized.docx');
+		$summary = $this->createMock(\OCP\Files\File::class);
+		$this->mockPdfWriter->expects($this->once())->method('writeBesideFile')
+			->with($anonymised, 'foo_anonymized_grondslagen.pdf', '%PDF')
+			->willReturn(['file' => $summary, 'refreshed' => false]);
+
+		$this->assertSame($summary, $this->serviceOver($data)->renderSummaryBesideFile($anonymised, 7));
+
+	}//end testThePreserveFormatSummaryNameIsTheAnonymisedNameWithTheSuffix()
+
+	/**
 	 * A dossier summary localises the ranking into the placeholder map, collects
 	 * the bases of every file and orders equal placeholders by file name.
 	 *

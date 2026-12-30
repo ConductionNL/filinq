@@ -63,7 +63,7 @@ class RegistrationBootstrap {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-filinq-registers-its-node-and-still-boots-without-openregister
+	 * @spec openspec/changes/archive/2026-10-07-flow-generate-document-node/specs/flow-document-generation/spec.md#requirement-filinq-registers-its-node-and-still-boots-without-openregister
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) OpenRegisterAutoloader::register() is
 	 * the app's own static prelude; there is no container at the composition root
@@ -157,6 +157,9 @@ class RegistrationBootstrap {
 
 		// The nightly integrity scan's findings (whole-collection-integrity-scan REQ-DIS-02).
 		$context->registerNotifierService('OCA\\Filinq\\Notification\\IntegrityScanNotifier');
+
+		// A skip decision a prohibition reversed or whose consent request failed (consent-management).
+		$context->registerNotifierService('OCA\\Filinq\\Notification\\SkipDecisionNotifier');
 	}//end registerNotifiers()
 
 	/**
@@ -166,7 +169,7 @@ class RegistrationBootstrap {
 	 * @param string $appName The filinq app id.
 	 *
 	 * @return void
-	 * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
 	 */
 	public function boot(ContainerInterface $container, string $appName): void {
 		(new ListenerRegistrar())->boot(container: $container, appName: $appName);

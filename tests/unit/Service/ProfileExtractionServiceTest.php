@@ -105,6 +105,8 @@ class ProfileExtractionServiceTest extends TestCase {
 	 * REQ-CVP-002: a file without text is unreadable and carries no profile.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/cv-profile-extraction/spec.md#scenario-a-scanned-cv-without-ocr
 	 */
 	public function testAFileWithoutTextIsUnreadable(): void {
 		$answer = $this->service(text: '   ')->extractProfile(data: ['fileId' => 42, 'competenceCodes' => ['excel']], requestedBy: 'hr');

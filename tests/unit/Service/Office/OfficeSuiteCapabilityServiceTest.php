@@ -72,6 +72,8 @@ class OfficeSuiteCapabilityServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-suite-portability/spec.md
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-a-genuine-checkfileinfo-success-resolves-available
 	 */
 	public function testGenuineCheckFileInfoResolvesAvailable(): void {
 		$service = $this->serviceReturning(
@@ -93,6 +95,8 @@ class OfficeSuiteCapabilityServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-suite-portability/spec.md
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-an-installed-suite-with-wopi-disabled-resolves-absent
 	 */
 	public function testWopiDisabledResolvesAbsent(): void {
 		$verdict = $this->serviceReturning(status: 404, body: 'Not Found')
@@ -111,6 +115,8 @@ class OfficeSuiteCapabilityServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-suite-portability/spec.md
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-a-reachable-endpoint-returning-a-malformed-body-resolves-absent
 	 */
 	public function testNonJsonBodyResolvesAbsent(): void {
 		$verdict = $this->serviceReturning(status: 200, body: '<html>Sign in</html>')
@@ -126,6 +132,8 @@ class OfficeSuiteCapabilityServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-suite-portability/spec.md
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-a-2xx-body-missing-required-fields-resolves-absent
 	 */
 	public function testMissingRequiredFieldResolvesAbsent(): void {
 		$verdict = $this->serviceReturning(status: 200, body: json_encode(['Size' => 10]))
@@ -167,6 +175,8 @@ class OfficeSuiteCapabilityServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-suite-portability/spec.md
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-the-probe-never-blocks-the-request-that-triggered-it
 	 */
 	public function testTheProbeIsBoundedAndNeverRaises(): void {
 		$options = [];

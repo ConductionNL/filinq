@@ -1,4 +1,4 @@
-/**
+/*!
  * The hand-off shows a sanitized badge on a sanitized copy, and the warning on
  * a file that is not one (document-sanitization REQ-DDSAN-004).
  *

@@ -18,6 +18,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\Filinq\Tests\Unit\Controller;
 
 use OCA\Filinq\Controller\TemplateRequestHandler;
@@ -66,6 +68,13 @@ class TemplateRequestHandlerTest extends TestCase {
 	 * Test parseListParams with namespace and search
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-email-templates-listed-by-namespace
+	 * @spec openspec/specs/template-management/spec.md#scenario-paginated-listing
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-search-by-text
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-combined-filter-and-search
 	 */
 	public function testParseListParamsWithNamespaceAndSearch(): void {
 		$mockRequest = $this->createMock(IRequest::class);
@@ -113,6 +122,8 @@ class TemplateRequestHandlerTest extends TestCase {
 	 * Test parseBodyParams strips route and extra keys
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-body-parser-strips-framework-caller-listed-keys
 	 */
 	public function testParseBodyParamsStripsKeys(): void {
 		$mockRequest = $this->createMock(IRequest::class);
@@ -149,6 +160,8 @@ class TemplateRequestHandlerTest extends TestCase {
 	 * Test buildErrorResponse defaults to 500 for invalid codes
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-error-helper-defaults-to-500
 	 */
 	public function testBuildErrorResponseDefaults500(): void {
 		$exception = new \Exception('Error', 0);
@@ -159,4 +172,67 @@ class TemplateRequestHandlerTest extends TestCase {
 
 	}//end testBuildErrorResponseDefaults500()
 
+	/**
+	 * A filter left empty is dropped, so only the namespace filters; the page defaults to twenty from zero.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-list-params-parser-keeps-only-non-empty-filters
+	 */
+	public function testAnEmptySearchIsNotAFilter(): void {
+		$mockRequest = $this->createMock(IRequest::class);
+		$mockRequest->method('getParam')
+			->willReturnMap([
+				['namespace', null, 'larpingapp'],
+				['_search', null, ''],
+				['_limit', '20', '20'],
+				['_offset', '0', '0'],
+			]);
+
+		$result = $this->handler->parseListParams($mockRequest);
+
+		$this->assertSame(['namespace' => 'larpingapp'], $result['filters']);
+		$this->assertSame(20, $result['limit']);
+		$this->assertSame(0, $result['offset']);
+
+	}//end testAnEmptySearchIsNotAFilter()
+
+	/**
+	 * An exception code inside 400 to 599 is the status, the body carries its message, and the log line prefixes it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-error-helper-clamps-status-code
+	 */
+	public function testAnErrorKeepsItsOwnClientOrServerStatus(): void {
+		$exception = new \Exception('nope', 418);
+		$this->mockLogger->expects($this->once())
+			->method('error')
+			->with('x: nope', ['exception' => $exception]);
+
+		$result = $this->handler->buildErrorResponse($exception, 'x: ');
+
+		$this->assertSame(418, $result->getStatus());
+		$this->assertSame(['error' => 'nope'], $result->getData());
+
+	}//end testAnErrorKeepsItsOwnClientOrServerStatus()
+
+	/**
+	 * Codes below 400 and from 600 up are not HTTP errors, so they answer 500.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-error-helper-defaults-to-500
+	 */
+	public function testACodeOutsideTheErrorRangeAnswers500(): void {
+		foreach ([200, 399, 600, -1] as $code) {
+			$result = $this->handler->buildErrorResponse(new \Exception('odd', $code), 'x: ');
+
+			$this->assertSame(500, $result->getStatus(), 'code ' . $code);
+		}
+
+		$this->assertSame(599, $this->handler->buildErrorResponse(new \Exception('edge', 599), 'x: ')->getStatus());
+		$this->assertSame(400, $this->handler->buildErrorResponse(new \Exception('edge', 400), 'x: ')->getStatus());
+
+	}//end testACodeOutsideTheErrorRangeAnswers500()
 }//end class

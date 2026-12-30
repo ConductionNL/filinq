@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/unit-test-coverage-75/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-06-14-unit-test-coverage-75/tasks.md#task-4.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -99,6 +99,8 @@ class BatchExtractionServiceTest extends TestCase {
 	 * Test extractNext transitions batch to review when all files done.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-all-files-already-extracted
 	 */
 	public function testExtractNextReturnsReviewWhenAllExtracted(): void {
 		$batch = [
@@ -127,6 +129,8 @@ class BatchExtractionServiceTest extends TestCase {
 	 * Test extractNext processes pending file and returns progress.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-extract-next-file-in-batch
 	 */
 	public function testExtractNextProcessesPendingFile(): void {
 		$batch = [
@@ -162,6 +166,8 @@ class BatchExtractionServiceTest extends TestCase {
 	 * Test extractNext records error when extraction fails.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-extraction-error-on-single-file
 	 */
 	public function testExtractNextRecordsErrorOnExtractionFailure(): void {
 		$batch = [

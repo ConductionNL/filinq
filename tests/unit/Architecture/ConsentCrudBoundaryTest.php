@@ -43,6 +43,8 @@ class ConsentCrudBoundaryTest extends TestCase {
 	 * The consent routes, the controller and its services form the app-local chain.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/publication-consent/spec.md#scenario-consent-crud-stays-on-the-app-local-publication-consent-service
 	 */
 	public function testConsentCrudIsServedByTheAppLocalServices(): void {
 		$root = dirname(__DIR__, 3);
@@ -83,6 +85,8 @@ class ConsentCrudBoundaryTest extends TestCase {
 	 * Nothing in lib/ reaches for OpenRegister's data-subject-request service or a GDPR bridge.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/publication-consent/spec.md#scenario-consent-crud-stays-on-the-app-local-publication-consent-service
 	 */
 	public function testNoOpenRegisterGdprServiceOrBridgeIsUsed(): void {
 		$lib = dirname(__DIR__, 3) . '/lib';

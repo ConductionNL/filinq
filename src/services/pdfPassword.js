@@ -1,4 +1,4 @@
-/**
+/*!
  * Remove the password of a PDF into an unlocked copy.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

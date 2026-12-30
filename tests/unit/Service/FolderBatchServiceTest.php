@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -256,6 +256,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * now also stores the resolved folderId alongside folderPath.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-initiate-folder-analysis-by-folder-path-existing-behavior
 	 */
 	public function testCreateFolderBatchByPathHappyPath(): void {
 		$file1 = $this->buildFile(101, 'report.pdf');
@@ -297,6 +299,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * both identifiers captured on the batch.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-initiate-folder-analysis-by-folder-id
 	 */
 	public function testCreateFolderBatchByIdHappyPath(): void {
 		$file1 = $this->buildFile(201, 'a.pdf');
@@ -328,6 +332,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * the writable one is preferred and its path is stored.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-folder-id-resolves-to-multiple-mounts--prefer-writable
 	 */
 	public function testCreateFolderBatchByIdPrefersWritableMount(): void {
 		$file1 = $this->buildFile(301, 'x.pdf');
@@ -376,6 +382,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * Test that when no writable mount exists, the first readable node is used.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-folder-id-resolves-to-a-single-read-only-mount
 	 */
 	public function testCreateFolderBatchByIdFallsBackToReadableWhenNoneWritable(): void {
 		$file1 = $this->buildFile(401, 'y.pdf');
@@ -411,6 +419,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * Test that a folder id that resolves to no nodes returns 404.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-folder-id-does-not-exist-or-is-not-accessible
 	 */
 	public function testCreateFolderBatchByIdReturns404WhenIdNotResolvable(): void {
 		$userFolder = $this->buildUserFolder([], null);
@@ -428,6 +438,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * Test that a folder id resolving to a File (not Folder) returns 400.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-id-points-to-a-file-not-a-folder
 	 */
 	public function testCreateFolderBatchByIdReturns400WhenNodeIsFile(): void {
 		$fileNode = $this->createMock(File::class);
@@ -449,6 +461,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * Test that a folder id resolving to an empty folder returns 400.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-folder-is-empty-by-id
 	 */
 	public function testCreateFolderBatchByIdReturns400WhenFolderEmpty(): void {
 		$folder = $this->buildFolder([], 12345);
@@ -468,6 +482,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * Test that a folder id resolving to too many files returns 400.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-folder-exceeds-maximum-batch-size-by-id
 	 */
 	public function testCreateFolderBatchByIdReturns400WhenTooManyFiles(): void {
 		$children = [];
@@ -494,6 +510,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * Test that providing both folderId and folderPath is rejected with 400.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-both-folderid-and-folderpath-provided
 	 */
 	public function testCreateFolderBatchRejectsBothParams(): void {
 		$userFolder = $this->createMock(Folder::class);
@@ -511,6 +529,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * Test that providing neither folderId nor folderPath is rejected with 400.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-neither-folderid-nor-folderpath-provided
 	 */
 	public function testCreateFolderBatchRejectsNeitherParam(): void {
 		$userFolder = $this->createMock(Folder::class);
@@ -556,6 +576,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * Test folder-path not found throws 404.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-folder-path-does-not-exist
 	 */
 	public function testFolderPathNotFoundThrows404(): void {
 		$userFolder = $this->buildUserFolder(null, null, true);
@@ -572,6 +594,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * Test path pointing to a file throws 400.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-path-points-to-a-file-not-a-folder
 	 */
 	public function testFolderPathIsFileThrows400(): void {
 		$fileNode = $this->createMock(File::class);
@@ -590,6 +614,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * Test no user session throws 401.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-folder-analysis-requires-authentication
 	 */
 	public function testNoUserThrows401(): void {
 		$mockUserSession = $this->createMock(IUserSession::class);
@@ -618,7 +644,9 @@ class FolderBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-folder-output-folder-layout/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-folder-output-folder-layout/tasks.md#task-3
+	 *
+	 * @spec openspec/specs/folder-analysis-anonymization/spec.md#scenario-legacy-_anonymized-suffixed-files-in-source-are-not-re-anonymised
 	 */
 	public function testEnumerateFilesExcludesLegacyAnonymizedOutputs(): void {
 		$clean = $this->buildFile(701, 'report.pdf');
@@ -676,7 +704,7 @@ class FolderBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-folder-output-folder-layout/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-folder-output-folder-layout/tasks.md#task-3
 	 */
 	public function testEnumerateFilesAllLegacyOutputsThrows400(): void {
 		$a = $this->buildFile(801, 'a_anonymized.pdf');
@@ -710,7 +738,7 @@ class FolderBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-flag-off-leaves-ordering-unchanged
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-flag-off-leaves-ordering-unchanged
 	 */
 	public function testPriorityOffLeavesOrderingUnchanged(): void {
 		$secret = $this->buildFile(901, 'secret.pdf');
@@ -764,7 +792,7 @@ class FolderBatchServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-flag-on-prioritises-higher-confidentiality
+	 * @spec openspec/changes/archive/2026-07-23-files-confidential-labels/specs/files-confidential-labels/spec.md#scenario-flag-on-prioritises-higher-confidentiality
 	 */
 	public function testPriorityOnOrdersSecretAheadOfUnlabelled(): void {
 		// Directory-listing order deliberately puts the unlabelled file first.
@@ -876,6 +904,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * A folder over the file limit is refused with both counts, before any batch is made.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-folder-exceeds-maximum-batch-size-by-path
 	 */
 	public function testAFolderOverTheLimitIsRefusedWithBothCounts(): void {
 		$folder = $this->buildFolder([$this->buildFile(1, 'a.pdf'), $this->buildFile(2, 'b.pdf')], 500);
@@ -895,6 +925,8 @@ class FolderBatchServiceTest extends TestCase {
 	 * An empty folder is refused before any batch is made.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-folder-is-empty-by-path
 	 */
 	public function testAnEmptyFolderIsRefused(): void {
 		$folder = $this->buildFolder([], 500);

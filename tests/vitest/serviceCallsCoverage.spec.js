@@ -1,4 +1,4 @@
-/**
+/*!
  * The service calls the existing specs leave out: the wizard's load, delete
  * and lookup calls with their refusals, a blob error body that is not JSON,
  * the question form's optional fields, the same-origin fetch helpers, the

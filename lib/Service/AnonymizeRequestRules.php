@@ -19,7 +19,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
  * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
  */
 
@@ -36,7 +36,7 @@ namespace OCA\Filinq\Service;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
  */
 final class AnonymizeRequestRules {
 
@@ -47,7 +47,7 @@ final class AnonymizeRequestRules {
 	 *
 	 * @return bool True when `entities` is absent, not an array, or empty.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	public function hasNoEntities(array $params): bool {
 		$entities = ($params['entities'] ?? []);
@@ -65,7 +65,7 @@ final class AnonymizeRequestRules {
 	 *
 	 * @return bool True when at least one entry carries a `bases` key.
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-1
 	 */
 	public function hasStrayBases(array $entities): bool {
 		foreach ($entities as $entity) {
@@ -84,7 +84,7 @@ final class AnonymizeRequestRules {
 	 *
 	 * @return array{error: array{status: int, body: array<string, mixed>}, request: null} The rejection.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	public function rejected(array $error): array {
 		return ['error' => $error, 'request' => null];
@@ -97,7 +97,7 @@ final class AnonymizeRequestRules {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The 400 payload.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	public function badRequest(string $message): array {
 		return [
@@ -114,7 +114,7 @@ final class AnonymizeRequestRules {
 	 *
 	 * @return array{error: array{status: int, body: array<string, mixed>}, request: null} The rejection.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-1
 	 */
 	public function refused(string $message): array {
 		return $this->rejected(error: $this->badRequest(message: $message));

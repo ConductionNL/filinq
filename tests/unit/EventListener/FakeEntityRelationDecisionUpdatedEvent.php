@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Tests\Unit\EventListener;
 
 use OCP\EventDispatcher\Event;
+use OCP\IUser;
 
 /**
  * WHY THIS EXISTS RATHER THAN A PHPUNIT MOCK.
@@ -42,10 +43,12 @@ class FakeEntityRelationDecisionUpdatedEvent extends Event {
 	 *
 	 * @param bool  $activated What `isSkipAnonymizationActivated()` reports.
 	 * @param mixed $relation  The relation carried by the event.
+	 * @param IUser|null $actingUser The user who made the change.
 	 */
 	public function __construct(
 		private readonly bool $activated,
 		private readonly mixed $relation,
+		private readonly ?IUser $actingUser = null,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -67,6 +70,15 @@ class FakeEntityRelationDecisionUpdatedEvent extends Event {
 	public function getRelation(): mixed {
 		return $this->relation;
 	}//end getRelation()
+
+	/**
+	 * The user who made the change, or null.
+	 *
+	 * @return IUser|null
+	 */
+	public function getActingUser(): ?IUser {
+		return $this->actingUser;
+	}//end getActingUser()
 }//end class
 
 if (class_exists('OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent') === false) {

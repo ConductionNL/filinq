@@ -409,6 +409,7 @@ class ConsentUpdateHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
+	 * @spec openspec/specs/consent-management/spec.md#scenario-update-consent-status-to-consent-given
 	 */
 	public function testAConsentChangeIsSavedWithItsEvent(): void {
 		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
@@ -439,6 +440,72 @@ class ConsentUpdateHandlerTest extends TestCase {
 		$this->assertTrue(condition: $saved[0]['rbac']);
 
 	}//end testAConsentChangeIsSavedWithItsEvent()
+
+	/**
+	 * Save a publication decision on a record that got no response, and report what the handler returned and stored.
+	 *
+	 * @param string $decision The publication decision to set.
+	 *
+	 * @return array{result: array<string, mixed>, saved: array<int, array<string, mixed>>}
+	 */
+	private function saveDecisionOnNoResponse(string $decision): array {
+		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
+		$stored->setObject(['consentStatus' => 'no_response', 'publicationDecision' => 'pending', 'objectionDeadline' => '2020-01-01T00:00:00+00:00', 'policyMatch' => null]);
+
+		$saved = [];
+		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objects->method('find')->willReturn($stored);
+		$objects->method('saveObject')->willReturnCallback(
+			function (array $object = [], ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true) use (&$saved) {
+				$saved[] = $object;
+				$entity = new \OCA\OpenRegister\Db\ObjectEntity();
+				$entity->setObject($object);
+				return $entity;
+			}
+		);
+		$this->mockAppManager->method('getInstalledApps')->willReturn(['openregister']);
+		$this->mockContainer->method('get')->willReturn($objects);
+
+		$result = $this->handler->updateConsentStatus(
+			consent: new RegisterObjectRef(id: 'c-1', register: 'filinq', schema: 'publicationConsent'),
+			change: new ConsentStatusChange(data: ['publicationDecision' => $decision], actor: 'ingrid')
+		);
+
+		return ['result' => $result, 'saved' => $saved];
+	}//end saveDecisionOnNoResponse()
+
+	/**
+	 * After the objection deadline, the decision to publish anonymised is saved on a record with no response.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-publication-decision-after-objection-period
+	 */
+	public function testAnAnonymisedPublicationDecisionIsSavedOnARecordWithNoResponse(): void {
+		$done = $this->saveDecisionOnNoResponse(decision: 'publish_anonymized');
+
+		$this->assertSame(expected: 'publish_anonymized', actual: $done['result']['publicationDecision']);
+		$this->assertSame(expected: 'no_response', actual: $done['result']['consentStatus']);
+		$this->assertCount(1, $done['saved']);
+		$this->assertSame(expected: 'publish_anonymized', actual: $done['saved'][0]['publicationDecision']);
+
+	}//end testAnAnonymisedPublicationDecisionIsSavedOnARecordWithNoResponse()
+
+	/**
+	 * After the objection deadline, the decision to publish with consent is saved on a record with no response.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-publication-decision-after-objection-period
+	 */
+	public function testAPublishWithConsentDecisionIsSavedOnARecordWithNoResponse(): void {
+		$done = $this->saveDecisionOnNoResponse(decision: 'publish_with_consent');
+
+		$this->assertSame(expected: 'publish_with_consent', actual: $done['result']['publicationDecision']);
+		$this->assertCount(1, $done['saved']);
+		$this->assertSame(expected: 'publish_with_consent', actual: $done['saved'][0]['publicationDecision']);
+
+	}//end testAPublishWithConsentDecisionIsSavedOnARecordWithNoResponse()
 
 	/**
 	 * A consent without evidence is refused with 400 and nothing is saved.

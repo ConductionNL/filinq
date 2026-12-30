@@ -86,13 +86,7 @@ class SearchablePdfWriter {
 				throw new RuntimeException(sprintf('%d page images were rendered for %d pages.', count($images), $count));
 			}
 
-			$words         = 0;
-			$pagesWithText = 0;
-			foreach ($images as $index => $image) {
-				$onPage         = $this->readPage(pdf: $pdf, page: [$index + 1, $image, $languages, $dpi]);
-				$words         += $onPage;
-				$pagesWithText += (int) ($onPage > 0);
-			}
+			[$words, $pagesWithText] = $this->readPages(pdf: $pdf, images: $images, reading: [$languages, $dpi]);
 		} finally {
 			foreach ((array) glob($directory . '/*') as $image) {
 				unlink((string) $image);
@@ -104,6 +98,29 @@ class SearchablePdfWriter {
 		return ['bytes' => $pdf->Output('S'), 'words' => $words, 'pages' => $count, 'pagesWithText' => $pagesWithText];
 
 	}//end fromPdf()
+
+	/**
+	 * Read every page image and lay its words over its source page.
+	 *
+	 * @param InvisibleTextPdf   $pdf     The PDF being built.
+	 * @param array<int, string> $images  The rendered page images, in page order.
+	 * @param array{string, int} $reading The Tesseract languages and the images' resolution.
+	 *
+	 * @return array{int, int} The words placed and the pages that got at least one.
+	 */
+	private function readPages(InvisibleTextPdf $pdf, array $images, array $reading): array {
+		[$languages, $dpi] = $reading;
+		$words         = 0;
+		$pagesWithText = 0;
+		foreach ($images as $index => $image) {
+			$onPage         = $this->readPage(pdf: $pdf, page: [$index + 1, $image, $languages, $dpi]);
+			$words         += $onPage;
+			$pagesWithText += (int) ($onPage > 0);
+		}
+
+		return [$words, $pagesWithText];
+
+	}//end readPages()
 
 	/**
 	 * Copy one source page into the PDF and lay its recognised words over it.

@@ -118,6 +118,10 @@ class ConsentRequestSenderTest extends TestCase {
 	 * A party with an email address gets one mail bound to the consent object and a sent record.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-consent-notification-linked-via-the-email-leaf
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-a-third-party-with-an-email-address-is-asked
 	 */
 	public function testAPartyWithAnEmailAddressGetsOneMailBoundToTheConsentObject(): void {
 		$this->mail->expects($this->once())->method('toAddress')
@@ -222,6 +226,9 @@ class ConsentRequestSenderTest extends TestCase {
 	 * A party without any address is skipped: nothing is sent and nothing is linked.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-no-channel-results-in-skipped
+	 * @spec openspec/specs/consent-management/spec.md#scenario-a-third-party-without-any-address
 	 */
 	public function testAPartyWithoutAnyAddressIsSkippedAndTheRecordSaysItHasNoAddress(): void {
 		$this->mail->expects($this->never())->method('toAddress');

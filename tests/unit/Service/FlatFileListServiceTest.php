@@ -419,6 +419,8 @@ class FlatFileListServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-register/spec.md
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-a-dossiers-document-on-the-cases-list
 	 */
 	public function testAFileInTheFolderOfAReadableObjectIsListed(): void {
 		$page = $this->service(

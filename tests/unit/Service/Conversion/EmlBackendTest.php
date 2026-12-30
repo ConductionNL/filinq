@@ -171,6 +171,8 @@ class EmlBackendTest extends TestCase {
 	 * main exposes no anonymise-EML API, so the backend never claims an EML.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-eml-backend-unavailable-until-or-change-lands
 	 */
 	public function testIsUnavailableWithoutAnOpenRegisterAnonymiseApi(): void {
 		$this->appConfig->method('getValueString')->willReturn('true');
@@ -185,6 +187,8 @@ class EmlBackendTest extends TestCase {
 	 * isAvailable() is false when the OR anonymise-EML API is absent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-or-anonymise-eml-api-not-yet-applied
 	 */
 	public function testIsUnavailableWhenOrApiAbsent(): void {
 		$this->appConfig->method('getValueString')->willReturn('true');
@@ -225,6 +229,8 @@ class EmlBackendTest extends TestCase {
 	 * delegates to the assembly service, writing the PDF beside the source.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-convert-consumes-the-redacted-result-not-the-raw-parse
 	 */
 	public function testConvertCallsOrApiAndDelegatesToAssembly(): void {
 		$structure = (object)['headers' => [], 'body' => (object)['plain' => null, 'html' => null], 'attachments' => [], 'inlineImages' => []];
@@ -301,6 +307,8 @@ class EmlBackendTest extends TestCase {
 	 * fallback (the assembly service is never invoked).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-or-anonymise-eml-failure-does-not-leak-a-raw-parse
 	 */
 	public function testConvertOrFailureThrowsNoFallback(): void {
 		$or = new FakeOrFileService();
@@ -323,6 +331,8 @@ class EmlBackendTest extends TestCase {
 	 * rather than passing junk to the assembler.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-or-anonymise-eml-failure-does-not-leak-a-raw-parse
 	 */
 	public function testConvertNonObjectResultThrows(): void {
 		$or = new FakeOrFileService();

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The document intake leaf: the waiting documents on a record in another app,
  * those whose source reference names the record first, and assigning one to
  * that record.

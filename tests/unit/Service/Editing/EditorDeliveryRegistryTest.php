@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The declared editors are read from configuration, and a broken file declares none.
  *
- * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
+ * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-suite-specific-code-must-be-confined-to-delivery
  */
 #[CoversClass(EditorDeliveryRegistry::class)]
 class EditorDeliveryRegistryTest extends TestCase {

@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/financial-document-field-extraction/specs/financial-document-field-extraction/spec.md
+ * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/specs/financial-document-field-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -227,6 +227,26 @@ TEXT;
 		$this->assertFalse($result['reconciled']);
 
 	}//end testNonReconcilingTotalsGetNoBoost()
+
+	/**
+	 * Reconciling totals raise the confidence of the three amounts; totals that do not add up get no raise.
+	 *
+	 * @return void
+	 */
+	public function testReconcilingTotalsRaiseTheAmountConfidence(): void {
+		$reconciled = $this->service->runExtraction(text: 'Subtotaal € 100,00 BTW € 21,00 Totaal € 121,00', docType: 'supplier-invoice');
+		$unreconciled = $this->service->runExtraction(text: 'Subtotaal € 100,00 BTW € 21,00 Totaal € 130,00', docType: 'supplier-invoice');
+
+		$this->assertTrue(condition: $reconciled['reconciled']);
+		foreach (['totalExcl', 'totalVat', 'totalIncl'] as $field) {
+			$this->assertGreaterThan(
+				expected: $unreconciled['fieldConfidence'][$field],
+				actual: $reconciled['fieldConfidence'][$field],
+				message: $field.' is raised only when the totals reconcile'
+			);
+		}
+
+	}//end testReconcilingTotalsRaiseTheAmountConfidence()
 
 	/**
 	 * A VAT breakdown with two distinct rates yields two entries, each
@@ -1177,4 +1197,83 @@ TEXT;
 		$verdict = $events[1]->toPayload();
 		$this->assertSame(['extraction-9', 'nc://file/abc'], [$verdict['extractionId'], $verdict['documentUri']]);
 	}
+
+	/**
+	 * The AI enhancement reaches only the local Nextcloud task and text managers:
+	 * every service it asks the container for is one of them, and the filled
+	 * value comes from the local answer (REQ-FIN-06, local processing guarantee).
+	 *
+	 * @return void
+	 */
+	public function testApplyAiEnhancementAsksOnlyTheLocalProviders(): void {
+		$manager = $this->createMock(\OCP\TaskProcessing\IManager::class);
+		$manager->expects($this->once())->method('runTask')->willReturnCallback(function (\OCP\TaskProcessing\Task $task) {
+			$task->setStatus(\OCP\TaskProcessing\Task::STATUS_SUCCESSFUL);
+			$task->setOutput(['output' => json_encode(['supplierName' => 'Hostbaar B.V.'])]);
+			return $task;
+		});
+
+		$asked = [];
+		$this->container->method('get')->willReturnCallback(
+			function (string $class) use ($manager, &$asked) {
+				$asked[] = $class;
+				if ($class === 'OCP\\TaskProcessing\\IManager') {
+					return $manager;
+				}
+				throw new \Exception('unexpected service: ' . $class);
+			}
+		);
+
+		$text = 'IBAN: NL91ABNA0417164300';
+		$baseline = $this->service->runExtraction(text: $text, docType: 'receipt');
+		$enhanced = $this->service->applyAiEnhancement(text: $text, result: $baseline, requestedBy: 'annemarie');
+
+		$this->assertSame('Hostbaar B.V.', $enhanced['fields']['supplierName']);
+		$this->assertNotSame([], $asked);
+		foreach ($asked as $class) {
+			$this->assertContains($class, ['OCP\\TaskProcessing\\IManager', 'OCP\\TextProcessing\\IManager']);
+		}
+
+	}//end testApplyAiEnhancementAsksOnlyTheLocalProviders()
+
+	/**
+	 * Storing a correction retrains nothing: it asks the container for no
+	 * service, dispatches no event, and leaves the confidences as they were
+	 * (REQ-FIN-07, captured not applied).
+	 *
+	 * @return void
+	 */
+	public function testAddCorrectionTriggersNoModelOrEvent(): void {
+		$existing = new class(['id' => 'extraction-5', 'fields' => ['supplierName' => null], 'fieldConfidence' => ['totalIncl' => 0.71], 'overallConfidence' => 0.71, 'corrections' => []]) implements \JsonSerializable {
+			public function __construct(
+				private array $data,
+			) {
+			}
+			public function jsonSerialize(): array {
+				return $this->data;
+			}
+		};
+
+		$this->objectService->method('find')->willReturn($existing);
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(function ($object) {
+			$this->assertSame(['totalIncl' => 0.71], $object['fieldConfidence']);
+			$this->assertSame(0.71, $object['overallConfidence']);
+			$this->assertSame('Lunchroom De Hoek', $object['corrections'][0]['corrected']);
+
+			return new class($object) implements \JsonSerializable {
+				public function __construct(
+					private array $data,
+				) {
+				}
+				public function jsonSerialize(): array {
+					return $this->data;
+				}
+			};
+		});
+		$this->container->expects($this->never())->method('get');
+		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
+
+		$this->service->addCorrection(id: 'extraction-5', correctedFields: ['supplierName' => 'Lunchroom De Hoek'], correctedBy: 'annemarie');
+
+	}//end testAddCorrectionTriggersNoModelOrEvent()
 }//end class

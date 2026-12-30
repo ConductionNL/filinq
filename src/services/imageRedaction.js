@@ -1,4 +1,4 @@
-/**
+/*!
  * Image redaction: what an extract or anonymise answer says about image
  * content, and the calls for a page, page-range or whole-document redaction.
  *

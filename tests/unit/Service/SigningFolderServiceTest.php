@@ -148,6 +148,8 @@ class SigningFolderServiceTest extends TestCase {
 	 * Every pending signature for one signer lands in one folder.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-forty-decisions-on-nine-cases-one-folder
 	 */
 	public function testFortyDecisionsOnNineCasesArriveInOneFolder(): void {
 		$requests = [];
@@ -171,6 +173,8 @@ class SigningFolderServiceTest extends TestCase {
 	 * Deadline first, age second.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-forty-decisions-on-nine-cases-one-folder
 	 */
 	public function testTheFolderIsOrderedByDeadlineThenAge(): void {
 		$this->signingService->method('listRequests')->willReturn(
@@ -198,6 +202,8 @@ class SigningFolderServiceTest extends TestCase {
 	 * The folder holds nobody else's work.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-the-folder-holds-nobody-elses-work
 	 */
 	public function testTheFolderHoldsNobodyElsesWork(): void {
 		$mine = $this->request('mine', ['signerIds' => ['signer-mine']]);

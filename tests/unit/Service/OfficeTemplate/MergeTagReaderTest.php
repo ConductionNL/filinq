@@ -38,6 +38,8 @@ class MergeTagReaderTest extends TestCase {
 	 * and a block's closing tag is not a field.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-template-authoring/spec.md#scenario-the-tag-syntax-and-how-tags-are-read
 	 */
 	public function testTheTagsAreReadOnceEachWithoutBlockClosings(): void {
 		$docx = OfficeFixtures::docx(paragraphs: [

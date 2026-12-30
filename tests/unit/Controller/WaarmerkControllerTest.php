@@ -229,6 +229,8 @@ class WaarmerkControllerTest extends TestCase {
 	 * Every outcome is a 200 of the verifier's answer; every non-valid one is throttled, a valid one not.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-the-page-shows-little-and-the-endpoints-resist-probing
 	 */
 	public function testVerifyThrottlesEveryNonValidAnswer(): void {
 		foreach (['valid' => false, 'hash-mismatch' => true, 'revoked' => true, 'unknown' => true] as $status => $throttled) {

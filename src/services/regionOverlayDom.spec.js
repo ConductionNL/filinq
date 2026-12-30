@@ -1,4 +1,4 @@
-/**
+/*!
  * Tests for drawing the image-region overlays of a page.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

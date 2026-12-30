@@ -149,7 +149,11 @@ class ReceiptCaptureServiceTest extends TestCase {
 	/**
 	 * A photo is stored upright under Receipts/2026/11 and read as a receipt with its file id.
 	 *
+	 * @spec openspec/specs/receipt-photo-capture/spec.md#scenario-an-employee-photographs-a-parking-receipt
+	 * @spec openspec/specs/receipt-photo-capture/spec.md#scenario-a-sideways-photo-is-read-correctly
 	 * @return void
+	 *
+	 * @spec openspec/specs/receipt-photo-capture/spec.md#scenario-a-sideways-photo-is-read-correctly
 	 */
 	public function testAPhotoIsStoredUprightAndRead(): void {
 		$this->photos->expects($this->once())->method('upright')->with('sideways')->willReturn('upright');
@@ -204,7 +208,10 @@ class ReceiptCaptureServiceTest extends TestCase {
 	/**
 	 * A ZIP named .jpg, and a photo above 20 MB, are refused before anything is stored.
 	 *
+	 * @spec openspec/specs/receipt-photo-capture/spec.md#scenario-a-file-that-is-not-a-photo-or-a-pdf-is-refused
 	 * @return void
+	 *
+	 * @spec openspec/specs/receipt-photo-capture/spec.md#scenario-a-file-that-is-not-a-photo-or-a-pdf-is-refused
 	 */
 	public function testAZipNamedJpgAndAnOversizePhotoAreRefused(): void {
 		$this->extraction->expects($this->never())->method('extractFinancial');
@@ -230,6 +237,7 @@ class ReceiptCaptureServiceTest extends TestCase {
 	/**
 	 * A HEIC photo the server cannot read, and a file the upload policy refuses, store nothing.
 	 *
+	 * @spec openspec/specs/receipt-photo-capture/spec.md#scenario-a-file-that-is-not-a-photo-or-a-pdf-is-refused
 	 * @return void
 	 */
 	public function testARefusalFromTheNormaliserOrThePolicyStoresNothing(): void {

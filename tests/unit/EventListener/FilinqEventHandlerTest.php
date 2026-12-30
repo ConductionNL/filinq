@@ -247,6 +247,8 @@ class FilinqEventHandlerTest extends TestCase {
 	 * Test that a plain created object is enriched with the 'new object' context
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-auto-enrich-on-object-creation
 	 */
 	public function testHandleObjectCreatedEnrichesPlainObject(): void {
 		$object = $this->makeObject(['title' => 'Report']);
@@ -497,6 +499,8 @@ class FilinqEventHandlerTest extends TestCase {
 	 * Test that an unchanged object is not re-enriched
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-skip-re-enrichment-on-non-content-update
 	 */
 	public function testHandleObjectUpdatedSkipsEnrichmentWhenContentIsUnchanged(): void {
 		$payload = ['title' => 'Same', 'content' => 'Same body', 'status' => 'draft'];
@@ -547,6 +551,8 @@ class FilinqEventHandlerTest extends TestCase {
 	 * @param string $field The content field that changed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-re-enrich-on-content-update
 	 */
 	#[DataProvider('contentFieldProvider')]
 	public function testHandleObjectUpdatedEnrichesWhenAContentFieldChanges(string $field): void {
@@ -912,6 +918,8 @@ class FilinqEventHandlerTest extends TestCase {
 	 * Test that a deleted object is logged with its register/schema context
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/metadata-enrichment/spec.md#scenario-object-deletion-logged
 	 */
 	public function testHandleObjectDeletedLogsTheObjectContext(): void {
 		$this->logger->expects($this->once())

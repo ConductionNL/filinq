@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The Flow rule-builder script: all four operations are registered by their
  * PHP class, the two with options get an accessible editor that stores the
  * JSON the server validates (flow-operations REQ-DDFLO-001, task 3.1).
@@ -9,6 +9,7 @@
  *
  * @spec openspec/changes/archive/2026-11-29-flow-operations/tasks.md#task-3.1
  */
+
 import { describe, expect, it, vi } from 'vitest'
 import {
 	decodeOptions,

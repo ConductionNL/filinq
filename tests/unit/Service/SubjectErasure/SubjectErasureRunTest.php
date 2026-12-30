@@ -133,6 +133,8 @@ class SubjectErasureRunTest extends TestCase {
 	 * anything is looked up, in a payload the real schema accepts.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-a-request-is-a-record-not-a-button
 	 */
 	public function testTheRequestIsARecordBeforeAnythingIsLookedUp(): void {
 		$services = $this->erasure();
@@ -171,6 +173,8 @@ class SubjectErasureRunTest extends TestCase {
 	 * audit entry carries counts, never the person.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-the-operator-sees-the-blast-radius-first
 	 */
 	public function testThePreviewShowsTheBlastRadiusAndWritesNothing(): void {
 		$services = $this->erasure();
@@ -195,6 +199,8 @@ class SubjectErasureRunTest extends TestCase {
 	 * deletes the earlier versions that still name them, and certifies it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-the-zaak-survives-the-erasure
 	 */
 	public function testTheRecordsStayWhileThePersonGoes(): void {
 		$services = $this->erasure();
@@ -238,6 +244,8 @@ class SubjectErasureRunTest extends TestCase {
 	 * A document under a legal hold is untouched and listed with the hold and who decides.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-a-legal-hold-wins
 	 */
 	public function testALegalHoldWins(): void {
 		$this->rows['legalHoldCase']['hold-1'] = ['name' => 'Rechtszaak 2025-117', 'status' => 'active', 'fanOut' => [['ref' => 'doc-12', 'record' => 'held', 'file' => 'locked', 'fileIds' => [12]]]];
@@ -281,6 +289,8 @@ class SubjectErasureRunTest extends TestCase {
 	 * and the superseded version's bytes are erased while its record stays.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-a-final-besluit-is-superseded-not-edited
 	 */
 	public function testAFinalBesluitIsSupersededNotEdited(): void {
 		$this->rows['documentVersion']['final-11'] = ['fileId' => 11, 'versionLabel' => '', 'status' => 'final', 'documentName' => 'aanvraag.txt', 'fileChecksum' => hash('sha256', $this->files[11]['content'])];
@@ -312,6 +322,8 @@ class SubjectErasureRunTest extends TestCase {
 	 * An exclusion without a reason is refused and nothing is stored.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization-link/spec.md#scenario-a-common-surname-is-not-erased-wholesale
 	 */
 	public function testAnExcludedOccurrenceIsLeftAndNeedsAReason(): void {
 		$services = $this->erasure();

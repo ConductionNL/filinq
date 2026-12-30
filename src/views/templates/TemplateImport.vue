@@ -205,6 +205,7 @@ export default {
 		/**
 		 * pick.
 		 *
+		 * @param {Event} event The file input change event.
 		 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
 		 */
 		pick(event) {
@@ -214,6 +215,7 @@ export default {
 		/**
 		 * resultLabel.
 		 *
+		 * @param {object} row The report row.
 		 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
 		 */
 		resultLabel(row) {
@@ -279,6 +281,7 @@ export default {
 		/**
 		 * openMapping.
 		 *
+		 * @param {object} row The report row.
 		 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
 		 */
 		openMapping(row) {
@@ -295,6 +298,7 @@ export default {
 		/**
 		 * mappingSaved.
 		 *
+		 * @param {object} template The template that was saved.
 		 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
 		 */
 		mappingSaved(template) {
@@ -308,6 +312,7 @@ export default {
 		/**
 		 * created.
 		 *
+		 * @param {object} result The result of the upload.
 		 * @spec openspec/changes/archive/2026-11-25-office-template-authoring/specs/office-template-authoring/spec.md
 		 */
 		created(result) {

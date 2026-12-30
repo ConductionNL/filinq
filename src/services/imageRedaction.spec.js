@@ -1,4 +1,4 @@
-/**
+/*!
  * Tests for the image redaction helpers.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

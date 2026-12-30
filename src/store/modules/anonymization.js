@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2025 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 /* eslint-disable no-console */
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
@@ -1010,6 +1011,25 @@ function relationIdsOf(entity) {
 }
 
 /**
+ * Record a persisted skip/include decision (and its bases) on the entity row.
+ *
+ * @param {object} entity Decorated entity row (mutated).
+ * @param {{skip: boolean, bases: (Array<string>|undefined)}} decision Whether the entity is skipped, and the grounds persisted with it, if any.
+ * @return {void}
+ * @spec openspec/specs/anonymization-entity-review/spec.md#requirement-entity-toggle-in-review
+ */
+function recordDecision(entity, { skip, bases }) {
+	entity._decisionSkip = skip
+	entity.skipAnonymization = skip
+	entity.included = !skip
+	if (Array.isArray(bases)) {
+		entity._decisionBases = bases
+		entity.bases = [...bases]
+	}
+	entity._patchError = null
+}
+
+/**
  * Whether the reviewer changed the bases or the skip flag of an entity.
  *
  * @param {object} entity Decorated entity row.
@@ -1997,12 +2017,7 @@ export const useAnonymizationStore = defineStore('anonymization', {
 			entity,
 			{ skip, bases = undefined, force = false },
 		) {
-			const relationIds =
-				Array.isArray(entity.relationIds) && entity.relationIds.length > 0
-					? entity.relationIds
-					: entity.relationId != null
-						? [entity.relationId]
-						: []
+			const relationIds = relationIdsOf(entity)
 			if (relationIds.length === 0) {
 				return { ok: false, status: 0, body: {} }
 			}
@@ -2017,14 +2032,7 @@ export const useAnonymizationStore = defineStore('anonymization', {
 					bad.body?.error || 'Kon de wijziging niet opslaan'
 				return bad
 			}
-			entity._decisionSkip = skip
-			entity.skipAnonymization = skip
-			entity.included = !skip
-			if (Array.isArray(bases)) {
-				entity._decisionBases = bases
-				entity.bases = [...bases]
-			}
-			entity._patchError = null
+			recordDecision(entity, { skip, bases })
 			return { ok: true, status: 200, body: {} }
 		},
 

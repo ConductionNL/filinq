@@ -100,6 +100,13 @@ class PdfPasswordRemovalServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * A PDF without a password writes no copy.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-password-removal/spec.md#scenario-a-pdf-without-a-password-gets-no-copy
+	 */
 	public function testAPdfWithoutAPasswordWritesNoCopy(): void {
 		$this->final->method('refusalFor')->willReturn(null);
 		$this->qpdf->method('isAvailable')->willReturn(true);

@@ -225,6 +225,8 @@ class CorrespondenceServiceSendTest extends TestCase {
 	 * one correspondence entry says sent, to whom, when and by whom.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-an-officer-sends-a-letter-to-a-citizen
 	 */
 	public function testALetterGoesToTheRecipientAndIsLoggedAsSent(): void {
 		$this->recipient(['naam' => 'Jan', 'email' => 'j.jansen@example.nl']);
@@ -255,6 +257,8 @@ class CorrespondenceServiceSendTest extends TestCase {
 	 * Asked for, the PDF of the same letter goes along as one attachment.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-the-pdf-goes-along
 	 */
 	public function testThePdfGoesAlong(): void {
 		$this->recipient(['emailAddress' => 'j.jansen@example.nl']);
@@ -277,6 +281,8 @@ class CorrespondenceServiceSendTest extends TestCase {
 	 * A recipient without an email address is refused with 422; nothing is sent or logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-the-recipient-has-no-email-address
 	 */
 	public function testARecipientWithoutAnAddressIsRefused(): void {
 		$this->recipient(['naam' => 'Jan', 'email' => '']);
@@ -374,6 +380,8 @@ class CorrespondenceServiceSendTest extends TestCase {
 	 * A mailer that throws logs the send as failed with the reason, and nothing as sent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md#scenario-the-mail-server-fails
 	 */
 	public function testAFailingMailServerIsLoggedAsFailed(): void {
 		$this->recipient(['email' => 'j.jansen@example.nl']);

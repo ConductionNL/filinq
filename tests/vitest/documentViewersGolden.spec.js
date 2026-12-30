@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: the script logic of the four document viewers (odt, docx, text,
  * pdf), recorded on the per-viewer implementations. Fetching, conversion,
  * highlighting and the viewer store are recording fakes.

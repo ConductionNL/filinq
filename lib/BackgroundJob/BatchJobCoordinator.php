@@ -37,7 +37,7 @@ use Throwable;
  * ends first. Parallel runs are switched off, so one instance never runs
  * two work units at once. With `batch.engine = legacy-sync` it does nothing.
  *
- * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
  */
 class BatchJobCoordinator extends TimedJob {
 
@@ -87,7 +87,7 @@ class BatchJobCoordinator extends TimedJob {
 	 *
 	 * @return int At least 1.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
 	 */
 	public function filesPerTick(): int {
 		return max(
@@ -102,7 +102,7 @@ class BatchJobCoordinator extends TimedJob {
 	 *
 	 * @return int Seconds, at least 1.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
 	 */
 	public function secondsPerTick(): int {
 		return max(
@@ -122,7 +122,7 @@ class BatchJobCoordinator extends TimedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) `$argument` is Nextcloud's job argument; the base
 	 * class dictates the signature and this job takes none.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
 	 */
 	protected function run(mixed $argument): void {
 		if ($this->routing->backgroundEnabled() === false) {
@@ -143,7 +143,7 @@ class BatchJobCoordinator extends TimedJob {
 	 *
 	 * @return string|null The batch id.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
 	 */
 	private function nextBatchId(): ?string {
 		try {
@@ -168,7 +168,7 @@ class BatchJobCoordinator extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
 	 */
 	private function runUnit(string $batchId): void {
 		$outcome = $this->unitOutcome(batchId: $batchId);

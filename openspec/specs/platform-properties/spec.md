@@ -47,11 +47,11 @@ paid tier.
 - GIVEN a person with no Conduction account
 - WHEN they open the filinq repository
 - THEN they can read and clone the full source and its EUPL-1.2 `LICENSE`
-- @e2e exclude repository property, not an app surface
+- @e2e exclude repository property, not an app surface; the licence text and declarations are covered by PHPUnit (tests/unit/Architecture/PlatformPropertiesTest.php::testLicenceTextAndDeclarationsAreEupl)
 
 #### Scenario: Every source file names its licence
 
 - GIVEN the files under `lib/`
 - WHEN the SPDX gate runs
 - THEN every file carries a licence header that names EUPL-1.2
-- @e2e exclude enforced by the SPDX quality gate
+- @e2e exclude enforced by the SPDX quality gate and covered by PHPUnit (tests/unit/Architecture/PlatformPropertiesTest.php::testEveryLibFileNamesItsLicence)

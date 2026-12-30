@@ -1,4 +1,4 @@
-/**
+/*!
  * Entity search: the calls behind the entity search page, and the labels it shows.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

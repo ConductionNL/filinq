@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-3
  */
 class AnonymiserWarningController extends Controller {
 
@@ -83,7 +83,7 @@ class AnonymiserWarningController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with the new dismissed state.
 	 *
-	 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-3
 	 */
 	#[AuthorizedAdminSetting(FilinqAdmin::class)]
 	public function dismiss(): JSONResponse {
@@ -107,7 +107,7 @@ class AnonymiserWarningController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with the new dismissed state.
 	 *
-	 * @spec openspec/changes/anonymiser-backend-warning/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymiser-backend-warning/tasks.md#task-3
 	 */
 	#[AuthorizedAdminSetting(FilinqAdmin::class)]
 	public function reset(): JSONResponse {

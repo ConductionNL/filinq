@@ -1,4 +1,4 @@
-/**
+/*!
  * The template lint sentence for findings the accessibility spec does not
  * cover: a nameless image, an unknown rule, and a rule named like an
  * object key.

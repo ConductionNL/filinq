@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IAppConfig;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
  */
 class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 
@@ -138,9 +138,9 @@ class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 	 * sanitize the delivered output, an option of the same run (like the output format), not a second
 	 * responsibility.
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-3
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
 	 */
 	public function anonymizeBatch(
 		string $batchId,
@@ -185,9 +185,9 @@ class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 	 * sanitize the delivered output, an option of the same run (like the output format), not a second
 	 * responsibility.
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-3
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
 	 */
 	public function anonymizeBatchWithBasisSummary(
 		string $batchId,
@@ -227,7 +227,7 @@ class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 	 * @throws Exception When the batch cannot be found.
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
 	 */
 	private function runBatch(string $batchId, BatchAnonymizeRequest $request): array {
 		$batch = $this->stateService->getBatch($batchId);
@@ -276,8 +276,8 @@ class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 	 *
 	 * @return array<string, mixed> The batch with that file's entry updated.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-chunked-background-processing-under-cron-req-ddras-002
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-resource-guards-on-extractconvert-backends-req-ddras-008
 	 */
 	public function anonymizeAt(array $batch, int|string $index, BatchAnonymizeRequest $request): array {
 		$run = new BatchAnonymizeRun(batch: $batch, request: $request);
@@ -292,7 +292,7 @@ class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 	 *
 	 * @return array<string, mixed> The completed batch.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
 	 */
 	public function complete(array $batch): array {
 		$batch = $this->markQaSample(batch: $batch);
@@ -308,7 +308,7 @@ class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 	 *
 	 * @return bool True when the stored batch is `cancelling` or `cancelled`.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-cooperative-cancellation-req-ddras-004
 	 */
 	private function cancelRequested(string $batchId): bool {
 		$stored = $this->stateService->getBatch($batchId);
@@ -325,7 +325,7 @@ class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 	 *
 	 * @return array<string, mixed> The batch with `qaSampled` files, `qaSampleRate` and `qaSampleSeed`.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/redaction-at-scale/spec.md#requirement-sampling-qa-routed-to-human-review-req-ddras-007
 	 */
 	private function markQaSample(array $batch): array {
 		if ($this->qaSampler === null) {
@@ -458,7 +458,7 @@ class BatchAnonymizeService implements BatchAnonymizeServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Violation records; empty when the entries may proceed.
 	 *
-	 * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
 	 */
 	private function prohibitionViolationsFor(array $unredactedEntities): array {
 		if ($unredactedEntities === []) {

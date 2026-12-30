@@ -315,6 +315,21 @@ function templateFormFields(tmpl) {
 	return fields
 }
 
+/**
+ * Read JSON text, falling back instead of throwing.
+ *
+ * @param {string} text The JSON text.
+ * @param {*} fallback What to use when the text is not valid JSON.
+ * @return {{ok: boolean, value: *}} Whether it parsed, and the value (the fallback when it did not).
+ */
+function parsedJson(text, fallback) {
+	try {
+		return { ok: true, value: JSON.parse(text) }
+	} catch {
+		return { ok: false, value: fallback }
+	}
+}
+
 export default {
 	name: 'TemplateDetail',
 	components: {
@@ -573,17 +588,12 @@ export default {
 			this.activeTab = 'preview'
 			this.previewLoading = true
 			this.previewError = ''
-			let sampleData = {}
-			try {
-				sampleData = JSON.parse(this.sampleDataJson || '{}')
-			} catch {
-				// Ignore JSON parse error; use empty data.
-			}
+			// An unreadable sample record is ignored: the preview runs on empty data.
+			const sampleData = parsedJson(this.sampleDataJson || '{}', {}).value
 			let listRefs = []
 			if (this.sampleListRefsJson.trim() !== '') {
-				try {
-					listRefs = JSON.parse(this.sampleListRefsJson)
-				} catch {
+				const parsed = parsedJson(this.sampleListRefsJson, [])
+				if (!parsed.ok) {
 					this.previewError = t(
 						'filinq',
 						'The related records are not valid JSON.',
@@ -591,6 +601,7 @@ export default {
 					this.previewLoading = false
 					return
 				}
+				listRefs = parsed.value
 			}
 			try {
 				const preview = await this.templateStore.previewTemplate(

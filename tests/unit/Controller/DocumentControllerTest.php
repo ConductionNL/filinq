@@ -514,6 +514,8 @@ class DocumentControllerTest extends TestCase {
 	 * Test preview returns HTML with warnings.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-html-preview-document-generation-api
 	 */
 	public function testPreviewReturnsHtmlAndWarnings(): void {
 		$this->request->method('getParam')

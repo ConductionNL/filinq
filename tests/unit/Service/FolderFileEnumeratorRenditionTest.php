@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  * A second folder batch over a folder detection already ran on must not take
  * the review renditions (`<name>.pdf` beside a converted source) as documents.
  *
- * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
  */
 class FolderFileEnumeratorRenditionTest extends TestCase {
 

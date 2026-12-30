@@ -107,7 +107,7 @@ import { fileViewerStore, myDocumentsStore } from '../../store/store.js'
 									'This file carries an organisation waarmerk',
 								)
 							">
-							{{ t('filinq', 'Waarmerk') }}
+							{{ t('filinq', 'Seal') }}
 						</span>
 						<span
 							v-if="ocrBadgeFor(row)"
@@ -829,6 +829,7 @@ export default {
 			/**
 			 * Read the OCR status when the files on screen change.
 			 *
+			 * @param {Array<object>} rows The rows now shown.
 			 * @spec openspec/changes/archive/2026-09-29-ocr-trigger-surface/tasks.md#task-3.1
 			 */
 			handler(rows) {
@@ -843,7 +844,7 @@ export default {
 	/**
 	 * Load the documents and which of them carry a waarmerk.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 	 */
 	mounted() {
 		myDocumentsStore.fetchDocuments()
@@ -970,7 +971,7 @@ export default {
 		 * Which files carry an active waarmerk, for the badge. A failure leaves no badges.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		async loadSealedIds() {
 			try {
@@ -988,7 +989,7 @@ export default {
 		 *
 		 * @param {object} row The document row.
 		 * @return {void}
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		openWaarmerk(row) {
 			this.waarmerk = {
@@ -1003,7 +1004,7 @@ export default {
 		 *
 		 * @param {object} result The seal result.
 		 * @return {void}
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		onSealed(result) {
 			this.sealedIds = { ...this.sealedIds, [String(result.fileId)]: true }
@@ -1205,31 +1206,7 @@ export default {
 			if (names.length === 0) return
 			try {
 				const failed = await myDocumentsStore.deleteDocuments(names)
-				if (failed.length > 0) {
-					showError(
-						n(
-							'filinq',
-							'Failed to delete {count} item',
-							'Failed to delete {count} items',
-							failed.length,
-							{
-								count: failed.length,
-							},
-						),
-					)
-				} else {
-					showSuccess(
-						n(
-							'filinq',
-							'Deleted {count} item',
-							'Deleted {count} items',
-							names.length,
-							{
-								count: names.length,
-							},
-						),
-					)
-				}
+				this.showBulkDeleteOutcome(names.length, failed.length)
 			} catch (err) {
 				console.error('Bulk delete failed:', err)
 				showError(t('filinq', 'Failed to delete the selected items'))
@@ -1237,6 +1214,22 @@ export default {
 				this.selectedIds = []
 				this.bulkDeleteNames = []
 			}
+		},
+
+		/**
+		 * Say how many of the deleted items were removed, or how many failed.
+		 *
+		 * @param {number} total How many items were asked to be deleted.
+		 * @param {number} failedCount How many of them failed.
+		 * @return {void}
+		 * @spec exclude UI toast wording for the bulk delete outcome; no Filinq domain semantics.
+		 */
+		showBulkDeleteOutcome(total, failedCount) {
+			if (failedCount > 0) {
+				showError(n('filinq', 'Failed to delete {count} item', 'Failed to delete {count} items', failedCount, { count: failedCount }))
+				return
+			}
+			showSuccess(n('filinq', 'Deleted {count} item', 'Deleted {count} items', total, { count: total }))
 		},
 
 		/**

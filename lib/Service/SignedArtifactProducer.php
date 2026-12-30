@@ -40,7 +40,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Exception\DocumentFinalException;
-use OCA\Filinq\Service\Signing\LibreSignProvider;
 use OCA\Filinq\Service\Signing\NativeSigningProvider;
 use OCA\Filinq\Service\Signing\SigningProviderFactory;
 use OCP\Files\IRootFolder;
@@ -65,6 +64,11 @@ use RuntimeException;
  */
 class SignedArtifactProducer {
 	use SigningArtifactInputs;
+
+	/**
+	 * The provider identifier of LibreSign, the same value as LibreSignProvider::IDENTIFIER.
+	 */
+	private const LIBRESIGN_PROVIDER = 'libresign';
 
 	/**
 	 * Constructor.
@@ -130,14 +134,11 @@ class SignedArtifactProducer {
 	 *
 	 * @spec openspec/specs/document-signing/spec.md
 	 * @spec openspec/specs/portal-signing-surface/spec.md
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
 	 */
 	public function produce(array $request, ?array $verifiedActor = null, array $signers = [], ?string $verificationToken = null): string {
-		$fileId = (int)($request['documentFileId'] ?? 0);
-		if ($fileId <= 0) {
-			throw new RuntimeException('Cannot produce a signed artifact: the request has no document file id');
-		}
+		$fileId = $this->documentFileId(request: $request);
 
 		// Signing writes the signed bytes over the document, so it is a write
 		// path like the editors and it asks the same service. A signature is a
@@ -164,10 +165,12 @@ class SignedArtifactProducer {
 		$context = $this->buildContext(request: $request, verifiedActor: $verifiedActor);
 		$context += $this->placementContext(request: $request, signers: $signers);
 
-		if ($verificationToken !== null && $providerName !== LibreSignProvider::IDENTIFIER) {
-			// Without a QR placement wired in, the document is signed as it is.
-			$originalContent = ($this->qrPlacement?->apply(content: $originalContent, document: [$verificationToken, $fileId]) ?? $originalContent);
+		$qrToken = $verificationToken;
+		if ($providerName === self::LIBRESIGN_PROVIDER) {
+			$qrToken = null;
 		}
+
+		$originalContent = $this->withVerificationQr(content: $originalContent, document: [$qrToken, $fileId]);
 
 		$signedBytes = $provider->produceSignedArtifact(documentContent: $originalContent, context: $context);
 
@@ -180,6 +183,42 @@ class SignedArtifactProducer {
 		// original file id.
 		return $fileId . ':signed:' . substr(hash('sha256', $signedBytes), 0, 16);
 	}//end produce()
+
+	/**
+	 * The id of the document file a request asks to sign.
+	 *
+	 * @param array<string, mixed> $request The signing request.
+	 *
+	 * @return int The file id.
+	 *
+	 * @throws RuntimeException When the request names no document file.
+	 */
+	private function documentFileId(array $request): int {
+		$fileId = (int)($request['documentFileId'] ?? 0);
+		if ($fileId <= 0) {
+			throw new RuntimeException('Cannot produce a signed artifact: the request has no document file id');
+		}
+
+		return $fileId;
+	}//end documentFileId()
+
+	/**
+	 * The content with the QR code to the public verification page, when there is a token and a placement.
+	 *
+	 * Without a token, or without a QR placement wired in, the document is signed as it is.
+	 *
+	 * @param string                  $content  The bytes about to be signed.
+	 * @param array{0: ?string, 1: int} $document The verification token (null for none) and the document file id.
+	 *
+	 * @return string The content to sign.
+	 */
+	private function withVerificationQr(string $content, array $document): string {
+		if ($document[0] === null) {
+			return $content;
+		}
+
+		return ($this->qrPlacement?->apply(content: $content, document: $document) ?? $content);
+	}//end withVerificationQr()
 
 	/**
 	 * The bytes of the document that is about to be signed.
@@ -301,12 +340,12 @@ class SignedArtifactProducer {
 	 * @spec openspec/changes/archive/2026-09-29-libresign-signing-provider/tasks.md#task-3.1
 	 */
 	public function delegate(array $request, array $signers): array {
-		if (($request['provider'] ?? '') !== LibreSignProvider::IDENTIFIER) {
+		if (($request['provider'] ?? '') !== self::LIBRESIGN_PROVIDER) {
 			return $request;
 		}
 
 		$file = $this->resolveDocumentFile(fileId: (int)($request['documentFileId'] ?? 0), request: $request);
-		$result = $this->providerFactory->getProvider(identifier: LibreSignProvider::IDENTIFIER)->initiateSigning(
+		$result = $this->providerFactory->getProvider(identifier: self::LIBRESIGN_PROVIDER)->initiateSigning(
 			documentPath: '',
 			documentName: (string)($request['documentName'] ?? ''),
 			signers: $signers,
@@ -393,10 +432,7 @@ class SignedArtifactProducer {
 				continue;
 			}
 
-			$placement = ($placements[$entry['placement']] ?? null);
-			if (is_array($placement) === true && ($placement['type'] ?? null) === 'text'
-				&& (int) ($placement['signerIndex'] ?? -1) === $signerIndex
-			) {
+			if ($this->isTextFieldOf(placement: ($placements[$entry['placement']] ?? null), signerIndex: $signerIndex) === true) {
 				$values[$entry['placement']] = $entry['value'];
 			}
 		}
@@ -404,4 +440,19 @@ class SignedArtifactProducer {
 		return $values;
 
 	}//end typedValues()
+
+	/**
+	 * Whether a placement is a text field that belongs to one signer.
+	 *
+	 * @param mixed $placement   The placement, when there is one.
+	 * @param int   $signerIndex The signer's index.
+	 *
+	 * @return bool True for a text placement of that signer.
+	 */
+	private function isTextFieldOf(mixed $placement, int $signerIndex): bool {
+		return is_array($placement) === true
+			&& ($placement['type'] ?? null) === 'text'
+			&& (int) ($placement['signerIndex'] ?? -1) === $signerIndex;
+
+	}//end isTextFieldOf()
 }//end class

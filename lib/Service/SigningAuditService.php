@@ -14,7 +14,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/migrate-signing-audit-to-or-audit/tasks.md#D-1
+ * @spec openspec/changes/archive/2026-06-14-migrate-signing-audit-to-or-audit/tasks.md#D-1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,7 +45,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/migrate-signing-audit-to-or-audit/tasks.md#D-1
+ * @spec openspec/changes/archive/2026-06-14-migrate-signing-audit-to-or-audit/tasks.md#D-1
  */
 class SigningAuditService implements SigningAuditServiceInterface {
 
@@ -80,7 +80,7 @@ class SigningAuditService implements SigningAuditServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/migrate-signing-audit-to-or-audit/tasks.md#D-1.1
+	 * @spec openspec/changes/archive/2026-06-14-migrate-signing-audit-to-or-audit/tasks.md#D-1.1
 	 */
 	public function __construct(
 		private readonly AuditTrailMapper $auditTrailMapper,
@@ -128,16 +128,7 @@ class SigningAuditService implements SigningAuditServiceInterface {
 		// the stored rows, or a reader that accepts both.
 		$actionType = 'docudesk.signing.' . $event->action;
 
-		// Context is persisted in the `changed` JSON column on openregister_audit_trails.
-		$context = [
-			'signRequestId' => $event->request->id,
-			'actorUserId' => $event->actor->userId,
-			'actorDisplayName' => $event->actor->displayName,
-			'ipAddress' => $event->actor->ipAddress,
-			'signatureLevel' => $event->request->signatureLevel,
-			'provider' => $event->request->provider,
-			'extra' => $event->metadata,
-		];
+		$context = $this->contextOf(event: $event);
 
 		$entry = $this->auditTrailMapper->recordObjectEvent(
 			event: new ObjectAuditEvent(
@@ -149,6 +140,25 @@ class SigningAuditService implements SigningAuditServiceInterface {
 
 		return $entry->jsonSerialize();
 	}//end logEvent()
+
+	/**
+	 * The context persisted with an audit entry, in the `changed` JSON column of openregister_audit_trails.
+	 *
+	 * @param SigningAuditEvent $event The request, action, actor and metadata.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private function contextOf(SigningAuditEvent $event): array {
+		return [
+			'signRequestId' => $event->request->id,
+			'actorUserId' => $event->actor->userId,
+			'actorDisplayName' => $event->actor->displayName,
+			'ipAddress' => $event->actor->ipAddress,
+			'signatureLevel' => $event->request->signatureLevel,
+			'provider' => $event->request->provider,
+			'extra' => $event->metadata,
+		];
+	}//end contextOf()
 
 	/**
 	 * Resolve the real signing-request ObjectEntity for audit binding.

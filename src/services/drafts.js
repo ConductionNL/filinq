@@ -1,4 +1,4 @@
-/**
+/*!
  * Document drafts (generate-draft-and-attended-edit): a generation stopped
  * before it is stored. Opening one for editing and finishing it go to the
  * app's two routes; reading, saving and discarding are plain object calls to
@@ -259,23 +259,7 @@ export async function finishDraft(id) {
 			{},
 			{ responseType: 'blob' },
 		)
-		const type = String(response.headers?.['content-type'] || '')
-		if (type.includes('application/json')) {
-			return {
-				ok: true,
-				data: null,
-				json: await jsonBody(response.data),
-				filename: '',
-			}
-		}
-		const disposition = String(response.headers?.['content-disposition'] || '')
-		const match = disposition.match(/filename="?([^";]+)"?/)
-		return {
-			ok: true,
-			data: response.data,
-			json: null,
-			filename: match ? match[1] : 'document',
-		}
+		return await finishedDraft(response)
 	} catch (error) {
 		const body = await jsonBody(error?.response?.data)
 		return {
@@ -284,6 +268,39 @@ export async function finishDraft(id) {
 			errors: body.errors || {},
 		}
 	}
+}
+
+/**
+ * A finished draft's response as the result: the JSON the server answered, or the file with its name.
+ *
+ * @param {object} response The finish response (`data`, `headers`).
+ * @return {Promise<object>} `{ ok: true, data: Blob|null, json, filename }`.
+ * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-3.2
+ */
+async function finishedDraft(response) {
+	const type = String(response.headers?.['content-type'] || '')
+	if (type.includes('application/json')) {
+		return { ok: true, data: null, json: await jsonBody(response.data), filename: '' }
+	}
+	return {
+		ok: true,
+		data: response.data,
+		json: null,
+		filename: dispositionFilename(response.headers),
+	}
+}
+
+/**
+ * The file name a response's `Content-Disposition` header names.
+ *
+ * @param {object|undefined} headers The response headers.
+ * @return {string} The file name, or `document` when the header names none.
+ * @spec openspec/changes/archive/2026-11-20-generate-draft-and-attended-edit/tasks.md#task-3.2
+ */
+function dispositionFilename(headers) {
+	const disposition = String(headers?.['content-disposition'] || '')
+	const match = disposition.match(/filename="?([^";]+)"?/)
+	return match ? match[1] : 'document'
 }
 
 /**

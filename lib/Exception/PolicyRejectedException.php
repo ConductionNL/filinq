@@ -16,7 +16,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-1
  */
 class PolicyRejectedException extends RuntimeException {
 	/**
@@ -65,7 +65,7 @@ class PolicyRejectedException extends RuntimeException {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-1
 	 */
 	public function getRuleUuid(): string {
 		return $this->ruleUuid;
@@ -76,7 +76,7 @@ class PolicyRejectedException extends RuntimeException {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/consent-create-idempotency-and-notes/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-consent-create-idempotency-and-notes/tasks.md#task-1
 	 */
 	public function getRuleName(): string {
 		return $this->ruleName;

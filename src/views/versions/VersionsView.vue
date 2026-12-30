@@ -338,7 +338,7 @@ export default {
 		 * The sentence shown on a final document, naming who made it final and when.
 		 *
 		 * @return {string} The sentence, or an empty string when the document is not final.
-		 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+		 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 		 */
 		finalSentence() {
 			const version = this.finalState.version
@@ -368,7 +368,7 @@ export default {
 		 * The mark left by an unfreeze, which stays on the document for good.
 		 *
 		 * @return {string} The sentence, or an empty string when it was never unfrozen.
-		 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+		 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 		 */
 		unfrozenSentence() {
 			const version = this.finalState.version
@@ -391,7 +391,7 @@ export default {
 		 * The warning shown when a final document's file changed on the storage.
 		 *
 		 * @return {string} The warning, or an empty string when the bytes still match.
-		 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+		 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 		 */
 		checksumWarning() {
 			const checksum = this.finalState.checksum
@@ -412,7 +412,7 @@ export default {
 		 * The copy for whichever reason dialog is open.
 		 *
 		 * @return {object} The dialog's title, explanation, placeholder and button label.
-		 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+		 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 		 */
 		promptCopy() {
 			return (PROMPT_COPY.get(this.prompt) ?? finaliseCopy)()
@@ -543,7 +543,7 @@ export default {
 		 * error: the panel simply offers to make it final.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+		 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 		 */
 		async loadFinalState() {
 			try {
@@ -565,7 +565,7 @@ export default {
 		 *
 		 * @param {string} reason The reason the user typed.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+		 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 		 */
 		async submitPrompt(reason) {
 			const action = this.prompt
@@ -587,7 +587,7 @@ export default {
 		 *
 		 * @param {string} value The stored moment.
 		 * @return {string} The formatted moment, or an empty string.
-		 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+		 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 		 */
 		formatMoment(value) {
 			if (!value) {

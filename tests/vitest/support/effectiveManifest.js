@@ -1,4 +1,4 @@
-/**
+/*!
  * The effective manifest as the SPA builds it: the bundled base, the
  * `src/manifest.d/` fragments in file-name order (what `require.context`
  * collects in `src/manifestFragments.js`), and `src/menu-layout.json`, through

@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/unit-test-coverage-75/tasks.md#task-4.6
+ * @spec openspec/changes/archive/2026-06-14-unit-test-coverage-75/tasks.md#task-4.6
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -65,6 +65,8 @@ class WooProfileServiceTest extends TestCase {
 	 * Test getProfile returns default profile when nothing is configured.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-retrieve-default-woo-profile
 	 */
 	public function testGetProfileReturnsDefaultWhenNotConfigured(): void {
 		$this->mockAppConfig->method('getValueString')->willReturn('');
@@ -82,6 +84,8 @@ class WooProfileServiceTest extends TestCase {
 	 * Test getProfile returns stored profile when configured.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-admin-updates-entity-profile
 	 */
 	public function testGetProfileReturnsStoredProfile(): void {
 		$stored = json_encode(['anonymize' => ['PERSON', 'BSN'], 'keep' => ['DATE']]);
@@ -122,6 +126,8 @@ class WooProfileServiceTest extends TestCase {
 	 * Test saveProfile calls setValueString on appConfig.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-admin-updates-entity-profile
 	 */
 	public function testSaveProfileCallsSetValueString(): void {
 		$profile = ['anonymize' => ['PERSON'], 'keep' => ['ORGANIZATION']];

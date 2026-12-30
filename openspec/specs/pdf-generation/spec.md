@@ -29,6 +29,7 @@ PdfService accepts a Twig template string and data context, renders HTML via a s
 - THEN the HTML is rendered with the data context
 - AND mPDF converts it to a PDF
 - AND the PDF binary string is returned
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/PdfGenerationScenariosTest.php::testATemplateAndItsDataBecomeAPdf and tests/unit/Service/PdfServiceTest.php::testRenderPdfGeneratesValidPdf)
 
 #### Scenario: Static HTML template without data
 - GIVEN a template with no Twig variables: `<h1>Static Report</h1>`
@@ -36,12 +37,14 @@ PdfService accepts a Twig template string and data context, renders HTML via a s
 - WHEN renderPdf() is called
 - THEN a valid PDF is generated with the static HTML
 - AND no errors occur from the empty data
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/TemplateRendererTest.php::testAStaticTemplateRendersUnchangedWithoutData and tests/unit/Service/PdfServiceTest.php::testRenderPdfWithEmptyTemplate)
 
 #### Scenario: Invalid Twig syntax
 - GIVEN a template with broken syntax: `<h1>{{ unclosed`
 - WHEN renderPdf() is called
 - THEN an Exception is thrown with a descriptive parse error message
 - AND the error message includes "Template rendering failed"
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/TemplateRendererTest.php::testBrokenTwigSyntaxIsReportedAsATemplateError and tests/unit/Service/PdfServiceTest.php::testRenderPdfThrowsOnRendererFailure)
 
 #### Scenario: Service is injectable via DI
 - GIVEN any Nextcloud app has Filinq as a dependency
@@ -67,21 +70,25 @@ PDF output can be configured with page format, orientation, margins, and documen
 - GIVEN no options are specified (empty array)
 - WHEN renderPdf() is called
 - THEN the output is A4 portrait with 15mm margins on all sides
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/PdfServiceTest.php::testThePageSetupDefaultsAndOverrides and ::testPageMarginsDefaultToFifteenMillimetres)
 
 #### Scenario: Landscape A3 with custom margins
 - GIVEN options: `{"format": "A3", "orientation": "L", "margin": {"top": 20, "right": 10, "bottom": 20, "left": 10}}`
 - WHEN renderPdf() is called
 - THEN the PDF is A3 landscape with the specified margins
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/PdfServiceTest.php::testThePageSetupDefaultsAndOverrides)
 
 #### Scenario: PDF title metadata
 - GIVEN options: `{"title": "Annual Report 2024"}`
 - WHEN renderPdf() is called
 - THEN the PDF document title metadata is set to "Annual Report 2024"
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/PdfServiceTest.php::testCreateMpdfInstanceSetsTitleAndPdfaAuthorship)
 
 #### Scenario: Letter format
 - GIVEN options: `{"format": "Letter"}`
 - WHEN renderPdf() is called
 - THEN the PDF uses US Letter page size
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/PdfServiceTest.php::testTheLetterFormatGivesAUsLetterPage)
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -101,29 +108,34 @@ Twig templates are rendered in a sandboxed environment with strict security poli
 - GIVEN a template using `{{ name | upper }}`
 - WHEN the template is rendered
 - THEN the filter is applied successfully (SandboxExtension allows it)
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/TemplateRendererTest.php::testAnAllowedFilterIsApplied)
 
 #### Scenario: Forbidden function blocked
 - GIVEN a template containing `{{ system('ls') }}`
 - WHEN renderTemplate() is called
 - THEN the Twig sandbox throws a SecurityError
 - AND PDF generation fails with a descriptive error
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/TemplateRendererTest.php::testAShellFunctionIsRefused)
 
 #### Scenario: Object method call blocked
 - GIVEN a template trying `{{ user.getPassword() }}`
 - WHEN renderTemplate() is called
 - THEN the sandbox blocks the method call (zero allowed methods/properties)
 - AND only array access is permitted
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/TemplateRendererTest.php::testObjectMethodCallsStillRefused)
 
 #### Scenario: Conditional and loop rendering
 - GIVEN a template with `{% if items %}{% for item in items %}{{ item }}{% endfor %}{% endif %}`
 - WHEN rendered with `{"items": ["a", "b", "c"]}`
 - THEN the output contains "abc"
 - AND the if/for tags are in the allowed tags list
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/PdfGenerationScenariosTest.php::testAnIfAroundAForRendersEveryItem)
 
 #### Scenario: Complete allowed filter list
 - GIVEN the sandbox security policy
 - WHEN the allowed filters are inspected
 - THEN the following 23 filters are permitted: escape, e, upper, lower, trim, nl2br, date, number_format, join, split, first, last, length, default, raw, sort, reverse, keys, values, merge, slice, batch, column, round, abs
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/TemplateRendererTest.php::testTheSandboxAllowsExactlyTheListedFilters)
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -145,18 +157,21 @@ mPDF requires a writable temp directory, which is created and configured automat
 - WHEN the first PDF generation occurs
 - THEN the directory is created with permissions 0777
 - AND mPDF uses it as its tempDir
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/PdfServiceTest.php::testAMissingTempDirectoryIsCreated)
 
 #### Scenario: Temp directory already exists
 - GIVEN `/tmp/mpdf` already exists
 - WHEN a PDF is generated
 - THEN the permissions are set to 0777 (ensured)
 - AND mPDF proceeds without error
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/PdfServiceTest.php::testAnExistingTempDirectoryGetsItsPermissionsBack)
 
 #### Scenario: mPDF generation failure
 - GIVEN mPDF throws an MpdfException during PDF generation
 - WHEN the error is caught
 - THEN the error is logged with "mPDF generation failed" message
 - AND an Exception with code 500 is thrown to the caller
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/PdfGenerationScenariosTest.php::testAnMpdfFailureDuringGenerationIsLoggedAndA500)
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -175,21 +190,25 @@ An HTTP endpoint allows authenticated users to generate PDFs on demand.
 - WHEN POST /api/pdf/render is called with `{"template": "<h1>{{ title }}</h1>", "data": {"title": "Hello"}, "filename": "report.pdf"}`
 - THEN the response is a PDF download with filename "report.pdf"
 - AND the content type is "application/pdf"
+- @e2e exclude an HTTP endpoint with no screen of its own; covered by PHPUnit (tests/unit/Controller/PdfControllerRenderTraceTest.php::testRequestReachesTheServiceAndDownloads)
 
 #### Scenario: Missing template field
 - GIVEN an authenticated user
 - WHEN POST /api/pdf/render is called with `{"data": {"title": "Hello"}}`
-- THEN a 400 JSONResponse is returned with "template is required"
+- THEN a 400 JSONResponse is returned with "Template content is required"
+- @e2e exclude an HTTP endpoint with no screen of its own; covered by PHPUnit (tests/unit/Controller/PdfControllerRenderTraceTest.php::testAMissingTemplateFieldAnswers400)
 
 #### Scenario: Default filename
 - GIVEN no filename is specified in the request
 - WHEN POST /api/pdf/render is called
 - THEN the default filename "document.pdf" is used
+- @e2e exclude an HTTP endpoint with no screen of its own; covered by PHPUnit (tests/unit/Controller/PdfControllerRenderTraceTest.php::testNonArrayDataAndOptionsAreEmptiedAndFilenameDefaults)
 
 #### Scenario: Custom page options via API
 - GIVEN options: `{"format": "A3", "orientation": "L"}`
 - WHEN POST /api/pdf/render is called with these options
 - THEN the generated PDF uses A3 landscape format
+- @e2e exclude an HTTP endpoint with no screen of its own; covered by PHPUnit (tests/unit/Controller/PdfControllerRenderTraceTest.php::testThePageOptionsOfTheRequestReachTheService)
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -243,6 +262,7 @@ The sandbox configuration is centralized in TemplateRenderer with explicit white
 - WHEN `strict_variables` is inspected
 - THEN it is set to `false`
 - AND undefined variables render as empty (no error thrown)
+- @e2e exclude backend PDF rendering with no screen of its own; covered by PHPUnit (tests/unit/Service/TemplateRendererTest.php::testAnUndefinedVariableRendersEmpty)
 
 #### Scenario: ArrayLoader for template content
 - GIVEN template content is passed as a string

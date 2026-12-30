@@ -73,7 +73,7 @@ class SofficeProcessRunner {
 	 *
 	 * @throws ConversionFailedException On timeout or if proc_open fails.
 	 *
-	 * @spec openspec/changes/pdf-conversion-service/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-pdf-conversion-service/tasks.md#task-6
 	 */
 	public function run(array $argv, int $timeout, string $tmpDir, string $backendName): int {
 		[$proc, $pipes] = $this->openProcess(argv: $argv, backendName: $backendName);

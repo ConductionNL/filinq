@@ -529,6 +529,7 @@ The Anonymisation section of filinq's admin page SHALL offer the setting "Vier o
 - **GIVEN** the setting is `woo`
 - **WHEN** an administrator posts `redaction_four_eyes` = `sometimes`
 - **THEN** the answer is 400 and the setting stays `woo`
+- @e2e exclude covered by tests/unit/Service/SettingsServiceTest.php::testAnUnknownFourEyesChoiceIsRefusedAndNothingIsWritten (phpunit); `sometimes` is refused with code 400 and the message "redaction_four_eyes must be one of woo, always, off." and nothing is written, so the setting stays as it was
 
 ### Requirement: Per-organisation settings are stored as organisationSettings objects (REQ-DDMTH-007)
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * Which registry leaves a record page leaves out because their app is absent.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

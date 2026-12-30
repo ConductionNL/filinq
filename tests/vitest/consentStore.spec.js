@@ -1,4 +1,4 @@
-/**
+/*!
  * The consent store: status getters and counts, and each request's state, local list update and failure.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

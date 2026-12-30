@@ -484,6 +484,8 @@ class SigningEnvelopeServiceTest extends TestCase {
 	 * declined member makes the envelope partly declined.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bulk-signing-field-builder/spec.md#scenario-ceremony-signing-bypasses-no-gates
 	 */
 	public function testSignAllRefusesAMemberWithTheDirectErrorAndGoesOn(): void {
 		$envelope = $this->threeDocuments();
@@ -543,6 +545,8 @@ class SigningEnvelopeServiceTest extends TestCase {
 	 * Cancelling cancels the open members and leaves a declined one alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-first-signer-declines-before-anybody-signed
 	 */
 	public function testCancelCancelsOpenMembersOnly(): void {
 		$envelope = $this->threeDocuments();

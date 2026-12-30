@@ -1,4 +1,4 @@
-/**
+/*!
  * MDTO metadata: the record's verdict, its supplement, its sidecar and its
  * transfer to the e-depot.
  *

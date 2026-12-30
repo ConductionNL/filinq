@@ -48,7 +48,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\EventListener;
 
 use OCA\Filinq\Kernel\Contracts\SettingsServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -103,13 +102,6 @@ class SigningTaskListener implements IEventListener {
 	public const EVENT_SEQUENCE_COMPLETED = 'OCA\\OpenRegister\\Event\\TaskSequenceCompletedEvent';
 
 	/**
-	 * FQN of OR's task-state vocabulary class.
-	 *
-	 * @var string
-	 */
-	private const TASK_STATE_CLASS = 'OCA\\OpenRegister\\Service\\Task\\TaskState';
-
-	/**
 	 * The task state meaning "this position is the one a person can act on".
 	 *
 	 * @var string
@@ -124,15 +116,11 @@ class SigningTaskListener implements IEventListener {
 	private const STATE_COMPLETED = 'completed';
 
 	/**
-	 * OR's published rejecting-outcome vocabulary, as a fallback when
-	 * `TaskState` cannot be resolved. On the live path it always can — OR
-	 * just dispatched the event — so the fallback exists for test
-	 * environments and defence in depth, mirroring
-	 * `TaskState::REJECTING_OUTCOMES` (approval-events-migration.md).
+	 * Whether a sequence's anchor object is a Filinq signing request.
 	 *
-	 * @var array<int, string>
+	 * @var SigningSequenceOwnership
 	 */
-	private const REJECTING_OUTCOMES_FALLBACK = ['rejected', 'returned', 'declined', 'denied'];
+	private readonly SigningSequenceOwnership $ownership;
 
 	/**
 	 * Constructor.
@@ -152,11 +140,12 @@ class SigningTaskListener implements IEventListener {
 	 */
 	public function __construct(
 		private readonly SignerEventTranslator $translator,
-		private readonly SettingsServiceInterface $settingsService,
+		SettingsServiceInterface $settingsService,
 		private readonly LoggerInterface $logger,
 		private readonly SignerSequenceTasks $sequenceTasks,
 		private readonly SignerApprovals $approvals = new SignerApprovals(),
 	) {
+		$this->ownership = new SigningSequenceOwnership(settingsService: $settingsService, logger: $logger);
 
 	}//end __construct()
 
@@ -213,7 +202,7 @@ class SigningTaskListener implements IEventListener {
 
 		$sequenceUuid = (string) ($this->read(subject: $task, getter: 'getSequenceUuid') ?? '');
 		$objectUuid = (string) ($this->read(subject: $task, getter: 'getObjectUuid') ?? '');
-		if ($this->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
+		if ($this->ownership->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
 			return;
 		}
 
@@ -304,7 +293,7 @@ class SigningTaskListener implements IEventListener {
 			'sequenceUuid' => (string) ($this->read(subject: $task, getter: 'getSequenceUuid') ?? ''),
 			'objectUuid' => (string) ($this->read(subject: $task, getter: 'getObjectUuid') ?? ''),
 		];
-		if ($this->isFilinqSequenceTask(sequenceUuid: $ids['sequenceUuid'], objectUuid: $ids['objectUuid']) === false) {
+		if ($this->ownership->isFilinqSequenceTask(sequenceUuid: $ids['sequenceUuid'], objectUuid: $ids['objectUuid']) === false) {
 			return;
 		}
 
@@ -356,7 +345,7 @@ class SigningTaskListener implements IEventListener {
 			decision: new SignerStepDecision(
 				userId: $this->nullableString(subject: $task, getter: 'getCompletedBy'),
 				comment: $this->nullableString(subject: $task, getter: 'getComment'),
-				isRejecting: $this->isRejectingOutcome(outcome: $outcome),
+				isRejecting: (new TaskEventValues())->isRejectingOutcome(outcome: $outcome),
 				isApproving: $this->approvals->isApprovingOutcome(outcome: $outcome)
 			)
 		);
@@ -371,12 +360,7 @@ class SigningTaskListener implements IEventListener {
 	 * @return string|null The value.
 	 */
 	private function nullableString(object $subject, string $getter): ?string {
-		$value = $this->read(subject: $subject, getter: $getter);
-		if ($value === null) {
-			return null;
-		}
-
-		return (string) $value;
+		return (new TaskEventValues())->nullableString(subject: $subject, getter: $getter);
 	}//end nullableString()
 
 	/**
@@ -430,7 +414,7 @@ class SigningTaskListener implements IEventListener {
 
 		$sequenceUuid = (string) ($this->read(subject: $sequence, getter: 'getUuid') ?? '');
 		$objectUuid = (string) ($this->read(subject: $sequence, getter: 'getAnchorObjectUuid') ?? '');
-		if ($this->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
+		if ($this->ownership->isFilinqSequenceTask(sequenceUuid: $sequenceUuid, objectUuid: $objectUuid) === false) {
 			return null;
 		}
 
@@ -529,79 +513,6 @@ class SigningTaskListener implements IEventListener {
 	 * @return mixed The getter's value, or null when not callable.
 	 */
 	private function read(object $subject, string $getter): mixed {
-		if (is_callable([$subject, $getter]) === false) {
-			return null;
-		}
-
-		return $subject->{$getter}();
+		return (new TaskEventValues())->read(subject: $subject, getter: $getter);
 	}//end read()
-
-	/**
-	 * Decide whether a sequence task (or a sequence) belongs to a filinq
-	 * signing-request.
-	 *
-	 * It does iff BOTH hold: the task is part of a sequence (plain workflow
-	 * tasks never reach the object lookup), and its anchor object resolves
-	 * in the configured signingRequest register/schema. With the binding
-	 * unconfigured every event is foreign — fail closed, exactly as the
-	 * retired slug filter did.
-	 *
-	 * @param string $sequenceUuid The task's sequence uuid ('' when none).
-	 * @param string $objectUuid The anchor object uuid ('' when none).
-	 *
-	 * @return bool True when the event targets a filinq signing-request.
-	 *
-	 * @spec openspec/specs/signing-via-or-approval-with-provider-plugins/spec.md
-	 */
-	private function isFilinqSequenceTask(string $sequenceUuid, string $objectUuid): bool {
-		if ($sequenceUuid === '' || $objectUuid === '') {
-			return false;
-		}
-
-		$binding = $this->settingsService->resolveSigningRequestBinding();
-		if ($binding === null) {
-			return false;
-		}
-
-		$objectService = $this->settingsService->getObjectService();
-		if ($objectService === null) {
-			return false;
-		}
-
-		try {
-			return $objectService->find(
-				id: $objectUuid,
-				options: new ObjectFindOptions(register: $binding['register'], schema: $binding['schema']),
-				_rbac: false
-			) !== null;
-		} catch (Throwable $e) {
-			// A lookup failure cannot prove ownership: fail closed.
-			$this->logger->warning(
-				'SigningTaskListener: ownership lookup failed for object ' . $objectUuid . ': ' . $e->getMessage()
-			);
-			return false;
-		}
-	}//end isFilinqSequenceTask()
-
-	/**
-	 * Classify an outcome against OR's rejecting vocabulary.
-	 *
-	 * Delegates to `TaskState::isRejectingOutcome()` when the class
-	 * resolves — on the live path it always does, because OR just
-	 * dispatched the event — and otherwise falls back to the published
-	 * vocabulary. The `class_exists()` here runs at event time, never at
-	 * register() time, so the bootstrap-order invariant holds.
-	 *
-	 * @param string $outcome The task's outcome.
-	 *
-	 * @return bool True when the outcome is rejecting.
-	 */
-	private function isRejectingOutcome(string $outcome): bool {
-		$classifier = [self::TASK_STATE_CLASS, 'isRejectingOutcome'];
-		if (class_exists('\\' . self::TASK_STATE_CLASS) === true && is_callable($classifier) === true) {
-			return (bool) call_user_func($classifier, $outcome);
-		}
-
-		return in_array(strtolower(trim($outcome)), self::REJECTING_OUTCOMES_FALLBACK, true);
-	}//end isRejectingOutcome()
 }//end class

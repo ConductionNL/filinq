@@ -1,4 +1,4 @@
-/**
+/*!
  * Grondslagen options for the pickers — the Woo refusal grounds, read
  * through filinq's one resolver (`GET /apps/filinq/api/grounds`): dossiq's
  * list when dossiq is installed, else the read-only snapshot.

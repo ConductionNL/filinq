@@ -23,7 +23,7 @@
  *
  * @link https://filinq.app
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 *
 	 * @return bool True when handled.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function supports(string $extension): bool {
 		return (strtolower($extension) === 'ods');
@@ -79,7 +79,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 *
 	 * @return string The part path.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function valuePart(): string {
 		return 'content.xml';
@@ -99,7 +99,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface hands every codec the package; ODF keeps its text inline.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function readCells(string $xml, string $packageBytes): array {
 		$cells = [];
@@ -275,7 +275,7 @@ class OdsSpreadsheetCodec implements SpreadsheetFamilyCodec {
 	 *
 	 * @throws RuntimeException When the cell is absent.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function writeCell(string $xml, string $cell, string $value): string {
 		$write = $this->newWrite(cell: $cell, value: $value);

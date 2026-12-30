@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -47,6 +47,8 @@ class PolicyMatchTypeSchemaTest extends TestCase {
 	 * Prohibitions and standing consents accept exact, normalized, bsn and kvk, and nothing else, regex included.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-unknown-match-types-are-rejected
 	 */
 	public function testOnlyTheFourDocumentedMatchTypesAreAllowed(): void {
 		foreach (['publicationProhibition', 'publicationConsent'] as $schema) {

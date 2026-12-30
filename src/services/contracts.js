@@ -1,4 +1,4 @@
-/**
+/*!
  * The contract pages' calls. Contract CRUD goes to OpenRegister's object
  * API (its RBAC decides who reads and writes); renew, terminate, suggestions
  * and the signing link go to the app's action routes.

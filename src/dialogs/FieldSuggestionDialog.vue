@@ -8,7 +8,7 @@ passage it came from (or that it was not found in the text), and the
 clerk's decision: accept, change or reject. Nothing is written until the
 clerk has decided every field (extraction-model-filled-fields REQ-EMF-003).
 
-@spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+@spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 -->
 
 <template>
@@ -120,7 +120,7 @@ export default {
 		 * The suggested fields with what the record holds now.
 		 *
 		 * @return {Array<{name: string, value: string, current: string, passage: string}>}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		fields() {
 			const current = this.suggestion.currentValues || {}
@@ -138,7 +138,7 @@ export default {
 		 * The three decisions a clerk can take on a field.
 		 *
 		 * @return {Array<{value: string, label: string}>}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		choices() {
 			return [
@@ -152,7 +152,7 @@ export default {
 		 * The line above the fields: which model read the document.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		intro() {
 			const provider =
@@ -168,7 +168,7 @@ export default {
 		 * Every field decided, and a changed field has a value.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		canSubmit() {
 			return (
@@ -193,7 +193,7 @@ export default {
 		 * @param {string} name The field.
 		 * @param {string} decision accept, change or reject.
 		 * @return {void}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		choose(name, decision) {
 			this.decisions = { ...this.decisions, [name]: decision }
@@ -207,7 +207,7 @@ export default {
 		 * Emit the decisions as the decide route reads them.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
+		 * @spec openspec/changes/archive/2026-11-29-extraction-model-filled-fields/specs/schema-field-suggestions/spec.md
 		 */
 		submit() {
 			if (!this.canSubmit) {

@@ -21,6 +21,8 @@ for these notifications.
 
 #### Scenario: Sequential signer notification linked via the email leaf
 
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningMailTest.php::testOnlyTheFirstSignerOfASequentialRequestIsMailedAtCreation and ::testTheNextSignerIsMailedAtTheirAccountAfterTheFirstSigns (phpunit) — the mail goes through the object-bound mail target, which needs an OpenRegister email leaf and a mail server to see on a page; the tests assert only signer A is mailed at creation, B only after A signs, and each message carries the signing-request target -->
+
 - GIVEN a sequential signing request with signers A, B, C
 - WHEN it becomes signer A's turn
 - THEN signer A SHALL be notified via NC Mail/notification
@@ -30,12 +32,16 @@ for these notifications.
 
 #### Scenario: Decline notifies the initiator via the email leaf
 
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningMailTest.php::testTheInitiatorIsMailedTheDeclineAndItsReason and ::testADeclineWithoutReasonSaysSoAndOneWithoutInitiatorMailsNobody (phpunit) — delivery needs an OpenRegister email leaf and a mail server; the tests assert the initiator is mailed the decline with its reason, bound to the signing request -->
+
 - GIVEN a signer declines a signing request
 - WHEN the decline is recorded
 - THEN the initiator SHALL be notified with the decline reason via NC Mail/notification
 - AND that message SHALL be linked to the signing-request object via the email leaf
 
 #### Scenario: External QTSP-sent emails are out of scope
+
+<!-- @e2e exclude covered by tests/unit/Service/Signing/SigningMailTest.php::testAnExternalProviderMailsItsOwnSigners (phpunit) — the provider's own email is outside Filinq; the test asserts no signer is mailed through the leaf when an external provider handles the request -->
 
 - GIVEN an external signing provider (e.g. ValidSign) that sends its own "sign here" email
 - WHEN the document is dispatched to that provider

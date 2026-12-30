@@ -1,4 +1,4 @@
-/**
+/*!
  * The anonymisation store's per-entity decisions: include/skip toggles,
  * grondslagen, the relation PATCH they go through, manually added entities,
  * and the queue housekeeping actions.

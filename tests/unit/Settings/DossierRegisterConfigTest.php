@@ -20,7 +20,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/add-dossier-schema/tasks.md "6.1"
+ * @spec openspec/changes/archive/2026-06-14-add-dossier-schema/tasks.md "6.1"
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -66,6 +66,8 @@ class DossierRegisterConfigTest extends TestCase {
 	 * empty collection.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-register/spec.md#register-is-installed-on-fresh-install
 	 */
 	public function testDossierSchemasLiveInTheConsolidatedRegister(): void {
 		$registers = $this->config['components']['registers'] ?? [];
@@ -145,6 +147,9 @@ class DossierRegisterConfigTest extends TestCase {
 		}
 	}
 
+	/**
+	 * @spec openspec/specs/dossier-register/spec.md#the-properties-have-their-declared-shapes
+	 */
 	public function testDossierSchemaHasRequiredNameAndOptionalBasesCheckedOn(): void {
 		$schemas = $this->config['components']['schemas'] ?? [];
 		$this->assertArrayHasKey('dossier', $schemas);
@@ -169,6 +174,8 @@ class DossierRegisterConfigTest extends TestCase {
 	 * dossier already stored, on a schema with `hardValidation: true`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-register/spec.md#the-properties-have-their-declared-shapes
 	 */
 	public function testStatusAndDocumentsAreOptionalAndAdditive(): void {
 		$dossier = $this->config['components']['schemas']['dossier'];
@@ -196,6 +203,9 @@ class DossierRegisterConfigTest extends TestCase {
 	 * declaration is pinned here.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-register/spec.md#the-lifecycle-is-declared-on-the-schema
+	 * @spec openspec/specs/dossier-register/spec.md#lifecycle-transitions-are-declaratively-guarded
 	 */
 	public function testDossierLifecycleDeclaresTheCanonicalTransitions(): void {
 		$dossier = $this->config['components']['schemas']['dossier'];
@@ -237,6 +247,8 @@ class DossierRegisterConfigTest extends TestCase {
 	 * silent until someone tries the transition.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-register/spec.md#the-lifecycle-is-declared-on-the-schema
 	 */
 	public function testStatusEnumAndLifecycleStatesAgree(): void {
 		$dossier = $this->config['components']['schemas']['dossier'];
@@ -312,11 +324,17 @@ class DossierRegisterConfigTest extends TestCase {
 		}
 	}
 
+	/**
+	 * @spec openspec/specs/dossier-register/spec.md#seeded-dossiers-are-visible-after-install
+	 */
 	public function testFiveOrMoreSeedDossiersExist(): void {
 		$dossierSeeds = $this->seedObjectsForSchema('dossier');
 		$this->assertGreaterThanOrEqual(5, count($dossierSeeds));
 	}
 
+	/**
+	 * @spec openspec/specs/dossier-register/spec.md#at-least-one-seed-dossier-demonstrates-the-unreviewed-state
+	 */
 	public function testAtLeastOneSeedDossierExercisesOptionalityCases(): void {
 		$dossierSeeds = $this->seedObjectsForSchema('dossier');
 

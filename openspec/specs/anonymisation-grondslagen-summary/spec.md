@@ -24,6 +24,7 @@ The service MUST resolve base UUIDs to human-readable names by querying Filinq's
 - **GIVEN** an `EntityRelation` row with `bases: ["uuid-persoonsgegevens"]` where that UUID resolves to a `base` object with `name: "persoonsgegevens"`
 - **WHEN** the per-document summary is rendered for that file
 - **THEN** the summary template displays the literal string "persoonsgegevens" for that entity's grondslag
+- @e2e exclude service logic; partly covered by PHPUnit `LegalBasesSummaryServiceTest::testResolveBaseLabelsFallsBackToRawRef` (without the object service a base reference is shown as its own name; a UUID resolving to a base object's name is not asserted here)
 
 #### Scenario: Unresolvable UUID degrades to a labelled placeholder
 
@@ -53,6 +54,7 @@ The flag is per-call only in v1. There is no dossier-level or tenant-level defau
 - **THEN** no summary page is appended
 - **AND** no separate summary PDF is generated
 - **AND** behaviour is identical to pre-change
+- @e2e exclude request parsing with no screen of its own; covered by tests/unit/Service/AnonymizeRequestSummaryFlagTest.php::testAnAbsentFlagMeansNoSummary (the single-file body without the field asks for no summary) and tests/unit/Controller/BatchAnonymizationControllerSummaryFlagTest.php::testBatchAnonymizeFlagDefaultsToFalse (the batch route passes `appendBasisSummary: false` when the field is absent) (phpunit)
 
 #### Scenario: Flag true with outputFormat=pdf appends a page to the anonymised PDF
 
@@ -61,6 +63,7 @@ The flag is per-call only in v1. There is no dossier-level or tenant-level defau
 - **THEN** the resulting file is a PDF/A-3b
 - **AND** the file's last page is the rendered summary
 - **AND** the summary page lists every entity whose `EntityRelation.anonymized` is true and `bases` is non-null
+- @e2e exclude covered in part by tests/unit/Service/GrondslagenSummaryAttacherTest.php::testAPdfGetsTheSummaryAppended (a PDF result gets the summary appended, nothing beside it) and tests/unit/Service/GrondslagenPdfWriterTest.php::testAppendToPdfMergesAllPagesAndWritesInPlace (the summary pages are merged after the document's own pages, in place) (phpunit); the PDF/A-3b conformance and the entity list are not asserted here.
 
 #### Scenario: Flag true with outputFormat=preserve produces a separate summary PDF
 
@@ -69,6 +72,7 @@ The flag is per-call only in v1. There is no dossier-level or tenant-level defau
 - **THEN** the anonymised file at `foo_anonymized.docx` is the native-format anonymised file (Change A's preserve path)
 - **AND** a separate file at `foo_anonymized_grondslagen.pdf` exists alongside, containing the rendered summary
 - **AND** both files are in the same parent folder
+- @e2e exclude the summary name is derived on the server with no screen of its own; asserted by phpunit:Service\LegalBasesSummaryServiceTest::testThePreserveFormatSummaryNameIsTheAnonymisedNameWithTheSuffix
 
 ### Requirement: The per-document summary MUST list anonymised entities and their bases
 
@@ -125,6 +129,7 @@ The destination path MUST be `<dossier-folder>/anonymised/grondslagen.pdf` once 
 - **AND** the file exists at the destination path
 - **AND** `dossier.configuration.grondslagen.fileId` references this file
 - **AND** `dossier.configuration.grondslagen.lastGeneratedAt` is set to a timestamp within the last few seconds
+- @e2e exclude backend endpoint; covered by PHPUnit `DossierControllerTest::testGenerateGrondslagenSummaryReturnsFileMetadataOnSuccess`
 
 #### Scenario: Regen overwrites existing summary in place
 
@@ -133,6 +138,7 @@ The destination path MUST be `<dossier-folder>/anonymised/grondslagen.pdf` once 
 - **THEN** the file at the destination path is overwritten
 - **AND** `configuration.grondslagen.fileId` may or may not change (depends on NC file-id semantics on overwrite — accept either)
 - **AND** `configuration.grondslagen.lastGeneratedAt` is updated
+- @e2e exclude covered in part by tests/unit/Service/GrondslagenPdfWriterDossierSummaryTest.php::testSummaryRefreshesTheOneInTheExistingSubfolder (phpunit); a second render writes over the existing summary file and creates no new folder. `lastGeneratedAt` is not asserted here.
 
 #### Scenario: Empty dossier produces a near-empty summary
 
@@ -155,6 +161,7 @@ The auto-regen behaviour MUST honour `dossier.configuration.grondslagen.autoRege
 - **THEN** the listener invokes `renderDossierSummary`
 - **AND** the new summary is at the destination path
 - **AND** `lastGeneratedAt` updates
+- @e2e exclude listener wiring, no browser surface; covered by PHPUnit `DossierCheckedOnListenerTraceTest::testChangedCheckedOnRegenerates` and `::testNoOldObjectRegenerates`
 
 #### Scenario: autoRegenOnReview false skips auto-regen
 
@@ -162,6 +169,7 @@ The auto-regen behaviour MUST honour `dossier.configuration.grondslagen.autoRege
 - **WHEN** an admin updates `checkedOn`
 - **THEN** the listener does NOT invoke `renderDossierSummary`
 - **AND** the existing summary on disk (if any) is left as-is
+- @e2e exclude listener wiring, no browser surface; covered by PHPUnit `DossierCheckedOnListenerTraceTest::testCasesThatDoNotRegenerate` (the opted-out dossier is one of its cases)
 
 #### Scenario: Regen failure does not block the review
 
@@ -172,6 +180,7 @@ The auto-regen behaviour MUST honour `dossier.configuration.grondslagen.autoRege
 - **AND** an error is logged
 - **AND** the existing summary on disk (if any) is unchanged
 - **AND** the operator can use the on-demand endpoint to retry
+- @e2e exclude listener wiring, no browser surface; covered by PHPUnit `DossierCheckedOnListenerTraceTest::testRenderFailureIsLogged` (the failure is logged and the update goes on)
 
 ### Requirement: The per-dossier summary MUST aggregate per-document and per-grondslag
 
@@ -186,6 +195,7 @@ The per-dossier summary template MUST display two tables:
 - **WHEN** the summary is rendered
 - **THEN** the per-document table has exactly two rows
 - **AND** each row shows the filename, entity count, and bases-with-counts
+- @e2e exclude PDF rendering, asserted on the data handed to the template; partly covered by PHPUnit `LegalBasesSummaryServiceTest::testDossierSummaryUsesTheRankingAndEveryFilesBases` (one row per file, a.pdf and b.pdf, and the two bases handed to the template; the entity count in each row is not asserted)
 
 #### Scenario: Per-grondslag table aggregates correctly across files
 
