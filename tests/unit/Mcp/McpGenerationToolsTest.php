@@ -115,6 +115,7 @@ class McpGenerationToolsTest extends TestCase {
 				AgentUser::class => null,
 				LoggerInterface::class => $this->logger,
 				ContainerInterface::class => $container,
+				\OCA\Filinq\Service\AgentUser::class => new \OCA\Filinq\Service\AgentUser(container: $container),
 				FileEntityStatsService::class => new FileEntityStatsService($this->logger, $container, $this->createMock(\OCP\App\IAppManager::class)),
 				default => $this->createMock($type->getName()),
 			};
