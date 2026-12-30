@@ -121,8 +121,44 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 		// Newest first.
 		usort($entries, static fn (array $a, array $b): int => ($b['timestamp'] <=> $a['timestamp']));
 
-		return array_slice($entries, $offset, $limit);
+		$final = $this->finalDocuments->refusalFor(fileId: $fileId) !== null;
+
+		return array_map(
+			fn (array $entry): array => $this->withRowFacts(entry: $entry, fileId: $fileId, final: $final),
+			array_slice($entries, $offset, $limit)
+		);
 	}//end listVersions()
+
+	/**
+	 * Add what a version list row needs to offer its actions: the file id, the
+	 * timestamp the download route takes (0 for the current content), and
+	 * whether restore and compare apply to it. Restore is never offered on the
+	 * current content or on a final document; the restore route still refuses
+	 * a final document on its own.
+	 *
+	 * @param array<string, mixed> $entry  The version entry.
+	 * @param int                  $fileId The Nextcloud file id.
+	 * @param bool                 $final  Whether the document is final.
+	 *
+	 * @return array<string, mixed> The entry with its row facts.
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap/specs/document-versions/spec.md
+	 */
+	private function withRowFacts(array $entry, int $fileId, bool $final): array {
+		$current = ($entry['isCurrent'] === true);
+
+		$entry['fileId']            = $fileId;
+		$entry['downloadTimestamp'] = 0;
+		if ($current === false) {
+			$entry['downloadTimestamp'] = $entry['timestamp'];
+		}
+
+		$entry['restorable']        = ($current === false && $final === false);
+		$entry['comparable']        = ($current === false);
+
+		return $entry;
+
+	}//end withRowFacts()
 
 	/**
 	 * The list entry of the file's current content.

@@ -235,6 +235,84 @@ class DocumentVersionServiceTest extends TestCase {
 	}//end testListVersionsNewestFirstWithCurrentMarked()
 
 	/**
+	 * The current content and two prior versions, as the version manager lists them.
+	 *
+	 * @return object The version manager.
+	 */
+	private function twoPriorVersions(): object {
+		return new class($this->mockVersion(1000, 10), $this->mockVersion(1500, 20)) {
+
+			/**
+			 * @param object $a Older version.
+			 * @param object $b Newer prior version.
+			 */
+			public function __construct(
+				private object $a,
+				private object $b,
+			) {
+			}
+
+			/**
+			 * @param mixed $user The user.
+			 * @param mixed $file The file.
+			 *
+			 * @return array<int, object>
+			 */
+			public function getVersionsForFile($user, $file): array {
+				return [$this->a, $this->b];
+			}
+		};
+
+	}//end twoPriorVersions()
+
+	/**
+	 * Each row carries the facts its actions need: the file id, the download
+	 * timestamp (0 for the current content), and that only a prior version of
+	 * a document that is not final can be restored or compared.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap/specs/document-versions/spec.md
+	 */
+	public function testListVersionsRowsCarryTheirActionFacts(): void {
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->wireFolder([$this->mockFile(Constants::PERMISSION_READ)]);
+		$this->container->method('get')->willReturn($this->twoPriorVersions());
+		$this->finalDocuments->method('refusalFor')->with(42)->willReturn(null);
+
+		$result = $this->buildService()->listVersions(fileId: 42);
+
+		$this->assertSame(42, $result[0]['fileId']);
+		$this->assertSame(0, $result[0]['downloadTimestamp'], 'The current content downloads as version 0.');
+		$this->assertFalse($result[0]['restorable'], 'The current content is never restored.');
+		$this->assertFalse($result[0]['comparable'], 'The current content is not compared with itself.');
+		$this->assertSame(1500, $result[1]['downloadTimestamp']);
+		$this->assertTrue($result[1]['restorable']);
+		$this->assertTrue($result[1]['comparable']);
+
+	}//end testListVersionsRowsCarryTheirActionFacts()
+
+	/**
+	 * A final document offers no restore on any row, but still compares.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap/specs/document-versions/spec.md
+	 */
+	public function testListVersionsOfAFinalDocumentOfferNoRestore(): void {
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->wireFolder([$this->mockFile(Constants::PERMISSION_READ)]);
+		$this->container->method('get')->willReturn($this->twoPriorVersions());
+		$this->finalDocuments->method('refusalFor')->willReturn('This document is final.');
+
+		$result = $this->buildService()->listVersions(fileId: 42);
+
+		$this->assertSame([false, false, false], array_column($result, 'restorable'));
+		$this->assertSame([false, true, true], array_column($result, 'comparable'));
+
+	}//end testListVersionsOfAFinalDocumentOfferNoRestore()
+
+	/**
 	 * Listing a document the caller cannot read is rejected (404) — no disclosure.
 	 *
 	 * @return void
