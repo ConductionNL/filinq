@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/declarative-pages/specs/declarative-pages/spec.md#requirement-the-organisation-settings-page-is-a-manifest-settings-page
+ * @spec openspec/specs/declarative-pages/spec.md#requirement-the-organisation-settings-page-is-a-manifest-settings-page
  */
 
 import { readFileSync } from 'node:fs'

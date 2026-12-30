@@ -6194,6 +6194,7 @@ OC.L10N.register(
         "No entity types are available.": "Er zijn geen entiteittypen beschikbaar.",
         "No expiry date set. This consent will remain active indefinitely unless explicitly revoked.": "Geen vervaldatum ingesteld: deze toestemming blijft onbeperkt actief tenzij expliciet ingetrokken.",
         "No pending consents": "Geen openstaande toestemmingen",
+        "Open the consent overview": "Open het toestemmingsoverzicht",
         "No preview yet": "Nog geen voorbeeld",
         "No standing consent records found": "Geen doorlopende toestemmingsrecords gevonden",
         "No validation findings.": "Geen validatiebevindingen.",

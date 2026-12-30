@@ -17,7 +17,7 @@ import AnonymizationWidget from './AnonymizationWidget.vue'
  * supplies the heading; this wrapper only sets `showRecent`, which the
  * widget leaves off on the Dashboard cell and the Nextcloud tile.
  *
- * @spec openspec/changes/declarative-pages/specs/declarative-pages/spec.md
+ * @spec openspec/specs/declarative-pages/spec.md
  */
 export default {
 	name: 'AnonymizationRecentWidget',
