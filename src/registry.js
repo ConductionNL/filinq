@@ -75,8 +75,8 @@ import { defineAsyncComponent } from 'vue'
 const lazy = (loader) => defineAsyncComponent(loader)
 
 const DossierFormModal = lazy(() => import('./dialogs/DossierFormModal.vue'))
-const AnonymizationIndex = lazy(
-	() => import('./views/anonymization/AnonymizationIndex.vue'),
+const AnonymizationRecentWidget = lazy(
+	() => import('./views/anonymization/AnonymizationRecentWidget.vue'),
 )
 const FolderAnonymizationView = lazy(
 	() => import('./views/anonymization/FolderAnonymizationView.vue'),
@@ -166,7 +166,10 @@ export default {
 	DashboardIndex: { kind: 'page', component: DashboardIndex },
 	ConsentIndex: { kind: 'page', component: ConsentIndex },
 	ConsentDetail: { kind: 'page', component: ConsentDetail },
-	AnonymizationIndex: { kind: 'page', component: AnonymizationIndex },
+	AnonymizationRecentWidget: {
+		kind: 'page',
+		component: AnonymizationRecentWidget,
+	},
 	ReviewWorkbench: { kind: 'page', component: ReviewWorkbench },
 	FolderAnonymizationView: { kind: 'page', component: FolderAnonymizationView },
 	TemplateDetail: { kind: 'page', component: TemplateDetail },
