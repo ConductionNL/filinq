@@ -171,6 +171,8 @@ class IntakeServiceSignalsTest extends TestCase {
 	 * The same bytes under another source reference are kept, and marked as a duplicate of the first.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-worklist-signals/spec.md#scenario-the-same-letter-by-scan-and-by-mail
 	 */
 	public function testTheSameBytesAreMarkedAsADuplicate(): void {
 		$this->deadlines->method('deadlineFor')->willReturn('2026-10-19');
@@ -223,6 +225,8 @@ class IntakeServiceSignalsTest extends TestCase {
 	 * A registrar moves a waiting document's deadline and the reason is kept.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/intake-worklist-signals/spec.md#scenario-a-registrar-moves-a-deadline
 	 */
 	public function testADeadlineMovesWithItsReason(): void {
 		$this->repository->method('findByUuid')->with('doc-1')->willReturn(['uuid' => 'doc-1', 'status' => 'received', 'handlingDeadline' => '2026-10-14']);

@@ -1,4 +1,4 @@
-/**
+/*!
  * Scanner profiles on the intake channels page: the add form, the new
  * profile's id, and the list declared back to the server.
  *

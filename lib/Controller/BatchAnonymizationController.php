@@ -27,14 +27,14 @@
  * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
  * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-completion-report
  * @spec openspec/specs/batch-anonymization/spec.md#requirement-woo-entity-category-profiles
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
  */
 
 declare(strict_types=1);
 
 namespace OCA\Filinq\Controller;
 
-use OCA\Filinq\Controller\Support\BatchRunChoices;
+use OCA\Filinq\Controller\Support\BatchAnonymizeChecks;
 use OCA\Filinq\Kernel\Contracts\AnonymizationProfileServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchAnonymizeServiceInterface;
 use OCA\Filinq\Kernel\Contracts\BatchExtractionServiceInterface;
@@ -65,8 +65,8 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-1
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-5
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-5
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveParameterList)
@@ -246,7 +246,7 @@ class BatchAnonymizationController extends Controller {
 	 *
 	 * @return array<string, mixed> The created batch.
 	 *
-	 * @spec openspec/changes/redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/folder-batch-analysis/spec.md#requirement-optional-recursive-folder-enumeration-req-ddras-011
 	 */
 	private function createFolderBatchFor(array $folder, bool $recursive): array {
 		if ($recursive === true) {
@@ -350,7 +350,7 @@ class BatchAnonymizationController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/anonymization-entity-review/spec.md#requirement-consolidated-entity-list-endpoint
-	 * @spec openspec/changes/redaction-at-scale/tasks.md#5-quality
+	 * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/tasks.md#5-quality
 	 *
 	 * @no-admin-idor-exempt ownership is enforced one layer down. BatchStateService::getBatch() returns
 	 * null unless the batch's userId is the session user (admins excepted), and null answers 404.
@@ -412,8 +412,8 @@ class BatchAnonymizationController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/anonymisation-bases-passthrough/tasks.md#task-1
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-bases-passthrough/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-1
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-1
 	 *
@@ -432,7 +432,7 @@ class BatchAnonymizationController extends Controller {
 			}
 
 			$params = $this->request->getParams();
-			$checked = $this->batchChecks(params: $params);
+			$checked = (new BatchAnonymizeChecks(batchRequest: $this->batchRequest, appConfig: $this->appConfig, l10n: $this->l10n))->run(params: $params);
 			if ($checked['refusal'] !== null) {
 				return $checked['refusal'];
 			}
@@ -448,7 +448,7 @@ class BatchAnonymizationController extends Controller {
 	 * Run a batch whose request passed every check and answer with its summary.
 	 *
 	 * @param string               $batchId The batch.
-	 * @param array<string, mixed> $checked The result of batchChecks(): validated, outputFormat, scope and sanitize.
+	 * @param array<string, mixed> $checked The result of BatchAnonymizeChecks::run(): validated, outputFormat, scope and sanitize.
 	 *
 	 * @return JSONResponse The summary with the status the result asks for.
 	 *
@@ -469,7 +469,7 @@ class BatchAnonymizationController extends Controller {
 	/**
 	 * The run options of a checked batch, in the shape runBatchAnonymize() takes.
 	 *
-	 * @param array<string, mixed> $checked The result of batchChecks().
+	 * @param array<string, mixed> $checked The result of BatchAnonymizeChecks::run().
 	 *
 	 * @return array<string, mixed> The request, output format, scope and sanitize choice.
 	 */
@@ -484,71 +484,6 @@ class BatchAnonymizationController extends Controller {
 	}//end runOf()
 
 	/**
-	 * Check the batch request in order and return the first refusal, or the validated request with its choices.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return array<string, mixed> refusal (JSONResponse or null), validated, outputFormat and sanitize.
-	 *
-	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
-	 */
-	private function batchChecks(array $params): array {
-		$validated = $this->batchRequest->validateBody(params: $params);
-		if ($validated['error'] !== null) {
-			return $this->refusalOf(error: $validated['error']);
-		}
-
-		$choices = (new BatchRunChoices(appConfig: $this->appConfig, l10n: $this->l10n))->resolve(params: $params);
-		if ($choices['refusal'] !== null) {
-			return $choices;
-		}
-
-		$later = $this->laterRefusal(validated: $validated);
-		if ($later !== null) {
-			return $later;
-		}
-
-		return ['refusal' => null, 'validated' => $validated, 'scope' => $this->batchRequest->resolveScope(params: $params)] + $choices;
-
-	}//end batchChecks()
-
-	/**
-	 * The refusal of the unredacted entries or of the engine gate, or null when both pass.
-	 *
-	 * The engine gate (REQ-RWB-01): without OpenRegister's verdict no copy is
-	 * written, so the whole batch is refused before it starts. Whether each
-	 * document was checked is the engine's question too (REQ-RWB-02): its
-	 * refusal is shown per document and the batch goes on with the next one.
-	 *
-	 * @param array<string, mixed> $validated The validated request.
-	 *
-	 * @return array<string, JSONResponse>|null The refusal, or null.
-	 */
-	private function laterRefusal(array $validated): ?array {
-		$error = $this->batchRequest->validateUnredactedEntries(entries: $validated['request']['unredactedEntities']);
-		$error ??= ($this->batchRequest->engineRefusal()['refusal'] ?? null);
-
-		if ($error === null) {
-			return null;
-		}
-
-		return $this->refusalOf(error: $error);
-
-	}//end laterRefusal()
-
-	/**
-	 * Wrap a refusal (body and status) in the shape batchChecks() returns.
-	 *
-	 * @param array<string, mixed> $error The refusal with its body and status.
-	 *
-	 * @return array<string, JSONResponse> The refusal as a response.
-	 */
-	private function refusalOf(array $error): array {
-		return ['refusal' => new JSONResponse($error['body'], $error['status'])];
-
-	}//end refusalOf()
-
-	/**
 	 * Dispatch to the batch entry point this request asked for.
 	 *
 	 * `appendBasisSummary` selects between the plain and the summary-producing
@@ -559,7 +494,7 @@ class BatchAnonymizationController extends Controller {
 	 *
 	 * @return array<string, mixed> The batch run summary.
 	 *
-	 * @spec openspec/changes/anonymisation-append-basis-summary-flag/tasks.md#task-7
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-append-basis-summary-flag/tasks.md#task-7
 	 * @spec openspec/specs/batch-anonymization/spec.md#requirement-batch-anonymization
 	 */
 	private function runBatchAnonymize(string $batchId, array $run): array {

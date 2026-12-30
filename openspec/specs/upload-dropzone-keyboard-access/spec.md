@@ -19,6 +19,7 @@ opens the same file-selection flow (the native `<input type="file">` or an
 equivalent picker).
 
 #### Scenario: Keyboard-only user opens the file picker
+@e2e exclude a keyboard walk through a native file picker cannot be driven by a browser test; covered by the static audit in tests/vitest/uploadTriggerKeyboard.spec.js (vitest: every component that hides a file input has a button that calls its click(), which is a real focusable element). Tab order and the Enter or Space press are not exercised in a browser.
 
 - GIVEN a user navigating `AnonymizationWidget.vue` or
   `AnonymizationDashboardWidget.vue` by keyboard only

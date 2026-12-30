@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/financial-document-field-extraction/specs/financial-document-field-extraction/spec.md
+ * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/specs/financial-document-field-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -119,6 +119,21 @@ class AmountExtractorTest extends TestCase {
 		$this->assertSame(42.0, $this->extractor->parseAmount('EUR 42'));
 
 	}//end testSingleSeparatorKindIsReadByTheDigitsAfterIt()
+
+	/**
+	 * Commas and dots follow the same rule when only one kind is present:
+	 * repeated thousands, and a digit count other than two after the last one.
+	 *
+	 * @return void
+	 */
+	public function testCommaAndDotAreReadTheSameWayWhenAlone(): void {
+		$this->assertSame(1234567.0, $this->extractor->parseAmount('1.234.567'));
+		$this->assertSame(125.0, $this->extractor->parseAmount('12,5'));
+		$this->assertSame(125.0, $this->extractor->parseAmount('12.5'));
+		$this->assertSame(12.5, $this->extractor->parseAmount('12,50'));
+		$this->assertSame(12.5, $this->extractor->parseAmount('12.50'));
+
+	}//end testCommaAndDotAreReadTheSameWayWhenAlone()
 
 	/**
 	 * A currency mark without digits is no amount.

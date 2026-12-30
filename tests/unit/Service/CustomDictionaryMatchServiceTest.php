@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for the pure exact / caseInsensitive / wordBoundary matcher.
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 class CustomDictionaryMatchServiceTest extends TestCase {
 
@@ -95,6 +95,8 @@ class CustomDictionaryMatchServiceTest extends TestCase {
 	 * (REQ-DDCDR-002 scenario: "Berg" does not match inside "Bergen").
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/custom-dictionary-recognition/spec.md#scenario-word-boundary-mode-does-not-match-inside-a-longer-word
 	 */
 	public function testWordBoundaryDoesNotMatchInsideWord(): void {
 		$result = $this->service->match(
@@ -247,6 +249,8 @@ class CustomDictionaryMatchServiceTest extends TestCase {
 	 * `AnonymizationServiceCustomDictionaryTest::testDictionaryHitWritesCatalogueAndClearsPriorRelationsOnly`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/custom-dictionary-recognition/spec.md#scenario-re-running-detection-does-not-duplicate-dictionary-relations
 	 */
 	public function testReRunDoesNotDuplicate(): void {
 		$text = 'Het dossier over Operatie Zilverreiger is geheim.';

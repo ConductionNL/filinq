@@ -125,4 +125,26 @@ class CaseSystemDestinationMatchTest extends TestCase {
 		self::assertSame('', $metadata['vertrouwelijkheidaanduiding']);
 		self::assertSame('123', $metadata['bronorganisatie']);
 	}//end testMetadata()
+
+	/**
+	 * A second active destination for the same template or namespace is refused; others pass.
+	 *
+	 * @return void
+	 */
+	public function testAssertSingleActiveRefusesASecondActiveDestination(): void {
+		$match    = new CaseSystemDestinationMatch();
+		$declared = [
+			['id' => 'ns', 'templateNamespace' => 'hr', 'active' => true],
+			['id' => 'off', 'templateNamespace' => 'fin', 'active' => false],
+		];
+
+		$match->assertSingleActive(destination: ['templateNamespace' => 'fin', 'active' => true], declared: $declared);
+		$match->assertSingleActive(destination: ['templateNamespace' => 'hr', 'active' => false], declared: $declared);
+		$match->assertSingleActive(destination: ['id' => 'ns', 'templateNamespace' => 'hr', 'active' => true], declared: $declared);
+		$match->assertSingleActive(destination: ['templateId' => 't2', 'templateNamespace' => 'hr', 'active' => true], declared: $declared);
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage(CaseSystemDestinationMatch::DUPLICATE_ACTIVE);
+		$match->assertSingleActive(destination: ['templateNamespace' => 'hr', 'active' => true], declared: $declared);
+	}//end testAssertSingleActiveRefusesASecondActiveDestination()
 }//end class

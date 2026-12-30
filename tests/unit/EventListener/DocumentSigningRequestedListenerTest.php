@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/filinq-signing-events/specs/filinq-signing-events/spec.md
+ * @spec openspec/changes/archive/2026-10-07-filinq-signing-events/specs/filinq-signing-events/spec.md
  */
 
 declare(strict_types=1);
@@ -73,6 +73,10 @@ class DocumentSigningRequestedListenerTest extends TestCase {
 	 * A handled request writes the signing-request id and handled flag.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-a-consumer-dispatches-a-request-and-reads-back-the-signing-request-id
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-requested-event-creates-a-provenance-carrying-signing-request
 	 */
 	public function testHandleSuccessWritesResultSlot(): void {
 		$signingService = $this->createMock(SigningService::class);
@@ -165,6 +169,8 @@ class DocumentSigningRequestedListenerTest extends TestCase {
 	 * A service failure is swallowed; the event is left unhandled.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-signing-events/spec.md#scenario-service-failure-does-not-throw-into-the-dispatcher
 	 */
 	public function testHandleFailureLeavesEventUnhandled(): void {
 		$signingService = $this->createMock(SigningService::class);

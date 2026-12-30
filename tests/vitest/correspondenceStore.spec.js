@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The correspondence store: recipient parsing, batch mode, the batch
  * request and its job polling, the JSON answer of a single letter, the
  * download name, and reset.

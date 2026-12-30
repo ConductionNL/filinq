@@ -130,7 +130,7 @@ class SignedArtifactProducer {
 	 *
 	 * @spec openspec/specs/document-signing/spec.md
 	 * @spec openspec/specs/portal-signing-surface/spec.md
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
 	 */
 	public function produce(array $request, ?array $verifiedActor = null, array $signers = [], ?string $verificationToken = null): string {
@@ -393,10 +393,7 @@ class SignedArtifactProducer {
 				continue;
 			}
 
-			$placement = ($placements[$entry['placement']] ?? null);
-			if (is_array($placement) === true && ($placement['type'] ?? null) === 'text'
-				&& (int) ($placement['signerIndex'] ?? -1) === $signerIndex
-			) {
+			if ($this->isTextFieldOf(placement: ($placements[$entry['placement']] ?? null), signerIndex: $signerIndex) === true) {
 				$values[$entry['placement']] = $entry['value'];
 			}
 		}
@@ -404,4 +401,19 @@ class SignedArtifactProducer {
 		return $values;
 
 	}//end typedValues()
+
+	/**
+	 * Whether a placement is a text field that belongs to one signer.
+	 *
+	 * @param mixed $placement   The placement, when there is one.
+	 * @param int   $signerIndex The signer's index.
+	 *
+	 * @return bool True for a text placement of that signer.
+	 */
+	private function isTextFieldOf(mixed $placement, int $signerIndex): bool {
+		return is_array($placement) === true
+			&& ($placement['type'] ?? null) === 'text'
+			&& (int) ($placement['signerIndex'] ?? -1) === $signerIndex;
+
+	}//end isTextFieldOf()
 }//end class

@@ -93,6 +93,8 @@ class ObjectionDeadlineCheckerTest extends TestCase {
 	 * Test getObjectionPeriodDays returns configured value
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/publication-consent/spec.md#scenario-objection-deadline-keeps-the-configurable-woo-period
 	 */
 	public function testGetObjectionPeriodDaysReturnsConfiguredValue(): void {
 		$this->mockConfig->method('getValueString')
@@ -121,6 +123,9 @@ class ObjectionDeadlineCheckerTest extends TestCase {
 	 * Test calculateDeadline returns future date
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/publication-consent/spec.md#scenario-objection-deadline-keeps-the-configurable-woo-period
+	 * @spec openspec/specs/consent-management/spec.md#scenario-default-28-day-objection-period
 	 */
 	public function testCalculateDeadlineReturnsFutureDate(): void {
 		$this->mockConfig->method('getValueString')
@@ -190,6 +195,9 @@ class ObjectionDeadlineCheckerTest extends TestCase {
 	 *
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-check-if-objection-deadline-has-passed
+	 * @spec openspec/specs/consent-management/spec.md#scenario-objection-deadline-not-yet-passed
 	 */
 	#[DataProvider('deadlines')]
 	public function testCheckObjectionDeadlineComparesWithNow(array $data, bool $expected): void {

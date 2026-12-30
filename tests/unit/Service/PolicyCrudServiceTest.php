@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/filinq-policy-controller-test-coverage/tasks.md#a-1-policycrudservicetestphp-m
+ * @spec openspec/changes/archive/2026-11-17-filinq-policy-controller-test-coverage/tasks.md#a-1-policycrudservicetestphp-m
  */
 
 declare(strict_types=1);
@@ -161,6 +161,8 @@ class PolicyCrudServiceTest extends TestCase {
 	 *
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-authorized-prohibition-admin-succeeds
 	 */
 	#[DataProvider('surfaceActionProvider')]
 	public function testMemberOfTheSurfaceGroupPasses(
@@ -192,6 +194,8 @@ class PolicyCrudServiceTest extends TestCase {
 	 *
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-unauthorized-user-is-rejected
 	 */
 	#[DataProvider('surfaceActionProvider')]
 	public function testOutsiderIsRefused(
@@ -220,6 +224,8 @@ class PolicyCrudServiceTest extends TestCase {
 	 * @param string $label      The surface label in messages.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/policy-controller-test-coverage/spec.md#scenario-standing-consent-guard-checks-its-own-group
 	 */
 	#[DataProvider('surfaceActionProvider')]
 	public function testTheOtherSurfacesGroupDoesNotCount(

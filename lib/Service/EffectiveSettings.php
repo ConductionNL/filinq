@@ -25,7 +25,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Resolves a per-organisation setting: organisation, then instance, then code.
  *
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-3.1
  */
 class EffectiveSettings {
 	use ReadsStoredObjectRows;
@@ -126,7 +126,7 @@ class EffectiveSettings {
 	 * @return mixed The organisation's value, else the instance value, else the code default;
 	 *               null for an unknown name.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-3.1
 	 */
 	public function get(string $name): mixed {
 		if (array_key_exists($name, self::SETTINGS) === false) {
@@ -160,7 +160,7 @@ class EffectiveSettings {
 	 *
 	 * @return int The days.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/specs/admin-settings/spec.md#requirement-effective-settings-resolve-organisation-override-then-instance-default-req-ddmth-008
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/admin-settings/spec.md#requirement-effective-settings-resolve-organisation-override-then-instance-default-req-ddmth-008
 	 */
 	public function instanceConsentPeriodDays(): int {
 		[$key, $default] = self::SETTINGS[self::CONSENT_PERIOD_DAYS];
@@ -178,7 +178,7 @@ class EffectiveSettings {
 	 *
 	 * @return int The days.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-3.1
 	 */
 	public function consentPeriodDays(): int {
 		$days = $this->get(name: self::CONSENT_PERIOD_DAYS);
@@ -195,7 +195,7 @@ class EffectiveSettings {
 	 *
 	 * @return array<string, mixed>|null The profile, `anonymize` and `keepVisible`.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-3.1
 	 */
 	public function organisationAnonymizationProfile(): ?array {
 		$profile = ($this->overrides()[self::ANONYMIZATION_PROFILE] ?? null);
@@ -212,7 +212,7 @@ class EffectiveSettings {
 	 *
 	 * @return string|null The huisstijl uuid.
 	 *
-	 * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-3.1
 	 */
 	public function defaultHuisstijl(): ?string {
 		$huisstijl = $this->get(name: self::DEFAULT_HUISSTIJL);

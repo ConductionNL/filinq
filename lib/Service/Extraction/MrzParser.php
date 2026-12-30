@@ -202,30 +202,39 @@ class MrzParser {
 	 */
 	private function card(array $lines, DateTimeImmutable $today): array {
 		[$top, $middle, $bottom] = $lines;
-		$number = substr($top, 5, 9);
-		$birth = substr($middle, 0, 6);
-		$expiry = substr($middle, 8, 6);
-		$composite = substr($top, 5, 25).substr($middle, 0, 7).substr($middle, 8, 7).substr($middle, 18, 11);
-		$checks = [
-			[$number, $top[14]],
-			[$birth, $middle[6]],
-			[$expiry, $middle[14]],
-			[$composite, $middle[29]],
-		];
 
 		return $this->fields(
 			names: $bottom,
 			parts: [
-				'documentNumber' => $number,
+				'documentNumber' => substr($top, 5, 9),
 				'nationality' => substr($middle, 15, 3),
-				'birth' => $birth,
-				'expiry' => $expiry,
+				'birth' => substr($middle, 0, 6),
+				'expiry' => substr($middle, 8, 6),
 				'personal' => substr($top, 15, 15),
 			],
-			checked: $this->allHold(checks: $checks),
+			checked: $this->allHold(checks: $this->cardChecks(top: $top, middle: $middle)),
 			today: $today
 		);
 	}//end card()
+
+	/**
+	 * The fields of an identity card zone with their check digits.
+	 *
+	 * @param string $top    The first line.
+	 * @param string $middle The second line.
+	 *
+	 * @return list<array{0: string, 1: string}> Field and its check digit.
+	 */
+	private function cardChecks(string $top, string $middle): array {
+		$composite = substr($top, 5, 25).substr($middle, 0, 7).substr($middle, 8, 7).substr($middle, 18, 11);
+
+		return [
+			[substr($top, 5, 9), $top[14]],
+			[substr($middle, 0, 6), $middle[6]],
+			[substr($middle, 8, 6), $middle[14]],
+			[$composite, $middle[29]],
+		];
+	}//end cardChecks()
 
 	/**
 	 * Whether every check digit holds.

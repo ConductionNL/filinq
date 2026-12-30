@@ -49,7 +49,7 @@ use Psr\Log\NullLogger;
  * split for AnonymizationService tests (Prohibition / OutputFormat /
  * PublicationClearance / Link each have their own file).
  *
- * @spec openspec/changes/custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
+ * @spec openspec/changes/archive/2026-07-23-custom-dictionary-recognition/specs/custom-dictionary-recognition/spec.md
  */
 class AnonymizationServiceCustomDictionaryTest extends TestCase {
 	use BuildsAnonymizationService;

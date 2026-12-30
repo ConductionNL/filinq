@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
  */
 class RelationSkipDecisionService {
 
@@ -110,7 +110,7 @@ class RelationSkipDecisionService {
 	 *
 	 * @return array{status: 200|401|404|422, body: array<string, mixed>} HTTP status + response body.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 */
 	public function apply(int $relationId, bool $skip, ?array $bases, bool $force): array {
@@ -226,7 +226,7 @@ class RelationSkipDecisionService {
 	 *
 	 * @return bool True when the decision may proceed.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function requireRelationAccess(mixed $relation, string $userId): bool {
 		$fileId = (int)$relation->getFileId();
@@ -273,7 +273,7 @@ class RelationSkipDecisionService {
 	 *
 	 * @return array{row: array<string, mixed>, rule: array<string, mixed>, threshold: float}|null The match, else null.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function findProhibitionMatch(mixed $mapper, array $decision): ?array {
 		$row = $this->findRelationRow(mapper: $mapper, decision: $decision);
@@ -312,7 +312,7 @@ class RelationSkipDecisionService {
 	 *
 	 * @return array<string, mixed>|null The 422 body when blocked, else null.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function evaluateProhibitionSkip(array $match, array $decision): ?array {
 		$confidence = (float)($match['row']['confidence'] ?? 0.0);
@@ -339,7 +339,7 @@ class RelationSkipDecisionService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function recordRelease(array $match, array $decision): void {
 		$this->committer->recordRelease(
@@ -360,7 +360,7 @@ class RelationSkipDecisionService {
 	 *
 	 * @return array<string, mixed> The 422 body.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function blockedBody(array $match, string $tier): array {
 		return [
@@ -386,7 +386,7 @@ class RelationSkipDecisionService {
 	 *
 	 * @return array<string, mixed>|null The joined row, or null when it cannot be resolved.
 	 *
-	 * @spec openspec/changes/anonymisation-prohibition-gate/tasks.md#task-6
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-6
 	 */
 	private function findRelationRow(mixed $mapper, array $decision): ?array {
 		foreach ($mapper->findEntitiesForFile($decision['fileId']) as $candidate) {

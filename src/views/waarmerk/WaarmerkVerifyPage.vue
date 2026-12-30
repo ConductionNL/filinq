@@ -113,7 +113,7 @@ export default {
 		 *
 		 * @return {string} The heading.
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		statusTitle() {
 			if (this.page.status === 'active') {
@@ -130,7 +130,7 @@ export default {
 		 *
 		 * @return {string} The heading.
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		resultTitle() {
 			return (
@@ -148,7 +148,7 @@ export default {
 		 *
 		 * @return {string} The text.
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		resultText() {
 			return (
@@ -180,7 +180,7 @@ export default {
 		 * @param {Event} event The change event of the file input.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md
 		 */
 		async check(event) {
 			const file = event?.target?.files?.[0]

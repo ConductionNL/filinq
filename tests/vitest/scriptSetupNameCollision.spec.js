@@ -1,4 +1,4 @@
-/**
+/*!
  * A view with a `<script setup>` block exposes the top-level names of its
  * plain `<script>` block to its template, ahead of `data()`. A top-level
  * function with the same name as a data key then reaches the template

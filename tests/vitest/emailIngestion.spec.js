@@ -1,4 +1,4 @@
-/**
+/*!
  * The email ingestion page's calls, states and failure texts.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

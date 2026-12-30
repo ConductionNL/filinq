@@ -174,6 +174,8 @@ class BatchEntitiesPollTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#poll-entities-during-extraction-partial-results
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-poll-entities-after-2-of-5-files-extracted
 	 */
 	public function testPollingDuringExtractionIsPartial(): void {
 		$this->state->method('getBatch')->willReturn($this->batch(status: 'extracting'));
@@ -194,6 +196,8 @@ class BatchEntitiesPollTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/batch-anonymization/spec.md#poll-entities-after-extraction-complete
+	 *
+	 * @spec openspec/specs/folder-batch-analysis/spec.md#scenario-poll-entities-after-all-files-extracted
 	 */
 	public function testPollingInReviewIsComplete(): void {
 		$this->state->method('getBatch')->willReturn($this->batch(status: 'review'));

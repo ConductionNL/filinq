@@ -31,7 +31,7 @@ use RuntimeException;
 /**
  * A report names its organisation from the caller's own organisations, and never guesses.
  *
- * @spec openspec/changes/multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-organisation-scoped-dashboards-and-reporting-req-ddmth-005
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/specs/multi-tenant-hardening/spec.md#requirement-organisation-scoped-dashboards-and-reporting-req-ddmth-005
  */
 #[CoversClass(ReportOrganisationLabel::class)]
 class ReportOrganisationLabelTest extends TestCase {

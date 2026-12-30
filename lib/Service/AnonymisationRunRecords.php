@@ -189,7 +189,7 @@ class AnonymisationRunRecords {
 	 *
 	 * @return array<string, int> Entity type => count; no value is kept.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-anonymization-runs-can-be-certified-with-a-sealed-processing-certificate-req-ddwmk-003
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-anonymization-runs-can-be-certified-with-a-sealed-processing-certificate-req-ddwmk-003
 	 */
 	private function entityTypeCounts(array $redactedValues): array {
 		$counts = [];

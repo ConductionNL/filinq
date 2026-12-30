@@ -1,4 +1,4 @@
-/**
+/*!
  * Destruction lists: the calls to OpenRegister's destruction-list routes, the
  * rows the page shows, and the reasons an approval or rejection cannot go
  * without.

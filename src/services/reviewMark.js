@@ -1,4 +1,4 @@
-/**
+/*!
  * The review mark: a person confirms the findings of one detection run
  * before a redacted copy may be written.
  *

@@ -131,6 +131,8 @@ class TemplateImportServiceTest extends TestCase {
 	 * are skipped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/office-template-authoring/spec.md#scenario-what-the-job-creates-and-reports
 	 */
 	public function testARunImportsTemplatesAndFragmentsAndReportsEachFile(): void {
 		$zip = OfficeFixtures::package(entries: [

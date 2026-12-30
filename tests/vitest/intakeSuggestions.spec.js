@@ -1,4 +1,4 @@
-/**
+/*!
  * The assign dialog shows the registry and party suggestions of an arriving
  * document, and the clerk accepts, corrects or dismisses each one through the
  * server (intake-base-registry-enrichment REQ-IBR-004, REQ-IDW-03).
@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
+ * @spec openspec/changes/archive/2026-11-28-intake-base-registry-enrichment/specs/intake-registry-enrichment/spec.md#requirement-a-person-accepts-or-dismisses-a-registry-suggestion-req-ibr-004
  */
 
 import { readFileSync } from 'node:fs'

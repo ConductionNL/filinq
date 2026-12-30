@@ -20,8 +20,8 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/migrate-signing-audit-to-or-audit/tasks.md#D-2.1
- * @spec openspec/changes/migrate-signing-audit-to-or-audit/tasks.md#D-3.1
+ * @spec openspec/changes/archive/2026-06-14-migrate-signing-audit-to-or-audit/tasks.md#D-2.1
+ * @spec openspec/changes/archive/2026-06-14-migrate-signing-audit-to-or-audit/tasks.md#D-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -176,6 +176,10 @@ class SigningAuditServiceTest extends TestCase {
 	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-signed-action-creates-or-audit-entry
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-changed-column-carries-signer-identity
+	 *
+	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-ip-address-carried-when-available
 	 */
 	public function testLogEventCallsRecordObjectEventOnce(): void {
 		$returnedTrail = $this->createMock(AuditTrail::class);
@@ -335,6 +339,8 @@ class SigningAuditServiceTest extends TestCase {
 	 * where every entry anchored to a uuid-only stub).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-entry-carries-real-object-linkage
 	 */
 	public function testLogEventResolvesRealObjectEntity(): void {
 		$realEntity = $this->createMock(ObjectEntity::class);
@@ -393,6 +399,8 @@ class SigningAuditServiceTest extends TestCase {
 	 * is not (signing-trust-rebuild REQ-DDSTR-006).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-vanished-request-still-yields-an-audit-entry
 	 */
 	public function testLogEventFallsBackToStubWithWarningWhenRequestVanished(): void {
 		$objectService = $this->getMockBuilder(className: ObjectService::class)
@@ -502,6 +510,8 @@ class SigningAuditServiceTest extends TestCase {
 	 * action type) on a DIFFERENT object_uuid.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-trail-query-does-not-scan-unrelated-requests
 	 */
 	public function testGetAuditTrailDoesNotLeakUnrelatedRequests(): void {
 		$this->mapperMock
@@ -546,6 +556,10 @@ class SigningAuditServiceTest extends TestCase {
 	 * action types to findAll() so the query is bounded to signing events.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-trail-query-does-not-scan-unrelated-requests
+	 *
+	 * @spec openspec/specs/signing-audit-via-or/spec.md#scenario-signingauditservicegetaudittrail-reads-from-or
 	 */
 	public function testGetAuditTrailPassesActionFilterToFindAll(): void {
 		$capturedFilters = null;

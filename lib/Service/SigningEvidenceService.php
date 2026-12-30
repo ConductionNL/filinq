@@ -50,7 +50,7 @@ use Throwable;
  * its value objects and exceptions count toward the coupling too, and splitting it would split that
  * flow.
  *
- * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
+ * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
  */
 class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	use ReadsStoredObjectRows;
@@ -97,7 +97,7 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	 *
 	 * @throws WaarmerkRefusedException 404 unknown or not the caller's, 409 still open.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
 	 */
 	public function download(string $requestId, string $callerScope, string $userId): array {
 		$sealed = $this->sealed(requestId: $requestId, caller: ['scope' => $callerScope, 'userId' => $userId]);
@@ -123,7 +123,7 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	 *
 	 * @throws WaarmerkRefusedException 404 unknown or the document is not readable, 409 still open.
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
 	 */
 	public function copyToDossier(string $requestId, string $callerScope, string $userId): array {
 		$sealed = $this->sealed(requestId: $requestId, caller: ['scope' => $callerScope, 'userId' => $userId]);
@@ -154,7 +154,7 @@ class SigningEvidenceService implements SigningEvidenceServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-completed-signing-transaction-yields-one-sealed-evidence-document-req-ddwmk-006
 	 */
 	public function evidenceData(array $request, array $signers, array $trail, ?File $document): array {
 		$after = null;

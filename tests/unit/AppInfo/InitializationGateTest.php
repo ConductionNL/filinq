@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-12-05-boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
  */
 
 declare(strict_types=1);
@@ -21,7 +21,7 @@ use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-12-05-boot-skips-an-up-to-date-settings-import/specs/admin-settings/spec.md
  */
 class InitializationGateTest extends TestCase {
 
@@ -137,6 +137,8 @@ class InitializationGateTest extends TestCase {
 	 * A newer shipped version is not up to date.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-new-version-is-shipped
 	 */
 	public function testANewerShippedVersionIsNotUpToDate(): void {
 		$this->stored['configuration_version'] = '8.116.9';
@@ -215,6 +217,8 @@ class InitializationGateTest extends TestCase {
 	 * An up-to-date instance answers from the cache: a file that is no longer valid JSON is not decoded.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-request-to-an-up-to-date-instance
 	 */
 	public function testAnUpToDateRequestIsAnsweredFromTheCacheWithoutDecodingTheFile(): void {
 		$gate = $this->gate();

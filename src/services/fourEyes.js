@@ -1,4 +1,4 @@
-/**
+/*!
  * Four eyes when anonymising (redaction-four-eyes-setting REQ-RWB-09): whether
  * the signed-in person may anonymise a document they checked themselves, and
  * the sentence the review card shows when a colleague has to do it. The server

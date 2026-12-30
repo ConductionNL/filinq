@@ -125,6 +125,8 @@ class SofficeProcessRunnerTest extends TestCase {
 	 * A child that outlives the timeout is killed and reported as a failed attempt.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-backend-timeout-is-enforced
 	 */
 	public function testTimeoutKillsAndThrows(): void {
 		$this->logger->expects($this->once())->method('warning')->with(

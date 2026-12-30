@@ -30,7 +30,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * The part each writeShape() call writes back, or the refusal, compared with
  * the recorded JSON.
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
  */
 #[CoversClass(OdpPresentationCodec::class)]
 #[UsesClass(FrameRewrite::class)]

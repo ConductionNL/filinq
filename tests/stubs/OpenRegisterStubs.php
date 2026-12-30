@@ -2458,6 +2458,34 @@ class TaskSequence {
 namespace OCA\OpenRegister\Exception;
 
 /**
+ * Stub for NotAuthorizedException.
+ *
+ * Mirrors openregister/lib/Exception/NotAuthorizedException.php: OpenRegister's
+ * `ObjectService::find()` throws it (HTTP 403) when RBAC refuses a read.
+ *
+ * @category Tests
+ * @package  OCA\OpenRegister\Exception
+ * @author   Conduction B.V. <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://www.filinq.app
+ */
+class NotAuthorizedException extends \Exception {
+	/**
+	 * The message when the thrower names none.
+	 *
+	 * @var string
+	 */
+	protected $message = 'You are not authorized to perform this action';
+
+	/**
+	 * HTTP 403 Forbidden unless the thrower names another code.
+	 *
+	 * @var integer
+	 */
+	protected $code = 403;
+}//end class
+
+/**
  * Stub for ArchivalImmutableException.
  *
  * Mirrors the real class in `openregister/lib/Exception/`: OpenRegister's

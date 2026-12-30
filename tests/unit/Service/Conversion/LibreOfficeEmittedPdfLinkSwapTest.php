@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/pdf-conversion-service/tasks.md#task-6
+ * @spec openspec/changes/archive/2026-06-14-pdf-conversion-service/tasks.md#task-6
  */
 
 declare(strict_types=1);

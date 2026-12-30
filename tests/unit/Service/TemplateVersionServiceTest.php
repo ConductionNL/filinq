@@ -227,6 +227,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * A snapshot stores the captured fields, the editor and the changelog, numbered one above the existing total.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-snapshotting-creates-a-numbered-version
 	 */
 	public function testASnapshotIsNumberedAboveTheExistingTotalAndStoresEditorAndChangelog(): void {
 		$saved = [];
@@ -271,6 +273,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * The history is asked newest first, with a limit of 20 and an offset of 0 unless the caller says otherwise.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-paginated-version-history
 	 */
 	public function testTheHistoryIsOrderedNewestFirstAndPaginatedWithDefaults(): void {
 		$asked = [];
@@ -304,6 +308,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * Test getVersion throws when version not found
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-single-version-lookup
 	 */
 	public function testGetVersionThrowsWhenNotFound(): void {
 		$this->expectException(Exception::class);
@@ -326,6 +332,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * Test getVersion returns array when found
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-template-version-on-update
 	 */
 	public function testGetVersionReturnsArrayWhenFound(): void {
 		$mockEntity = $this->createMock(ObjectEntity::class);
@@ -356,6 +364,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * Test getNextVersionNumber returns count + 1
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-template-version-on-update
 	 */
 	public function testGetNextVersionNumberReturnsCountPlusOne(): void {
 		$mockObjectService = $this->createMock(ObjectService::class);
@@ -378,6 +388,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * Test getDiff returns both versions
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-versioning-diff-and-locking
 	 */
 	public function testGetDiffReturnsBothVersions(): void {
 		$entityFrom = $this->createMock(ObjectEntity::class);
@@ -479,6 +491,69 @@ class TemplateVersionServiceTest extends TestCase {
 	}//end testRestoreVersionCreatesSnapshotAndUpdatesTemplate()
 
 	/**
+	 * A restore first saves the current state as a version saying which version it restores, then writes the target's fields back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-restore-writes-auto-snapshot-then-overwrites-template
+	 */
+	public function testARestoreSnapshotsTheCurrentStateBeforeWritingTheTargetBack(): void {
+		$target = $this->createMock(originalClassName: ObjectEntity::class);
+		$target->method('jsonSerialize')->willReturn(
+			[
+				'id'          => 'ver-2',
+				'templateId'  => 'tmpl-1',
+				'version'     => 2,
+				'content'     => '<p>v2</p>',
+				'name'        => 'Old Name',
+				'description' => 'Old',
+				'format'      => 'A3',
+				'orientation' => 'L',
+			]
+		);
+		$snapshot = $this->createMock(originalClassName: ObjectEntity::class);
+		$snapshot->method('jsonSerialize')->willReturn(['id' => 'ver-3', 'version' => 3]);
+
+		$order = [];
+		$saved = [];
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('find')->willReturn($target);
+		$objects->method('buildSearchQuery')->willReturn([]);
+		$objects->method('searchObjectsPaginated')->willReturn(['results' => [], 'total' => 2]);
+		$objects->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$order, &$saved, $snapshot): ObjectEntity {
+				$order[] = 'snapshot';
+				$saved[] = $object;
+				return $snapshot;
+			}
+		);
+		$this->setUpWithOpenRegister(mockObjectService: $objects);
+		$this->mockResolver->method('getVersionRegisterAndSchema')->willReturn(['register' => 'reg', 'schema' => 'templateVersion']);
+
+		$templates = $this->createMock(originalClassName: TemplateService::class);
+		$templates->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'content' => '<p>current</p>', 'name' => 'Current Name']);
+		$templates->expects($this->once())->method('updateTemplateWithoutVersion')->willReturnCallback(
+			static function (string $id, array $data) use (&$order): array {
+				$order[] = 'restore';
+				return array_merge(['id' => $id], $data);
+			}
+		);
+
+		$result = $this->versionService->restoreVersion(templateId: 'tmpl-1', versionId: 'ver-2', editor: 'admin', service: $templates);
+
+		$this->assertSame(expected: ['snapshot', 'restore'], actual: $order);
+		$this->assertCount(expectedCount: 1, haystack: $saved);
+		$this->assertSame(expected: 'Auto-saved before restore to version 2', actual: $saved[0]['changelog']);
+		$this->assertSame(expected: '<p>current</p>', actual: $saved[0]['content']);
+		$this->assertSame(expected: '<p>v2</p>', actual: $result['content']);
+		$this->assertSame(expected: 'Old Name', actual: $result['name']);
+		$this->assertSame(expected: 'Old', actual: $result['description']);
+		$this->assertSame(expected: 'A3', actual: $result['format']);
+		$this->assertSame(expected: 'L', actual: $result['orientation']);
+
+	}//end testARestoreSnapshotsTheCurrentStateBeforeWritingTheTargetBack()
+
+	/**
 	 * Restoring writes back the page setup of the stored version, not the defaults.
 	 *
 	 * @return void
@@ -520,6 +595,8 @@ class TemplateVersionServiceTest extends TestCase {
 	 * (office-template-authoring REQ-DDOTA-006).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/template-management/spec.md#scenario-versioning-diff-and-locking
 	 */
 	public function testAnOfficeVersionKeepsAndRestoresItsSource(): void {
 		$saved = [];
@@ -588,7 +665,7 @@ class TemplateVersionServiceTest extends TestCase {
 		$objects->method('find')->willReturn($template);
 		$objects->method('buildSearchQuery')->willReturn([]);
 		$objects->method('searchObjectsPaginated')->willReturn(['results' => $chain]);
-		$this->setUpWithOpenRegister($objects);
+		$this->setUpWithOpenRegister(mockObjectService: $objects);
 		$this->mockResolver->method('getRegisterAndSchema')->willReturn(['register' => 'reg', 'schema' => 'template']);
 		$this->mockResolver->method('getVersionRegisterAndSchema')->willReturn(['register' => 'reg', 'schema' => 'templateVersion']);
 

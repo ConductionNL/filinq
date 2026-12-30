@@ -1,4 +1,4 @@
-/**
+/*!
  * "Open for editing" on Letters & correspondence (generate-draft-and-attended-edit
  * REQ-GDA-001, REQ-GDA-005): it renders the letter into a draft with the page's
  * template, recipients and options and opens the draft editor, files nothing,

@@ -1,4 +1,4 @@
-/**
+/*!
  * Woo publications: what a record means. No network here, so it tests plainly.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

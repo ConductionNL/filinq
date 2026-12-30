@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: the fixed content three views build for themselves — the
  * dashboard layout, the consent detail's option lists and the settings
  * page's processing activities — recorded before that content moved out
@@ -46,11 +46,6 @@ async function view(path) {
 }
 
 describe('fixed view content golden', () => {
-	it('the dashboard layout', async () => {
-		const options = await view('dashboard/DashboardIndex.vue')
-		golden('viewStaticContent-dashboard-data', options.data.call({}))
-	})
-
 	it('the consent detail options', async () => {
 		const options = await view('consent/ConsentDetail.vue')
 		golden('viewStaticContent-consent-detail-data', options.data.call({}))

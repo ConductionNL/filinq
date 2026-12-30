@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden: the requests, results and errors of the anonymisation store's
  * bindDossier action, recorded on the implementation where every step ran
  * inline.

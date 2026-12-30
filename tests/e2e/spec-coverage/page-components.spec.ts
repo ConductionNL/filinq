@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Filinq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -53,16 +53,15 @@ const ABSENT_ID = '00000000-0000-4000-8000-000000000000'
 // ---------------------------------------------------------------------------
 
 test.describe('page components — anonymization', () => {
-	test('AnonymizationIndex paints its own page heading at /anonymization', async ({
+	test('the Anonymization dashboard page paints a heading at /anonymization', async ({
 		page,
 	}) => {
 		await go(page, 'anonymization')
-		// `.anonymization-page__title` exists in exactly one template in the
-		// app. The SPA shell renders no such element, so this cannot pass on
-		// the bare shell.
-		await expect(page.locator('.anonymization-page__title')).toHaveText(
-			'Anonymization',
-		)
+		// The page is a manifest dashboard page, so the shared page header
+		// supplies the heading; the widget must sit beside it, not replace it.
+		await expect(
+			page.getByRole('heading', { name: 'Anonymization' }).first(),
+		).toBeVisible()
 	})
 
 	test('AnonymizationWidget paints its upload drop zone inside /anonymization', async ({
@@ -119,24 +118,21 @@ test.describe('page components — anonymization', () => {
 // ---------------------------------------------------------------------------
 
 test.describe('page components — dashboard', () => {
-	test('DashboardIndex paints its consent KPI links at the app root', async ({
+	test('the dashboard paints its consent KPI tiles as links at the app root', async ({
 		page,
 	}) => {
 		await go(page, '')
-		// The KPI tiles are <RouterLink>s with explicit aria-labels written in
-		// DashboardIndex's template — the shell has no such links.
-		await expect(
-			page.getByRole('link', { name: /^Total Consents/ }),
-		).toBeVisible()
-		await expect(
-			page.getByRole('link', { name: /^Pending consents/ }),
-		).toBeVisible()
-		await expect(
-			page.getByRole('link', { name: /^Approved consents/ }),
-		).toBeVisible()
-		await expect(
-			page.getByRole('link', { name: /^Objected consents/ }),
-		).toBeVisible()
+		// The KPI tiles are the shared stat widgets of the manifest dashboard
+		// page; each carries a route to the consent overview, so it renders as
+		// a link.
+		for (const name of [
+			/^Total Consents/,
+			/^Pending/,
+			/^Approved/,
+			/^Objected/,
+		]) {
+			await expect(page.getByRole('link', { name }).first()).toBeVisible()
+		}
 	})
 
 	test('the dashboard paints the one anonymisation widget in its quick-anonymisation panel', async ({
@@ -333,26 +329,6 @@ test.describe('page components — standalone pages', () => {
 		await expect(view.locator('.comparison-view__pickers')).toBeVisible()
 		await expect(
 			view.getByRole('button', { name: 'Compare', exact: true }),
-		).toBeVisible()
-	})
-
-	test('ComponentGallery paints its masthead and component sections at /gallery', async ({
-		page,
-	}) => {
-		await go(page, 'gallery')
-		const gallery = page.locator('.dd-gallery')
-		await expect(
-			gallery.getByRole('heading', {
-				name: 'Filinq component gallery',
-				level: 1,
-			}),
-		).toBeVisible()
-		await expect(
-			gallery.getByRole('navigation', { name: 'Components' }),
-		).toBeVisible()
-		// A section heading, not the table-of-contents link of the same name.
-		await expect(
-			gallery.getByRole('heading', { name: 'DdPageHeader' }),
 		).toBeVisible()
 	})
 

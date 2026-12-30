@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/ai-gl-account-suggestion/specs/ai-gl-account-suggestion/spec.md
+ * @spec openspec/changes/archive/2026-07-13-ai-gl-account-suggestion/specs/ai-gl-account-suggestion/spec.md
  */
 
 declare(strict_types=1);
@@ -168,6 +168,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * suggestion.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-keyword-rule-matches-on-cold-start
 	 */
 	public function testSuggestFallsBackToKeywordRuleOnColdStart(): void {
 		$this->objectService->method('find')->willReturn([
@@ -203,6 +205,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * guess.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-no-history-and-no-rule-match-returns-an-honest-empty-result
 	 */
 	public function testSuggestReturnsHonestEmptyResultWhenNothingMatches(): void {
 		$this->objectService->method('find')->willReturn([
@@ -227,6 +231,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * result without querying booking history.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-no-resolvable-identity
 	 */
 	public function testSuggestWithUnresolvableIdentityReturnsNone(): void {
 		$this->objectService->method('find')->willReturn(['fields' => []]);
@@ -248,6 +254,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * An unknown extraction id raises a 404-coded exception.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-suggestion-for-an-unknown-extraction-id
 	 */
 	public function testSuggestThrows404ForUnknownExtraction(): void {
 		$this->objectService->method('find')->willReturn(null);
@@ -265,6 +273,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * result even when other codes have history.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-consumer-supplied-candidate-set-constrains-ranking
 	 */
 	public function testSuggestHonoursCandidateAccountsConstraint(): void {
 		$this->objectService->method('find')->willReturn([
@@ -292,6 +302,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * has a resolvable supplier identity.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-correction-with-a-gl-account-feeds-history
 	 */
 	public function testRecordBookingPersistsHistoryRow(): void {
 		$this->objectService->method('find')->willReturn([
@@ -326,6 +338,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * has no resolvable supplier identity.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-correction-with-an-unresolvable-supplier-identity-does-not-crash
 	 */
 	public function testRecordBookingNoOpWithoutResolvableIdentity(): void {
 		$this->objectService->method('find')->willReturn(['fields' => []]);
@@ -364,6 +378,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * returned unchanged, no error (REQ-GLS-04 graceful degradation).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-no-ai-provider
 	 */
 	public function testSuggestWithNoAiProviderReturnsDeterministicResultUnchanged(): void {
 		$this->objectService->method('find')->willReturn([
@@ -390,6 +406,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * cannot introduce a code outside the candidate set (REQ-GLS-04).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-ai-re-ranks-within-the-existing-candidate-set
 	 */
 	public function testAiReRankNeverIntroducesCodeOutsideCandidateSet(): void {
 		$manager = $this->createMock(TaskProcessingIManager::class);
@@ -462,6 +480,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * set is empty.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-ai-step-never-runs-on-an-empty-candidate-set
 	 */
 	public function testAiReRankNeverRunsOnEmptyCandidateSet(): void {
 		$this->container = $this->createMock(ContainerInterface::class);
@@ -664,6 +684,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * extraction.completed event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-sibling-event-carries-the-suggestion-payload
 	 */
 	public function testTheSuggestedEventCarriesTheWholeResponse(): void {
 		$this->objectService->method('find')->willReturn([
@@ -698,6 +720,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * exactly as given: filinq does not validate codes against a built-in chart.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-unrecognised-looking-account-code-is-still-counted
 	 */
 	public function testAnOpaqueAccountCodeIsRecordedExactlyAsGiven(): void {
 		$this->objectService->method('find')->willReturn([
@@ -726,6 +750,8 @@ class GlAccountSuggestionServiceTest extends TestCase {
 	 * match and the answer is an honest empty list, without asking an AI.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-no-built-in-mapping-rules-ship-with-the-app
 	 */
 	public function testZeroMappingRulesFallThroughToAnEmptyResult(): void {
 		$this->objectService->method('find')->willReturn([

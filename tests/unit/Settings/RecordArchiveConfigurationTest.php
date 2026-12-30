@@ -61,6 +61,10 @@ class RecordArchiveConfigurationTest extends TestCase {
 	 * field that exists on the schema.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-archive-configuration-names-the-category-derivation-method-and-trigger-field
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-each-record-schema-names-its-category-and-trigger-field
 	 */
 	public function testTheRecordSchemasCarryAnArchiveBlock(): void {
 		$schemas = $this->schemas();
@@ -83,6 +87,8 @@ class RecordArchiveConfigurationTest extends TestCase {
 	 * selectielijst row 6.1.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-correspondence-archival-after-7-years
 	 */
 	public function testCorrespondenceKeepsItsTermWithoutTheSweep(): void {
 		$correspondence = $this->schemas()['correspondence'];
@@ -103,6 +109,8 @@ class RecordArchiveConfigurationTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-2.2
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-a-document-takes-its-category-from-its-own-retention-class
 	 */
 	public function testADocumentTakesItsCategoryFromItsRetentionClass(): void {
 		$document = $this->schemas()['managedDocument'];
@@ -127,6 +135,8 @@ class RecordArchiveConfigurationTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-1.4
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-a-placeholder-or-wrong-code-is-a-production-blocker-not-a-cosmetic-gap
 	 */
 	public function testTheCategoriesAreSelectielijstResults(): void {
 		$schemas = $this->schemas();
@@ -165,6 +175,12 @@ class RecordArchiveConfigurationTest extends TestCase {
 	 * Every remaining annotation uses the object shape OpenRegister validates (REQ-DDARE-008).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/archiefwet-retention-engine/spec.md#scenario-operational-log-annotations-use-the-object-shape-or-head-validates
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-batch-job-archival-after-1-year
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-a-bare-string-annotation-is-refused-on-schema-save
 	 */
 	public function testEveryRemainingAnnotationHasTheObjectShape(): void {
 		$bare = [];
@@ -190,6 +206,8 @@ class RecordArchiveConfigurationTest extends TestCase {
 	 * import, and its calculator still reads the keys used here.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-each-record-schema-names-its-category-and-trigger-field
 	 */
 	public function testOpenRegisterReadsTheseKeys(): void {
 		$root = __DIR__ . '/../../../../openregister/lib';

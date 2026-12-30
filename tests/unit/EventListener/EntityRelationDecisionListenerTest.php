@@ -182,7 +182,7 @@ class EntityRelationDecisionListenerTest extends TestCase {
 	/**
 	 * THE POSITIVE CONTROL. Activation creates a consent request.
 	 *
-	 * @spec openspec/specs/consent-management/spec.md
+	 * @spec openspec/specs/consent-management/spec.md#scenario-skip-activation-triggers-consent-creation
 	 *
 	 * @return void
 	 */
@@ -216,7 +216,7 @@ class EntityRelationDecisionListenerTest extends TestCase {
 	/**
 	 * A bases-only edit leaves skipAnonymization out of the diff entirely.
 	 *
-	 * @spec openspec/specs/consent-management/spec.md
+	 * @spec openspec/specs/consent-management/spec.md#scenario-bases-only-change-does-not-trigger-consent-creation
 	 *
 	 * @return void
 	 */
@@ -228,7 +228,7 @@ class EntityRelationDecisionListenerTest extends TestCase {
 	/**
 	 * A reversal matches the field but not the direction.
 	 *
-	 * @spec openspec/specs/consent-management/spec.md
+	 * @spec openspec/specs/consent-management/spec.md#scenario-reversal-event-does-not-trigger-consent-creation
 	 *
 	 * @return void
 	 */
@@ -245,6 +245,8 @@ class EntityRelationDecisionListenerTest extends TestCase {
 	 *  unrelated event at this listener.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-existing-event-handlers-are-unaffected
 	 */
 	public function testAnUnrelatedEventIsIgnored(): void {
 		$this->consentService->expects($this->never())->method('createConsentRequest');

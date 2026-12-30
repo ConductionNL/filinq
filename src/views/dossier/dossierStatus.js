@@ -1,4 +1,4 @@
-/**
+/*!
  * The dossier lifecycle as both dossier views show it: the label of each
  * status and the badge colour of each label.
  *

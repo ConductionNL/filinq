@@ -1,4 +1,4 @@
-/**
+/*!
  * The generate-document leaf: the request it builds, when it may run, and
  * what it shows for each answer of the server.
  *

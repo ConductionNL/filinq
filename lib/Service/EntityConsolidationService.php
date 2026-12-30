@@ -17,9 +17,9 @@
  * @link      https://www.filinq.app
  *
  * @spec openspec/specs/anonymization-entity-review/spec.md#requirement-consolidated-entity-list-endpoint
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-1
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-2
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -46,7 +46,7 @@ use RuntimeException;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-1
  */
 class EntityConsolidationService implements EntityConsolidationServiceInterface {
 	/**
@@ -122,9 +122,9 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 	 * @return array<int, array<string, mixed>> Consolidated, confidence-sorted list of entities.
 	 *
 	 * @spec openspec/specs/anonymization-entity-review/spec.md#requirement-consolidated-entity-list-endpoint
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-1
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-2
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-3
 	 * @spec openspec/changes/archive/2026-11-28-anonymization-review-workbench/tasks.md#task-2.1
 	 */
 	public function consolidateEntities(array $batch, float $minConfidence = 0.0): array {
@@ -272,8 +272,8 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 	 *
 	 * @return array<string, mixed>|null Match object or null.
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-1
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-2
 	 */
 	private function computeProhibitionMatch(array $entity, float $threshold): ?array {
 		try {
@@ -353,7 +353,7 @@ class EntityConsolidationService implements EntityConsolidationServiceInterface 
 	 *
 	 * @return float Threshold value (inclusive boundary).
 	 *
-	 * @spec openspec/changes/anonymisation-entity-review-prohibition-hints/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-06-14-anonymisation-entity-review-prohibition-hints/tasks.md#task-2
 	 */
 	private function getHighConfidenceThreshold(): float {
 		return $this->appConfig->getValueFloat(

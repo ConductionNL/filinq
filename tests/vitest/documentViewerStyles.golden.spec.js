@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: the styles each document viewer gives the elements of its template.
  * Every style block of the viewer (inline or `src`) is compiled as Vue
  * compiles it, and each element with a static class gets the declarations of

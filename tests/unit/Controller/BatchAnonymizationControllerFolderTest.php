@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/folder-batch-accept-folder-id/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-folder-batch-accept-folder-id/tasks.md#task-4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

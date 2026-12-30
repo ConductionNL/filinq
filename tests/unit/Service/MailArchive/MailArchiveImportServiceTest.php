@@ -442,6 +442,8 @@ class MailArchiveImportServiceTest extends TestCase {
 	 * Starting lists the archive's folders with their counts and waits in mapping.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mailbox-archive-import/spec.md#scenario-an-archivist-imports-a-departing-officials-mailbox
 	 */
 	public function testStartListsTheFoldersAndWaitsForTheMapping(): void {
 		$this->useZip();
@@ -505,6 +507,8 @@ class MailArchiveImportServiceTest extends TestCase {
 	 * A PST on a server without readpst fails at once with the message the spec names.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mailbox-archive-import/spec.md#scenario-a-pst-without-the-tool
 	 */
 	public function testAPstWithoutReadpstFailsAtOnce(): void {
 		$this->archiveName = 'archief.pst';
@@ -599,6 +603,8 @@ class MailArchiveImportServiceTest extends TestCase {
 	 * A run stops after one unit and saves the cursor; the next run resumes there and the counts go on.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mailbox-archive-import/spec.md#scenario-a-crash-does-not-start-over
 	 */
 	public function testOneRunTakesOneUnitAndTheNextResumesAtTheCursor(): void {
 		$this->useMbox();
@@ -643,6 +649,8 @@ class MailArchiveImportServiceTest extends TestCase {
 	 * Mapped folders are filed to their dossier, the rest go to the inbox as mail, a .msg fails visibly.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mailbox-archive-import/spec.md#scenario-one-folder-filed-one-folder-to-the-inbox
 	 */
 	public function testMappedFoldersAreFiledAndTheRestGoToTheInbox(): void {
 		$this->useZip();
@@ -677,6 +685,8 @@ class MailArchiveImportServiceTest extends TestCase {
 	 * The same archive imported twice with the same mapping files nothing the second time.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/mailbox-archive-import/spec.md#scenario-the-same-archive-imported-twice
 	 */
 	public function testASecondImportOfTheSameArchiveOnlySkipsDuplicates(): void {
 		$this->useZip();

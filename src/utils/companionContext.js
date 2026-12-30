@@ -1,4 +1,4 @@
-/**
+/*!
  * Tell the AI companion which document or folder the page shows.
  *
  * CnAppRoot provides one reactive `cnAiContext` for the whole app. A page that

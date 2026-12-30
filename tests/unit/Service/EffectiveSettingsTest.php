@@ -12,7 +12,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/multi-tenant-hardening/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -303,6 +303,8 @@ class EffectiveSettingsTest extends TestCase {
 	 * The objection deadline and the WOO profile read the organisation's values.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-the-consuming-paths-read-the-effective-value
 	 */
 	public function testTheConsumersReadTheOrganisationsValues(): void {
 		$this->instance = [

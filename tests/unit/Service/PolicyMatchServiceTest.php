@@ -153,6 +153,60 @@ class PolicyMatchServiceTest extends TestCase {
 	}//end testMatchProhibitionIgnoresStandingConsent()
 
 	/**
+	 * An entity matching a prohibition and a standing consent resolves to the prohibition.
+	 *
+	 * @return void
+	 */
+	public function testAProhibitionBeatsAStandingConsentForTheSameEntity(): void {
+		$service = $this->makeService(
+			[
+				[
+					'uuid' => 'R-STANDING-2',
+					'kind' => PolicyMatchService::KIND_STANDING_CONSENT,
+					'entityType' => 'PERSON',
+					'primaryName' => 'Standing',
+					'matchRules' => [['type' => 'exact', 'value' => 'Kuiper']],
+				],
+				[
+					'uuid' => 'R-PROHIBIT-2',
+					'kind' => PolicyMatchService::KIND_PROHIBITION,
+					'entityType' => 'PERSON',
+					'primaryName' => 'Prohibited',
+					'matchRules' => [['type' => 'exact', 'value' => 'Kuiper']],
+				],
+			]
+		);
+
+		$match = $service->match('Kuiper', 'PERSON');
+
+		$this->assertSame('R-PROHIBIT-2', $match['uuid']);
+		$this->assertSame(PolicyMatchService::KIND_PROHIBITION, $match['kind']);
+
+	}//end testAProhibitionBeatsAStandingConsentForTheSameEntity()
+
+	/**
+	 * Of several matching prohibitions the lower UUID is the one the match names.
+	 *
+	 * @return void
+	 */
+	public function testTheLowerUuidAmongSeveralProhibitionsIsNamed(): void {
+		$rule = static fn (string $uuid): array => [
+			'uuid' => $uuid,
+			'kind' => PolicyMatchService::KIND_PROHIBITION,
+			'entityType' => 'PERSON',
+			'primaryName' => 'Rule '.$uuid,
+			'matchRules' => [['type' => 'exact', 'value' => 'Kuiper']],
+		];
+		$service = $this->makeService([$rule('R-PROHIBIT-4'), $rule('R-PROHIBIT-3')]);
+
+		$match = $service->match('Kuiper', 'PERSON');
+
+		$this->assertSame('R-PROHIBIT-3', $match['uuid']);
+		$this->assertSame(PolicyMatchService::KIND_PROHIBITION, $match['kind']);
+
+	}//end testTheLowerUuidAmongSeveralProhibitionsIsNamed()
+
+	/**
 	 * No rule matches — null.
 	 *
 	 * @return void
@@ -297,6 +351,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * Exact-type rule matches only the literal string, not a case-folded variant.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-exact-match
 	 */
 	public function testExactRuleMatchesLiteralOnly(): void {
 		$svc = $this->buildService([
@@ -325,6 +381,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * mb_strtolower, which cannot strip accents — skip rather than false-fail.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-normalized-match-strips-case-and-accents
 	 */
 	public function testNormalizedRuleStripsCaseAndAccents(): void {
 		if (extension_loaded('intl') === false) {
@@ -352,6 +410,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * A normalized rule matches a detected name with a double space or stray edge whitespace.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-normalized-match-strips-case-and-accents
 	 */
 	public function testNormalizedRuleCollapsesWhitespaceRuns(): void {
 		if (extension_loaded('intl') === false) {
@@ -378,6 +438,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * BSN-type rule resolves through resolvedIdentifiers.bsn; missing BSN never matches.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-bsn-match-for-person-entities
 	 */
 	public function testBsnRuleMatchesOnlyResolvedIdentifier(): void {
 		$svc = $this->buildService([
@@ -409,6 +471,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * KvK-type rule resolves through resolvedIdentifiers.kvk on ORGANIZATION entities.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-kvk-match-for-organization-entities
 	 */
 	public function testKvkRuleMatchesOnlyResolvedIdentifier(): void {
 		$svc = $this->buildService([
@@ -434,6 +498,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * Rules with `active: false` are filtered at load and never match.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-rule-with-active-false-does-not-match
 	 */
 	public function testInactiveRulesAreSkipped(): void {
 		$svc = $this->buildService([
@@ -454,6 +520,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * Rules whose validFrom is in the future MUST NOT match.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-rule-with-future-validfrom-does-not-match
 	 */
 	public function testFutureValidFromDoesNotMatch(): void {
 		$future = (new \DateTimeImmutable('+1 year'))->format('c');
@@ -476,6 +544,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * Rules whose validUntil is in the past MUST NOT match.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-rule-with-past-validuntil-does-not-match
 	 */
 	public function testExpiredValidUntilDoesNotMatch(): void {
 		$past = (new \DateTimeImmutable('-1 year'))->format('c');
@@ -518,6 +588,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * Multi-rule precedence: when two rules match, the lower-UUID rule wins (deterministic).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-multiple-prohibitions-match-deterministic-precedence
 	 */
 	public function testLowerUuidWinsOnMultiMatch(): void {
 		$svc = $this->buildService([
@@ -547,6 +619,10 @@ class PolicyMatchServiceTest extends TestCase {
 	 * After a prohibition is deleted and the cache is invalidated, the same entity no longer matches it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-cache-invalidation-on-rule-change
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-prohibition-deletion-does-not-retroactively-unmask-past-records
 	 */
 	public function testADeletedProhibitionNoLongerMatchesAfterInvalidation(): void {
 		$rules = [
@@ -607,6 +683,8 @@ class PolicyMatchServiceTest extends TestCase {
 	 * re-runs `loadRules` (verified by swapping the underlying data).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scopeentity-write-with-valid-fields-succeeds
 	 */
 	public function testInvalidateCacheClearsLoadedRules(): void {
 		$rule = [
@@ -668,4 +746,31 @@ class PolicyMatchServiceTest extends TestCase {
 		self::assertTrue($svc->entityMatchesAnyRule([['type' => 'exact']], ''), 'A rule without a value compares against the empty string.');
 
 	}//end testEntityMatchesAnyRule()
+
+	/**
+	 * A standing consent whose validUntil is in the past does not match, so detection falls through.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-standing-consent-with-past-validuntil-does-not-match
+	 */
+	public function testAnExpiredStandingConsentDoesNotMatch(): void {
+		$past = (new \DateTimeImmutable('-1 year'))->format('c');
+		$rule = [
+			'@self' => ['id' => 'sc-expired'],
+			'active' => true,
+			'scope' => 'entity',
+			'entityType' => 'PERSON',
+			'primaryName' => 'Expired Consent',
+			'matchRules' => [['type' => 'exact', 'value' => 'Expired Consent']],
+		];
+
+		$expired = $this->buildService([], [($rule + ['validUntil' => $past])]);
+		$current = $this->buildService([], [$rule]);
+
+		self::assertNull($expired->match('Expired Consent', 'PERSON'));
+		// The same consent without the past bound matches, so the expiry is what excludes it.
+		self::assertSame('sc-expired', $current->match('Expired Consent', 'PERSON')['uuid']);
+
+	}//end testAnExpiredStandingConsentDoesNotMatch()
 }//end class

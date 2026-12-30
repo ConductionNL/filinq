@@ -16,6 +16,7 @@ once read and SHALL NOT draw its own empty line. Given `onSummary` it SHALL draw
 `{ count, noun, rows }` once read, a row per document linking to it, and nothing while loading or after a failed read.
 
 #### Scenario: a case with three documents in the Gekoppeld card
+@e2e exclude covered by tests/vitest/documentLinkRows.spec.js (vitest: three documents report count 3 and three rows whose links are the files) and tests/vitest/leafReport.spec.js (vitest: the leaf asks for the library card and reports through the mixin). The leaf is not mounted in a real host page here.
 
 - **GIVEN** a case with three documents
 - **THEN** the leaf reports count 3 and three rows linking to the files

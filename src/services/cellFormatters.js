@@ -1,4 +1,4 @@
-/**
+/*!
  * Cell formatters for manifest index columns (`columns[].formatter`), for
  * values the library's built-in formatters do not write: a list of names, and
  * counts grouped by a few keys.

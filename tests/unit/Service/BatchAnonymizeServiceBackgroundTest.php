@@ -13,7 +13,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
+ * @spec openspec/changes/archive/2026-11-28-redaction-at-scale/specs/batch-anonymization/spec.md#requirement-batch-anonymization
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

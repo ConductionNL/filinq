@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * Tests for the ODF spreadsheet codec.
  *
- * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
  */
 class OdsSpreadsheetCodecTest extends TestCase {
 	/**
@@ -81,7 +81,7 @@ class OdsSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function testCellsAreAddressedBySheetAndCell(): void {
 		$cells = $this->codec->readCells(xml: $this->sheetXml(), packageBytes: '');
@@ -103,7 +103,7 @@ class OdsSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function testARepeatedBlankShiftsTheAddressesAfterIt(): void {
 		$cells = $this->codec->readCells(xml: $this->sheetXml(), packageBytes: '');
@@ -124,7 +124,7 @@ class OdsSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.3
 	 */
 	public function testAFormulaCellReportsItsFormula(): void {
 		$xml = '<table:table table:name="S">'
@@ -148,7 +148,7 @@ class OdsSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.3
 	 */
 	public function testAPlainCellReportsNoFormula(): void {
 		$cells = $this->codec->readCells(xml: $this->sheetXml(), packageBytes: '');
@@ -163,7 +163,7 @@ class OdsSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function testWritingACellLeavesItsNeighboursAlone(): void {
 		$written = $this->codec->writeCell(xml: $this->sheetXml(), cell: 'Sheet1!A1', value: 'Service');
@@ -181,7 +181,7 @@ class OdsSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function testWritingAnAbsentCellIsRefused(): void {
 		$this->expectException(RuntimeException::class);
@@ -194,7 +194,7 @@ class OdsSpreadsheetCodecTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.1
 	 */
 	public function testItSupportsOnlyItsOwnFormat(): void {
 		$this->assertTrue($this->codec->supports(extension: 'ods'));

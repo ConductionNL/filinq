@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/publication-clearance-anonymise-payload/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -123,11 +123,21 @@ class ConsentPolicyReferentValidatorTest extends TestCase {
 		$this->fail('Expected InvalidArgumentException: ' . $message);
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-reference-to-a-publicationprohibition-record-is-accepted
+	 */
 	public function testProhibitionReferentPassesWithOneLookup(): void {
 		$this->validateDocument(validator: $this->validator(bySchema: ['publicationProhibition' => [['uuid' => 'p1']]]), policyMatch: 'p1');
 		$this->assertSame([['filinq', 'publicationProhibition', 'p1', 1, false]], $this->calls);
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-reference-to-a-scope-entity-publicationconsent-is-accepted
+	 */
 	public function testEntityConsentReferentPassesAfterTwoLookups(): void {
 		$this->validateDocument(validator: $this->validator(bySchema: ['publicationConsent' => [['scope' => 'entity']]]), policyMatch: 'c1');
 		$this->assertSame(
@@ -136,6 +146,11 @@ class ConsentPolicyReferentValidatorTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-consent-service-rejects-a-publicationconsent-referent-with-scope-document
+	 */
 	public function testDocumentConsentReferentIsRejected(): void {
 		$validator = $this->validator(bySchema: ['publicationConsent' => [['scope' => 'document']]]);
 		$this->assertRejects(

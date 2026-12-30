@@ -1,4 +1,4 @@
-/**
+/*!
  * The merge fields the template editor offers before the author types one.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

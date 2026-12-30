@@ -212,7 +212,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAnUnacceptedAgreementRefusesTheDownload(): void {
 		$this->rows = [self::TERMS];
@@ -242,7 +242,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testADeclaredAgreementAndNoAgreementAtAllAnswerDifferently(): void {
 		$this->rows = [self::TERMS];
@@ -267,7 +267,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAStoreThatCannotBeReadRefusesTheDownload(): void {
 		$answer = $this->controller(readFails: new RuntimeException('register unreachable'))
@@ -291,7 +291,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAnInstanceWithoutTheSchemaGatesNothing(): void {
 		$answer = $this->controller(readFails: new DoesNotExistException('no downloadAgreement schema'))
@@ -308,7 +308,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAcceptingTheTermsFreesTheFileOnTheNextRead(): void {
 		$this->rows = [self::TERMS];
@@ -332,7 +332,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testANewVersionAsksAgain(): void {
 		$this->rows = [self::TERMS];
@@ -364,7 +364,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testAnAcceptanceOfTheWrongVersionIsAConflict(): void {
 		$this->rows = [self::TERMS];
@@ -388,7 +388,7 @@ class RedactionOutputDownloadPathTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 */
 	public function testTheStoreUsesTheSlugAwareSearch(): void {
 		$this->rows = [self::TERMS];

@@ -1,4 +1,4 @@
-/**
+/*!
  * The redaction review mark: the payload order, the order-independent
  * signature, whether a mark is still current, and the two HTTP calls.
  *

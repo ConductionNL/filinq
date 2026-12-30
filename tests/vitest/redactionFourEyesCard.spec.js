@@ -1,4 +1,4 @@
-/**
+/*!
  * The review card says a colleague must anonymise (redaction-four-eyes-setting
  * REQ-RWB-09, task 5): the anonymise button is disabled for the person who
  * checked the document when the setting asks for four eyes, and a same_person

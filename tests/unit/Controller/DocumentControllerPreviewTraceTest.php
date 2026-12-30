@@ -100,6 +100,8 @@ class DocumentControllerPreviewTraceTest extends TestCase {
 	 * The preview hands the request through and answers its html and warnings only.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-html-preview-document-generation-api
 	 */
 	public function testPreviewAnswersHtmlAndWarnings(): void {
 		$this->documents->expects($this->once())->method('generatePreview')

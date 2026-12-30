@@ -29,7 +29,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/unified-search-provider/specs/unified-search-provider/spec.md
+ * @spec openspec/changes/archive/2026-07-23-unified-search-provider/specs/unified-search-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -165,6 +165,10 @@ class UnifiedSearchConsistencyTest extends TestCase {
 	 * deep-link names a non-searchable or absent schema.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-deep-links-cover-exactly-the-searchable-schemas
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-inconsistent-config-fails-the-test
 	 */
 	public function testSearchableSchemasAndDeepLinksAreBijective(): void {
 		$searchable = $this->searchableSchemas();
@@ -197,6 +201,8 @@ class UnifiedSearchConsistencyTest extends TestCase {
 	 * Each deep-link urlTemplate maps onto a real manifest page detail route.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-deep-links-cover-exactly-the-searchable-schemas
 	 */
 	public function testDeepLinkUrlTemplatesMapToManifestRoutes(): void {
 		// Collect the concrete route prefixes Filinq pages own, dropping the
@@ -232,6 +238,8 @@ class UnifiedSearchConsistencyTest extends TestCase {
 	 * scoping is inherited from OpenRegister's openregister_objects provider).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-no-bespoke-provider-is-registered
 	 */
 	public function testNoBespokeSearchProviderRegistered(): void {
 		$infoXml = file_get_contents(__DIR__ . '/../../../appinfo/info.xml');
@@ -241,6 +249,16 @@ class UnifiedSearchConsistencyTest extends TestCase {
 			$infoXml,
 			'Filinq must not register a search provider in info.xml (consumes OpenRegister openregister_objects)'
 		);
+
+		$implementing = [];
+		$files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(__DIR__ . '/../../../lib', \FilesystemIterator::SKIP_DOTS));
+		foreach ($files as $file) {
+			if ($file->getExtension() === 'php' && str_contains((string)file_get_contents($file->getPathname()), 'OCP\\Search\\IProvider') === true) {
+				$implementing[] = $file->getPathname();
+			}
+		}
+
+		$this->assertSame([], $implementing, 'no class under lib/ may implement or register OCP\\Search\\IProvider');
 
 	}//end testNoBespokeSearchProviderRegistered()
 

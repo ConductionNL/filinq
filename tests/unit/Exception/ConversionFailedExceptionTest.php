@@ -12,7 +12,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ class ConversionFailedExceptionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
 	 */
 	public function testDefaultConstructorYields422AndEmptyAttempts(): void {
 		$e = new ConversionFailedException();
@@ -57,7 +57,7 @@ class ConversionFailedExceptionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
 	 */
 	public function testAttemptsRoundtrip(): void {
 		$attempts = [
@@ -78,7 +78,7 @@ class ConversionFailedExceptionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
 	 */
 	public function testCustomMessageAndCodePreserved(): void {
 		$e = new ConversionFailedException(
@@ -96,7 +96,7 @@ class ConversionFailedExceptionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymise-output-format-flag/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-06-14-anonymise-output-format-flag/tasks.md#task-4
 	 */
 	public function testIsRuntimeException(): void {
 		$e = new ConversionFailedException();

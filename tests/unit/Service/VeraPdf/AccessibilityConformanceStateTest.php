@@ -46,6 +46,15 @@ class AccessibilityConformanceStateTest extends TestCase {
 
 	}//end testAValidatorPassIsConformantWhateverTheHeuristicsSay()
 
+	/**
+	 * Without a report a heuristic pass only looks tagged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-heuristic-and-validator-findings-side-by-side
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-without-the-validator-heuristics-are-labelled-as-heuristic
+	 */
 	public function testWithoutAReportAHeuristicPassOnlyLooksTagged(): void {
 		$state = (new AccessibilityConformanceState())->resolve(report: null, heuristicFindings: [], validatorAvailable: false);
 
@@ -53,6 +62,13 @@ class AccessibilityConformanceStateTest extends TestCase {
 
 	}//end testWithoutAReportAHeuristicPassOnlyLooksTagged()
 
+	/**
+	 * Without a report heuristic findings are heuristic issues.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdfua-verapdf-matterhorn/spec.md#scenario-heuristic-and-validator-findings-side-by-side
+	 */
 	public function testWithoutAReportHeuristicFindingsAreHeuristicIssues(): void {
 		$state = (new AccessibilityConformanceState())->resolve(report: null, heuristicFindings: [['checkId' => 'pdf-not-tagged']], validatorAvailable: true);
 

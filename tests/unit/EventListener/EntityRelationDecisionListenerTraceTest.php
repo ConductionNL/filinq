@@ -140,6 +140,8 @@ class EntityRelationDecisionListenerTraceTest extends TestCase {
 	 *
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-reversal-event-does-not-re-trigger-the-prohibition-handler
 	 */
 	#[DataProvider('scenarios')]
 	public function testTrace(array $case, array $logs, array $creates): void {

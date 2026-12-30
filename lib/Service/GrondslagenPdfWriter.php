@@ -151,7 +151,7 @@ class GrondslagenPdfWriter {
 	 * @throws DocumentFinalException When the anonymised file's current version is final.
 	 * @throws RuntimeException When FPDI merging or the file write fails.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function appendToPdf(File $anonymisedFile, string $summaryBytes): void {
 		$this->finalDocuments->assertWritable(
@@ -190,7 +190,7 @@ class GrondslagenPdfWriter {
 	 * @throws DocumentFinalException When the existing summary's current version is final.
 	 * @throws RuntimeException When the write fails.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function writeBesideFile(File $anonymisedFile, string $summaryFileName, string $summaryBytes): array {
 		$parent = $anonymisedFile->getParent();
@@ -239,7 +239,7 @@ class GrondslagenPdfWriter {
 	 * @throws DocumentFinalException When the existing report's current version is final.
 	 * @throws RuntimeException On write failure.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 * @spec openspec/changes/archive/2026-11-25-anonymisation-batch-output-folder-layout/tasks.md#task-8
 	 */
 	public function saveDossierSummary(Folder $folder, string $pdfBytes): File {
@@ -274,7 +274,7 @@ class GrondslagenPdfWriter {
 	 *
 	 * @return File|null The refreshed file, null when the folder has none.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	private function refreshExisting(Folder $folder, array $summary): ?File {
 		if ($folder->nodeExists($summary['name']) === false) {

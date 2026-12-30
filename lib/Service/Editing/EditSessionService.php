@@ -42,7 +42,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/document-editing-tools/tasks.md#task-2-2
+ * @spec openspec/changes/archive/2026-12-05-document-editing-tools/tasks.md#task-2-2
  */
 
 declare(strict_types=1);
@@ -188,7 +188,7 @@ class EditSessionService {
 	 *
 	 * @throws RuntimeException When the file cannot be resolved, is guarded or may not be changed.
 	 *
-	 * @spec openspec/changes/edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
+	 * @spec openspec/changes/archive/2026-12-06-edit-through-the-open-editor/specs/edit-through-the-open-editor/spec.md#requirement-an-agent-edit-must-reach-a-document-that-is-open-for-editing
 	 */
 	public function assertAgentMayEdit(string $uid, int $fileId): void {
 		$file = $this->resolveFile(request: new AgentFileRequest(uid: $uid, fileId: $fileId));
@@ -314,7 +314,7 @@ class EditSessionService {
 	 *
 	 * @throws RuntimeException When the file cannot be read or is not a spreadsheet.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function openSpreadsheetForAgent(string $uid, int $fileId): array {
 		return $this->openListing(
@@ -347,7 +347,7 @@ class EditSessionService {
 	 *
 	 * @throws RuntimeException On any refusal. Nothing is written on a throw.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-1.2
 	 */
 	public function editSpreadsheetForAgent(AgentFileRequest $request, array $edits): array {
 		$stale = ['staleDependents' => [], 'erroredDependents' => []];
@@ -413,7 +413,7 @@ class EditSessionService {
 	 *
 	 * @throws RuntimeException When the file cannot be read or is not a presentation.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function openPresentationForAgent(string $uid, int $fileId): array {
 		return $this->openListing(
@@ -442,7 +442,7 @@ class EditSessionService {
 	 *
 	 * @throws RuntimeException On any refusal. Nothing is written on a throw.
 	 *
-	 * @spec openspec/changes/multi-format-editing-tools/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-10-07-multi-format-editing-tools/tasks.md#task-2.1
 	 */
 	public function editPresentationForAgent(AgentFileRequest $request, array $edits): array {
 		return $this->runWrite(

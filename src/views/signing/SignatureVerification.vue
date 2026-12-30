@@ -128,7 +128,7 @@ export default {
 		 * does not compute or assert its own signature validity
 		 * (design.md D4 / REQ-DDOSR-004).
 		 *
-		 * @spec openspec/changes/orphaned-surface-restoration/specs/orphaned-surface-restoration/spec.md#requirement-signing-authoring-and-verify-are-reachable-with-trust-actions-gated-req-ddosr-004
+		 * @spec openspec/changes/archive/2026-07-23-orphaned-surface-restoration/specs/orphaned-surface-restoration/spec.md#requirement-signing-authoring-and-verify-are-reachable-with-trust-actions-gated-req-ddosr-004
 		 */
 		async verify() {
 			if (this.verifyFileId) {

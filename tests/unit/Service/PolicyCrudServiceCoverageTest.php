@@ -554,6 +554,8 @@ class PolicyCrudServiceCoverageTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/consent-management/spec.md
+	 *
+	 * @spec openspec/specs/consent-management/spec.md#scenario-scopeentity-write-with-valid-fields-succeeds
 	 */
 	public function testAValidStandingConsentIsSavedAndDropsTheRuleCache(): void {
 		$this->loginAsMemberOf('filinq-standing-consent-admins');
@@ -648,6 +650,8 @@ class PolicyCrudServiceCoverageTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/entity-publication-policies/spec.md
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-standing-consent-write-requires-standing-consent-permission
 	 */
 	public function testAConsentOfficerCannotWriteAStandingConsent(): void {
 		$this->loginAsMemberOf('filinq-consent-officers');

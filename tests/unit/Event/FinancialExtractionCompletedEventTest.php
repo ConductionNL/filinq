@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/financial-document-field-extraction/specs/financial-document-field-extraction/spec.md
+ * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/specs/financial-document-field-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -60,6 +60,8 @@ class FinancialExtractionCompletedEventTest extends TestCase {
 	 * toPayload() builds the exact canonical wire shape (REQ-FIN-05).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-extractioncompleted-contract-is-untouched
 	 */
 	public function testToPayloadBuildsCanonicalShape(): void {
 		$event = new FinancialExtractionCompletedEvent(

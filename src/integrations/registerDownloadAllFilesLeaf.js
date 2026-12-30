@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/specs/document-creatie-sjablonen/spec.md
  */
+
 import { translate as t } from '@nextcloud/l10n'
 import CnFilinqDownloadAllFilesWidget from './CnFilinqDownloadAllFilesWidget.vue'
 import { integrationRegistry, leafMounter } from './leafHost.js'

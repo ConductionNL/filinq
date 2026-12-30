@@ -151,6 +151,8 @@ class DetectionProviderResolverTest extends TestCase {
 	 * Malformed output falls back, and nothing of it is written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/llm-entity-detection-provider/spec.md#scenario-malformed-llm-output-triggers-fallback-not-a-crash
 	 */
 	public function testMalformedOutputFallsBack(): void {
 		$this->llm->method('isAvailable')->willReturn(true);

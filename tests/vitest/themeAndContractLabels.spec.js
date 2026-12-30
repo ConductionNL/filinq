@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The theme the page is drawn in, from Nextcloud's body attributes and the
  * system preference, and the contract labels and money formatting.
  *

@@ -1,4 +1,4 @@
-/**
+/*!
  * The dictionary pages offer changes only to a maintainer the server confirms.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

@@ -71,27 +71,79 @@ final class SigningTurn {
 			return;
 		}
 
-		$waitingFor = [];
-		foreach ($positions as $otherId => $position) {
-			if ($position >= $positions[$signerId] || (string)$otherId === $signerId || isset($signers[$otherId]) === false) {
-				continue;
-			}
-
-			if ((string)($signers[$otherId]['status'] ?? '') !== 'SIGNED') {
-				$waitingFor[] = self::nameOf(signerId: (string)$otherId, signer: ($signers[$otherId] ?? []));
-			}
-		}
-
-		if ($waitingFor !== []) {
-			// 409, as the accept act's order check: the request is fine, the
-			// signer only has to wait, so callers answer a conflict, not a 500.
-			throw new RuntimeException(
-				'It is not this signer\'s turn yet: this request is signed in order, and '
-				. implode(', ', $waitingFor) . ' must sign first.',
-				409
-			);
-		}
+		self::assertNoneWaiting(
+			waitingFor: self::unsignedAmong(
+				ids: self::placedBefore(positions: $positions, signerId: $signerId),
+				signers: $signers
+			)
+		);
 	}//end assertTurn()
+
+	/**
+	 * Refuse the signature when any earlier signer is still unsigned.
+	 *
+	 * @param list<string> $waitingFor The names of the signers whose turn comes first.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException Naming the signers whose turn comes first.
+	 */
+	private static function assertNoneWaiting(array $waitingFor): void {
+		if ($waitingFor === []) {
+			return;
+		}
+
+		// 409, as the accept act's order check: the request is fine, the
+		// signer only has to wait, so callers answer a conflict, not a 500.
+		throw new RuntimeException(
+			'It is not this signer\'s turn yet: this request is signed in order, and '
+			. implode(', ', $waitingFor) . ' must sign first.',
+			409
+		);
+	}//end assertNoneWaiting()
+
+	/**
+	 * The ids of the signers placed before the given one.
+	 *
+	 * @param array<string, int> $positions Each signer's place.
+	 * @param string             $signerId  The signer who wants to sign.
+	 *
+	 * @return list<string> The ids, in order of place.
+	 */
+	private static function placedBefore(array $positions, string $signerId): array {
+		$before = [];
+		foreach ($positions as $otherId => $position) {
+			if ($position < $positions[$signerId] && (string)$otherId !== $signerId) {
+				$before[] = (string)$otherId;
+			}
+		}
+
+		return $before;
+	}//end placedBefore()
+
+	/**
+	 * The names of those of the given signers who have not signed.
+	 *
+	 * @param list<string>                        $ids     The signer ids to look at, in order of place.
+	 * @param array<string, array<string, mixed>> $signers Every signer record, by id.
+	 *
+	 * @return list<string> The names, in order of place.
+	 */
+	private static function unsignedAmong(array $ids, array $signers): array {
+		$known    = array_filter(
+			array: $ids,
+			callback: static fn (string $otherId): bool => isset($signers[$otherId]) === true
+		);
+		$unsigned = array_filter(
+			array: $known,
+			callback: static fn (string $otherId): bool => (string)($signers[$otherId]['status'] ?? '') !== 'SIGNED'
+		);
+
+		return array_map(
+			callback: static fn (string $otherId): string => self::nameOf(signerId: $otherId, signer: $signers[$otherId]),
+			array: array_values(array: $unsigned)
+		);
+	}//end unsignedAmong()
 
 	/**
 	 * The signers whose turn it is now, so each is told once.

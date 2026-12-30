@@ -1,4 +1,4 @@
-/**
+/*!
  * The renewal pipeline's buckets and the status a contract shows.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

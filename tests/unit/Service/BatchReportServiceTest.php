@@ -14,7 +14,7 @@
  *
  * @link https://www.filinq.app
  *
- * @spec openspec/changes/unit-test-coverage-75/tasks.md#task-4.2
+ * @spec openspec/changes/archive/2026-06-14-unit-test-coverage-75/tasks.md#task-4.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -82,6 +82,8 @@ class BatchReportServiceTest extends TestCase {
 	 * Test generateReport throws when batch is not completed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-report-for-incomplete-batch
 	 */
 	public function testGenerateReportThrowsForIncompleteBatch(): void {
 		$this->mockStateService->method('getBatch')->willReturn(
@@ -99,6 +101,8 @@ class BatchReportServiceTest extends TestCase {
 	 * Test generateReport returns CSV string for completed batch.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-download-batch-report
 	 */
 	public function testGenerateReportReturnsCsvForCompletedBatch(): void {
 		$batch = [
@@ -130,6 +134,8 @@ class BatchReportServiceTest extends TestCase {
 	 * Test generateReport CSV has correct header columns.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/batch-anonymization/spec.md#scenario-download-batch-report
 	 */
 	public function testGenerateReportCsvHasHeaders(): void {
 		$batch = [
@@ -172,6 +178,8 @@ class BatchReportServiceTest extends TestCase {
 	 * Every row names the organisation the batch is stamped with, by name and UUID.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/multi-tenant-hardening/spec.md#scenario-batch-report-is-labelled-with-its-organisation
 	 */
 	public function testEveryRowNamesTheBatchOrganisation(): void {
 		$organisation = new class {

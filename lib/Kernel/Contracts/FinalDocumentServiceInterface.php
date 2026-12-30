@@ -56,7 +56,7 @@ interface FinalDocumentServiceInterface {
 	 * @throws DocumentFinalException When the version is already final.
 	 * @throws RuntimeException When the document cannot be read or the record cannot be stored.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function finalise(int $fileId, string $reason, ?string $actorId = null, ?string $actorName = null): array;
 
@@ -73,7 +73,7 @@ interface FinalDocumentServiceInterface {
 	 *
 	 * @return string|null The refusal sentence, or null when the write may proceed.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function refusalFor(int $fileId, string $action = 'change this document'): ?string;
 
@@ -87,7 +87,7 @@ interface FinalDocumentServiceInterface {
 	 *
 	 * @throws DocumentFinalException When the document's current version is final.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function assertWritable(int $fileId, string $action = 'change this document'): void;
 
@@ -98,7 +98,7 @@ interface FinalDocumentServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The record, or null when the version was never finalised.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function statusOf(int $fileId): ?array;
 
@@ -115,7 +115,7 @@ interface FinalDocumentServiceInterface {
 	 *
 	 * @throws RuntimeException When the document cannot be read.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function verifyChecksum(int $fileId): array;
 
@@ -126,7 +126,7 @@ interface FinalDocumentServiceInterface {
 	 *
 	 * @return bool True when the record is final.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function isFinal(array $record): bool;
 
@@ -142,7 +142,7 @@ interface FinalDocumentServiceInterface {
 	 *
 	 * @return string The refusal sentence.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function refusalSentence(array $record, string $action = 'change this document'): string;
 
@@ -155,7 +155,7 @@ interface FinalDocumentServiceInterface {
 	 *
 	 * @throws RuntimeException When the file cannot be read.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function checksumOf(File $file): string;
 
@@ -172,7 +172,7 @@ interface FinalDocumentServiceInterface {
 	 *
 	 * @throws RuntimeException When the file cannot be resolved.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function resolveFile(int $fileId): File;
 
@@ -186,7 +186,7 @@ interface FinalDocumentServiceInterface {
 	 *
 	 * @throws RuntimeException When there is no acting person at all.
 	 *
-	 * @spec openspec/changes/final-documents-frozen/specs/document-versions/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-final-documents-frozen/specs/document-versions/spec.md
 	 */
 	public function resolveActor(?string $actorId, ?string $actorName): array;
 }//end interface

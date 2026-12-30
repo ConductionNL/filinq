@@ -96,6 +96,15 @@ class IntegrityScanServiceTest extends TestCase {
 		return $file;
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-a-file-of-a-final-document-was-changed-on-storage
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-a-dossier-member-was-deleted
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-an-anonymised-copy-lost-its-source
+	 */
 	public function testEachKindIsFoundAndNamesItsRecord(): void {
 		$run = $this->scan(
 			[
@@ -126,6 +135,11 @@ class IntegrityScanServiceTest extends TestCase {
 		$this->assertSame('command', $run['trigger']);
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-versions/spec.md#scenario-a-clean-collection
+	 */
 	public function testACleanCollectionIsStoredWithZeroCounts(): void {
 		$run = $this->scan(
 			['dossier' => [['uuid' => 'd-1', 'documents' => [11]]], 'documentVersion' => [['uuid' => 'v-1', 'status' => 'final', 'fileId' => 21, 'fileChecksum' => 'sum-21']]],

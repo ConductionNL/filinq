@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/**
+/*!
  * l10n extraction / drift check.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

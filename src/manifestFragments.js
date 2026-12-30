@@ -1,4 +1,4 @@
-/**
+/*!
  * The manifest fragments under `src/manifest.d/` (ADR-037), in file-name order.
  *
  * The one app-local step of the shared manifest pipeline (ADR-044 Rule 1):

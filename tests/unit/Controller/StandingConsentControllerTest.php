@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/filinq-policy-controller-test-coverage/tasks.md#b-2-policycontrollertestphp--standing-consents-s
+ * @spec openspec/changes/archive/2026-11-17-filinq-policy-controller-test-coverage/tasks.md#b-2-policycontrollertestphp--standing-consents-s
  */
 
 declare(strict_types=1);
@@ -310,6 +310,8 @@ class StandingConsentControllerTest extends TestCase {
 	 * A refused create answers 403 with the refusal and creates nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/entity-publication-policies/spec.md#scenario-standing-consent-write-requires-standing-consent-permission
 	 */
 	public function testCreateRefusalIsForbidden(): void {
 		$this->refusePermission(message: 'Standing-consent create requires membership.');

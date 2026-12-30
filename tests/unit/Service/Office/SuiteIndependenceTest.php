@@ -125,6 +125,8 @@ class SuiteIndependenceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-suite-portability/spec.md
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-a-suite-app-id-in-executable-code-is-rejected
 	 */
 	public function testScannerDetectsAnIntroducedDependency(): void {
 		$tmp = tempnam(sys_get_temp_dir(), 'suite') . '.php';
@@ -152,6 +154,8 @@ class SuiteIndependenceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-suite-portability/spec.md
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-prose-naming-a-suite-is-not-a-dependency
 	 */
 	public function testProseIsExemptButIdentifiersOnWordyLinesAreNot(): void {
 		$tmp = tempnam(sys_get_temp_dir(), 'suite') . '.js';

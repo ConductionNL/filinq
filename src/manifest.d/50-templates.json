@@ -179,14 +179,6 @@
 			"title": "Draft",
 			"component": "DraftEditor",
 			"_note": "generate-draft-and-attended-edit: edit the rendered document before it is stored, then Finish (api/documents/drafts/{id}/finish files and logs it through the direct path) or Discard. type:custom because finishing is a filinq route and the editing surface is HtmlDocumentEditor, shared with TemplateDetail (design D7)."
-		},
-		{
-			"id": "PrintPreview",
-			"route": "/print-preview/:templateId?",
-			"type": "custom",
-			"title": "Print Preview",
-			"component": "PrintPreview",
-			"_note": "Standalone print-preview page; no nav item; launched programmatically."
 		}
 	]
 }

@@ -1,4 +1,4 @@
-/**
+/*!
  * Tests for the anonymisation upload allow-list + file partitioning.
  *
  * Verifies ODT (OpenDocument Text) is accepted alongside docx/pdf/txt/eml
@@ -44,18 +44,21 @@ describe('anonymizationUpload allow-list', () => {
 })
 
 describe('partitionFiles', () => {
+	// @spec openspec/specs/anonymization/spec.md#scenario-an-odt-selected-from-the-file-picker-is-accepted
 	it('accepts an .odt file matched by MIME type', () => {
 		const { accepted, rejected } = partitionFiles([file('brief.odt', ODT_MIME)])
 		expect(accepted).toHaveLength(1)
 		expect(rejected).toHaveLength(0)
 	})
 
+	// @spec openspec/specs/anonymization/spec.md#scenario-an-odt-dropped-without-a-mime-type-is-accepted-by-extension
 	it('accepts an .odt file matched by extension when MIME is missing (drag-and-drop)', () => {
 		const { accepted, rejected } = partitionFiles([file('brief.odt', '')])
 		expect(accepted).toHaveLength(1)
 		expect(rejected).toHaveLength(0)
 	})
 
+	// @spec openspec/specs/anonymization/spec.md#scenario-previously-supported-formats-still-pass-and-unsupported-formats-are-still-rejected
 	it('accepts a mix of supported formats including odt', () => {
 		const { accepted, rejected } = partitionFiles([
 			file(
@@ -71,6 +74,7 @@ describe('partitionFiles', () => {
 		expect(rejected).toHaveLength(0)
 	})
 
+	// @spec openspec/specs/anonymization/spec.md#scenario-previously-supported-formats-still-pass-and-unsupported-formats-are-still-rejected
 	it('rejects unsupported formats while accepting odt in the same batch', () => {
 		const { accepted, rejected } = partitionFiles([
 			file('keep.odt', ODT_MIME),

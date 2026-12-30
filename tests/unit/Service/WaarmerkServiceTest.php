@@ -216,7 +216,7 @@ class WaarmerkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
+	 * @spec openspec/changes/archive/2026-11-28-document-waarmerk-certification/specs/document-waarmerk-certification/spec.md#requirement-a-processed-pdf-can-be-sealed-with-a-waarmerk-req-ddwmk-002
 	 */
 	public function testTheStampLinksTheRegisteredVerificationRoute(): void {
 		$this->sealed();
@@ -347,6 +347,10 @@ class WaarmerkServiceTest extends TestCase {
 	 * A stripped or foreign CMS answers unknown, never valid; expiry after sealing is an advisory.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-the-page-shows-little-and-the-endpoints-resist-probing
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-a-seal-outlives-its-certificate
 	 */
 	public function testBrokenCmsIsUnknownAndExpiryIsAnAdvisory(): void {
 		$artifact = $this->sealed();
@@ -430,6 +434,8 @@ class WaarmerkServiceTest extends TestCase {
 	 * Unknown and malformed codes read the same as other non-valid answers: same keys, no data.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/document-waarmerk-certification/spec.md#scenario-the-page-shows-little-and-the-endpoints-resist-probing
 	 */
 	public function testNoExistenceOracle(): void {
 		$this->store->method('findByCode')->willReturn(null);

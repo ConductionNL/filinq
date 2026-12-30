@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/financial-document-field-extraction/specs/financial-document-field-extraction/spec.md
+ * @spec openspec/changes/archive/2026-07-12-financial-document-field-extraction/specs/financial-document-field-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -204,6 +204,8 @@ class ExtractionControllerTest extends TestCase {
 	 * REQ-GLS-05).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-correction-with-a-gl-account-feeds-history
 	 */
 	public function testCorrectionsWithGlAccountCodeDelegatesToRecordBooking(): void {
 		$this->request->method('getParam')->with('fields', [])->willReturn([
@@ -228,6 +230,8 @@ class ExtractionControllerTest extends TestCase {
 	 * A correction without `glAccountCode` does NOT call recordBooking().
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-correction-without-a-gl-account-does-not-touch-history
 	 */
 	public function testCorrectionsWithoutGlAccountCodeDoesNotRecordBooking(): void {
 		$this->request->method('getParam')->with('fields', [])->willReturn(['supplierName' => 'ACME B.V.']);
@@ -248,6 +252,8 @@ class ExtractionControllerTest extends TestCase {
 	 * not turn a successful correction into an error response.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-gl-account-suggestion/spec.md#scenario-correction-with-an-unresolvable-supplier-identity-does-not-crash
 	 */
 	public function testCorrectionsToleratesRecordBookingFailure(): void {
 		$this->request->method('getParam')->with('fields', [])->willReturn(['glAccountCode' => '4300']);
@@ -263,6 +269,7 @@ class ExtractionControllerTest extends TestCase {
 	/**
 	 * A photo sent as the file field is stored for the signed-in user and answers 201.
 	 *
+	 * @spec openspec/specs/receipt-photo-capture/spec.md#scenario-an-employee-photographs-a-parking-receipt
 	 * @return void
 	 */
 	public function testACapturedPhotoAnswersCreated(): void {

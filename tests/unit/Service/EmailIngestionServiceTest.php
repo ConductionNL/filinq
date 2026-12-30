@@ -91,6 +91,8 @@ class EmailIngestionServiceTest extends TestCase {
 	 * The same file dropped again leaves no second record and no second copy.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/email-ingestion/spec.md#scenario-re-dropped-email-does-not-duplicate
 	 */
 	public function testRedropIsIdempotent(): void {
 		$bytes = self::eml(messageId: 'redrop@example.org');
@@ -129,6 +131,8 @@ class EmailIngestionServiceTest extends TestCase {
 	 * A reply carries the message id it answers and shares the thread key; body lines are not headers.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/email-ingestion/spec.md#scenario-a-reply-carries-its-thread-key
 	 */
 	public function testThreadingHeadersExtracted(): void {
 		$this->drop(folderId: self::INBOX, name: 'a.eml', content: self::eml(messageId: 'Root-A@Example.org'));

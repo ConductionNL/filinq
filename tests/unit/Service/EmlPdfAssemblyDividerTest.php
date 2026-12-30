@@ -130,6 +130,18 @@ class EmlPdfAssemblyDividerTest extends TestCase {
 	 * Every attachment shape writes its divider with its 1-based index and size.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-redacted-pdf-attachment-renders-as-appended-pages-no-verbatim-embedding
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-redacted-but-non-renderable-attachment-gets-a-placeholder
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-oversized-redacted-attachment-gets-a-placeholder
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-unsupported-attachment-produces-placeholder-no-content
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-depth-1-nested-eml-is-recursively-assembled-from-redacted-result
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-beyond-depth-nested-eml-gets-a-placeholder-only
 	 */
 	public function testEveryShapeWritesItsDivider(): void {
 		$nested = $this->structure(attachments: [$this->attachment('inner.txt', 'text/plain', 'hi')]);
@@ -168,6 +180,10 @@ class EmlPdfAssemblyDividerTest extends TestCase {
 	 * With appending off a renderable attachment writes nothing; a failed render falls back to a divider.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-append_attachment_pages-false
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-one-redacted-attachment-fails-to-render
 	 */
 	public function testAppendOffAndRenderFailure(): void {
 		$this->assemble(
@@ -192,6 +208,8 @@ class EmlPdfAssemblyDividerTest extends TestCase {
 	 * A nested message starts on a page of its own.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-depth-1-nested-eml-is-recursively-assembled-from-redacted-result
 	 */
 	public function testANestedMessageStartsOnItsOwnPage(): void {
 		$this->assemble(attachments: []);

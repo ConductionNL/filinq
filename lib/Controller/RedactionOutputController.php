@@ -15,7 +15,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.filinq.app
  *
- * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -48,7 +48,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  *
- * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+ * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
  */
 class RedactionOutputController extends Controller {
 	use AnswersNotAuthenticated;
@@ -100,7 +100,7 @@ class RedactionOutputController extends Controller {
 	 *
 	 * @return JSONResponse The stored mark, or the refusal.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 * @spec openspec/changes/archive/2026-10-30-anonymise-asks-for-the-review-mark/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-12-01-redaction-guarantees-from-the-engine/tasks.md#task-3
 	 *
@@ -201,7 +201,7 @@ class RedactionOutputController extends Controller {
 	 *
 	 * @return JSONResponse The list, or what is not ready.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 *
 	 * @no-admin-idor-exempt the view is resolved by OpenRegister ViewService::find() with the session user
 	 * as owner (own or public views only), and its records are read with RBAC on (SavedViewReader).
@@ -225,7 +225,7 @@ class RedactionOutputController extends Controller {
 	 *
 	 * @return JSONResponse The decision and the terms.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 *
 	 * @no-admin-idor-exempt caller-scoped. The acceptance is looked up for the session user only
 	 * (personAsking()), and the terms come from the downloadAgreement schema with OpenRegister RBAC on.
@@ -246,7 +246,7 @@ class RedactionOutputController extends Controller {
 	 *
 	 * @return JSONResponse The decision.
 	 *
-	 * @spec openspec/changes/redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
+	 * @spec openspec/changes/archive/2026-10-07-redaction-and-what-leaves-the-building/specs/redaction-output-guarantee/spec.md
 	 *
 	 * @no-admin-idor-exempt caller-scoped. It records an acceptance for the session user only
 	 * (personAsking()) and cannot act for anybody else.

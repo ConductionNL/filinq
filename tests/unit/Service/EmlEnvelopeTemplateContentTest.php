@@ -101,6 +101,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * The header block lists the Dutch labels in order, with the redacted values and a minute-precision date.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-standard-eml-produces-full-redacted-header-block
 	 */
 	public function testTheHeaderBlockHasTheLabelsInOrderWithTheRedactedValues(): void {
 		$html = $this->render(headers: $this->fullHeaders(), body: ['plain' => 'x', 'html' => null]);
@@ -130,6 +132,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * Without a Reply-To and a Cc the header block has neither line.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-reply-to-and-cc-omitted-from-rendering-when-empty
 	 */
 	public function testAnEmptyReplyToAndCcAreLeftOut(): void {
 		$headers = ($this->fullHeaders() + []);
@@ -149,6 +153,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * Given both parts, the redacted HTML is rendered with its markup and the plain part is not.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-redacted-html-body-rendered-when-present
 	 */
 	public function testTheRedactedHtmlBodyIsPreferredAndKeepsItsMarkup(): void {
 		$html = $this->render(
@@ -166,6 +172,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * With only a plain part, the body is one pre block that keeps the line breaks and escapes markup.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-redacted-plain-text-fallback-when-only-plain-exists
 	 */
 	public function testAPlainOnlyBodyIsAPreBlockThatKeepsItsLineBreaks(): void {
 		$html = $this->render(
@@ -181,6 +189,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * With no body at all, the notice that the message has no body is shown.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-empty-body-result-shows-a-placeholder
 	 */
 	public function testAnEmptyBodyShowsTheNoBodyNotice(): void {
 		$html = $this->render(headers: $this->fullHeaders(), body: ['plain' => null, 'html' => '  ']);
@@ -195,6 +205,8 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * An inline image is inlined from the redacted map as a data URI of its sniffed type.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-conversion/spec.md#scenario-inline-image-resolved-from-the-redacted-map
 	 */
 	public function testAnInlineImageSrcBecomesADataUriFromTheRedactedMap(): void {
 		$png = base64_decode(

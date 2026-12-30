@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: how the anonymisation store reads an already anonymised file into a
  * review entry, through its placeholders or through its anonymisation link,
  * recorded on the implementation where each reader built the entry inline.
