@@ -155,6 +155,7 @@ const SubjectErasures = lazy(
 const TemplateDetail = lazy(() => import('./views/templates/TemplateDetail.vue'))
 const TemplateImport = lazy(() => import('./views/templates/TemplateImport.vue'))
 const VersionsView = lazy(() => import('./views/versions/VersionsView.vue'))
+const DocumentFinalActions = lazy(() => import('./views/versions/DocumentFinalActions.vue'))
 const WizardRunner = lazy(() => import('./views/wizard/WizardRunner.vue'))
 
 export default {
@@ -208,6 +209,7 @@ export default {
 	PublicationsPage: { kind: 'page', component: PublicationsPage },
 	ComparisonView: { kind: 'page', component: ComparisonView },
 	VersionsView: { kind: 'page', component: VersionsView },
+	DocumentFinalActions: { kind: 'widget', component: DocumentFinalActions },
 	CorrespondenceIndex: { kind: 'page', component: CorrespondenceIndex },
 	DraftEditor: { kind: 'page', component: DraftEditor },
 	ProhibitionIndex: { kind: 'page', component: PolicyRuleIndex },
