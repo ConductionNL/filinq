@@ -1,4 +1,4 @@
-/**
+/*!
  * Organisation settings: the calls behind the organisation settings page.
  *
  * The page reads and saves through filinq's api/organisation-settings, which

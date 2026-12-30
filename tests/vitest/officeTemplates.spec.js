@@ -1,4 +1,4 @@
-/**
+/*!
  * The office template client: each call hits the right URL with the right
  * verb and body, multipart bodies carry the file and only filled fields, and
  * the field-mapping helpers keep, change and drop mappings as edited.

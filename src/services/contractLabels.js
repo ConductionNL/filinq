@@ -1,4 +1,4 @@
-/**
+/*!
  * The words the contract pages show for statuses, buckets and fields.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

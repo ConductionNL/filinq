@@ -1,4 +1,4 @@
-/**
+/*!
  * Which integration leaves belong on the document detail surface, and when.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * same id, the same surfaces and the same render mode; a difference between
  * them is a leaf whose behaviour depends on which half the consumer read.
  */
+
 import { translate as t } from '@nextcloud/l10n'
 import CnFilinqDocumentsWidget from './CnFilinqDocumentsWidget.vue'
 import { integrationRegistry, leafMounter } from './leafHost.js'

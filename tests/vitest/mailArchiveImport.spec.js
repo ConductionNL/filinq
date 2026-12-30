@@ -1,4 +1,4 @@
-/**
+/*!
  * The mail archive import page's calls, labels, progress and mapping.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

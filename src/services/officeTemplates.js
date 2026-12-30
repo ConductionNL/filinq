@@ -1,4 +1,4 @@
-/**
+/*!
  * The HTTP client for office templates, their bulk import and text
  * fragments (office-template-authoring). Every call answers
  * `{ ok: true, data }` or `{ ok: false, status, error }`.

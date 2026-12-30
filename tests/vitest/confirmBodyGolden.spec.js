@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden: the body of a classification confirmation, recorded on the
  * single-function implementation.
  *

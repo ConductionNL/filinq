@@ -1,4 +1,4 @@
-/**
+/*!
  * The archival wiring: which ids the action writes, what the panel reports,
  * and that a write keeps OpenRegister's other archival settings.
  *

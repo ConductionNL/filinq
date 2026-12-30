@@ -1,4 +1,4 @@
-/**
+/*!
  * The admin settings page starts from these defaults, fresh on every call.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

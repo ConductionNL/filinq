@@ -1,4 +1,4 @@
-/**
+/*!
  * Pins the region overlays of the image-origin entity rows: which boxes are
  * placed, how they are clipped to the page, and which decision each mirrors.
  *

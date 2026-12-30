@@ -1,4 +1,4 @@
-/**
+/*!
  * The merge-to-PDF leaf around its submit: choosing and ordering documents,
  * naming them, reading the cover templates, and describing a finished merge.
  *

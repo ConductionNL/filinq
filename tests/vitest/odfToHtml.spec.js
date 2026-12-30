@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The ODF content.xml to HTML and text conversion: headings clamped to
  * h1..h6, paragraphs, breaks, spaces, tables and lists, escaped text,
  * dropped images, and empty output for empty or malformed XML.

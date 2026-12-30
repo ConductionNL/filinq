@@ -1,4 +1,4 @@
-/**
+/*!
  * The suggestions an arriving document carries, as the assign dialog shows
  * them: what the base registries answered (intake-base-registry-enrichment
  * REQ-IBR-004) and the parties read out of its text (REQ-IDW-03). A suggestion

@@ -1,4 +1,4 @@
-/**
+/*!
  * The one anonymisation upload widget: the file types it accepts, the
  * upload dialog every upload goes through, and where the user lands after
  * an upload, inside the app and on the Nextcloud dashboard.

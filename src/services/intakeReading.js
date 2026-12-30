@@ -1,4 +1,4 @@
-/**
+/*!
  * The reading state of an intake document, as the inbox shows it.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

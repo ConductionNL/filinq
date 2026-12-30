@@ -1,4 +1,4 @@
-/**
+/*!
  * The renewal pipeline: which active contracts need attention, and when.
  * Pure date arithmetic over the contracts the caller can read; no endpoint
  * aggregates anything.

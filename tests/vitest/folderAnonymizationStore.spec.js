@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * The folder anonymisation store outside its anonymise run: starting a
  * folder batch, polling it, loading the consolidated entities, the review
  * controls, the dossier and its grondslagen report, and the derived getters.

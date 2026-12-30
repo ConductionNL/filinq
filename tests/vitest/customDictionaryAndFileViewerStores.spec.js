@@ -1,4 +1,4 @@
-/**
+/*!
  * Two stores: custom dictionaries (capabilities, CRUD on dictionaries and
  * terms, imports) and the file viewer's original/anonymised switching.
  *

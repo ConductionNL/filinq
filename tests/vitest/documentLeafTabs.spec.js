@@ -1,4 +1,4 @@
-/**
+/*!
  * The leaf tabs on the document detail surface: which render, and when none do.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

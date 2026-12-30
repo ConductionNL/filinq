@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: the fixed content three views build for themselves — the
  * dashboard layout, the consent detail's option lists and the settings
  * page's processing activities — recorded before that content moved out

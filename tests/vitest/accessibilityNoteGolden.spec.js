@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: every accessibility note after redaction, for every state, tag
  * count, veraPDF flag and reason list, recorded on the switch-based
  * implementation.

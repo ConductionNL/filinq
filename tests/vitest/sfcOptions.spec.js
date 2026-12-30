@@ -1,4 +1,4 @@
-/**
+/*!
  * The SFC options harness evaluates a component's script blocks the way the
  * Vue compiler merges them, and fakes enough of an instance to drive them.
  *

@@ -1,4 +1,4 @@
-/**
+/*!
  * The handling deadline as a registrar reads it: working days left, due
  * today, or days overdue.
  *

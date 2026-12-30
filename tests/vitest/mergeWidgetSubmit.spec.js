@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden: what the merge-to-PDF leaf sends and shows when it is submitted,
  * recorded on the implementation where submit() built, sent and read the
  * request inline.

@@ -1,4 +1,4 @@
-/**
+/*!
  * The folder anonymisation store's anonymizeFolder run: which calls go out,
  * in which order, and what the store and the files hold afterwards.
  *

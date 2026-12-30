@@ -1,4 +1,4 @@
-/**
+/*!
  * The admin chooses when four eyes are required for anonymising
  * (redaction-four-eyes-setting REQ-SET-12): a radio group with the default
  * "Only for Woo cases" first, an unknown stored value read as that default,

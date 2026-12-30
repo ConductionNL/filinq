@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/**
+/*!
  * Golden: which extractor extractDocumentText picks and what text it returns,
  * recorded on the single-function implementation. pdfjs, mammoth, JSZip and
  * axios are replaced by recording fakes.

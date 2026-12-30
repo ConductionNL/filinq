@@ -1,4 +1,4 @@
-/**
+/*!
  * The output subfolder name rule: lowercase letters, digits, `_` and `-`
  * only, each offending character reported once in order of appearance.
  *

@@ -1,4 +1,4 @@
-/**
+/*!
  * The PDF/A report helpers and the grouped validation findings: the routes
  * called, the verdict line, the advice per failure shape, and archival
  * findings kept apart from the document checks.

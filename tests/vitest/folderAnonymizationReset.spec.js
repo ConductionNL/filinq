@@ -1,4 +1,4 @@
-/**
+/*!
  * The folder anonymisation store's fresh state and what reset() puts back.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

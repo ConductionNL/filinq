@@ -1,4 +1,4 @@
-/**
+/*!
  * The admin's grounds section says where the Woo refusal grounds come from.
  *
  * @spec openspec/changes/archive/2026-11-24-grondslagen-read-from-dossiq/specs/refusal-grounds-source/spec.md#requirement-the-snapshot-is-read-only-and-the-admin-says-where-the-list-lives-req-grd-004

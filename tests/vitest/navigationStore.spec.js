@@ -1,4 +1,4 @@
-/**
+/*!
  * The navigation (ui) store: which modal and dialog are open, and the
  * one-shot hand-over of transfer data between them.
  *
