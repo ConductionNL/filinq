@@ -138,10 +138,7 @@ class SignedArtifactProducer {
 	 * @spec openspec/changes/archive/2026-11-25-signature-verification-portal/tasks.md#task-2.4
 	 */
 	public function produce(array $request, ?array $verifiedActor = null, array $signers = [], ?string $verificationToken = null): string {
-		$fileId = (int)($request['documentFileId'] ?? 0);
-		if ($fileId <= 0) {
-			throw new RuntimeException('Cannot produce a signed artifact: the request has no document file id');
-		}
+		$fileId = $this->documentFileId(request: $request);
 
 		// Signing writes the signed bytes over the document, so it is a write
 		// path like the editors and it asks the same service. A signature is a
@@ -168,10 +165,12 @@ class SignedArtifactProducer {
 		$context = $this->buildContext(request: $request, verifiedActor: $verifiedActor);
 		$context += $this->placementContext(request: $request, signers: $signers);
 
-		if ($verificationToken !== null && $providerName !== self::LIBRESIGN_PROVIDER) {
-			// Without a QR placement wired in, the document is signed as it is.
-			$originalContent = ($this->qrPlacement?->apply(content: $originalContent, document: [$verificationToken, $fileId]) ?? $originalContent);
+		$qrToken = $verificationToken;
+		if ($providerName === self::LIBRESIGN_PROVIDER) {
+			$qrToken = null;
 		}
+
+		$originalContent = $this->withVerificationQr(content: $originalContent, document: [$qrToken, $fileId]);
 
 		$signedBytes = $provider->produceSignedArtifact(documentContent: $originalContent, context: $context);
 
@@ -184,6 +183,42 @@ class SignedArtifactProducer {
 		// original file id.
 		return $fileId . ':signed:' . substr(hash('sha256', $signedBytes), 0, 16);
 	}//end produce()
+
+	/**
+	 * The id of the document file a request asks to sign.
+	 *
+	 * @param array<string, mixed> $request The signing request.
+	 *
+	 * @return int The file id.
+	 *
+	 * @throws RuntimeException When the request names no document file.
+	 */
+	private function documentFileId(array $request): int {
+		$fileId = (int)($request['documentFileId'] ?? 0);
+		if ($fileId <= 0) {
+			throw new RuntimeException('Cannot produce a signed artifact: the request has no document file id');
+		}
+
+		return $fileId;
+	}//end documentFileId()
+
+	/**
+	 * The content with the QR code to the public verification page, when there is a token and a placement.
+	 *
+	 * Without a token, or without a QR placement wired in, the document is signed as it is.
+	 *
+	 * @param string                  $content  The bytes about to be signed.
+	 * @param array{0: ?string, 1: int} $document The verification token (null for none) and the document file id.
+	 *
+	 * @return string The content to sign.
+	 */
+	private function withVerificationQr(string $content, array $document): string {
+		if ($document[0] === null) {
+			return $content;
+		}
+
+		return ($this->qrPlacement?->apply(content: $content, document: $document) ?? $content);
+	}//end withVerificationQr()
 
 	/**
 	 * The bytes of the document that is about to be signed.

@@ -467,6 +467,51 @@ export function createEditorRelay({
 		return outcome
 	}
 
+	/**
+	 * Tell the user the change was not made because the document is not open here.
+	 *
+	 * @param {{fileId: number, name: string, suite: string}} labels The delivery's labels.
+	 * @return {object} The reported outcome.
+	 */
+	function refuseNoEditor({ fileId, name, suite }) {
+		const message = t(
+			'filinq',
+			'"{name}" is open in {suite}, but not on this page, so the change was not made. Ask again from the page with the open document.',
+			{ name, suite },
+		)
+		notify('error', message)
+		return report({ fileId, status: 'no-editor', message })
+	}
+
+	/**
+	 * Deliver the edit through the open editor and report whether it landed.
+	 *
+	 * @param {object} delivery The delivery.
+	 * @param {object} handle The open editor's handle.
+	 * @param {{fileId: number, name: string}} labels The delivery's labels.
+	 * @return {Promise<object>} The reported outcome.
+	 */
+	async function applyDelivery(delivery, handle, { fileId, name }) {
+		try {
+			const { applied } = await deliver(delivery, handle, {
+				read: () => readText(fileId),
+			})
+			notify(
+				'success',
+				t(
+					'filinq',
+					'The change was made in "{name}". You can undo it in the editor.',
+					{ name },
+				),
+			)
+			return report({ fileId, status: 'applied', applied })
+		} catch (error) {
+			const message = String(error?.message ?? error)
+			notify('error', message)
+			return report({ fileId, status: 'refused', message })
+		}
+	}
+
 	return {
 		/**
 		 * Save the open editor when the agent starts reading a document.
@@ -513,36 +558,12 @@ export function createEditorRelay({
 
 			// Every outcome below is worded for the user: filinq's catalogue first.
 			await translations()
-			const { fileId, name, suite } = deliveryLabels(delivery)
+			const labels = deliveryLabels(delivery)
 			const handle = findEditorHandle(delivery.adapter, root)
 			if (handle === null) {
-				const message = t(
-					'filinq',
-					'"{name}" is open in {suite}, but not on this page, so the change was not made. Ask again from the page with the open document.',
-					{ name, suite },
-				)
-				notify('error', message)
-				return report({ fileId, status: 'no-editor', message })
+				return refuseNoEditor(labels)
 			}
-
-			try {
-				const { applied } = await deliver(delivery, handle, {
-					read: () => readText(fileId),
-				})
-				notify(
-					'success',
-					t(
-						'filinq',
-						'The change was made in "{name}". You can undo it in the editor.',
-						{ name },
-					),
-				)
-				return report({ fileId, status: 'applied', applied })
-			} catch (error) {
-				const message = String(error?.message ?? error)
-				notify('error', message)
-				return report({ fileId, status: 'refused', message })
-			}
+			return applyDelivery(delivery, handle, labels)
 		},
 	}
 }

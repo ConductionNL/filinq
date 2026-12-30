@@ -114,7 +114,7 @@
   },
   "src/store/modules/anonymization.js": {
     "eqeqeq": {
-      "count": 6
+      "count": 5
     }
   },
   "src/store/modules/myDocuments.js": {

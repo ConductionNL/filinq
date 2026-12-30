@@ -168,6 +168,35 @@ import {
 	saveWizard,
 } from '../../services/wizard.js'
 
+// The message a refused save shows, by the server's status; read when asked so
+// it follows the user's language.
+const SAVE_FAILURES = {
+	409: () =>
+		t(
+			'filinq',
+			'This template already has an active wizard. Switch the other one off first.',
+		),
+	423: () =>
+		t(
+			'filinq',
+			'Someone else is editing this template. Try again when they are done.',
+		),
+	403: () => t('filinq', 'Only template editors can change a wizard.'),
+	422: () => t('filinq', 'The wizard has errors. Check the marked questions.'),
+}
+
+/**
+ * What a refused save says.
+ *
+ * @param {number} status The HTTP status of the refusal.
+ * @return {string} The message.
+ */
+function saveFailureMessage(status) {
+	return Object.hasOwn(SAVE_FAILURES, status)
+		? SAVE_FAILURES[status]()
+		: t('filinq', 'The wizard could not be saved.')
+}
+
 export default {
 	name: 'WizardAuthoringPanel',
 	components: {
@@ -375,28 +404,7 @@ export default {
 			this.saving = false
 			if (!result.ok) {
 				this.errors = result.errors || {}
-				this.formError =
-					{
-						409: t(
-							'filinq',
-							'This template already has an active wizard. Switch the other one off first.',
-						),
-
-						423: t(
-							'filinq',
-							'Someone else is editing this template. Try again when they are done.',
-						),
-
-						403: t(
-							'filinq',
-							'Only template editors can change a wizard.',
-						),
-
-						422: t(
-							'filinq',
-							'The wizard has errors. Check the marked questions.',
-						),
-					}[result.status] || t('filinq', 'The wizard could not be saved.')
+				this.formError = saveFailureMessage(result.status)
 				return
 			}
 			this.wizard = { ...this.blank(), ...result.data.wizard }

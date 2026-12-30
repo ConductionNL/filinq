@@ -26,6 +26,81 @@ import { translate as t } from '@nextcloud/l10n'
 import { saveSupplement } from '../services/mdto.js'
 
 /**
+ * The aggregation level and the description of the supplement.
+ *
+ * @return {object} The two properties.
+ */
+function levelProperties() {
+	return {
+		aggregatieniveau: {
+			type: 'string',
+			title: t('filinq', 'Aggregation level'),
+			enum: ['archiefstuk', 'dossier'],
+			'x-enum-labels': {
+				archiefstuk: t('filinq', 'Archiefstuk (document)'),
+				dossier: t('filinq', 'Dossier'),
+			},
+			order: 1,
+		},
+		omschrijving: {
+			type: 'string',
+			title: t('filinq', 'Description'),
+			order: 2,
+		},
+	}
+}
+
+/**
+ * The language and the period the supplement covers.
+ *
+ * @return {object} The three properties.
+ */
+function languageAndCoverageProperties() {
+	return {
+		taal: {
+			type: 'string',
+			title: t('filinq', 'Language'),
+			description: t(
+				'filinq',
+				'Language of the record as an RFC 5646 code, e.g. nl or en-GB.',
+			),
+			order: 3,
+		},
+		dekkingInTijdBegin: {
+			type: 'string',
+			format: 'date',
+			title: t('filinq', 'Coverage start'),
+			order: 4,
+		},
+		dekkingInTijdEind: {
+			type: 'string',
+			format: 'date',
+			title: t('filinq', 'Coverage end'),
+			order: 5,
+		},
+	}
+}
+
+/**
+ * The archive creator override of the supplement.
+ *
+ * @return {object} The property.
+ */
+function archiveCreatorProperty() {
+	return {
+		archiefvormerOverride: {
+			type: 'string',
+			title: t('filinq', 'Archive creator override'),
+			description: t(
+				'filinq',
+				'The archive creator for this record when it is not the organisation configured in OpenRegister.',
+			),
+			order: 6,
+		},
+	}
+}
+
+/**
  * The editable supplement fields as a form schema.
  *
  * @return {object} The schema.
@@ -36,51 +111,9 @@ export function supplementFormSchema() {
 		title: t('filinq', 'MDTO supplement'),
 		required: ['aggregatieniveau'],
 		properties: {
-			aggregatieniveau: {
-				type: 'string',
-				title: t('filinq', 'Aggregation level'),
-				enum: ['archiefstuk', 'dossier'],
-				'x-enum-labels': {
-					archiefstuk: t('filinq', 'Archiefstuk (document)'),
-					dossier: t('filinq', 'Dossier'),
-				},
-				order: 1,
-			},
-			omschrijving: {
-				type: 'string',
-				title: t('filinq', 'Description'),
-				order: 2,
-			},
-			taal: {
-				type: 'string',
-				title: t('filinq', 'Language'),
-				description: t(
-					'filinq',
-					'Language of the record as an RFC 5646 code, e.g. nl or en-GB.',
-				),
-				order: 3,
-			},
-			dekkingInTijdBegin: {
-				type: 'string',
-				format: 'date',
-				title: t('filinq', 'Coverage start'),
-				order: 4,
-			},
-			dekkingInTijdEind: {
-				type: 'string',
-				format: 'date',
-				title: t('filinq', 'Coverage end'),
-				order: 5,
-			},
-			archiefvormerOverride: {
-				type: 'string',
-				title: t('filinq', 'Archive creator override'),
-				description: t(
-					'filinq',
-					'The archive creator for this record when it is not the organisation configured in OpenRegister.',
-				),
-				order: 6,
-			},
+			...levelProperties(),
+			...languageAndCoverageProperties(),
+			...archiveCreatorProperty(),
 		},
 	}
 }

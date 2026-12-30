@@ -259,23 +259,7 @@ export async function finishDraft(id) {
 			{},
 			{ responseType: 'blob' },
 		)
-		const type = String(response.headers?.['content-type'] || '')
-		if (type.includes('application/json')) {
-			return {
-				ok: true,
-				data: null,
-				json: await jsonBody(response.data),
-				filename: '',
-			}
-		}
-		const disposition = String(response.headers?.['content-disposition'] || '')
-		const match = disposition.match(/filename="?([^";]+)"?/)
-		return {
-			ok: true,
-			data: response.data,
-			json: null,
-			filename: match ? match[1] : 'document',
-		}
+		return await finishedDraft(response)
 	} catch (error) {
 		const body = await jsonBody(error?.response?.data)
 		return {
@@ -283,6 +267,32 @@ export async function finishDraft(id) {
 			error: body.error || '',
 			errors: body.errors || {},
 		}
+	}
+}
+
+/**
+ * A finished draft's response as the result: the JSON the server answered, or the file with its name.
+ *
+ * @param {object} response The finish response (`data`, `headers`).
+ * @return {Promise<object>} `{ ok: true, data: Blob|null, json, filename }`.
+ */
+async function finishedDraft(response) {
+	const type = String(response.headers?.['content-type'] || '')
+	if (type.includes('application/json')) {
+		return {
+			ok: true,
+			data: null,
+			json: await jsonBody(response.data),
+			filename: '',
+		}
+	}
+	const disposition = String(response.headers?.['content-disposition'] || '')
+	const match = disposition.match(/filename="?([^";]+)"?/)
+	return {
+		ok: true,
+		data: response.data,
+		json: null,
+		filename: match ? match[1] : 'document',
 	}
 }
 

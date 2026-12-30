@@ -268,12 +268,35 @@ export default {
 		async save() {
 			this.secretError = ''
 			this.formError = ''
+			if (this.refuseForm()) {
+				return
+			}
+
+			this.busy = true
+			try {
+				const { data } = await axios.post(this.url(), this.receiverBody())
+				this.receivers.push(data)
+				this.form = emptyForm()
+				showSuccess(t('filinq', 'Receiver added'))
+			} catch {
+				showError(t('filinq', 'Could not add the receiver'))
+			} finally {
+				this.busy = false
+			}
+		},
+
+		/**
+		 * Say what is missing from the add form, if anything.
+		 *
+		 * @return {boolean} True when the form is refused, with its message set.
+		 */
+		refuseForm() {
 			if (this.form.secret.trim() === '') {
 				this.secretError = t(
 					'filinq',
 					'Type a secret so the receiver can check each delivery',
 				)
-				return
+				return true
 			}
 			if (
 				this.form.name.trim() === ''
@@ -284,26 +307,24 @@ export default {
 					'filinq',
 					'Type a name and a URL and pick at least one event',
 				)
-				return
+				return true
 			}
+			return false
+		},
 
-			this.busy = true
-			try {
-				const { data } = await axios.post(this.url(), {
-					name: this.form.name.trim(),
-					url: this.form.url.trim(),
-					method: 'POST',
-					events: [...this.form.events],
-					secret: this.form.secret,
-					enabled: true,
-				})
-				this.receivers.push(data)
-				this.form = emptyForm()
-				showSuccess(t('filinq', 'Receiver added'))
-			} catch {
-				showError(t('filinq', 'Could not add the receiver'))
-			} finally {
-				this.busy = false
+		/**
+		 * The webhook the add form describes.
+		 *
+		 * @return {object} The request body.
+		 */
+		receiverBody() {
+			return {
+				name: this.form.name.trim(),
+				url: this.form.url.trim(),
+				method: 'POST',
+				events: [...this.form.events],
+				secret: this.form.secret,
+				enabled: true,
 			}
 		},
 
