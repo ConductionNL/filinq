@@ -18,6 +18,7 @@
 			"description": "Settings that apply to your active organisation only. A field left empty uses the setting of the whole instance.",
 			"icon": "OfficeBuildingCog",
 			"config": {
+				"showTitle": true,
 				"showSaveBar": false,
 				"sections": [
 					{

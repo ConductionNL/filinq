@@ -32,6 +32,8 @@ describe('the Organisation settings page', () => {
 		expect(page.title).toBe('Organisation settings')
 		expect(page.description).toContain('active organisation only')
 		expect(page.icon).toBe('OfficeBuildingCog')
+		// Shown, as the old page header was, not only to screen readers.
+		expect(page.config.showTitle).toBe(true)
 	})
 
 	it('has one section, the registered OrganisationSettingsSection', () => {
