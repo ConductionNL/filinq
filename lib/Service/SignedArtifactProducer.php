@@ -40,7 +40,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service;
 
 use OCA\Filinq\Exception\DocumentFinalException;
-use OCA\Filinq\Service\Signing\LibreSignProvider;
 use OCA\Filinq\Service\Signing\NativeSigningProvider;
 use OCA\Filinq\Service\Signing\SigningProviderFactory;
 use OCP\Files\IRootFolder;
@@ -65,6 +64,11 @@ use RuntimeException;
  */
 class SignedArtifactProducer {
 	use SigningArtifactInputs;
+
+	/**
+	 * The provider identifier of LibreSign, the same value as LibreSignProvider::IDENTIFIER.
+	 */
+	private const LIBRESIGN_PROVIDER = 'libresign';
 
 	/**
 	 * Constructor.
@@ -162,7 +166,7 @@ class SignedArtifactProducer {
 		$context += $this->placementContext(request: $request, signers: $signers);
 
 		$qrToken = $verificationToken;
-		if ($providerName === LibreSignProvider::IDENTIFIER) {
+		if ($providerName === self::LIBRESIGN_PROVIDER) {
 			$qrToken = null;
 		}
 
@@ -336,12 +340,12 @@ class SignedArtifactProducer {
 	 * @spec openspec/changes/archive/2026-09-29-libresign-signing-provider/tasks.md#task-3.1
 	 */
 	public function delegate(array $request, array $signers): array {
-		if (($request['provider'] ?? '') !== LibreSignProvider::IDENTIFIER) {
+		if (($request['provider'] ?? '') !== self::LIBRESIGN_PROVIDER) {
 			return $request;
 		}
 
 		$file = $this->resolveDocumentFile(fileId: (int)($request['documentFileId'] ?? 0), request: $request);
-		$result = $this->providerFactory->getProvider(identifier: LibreSignProvider::IDENTIFIER)->initiateSigning(
+		$result = $this->providerFactory->getProvider(identifier: self::LIBRESIGN_PROVIDER)->initiateSigning(
 			documentPath: '',
 			documentName: (string)($request['documentName'] ?? ''),
 			signers: $signers,
@@ -428,10 +432,7 @@ class SignedArtifactProducer {
 				continue;
 			}
 
-			$placement = ($placements[$entry['placement']] ?? null);
-			if (is_array($placement) === true && ($placement['type'] ?? null) === 'text'
-				&& (int) ($placement['signerIndex'] ?? -1) === $signerIndex
-			) {
+			if ($this->isTextFieldOf(placement: ($placements[$entry['placement']] ?? null), signerIndex: $signerIndex) === true) {
 				$values[$entry['placement']] = $entry['value'];
 			}
 		}
@@ -439,4 +440,19 @@ class SignedArtifactProducer {
 		return $values;
 
 	}//end typedValues()
+
+	/**
+	 * Whether a placement is a text field that belongs to one signer.
+	 *
+	 * @param mixed $placement   The placement, when there is one.
+	 * @param int   $signerIndex The signer's index.
+	 *
+	 * @return bool True for a text placement of that signer.
+	 */
+	private function isTextFieldOf(mixed $placement, int $signerIndex): bool {
+		return is_array($placement) === true
+			&& ($placement['type'] ?? null) === 'text'
+			&& (int) ($placement['signerIndex'] ?? -1) === $signerIndex;
+
+	}//end isTextFieldOf()
 }//end class

@@ -137,6 +137,18 @@ class ScanProfileServiceTest extends TestCase {
 	}//end testAllDropsEntriesWithoutAnId()
 
 	/**
+	 * Profiles stored as a JSON object come back as a list, in their stored order.
+	 *
+	 * @return void
+	 */
+	public function testAllListsProfilesStoredUnderKeys(): void {
+		$raw = json_encode(['b' => ['id' => 'back'], 'x' => ['id' => ''], 'f' => ['id' => 'front']]);
+
+		$this->assertSame([['id' => 'back'], ['id' => 'front']], $this->serviceWith($raw)->all());
+
+	}//end testAllListsProfilesStoredUnderKeys()
+
+	/**
 	 * Find returns the profile with that id, or null.
 	 *
 	 * @return void

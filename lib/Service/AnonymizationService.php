@@ -53,7 +53,6 @@ use OCA\Filinq\Service\Review\ImageRedactionService;
 use OCA\Filinq\Service\Review\ReviewRenditionService;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\Files\File;
-use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -138,6 +137,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 *                                                null leaves detection on the source only.
 	 * @param EntityIdExpander|null $idExpander Turns an entity named by its id into its recorded
 	 *                                          occurrences; null leaves such an entry as it is.
+	 * @param AgentUser|null $agentUser The user the agent intake acts for; null builds one on the container.
 	 *
 	 * @return void
 	 *
@@ -160,6 +160,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		private readonly ?ImageRedactionService $images=null,
 		private readonly ?ReviewRenditionService $renditions=null,
 		private readonly ?EntityIdExpander $idExpander=null,
+		private readonly ?AgentUser $agentUser=null,
 	) {
 
 	}//end __construct()
@@ -220,7 +221,7 @@ class AnonymizationService implements AnonymizationServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.3
 	 */
 	public function anonymizeViaAgent(int $fileId): array {
-		$uid = $this->agentUid();
+		$uid = ($this->agentUser ?? new AgentUser(container: $this->container))->uid();
 		if ($uid === '' || $this->container->get(ReadableFileResolver::class)->node(fileId: $fileId) === null) {
 			return ['status' => 'not_found', 'entityCounts' => [], 'reviewRequired' => false];
 		}
@@ -272,22 +273,6 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		}
 
 	}//end prohibited()
-
-	/**
-	 * The user the agent acts for, or an empty string without one.
-	 *
-	 * @return string The user id.
-	 *
-	 * @spec openspec/changes/archive/2026-12-06-mcp-generation-tools/tasks.md#task-1.3
-	 */
-	private function agentUid(): string {
-		try {
-			return (string)($this->container->get(IUserSession::class)->getUser()?->getUID() ?? '');
-		} catch (Throwable $e) {
-			return '';
-		}
-
-	}//end agentUid()
 
 	/**
 	 * Force a fresh extraction + detection even when the file is unchanged.
@@ -905,7 +890,17 @@ class AnonymizationService implements AnonymizationServiceInterface {
 		// zero detections from a clean document, and the runner would file a
 		// copy of the input as the anonymised document. So the state is read
 		// once, here, and a run without a live detector writes nothing.
-		$backend = $this->requireLiveDetector();
+		// Read OpenRegister's detection state and refuse unless a detector is live.
+		$state   = $this->backendState->getState();
+		$reason  = $this->backendState->refusalReason(state: $state);
+		$backend = (string)($state['effectiveMethod'] ?? '');
+		if ($reason !== null) {
+			throw new DetectionUnavailableException(
+				reason: $reason,
+				message: sprintf(DetectionUnavailableException::MESSAGES[$reason], $backend),
+				backend: $backend
+			);
+		}
 
 		// THE ENGINE GATE (REQ-RWB-01). The verdict on the copy is OpenRegister's;
 		// an OpenRegister that gives none is refused here, before anything is
@@ -981,37 +976,4 @@ class AnonymizationService implements AnonymizationServiceInterface {
 
 		return $fields;
 	}//end imageRedactionFields()
-
-	/**
-	 * Read OpenRegister's detection state and refuse unless a detector is live.
-	 *
-	 * @return string The effective backend the run will report.
-	 *
-	 * @throws DetectionUnavailableException When recognition is off, the effective
-	 *                                       backend is unavailable, or the state is unknown.
-	 *
-	 * @spec openspec/changes/archive/2026-09-29-anonymisation-fails-closed-without-a-detector/tasks.md#task-2
-	 */
-	private function requireLiveDetector(): string {
-		$state = $this->backendState->getState();
-		$reason = $this->backendState->refusalReason(state: $state);
-		$backend = (string)($state['effectiveMethod'] ?? '');
-
-		if ($reason === null) {
-			return $backend;
-		}
-
-		$messages = [
-			AnonymiserBackendStateClient::REFUSE_UNKNOWN => 'Anonymisation refused: filinq could not read which entity detector is live.',
-			AnonymiserBackendStateClient::REFUSE_DISABLED => 'Anonymisation refused: entity detection is disabled on this instance.',
-			AnonymiserBackendStateClient::REFUSE_UNAVAILABLE => 'Anonymisation refused: the entity detector "' . $backend . '" is unavailable.',
-		];
-
-		throw new DetectionUnavailableException(
-			reason: $reason,
-			message: $messages[$reason],
-			backend: $backend
-		);
-
-	}//end requireLiveDetector()
 }//end class
