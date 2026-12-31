@@ -16,7 +16,9 @@ import { effectiveManifest } from './support/effectiveManifest.js'
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (path, params) =>
-		path.replace(/\{(\w+)\}/g, (m, key) => (params && key in params ? params[key] : m)),
+		path.replace(/\{(\w+)\}/g, (m, key) =>
+			params && key in params ? params[key] : m,
+		),
 }))
 
 /**
@@ -78,9 +80,15 @@ describe('the Versions page', () => {
 		const compare = action('compare')
 		expect(compare.handler).toBe('navigate')
 		expect(compare.route).toBe('Comparison')
-		expect(compare.query).toEqual({ left: '{fileId}', leftVersion: '{timestamp}', right: '{fileId}' })
+		expect(compare.query).toEqual({
+			left: '{fileId}',
+			leftVersion: '{timestamp}',
+			right: '{fileId}',
+		})
 		expect(compare.visibleWhen).toEqual({ field: 'comparable', value: true })
-		expect(effectiveManifest().pages.some((page) => page.id === 'Comparison')).toBe(true)
+		expect(
+			effectiveManifest().pages.some((page) => page.id === 'Comparison'),
+		).toBe(true)
 	})
 
 	it('keeps the final-document controls in its actions slot', () => {
@@ -90,7 +98,10 @@ describe('the Versions page', () => {
 
 	it('downloads through a registered handler', () => {
 		expect(action('download').handler).toBe('downloadVersion')
-		expect(registry.downloadVersion).toEqual({ kind: 'handler', handler: openVersionDownload })
+		expect(registry.downloadVersion).toEqual({
+			kind: 'handler',
+			handler: openVersionDownload,
+		})
 	})
 })
 
@@ -99,14 +110,22 @@ describe('openVersionDownload', () => {
 		const open = vi.fn()
 		vi.stubGlobal('window', { open })
 		openVersionDownload({ item: { fileId: 7, downloadTimestamp: 1500 } })
-		expect(open).toHaveBeenCalledWith('/apps/filinq/api/documents/7/versions/1500/download', '_blank', 'noopener')
+		expect(open).toHaveBeenCalledWith(
+			'/apps/filinq/api/documents/7/versions/1500/download',
+			'_blank',
+			'noopener',
+		)
 	})
 
 	it('opens the current content as version 0', () => {
 		const open = vi.fn()
 		vi.stubGlobal('window', { open })
 		openVersionDownload({ item: { fileId: 7 } })
-		expect(open).toHaveBeenCalledWith('/apps/filinq/api/documents/7/versions/0/download', '_blank', 'noopener')
+		expect(open).toHaveBeenCalledWith(
+			'/apps/filinq/api/documents/7/versions/0/download',
+			'_blank',
+			'noopener',
+		)
 	})
 
 	it('opens nothing for a row without a file', () => {

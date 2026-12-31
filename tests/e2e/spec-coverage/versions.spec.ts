@@ -63,15 +63,21 @@ test.describe('document-versions — Versions page UI', () => {
 		const rows = page.locator('table tbody tr')
 		if ((await rows.count()) > 0) {
 			await rows.first().getByRole('button', { name: 'Actions' }).click()
-			await expect(page.getByRole('menuitem', { name: 'Download' })).toBeVisible()
+			await expect(
+				page.getByRole('menuitem', { name: 'Download' }),
+			).toBeVisible()
 			// The first row is the current content: it is never restored or compared.
-			await expect(page.getByRole('menuitem', { name: 'Restore' })).toHaveCount(0)
+			await expect(
+				page.getByRole('menuitem', { name: 'Restore' }),
+			).toHaveCount(0)
 			await expect(
 				page.getByRole('menuitem', { name: 'Compare with current' }),
 			).toHaveCount(0)
 		} else {
 			await expect(
-				page.getByText(/No versions found|You may not read the versions/).first(),
+				page
+					.getByText(/No versions found|You may not read the versions/)
+					.first(),
 			).toBeVisible()
 		}
 	})

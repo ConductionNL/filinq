@@ -155,7 +155,9 @@ const SubjectErasures = lazy(
 )
 const TemplateDetail = lazy(() => import('./views/templates/TemplateDetail.vue'))
 const TemplateImport = lazy(() => import('./views/templates/TemplateImport.vue'))
-const DocumentFinalActions = lazy(() => import('./views/versions/DocumentFinalActions.vue'))
+const DocumentFinalActions = lazy(
+	() => import('./views/versions/DocumentFinalActions.vue'),
+)
 const WizardRunner = lazy(() => import('./views/wizard/WizardRunner.vue'))
 
 export default {

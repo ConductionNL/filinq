@@ -57,7 +57,11 @@ export function openVersionDownload({ item }) {
 	if (!item || !item.fileId) {
 		return
 	}
-	window.open(versionDownloadUrl(item.fileId, item.downloadTimestamp ?? 0), '_blank', 'noopener')
+	window.open(
+		versionDownloadUrl(item.fileId, item.downloadTimestamp ?? 0),
+		'_blank',
+		'noopener',
+	)
 }
 
 /**
