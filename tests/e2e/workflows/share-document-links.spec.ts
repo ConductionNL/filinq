@@ -355,7 +355,8 @@ test.describe('Documents shared by link', () => {
 			})
 			.first()
 		await expect(row).toBeVisible({ timeout: 30000 })
-		await row.getByTestId('shared-link-take-back').click()
+		await row.getByRole('button', { name: /actions/i }).click()
+		await page.getByRole('menuitem', { name: 'Take back' }).click()
 		const takenBack = page.waitForResponse(
 			(res) =>
 				/\/api\/shares\/[^/]+$/.test(res.url())
@@ -377,10 +378,12 @@ test.describe('Documents shared by link', () => {
 		).toBe(404)
 
 		await expect(row, 'the row reads who took the link back').toContainText(
-			'Taken back by admin',
+			'Taken back',
 		)
+		await expect(row.getByRole('cell', { name: 'admin', exact: true }).last()).toBeVisible()
+		await row.getByRole('button', { name: /actions/i }).click()
 		await expect(
-			row.getByTestId('shared-link-take-back'),
+			page.getByRole('menuitem', { name: 'Take back' }),
 			'a taken-back row offers no second take-back',
 		).toHaveCount(0)
 	})
@@ -402,9 +405,7 @@ test.describe('Documents shared by link', () => {
 			row.getByRole('cell', { name: 'admin', exact: true }),
 			'the sharer is named',
 		).toBeVisible()
-		await expect(row, 'who took it back is named').toContainText(
-			'Taken back by admin',
-		)
+		await expect(row, 'how it ended is named').toContainText('Taken back')
 		await expect(row, 'the expiry is shown').toContainText(
 			String(new Date().getFullYear()),
 		)

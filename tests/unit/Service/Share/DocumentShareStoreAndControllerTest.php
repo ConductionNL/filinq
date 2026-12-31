@@ -17,6 +17,7 @@ namespace OCA\Filinq\Tests\Unit\Service\Share;
 use InvalidArgumentException;
 use OCA\Filinq\Controller\DocumentShareController;
 use OCA\Filinq\Service\DocumentObjectServiceResolver;
+use OCA\Filinq\Service\Share\DocumentShareLister;
 use OCA\Filinq\Service\Share\DocumentShareService;
 use OCA\Filinq\Service\Share\DocumentShareStore;
 use OCA\Filinq\Service\SlugSearch;
@@ -164,11 +165,11 @@ class DocumentShareStoreAndControllerTest extends TestCase {
 	}
 
 
-	private function controller(DocumentShareService $shares, array $params = [], ?LoggerInterface $logger = null): DocumentShareController {
+	private function controller(DocumentShareService $shares, array $params = [], ?LoggerInterface $logger = null, ?DocumentShareLister $lister = null): DocumentShareController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
 
-		return new DocumentShareController('filinq', $request, $shares, $logger ?? $this->createMock(LoggerInterface::class));
+		return new DocumentShareController('filinq', $request, $shares, $lister ?? $this->createMock(DocumentShareLister::class), $logger ?? $this->createMock(LoggerInterface::class));
 	}
 
 	public function testASharedDocumentAnswers201WithTheLink(): void {
@@ -242,5 +243,41 @@ class DocumentShareStoreAndControllerTest extends TestCase {
 		$shares->expects($this->once())->method('revoke')->with('s-1')->willReturn(['uuid' => 's-1', 'status' => 'revoked']);
 
 		$this->assertSame(['uuid' => 's-1', 'status' => 'revoked'], $this->controller($shares)->revoke('s-1')->getData());
+	}
+
+	public function testEveryShareRecordIsListedNewestFirstOrOnlyOnePersonsOwn(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->exactly(2))->method('searchObjectsBySlug')
+			->willReturnCallback(
+				static fn (string $register, string $schema, array $filters): array => [
+					['@self' => ['id' => 'old'], 'sharedAt' => '2026-11-01T10:00:00+00:00'],
+					['@self' => ['id' => 'new'], 'sharedAt' => '2026-12-01T10:00:00+00:00', 'filters' => $filters],
+					['sharedAt' => '2026-12-05T10:00:00+00:00'],
+				]
+			);
+		$store = $this->store($objects);
+
+		$all = $store->listAll();
+		$mine = $store->listAll('clara');
+
+		$this->assertSame(['new', 'old'], array_column($all, 'uuid'));
+		$this->assertSame([], $all[0]['filters']);
+		$this->assertSame(['sharedBy' => 'clara'], $mine[0]['filters']);
+	}
+
+	public function testTheLinksAreListedThroughTheLister(): void {
+		$shares = $this->createMock(DocumentShareLister::class);
+		$shares->method('listShares')->willReturn(['results' => [['id' => 'u-1']]]);
+
+		$response = $this->controller($this->createMock(DocumentShareService::class), [], null, $shares)->index();
+
+		$this->assertSame([200, ['results' => [['id' => 'u-1']]]], [$response->getStatus(), $response->getData()]);
+	}
+
+	public function testListingLinksWithoutAUserIsRefusedWith401(): void {
+		$lister = $this->createMock(DocumentShareLister::class);
+		$lister->method('listShares')->willThrowException(new RuntimeException('Listing links needs a signed-in user', 401));
+
+		$this->assertSame(401, $this->controller($this->createMock(DocumentShareService::class), [], null, $lister)->index()->getStatus());
 	}
 }

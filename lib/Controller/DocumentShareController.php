@@ -24,6 +24,7 @@ namespace OCA\Filinq\Controller;
 
 use InvalidArgumentException;
 use OCA\Filinq\Kernel\Contracts\DocumentShareServiceInterface;
+use OCA\Filinq\Service\Share\DocumentShareLister;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -55,17 +56,36 @@ class DocumentShareController extends Controller {
 	 * @param string               $appName The app id.
 	 * @param IRequest             $request The request.
 	 * @param DocumentShareServiceInterface $shares  Makes and takes back links.
+	 * @param DocumentShareLister           $lister  Lists the links for the Shared links page.
 	 * @param LoggerInterface      $logger  Logs what went wrong unexpectedly.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly DocumentShareServiceInterface $shares,
+		private readonly DocumentShareLister $lister,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 
 	}//end __construct()
+
+	/**
+	 * The links the session user made, or every link for an admin.
+	 *
+	 * @return JSONResponse The rows under `results`, or the refusal with its reason.
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-2/specs/document-share-links/spec.md
+	 */
+	#[NoAdminRequired]
+	public function index(): JSONResponse {
+		try {
+			return new JSONResponse(data: $this->lister->listShares(), statusCode: Http::STATUS_OK);
+		} catch (Throwable $e) {
+			return $this->refusal(exception: $e);
+		}
+
+	}//end index()
 
 	/**
 	 * Share one document by link, as the session user.

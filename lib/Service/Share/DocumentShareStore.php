@@ -186,7 +186,7 @@ class DocumentShareStore {
 	 */
 	public function active(): array {
 		$records = [];
-		foreach ($this->activeRows() as $row) {
+		foreach ($this->rows(filters: ['status' => 'active']) as $row) {
 			$record = $this->normalise(row: $row);
 			if (($record['uuid'] ?? '') !== '' && ($record['status'] ?? '') === 'active') {
 				$records[] = $record;
@@ -198,19 +198,57 @@ class DocumentShareStore {
 	}//end active()
 
 	/**
-	 * The rows of active share records; empty when the answer is not a list.
+	 * Every share record, newest first, or only those one person made.
+	 *
+	 * Read without the caller's rights: the caller decides whose records it may list.
+	 *
+	 * @param string|null $sharedBy Only the records this user made, or null for all of them.
+	 *
+	 * @return array<int, array<string, mixed>> The records, each with its uuid.
+	 *
+	 * @throws RuntimeException When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-2/specs/document-share-links/spec.md
+	 */
+	public function listAll(?string $sharedBy = null): array {
+		$filters = [];
+		if ($sharedBy !== null) {
+			$filters['sharedBy'] = $sharedBy;
+		}
+
+		$records = [];
+		foreach ($this->rows(filters: $filters) as $row) {
+			$record = $this->normalise(row: $row);
+			if (($record['uuid'] ?? '') !== '') {
+				$records[] = $record;
+			}
+		}
+
+		usort(
+			$records,
+			static fn (array $first, array $second): int => strcmp((string) ($second['sharedAt'] ?? ''), (string) ($first['sharedAt'] ?? ''))
+		);
+
+		return $records;
+
+	}//end listAll()
+
+	/**
+	 * The rows of share records that match the filters; empty when the answer is not a list.
+	 *
+	 * @param array<string, string> $filters The field values to match.
 	 *
 	 * @return array<int, mixed> The raw rows.
 	 *
 	 * @throws RuntimeException When the records cannot be read (500).
 	 */
-	private function activeRows(): array {
+	private function rows(array $filters): array {
 		try {
 			// Slugs go through searchObjectsBySlug: searchObjects reads them as ids.
 			$rows = $this->objects->slugSearch(_rbac: false, _multitenancy: false)->search(
 				register: self::REGISTER,
 				schema: self::SCHEMA,
-				filters: ['status' => 'active']
+				filters: $filters
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException('The share records could not be read: ' . $e->getMessage(), 500, $e);
@@ -221,7 +259,7 @@ class DocumentShareStore {
 		}
 
 		return $rows;
-	}//end activeRows()
+	}//end rows()
 
 	/**
 	 * A stored row as a plain array with its uuid on top.

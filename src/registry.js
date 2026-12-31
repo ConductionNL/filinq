@@ -126,9 +126,6 @@ const MailArchiveImport = lazy(
 const MyDocumentsIndex = lazy(
 	() => import('./views/myDocuments/MyDocumentsIndex.vue'),
 )
-const SharedLinksIndex = lazy(
-	() => import('./views/myDocuments/SharedLinksIndex.vue'),
-)
 const OrganisationSettingsSection = lazy(
 	() => import('./views/organisation/OrganisationSettingsSection.vue'),
 )
@@ -183,7 +180,6 @@ export default {
 	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
-	SharedLinksIndex: { kind: 'page', component: SharedLinksIndex },
 	PrintJobs: { kind: 'page', component: PrintJobs },
 	LegalHolds: { kind: 'page', component: LegalHolds },
 	ContractDetail: { kind: 'page', component: ContractDetail },
