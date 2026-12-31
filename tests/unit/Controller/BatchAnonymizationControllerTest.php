@@ -47,6 +47,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Filinq\Controller\Support\BatchAnonymizeChecks;
 
 /**
  * The batch commit leaves the review gate to OpenRegister: an engine refusal is
@@ -58,6 +59,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(OutputFormatChoice::class)]
 #[UsesClass(SanitizeChoice::class)]
 #[UsesClass(BatchRunChoices::class)]
+#[UsesClass(BatchAnonymizeChecks::class)]
 class BatchAnonymizationControllerTest extends TestCase {
 	/**
 	 * Two extracted files.

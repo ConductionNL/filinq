@@ -80,8 +80,8 @@ class FilinqAdminSettingsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
+		$this->appManager = $this->createMock(type: IAppManager::class);
+		$this->initialState = $this->createMock(type: IInitialState::class);
 
 		$this->settings = new FilinqAdmin(
 			appManager: $this->appManager,
@@ -147,8 +147,8 @@ class FilinqAdminSettingsTest extends TestCase {
 	 */
 	public function testGetSectionMatchesTheAdminSectionId(): void {
 		$section = new FilinqAdminSection(
-			l10n: $this->createMock(originalClassName: IL10N::class),
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class)
+			l10n: $this->createMock(type: IL10N::class),
+			urlGenerator: $this->createMock(type: IURLGenerator::class)
 		);
 
 		$this->assertSame(expected: 'filinq', actual: $this->settings->getSection());

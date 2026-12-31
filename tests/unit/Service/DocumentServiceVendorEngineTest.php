@@ -70,7 +70,7 @@ class DocumentServiceVendorEngineTest extends TestCase {
 	 * @return VendorRenderService&MockObject The double.
 	 */
 	private function vendorMock(): VendorRenderService&MockObject {
-		$vendor = $this->createMock(originalClassName: VendorRenderService::class);
+		$vendor = $this->createMock(type: VendorRenderService::class);
 		$vendor->method('vendorSlug')->willReturnCallback(
 			static fn (mixed $engine): ?string => (new RenderEngine())->vendorSlug(engine: $engine)
 		);
@@ -87,24 +87,24 @@ class DocumentServiceVendorEngineTest extends TestCase {
 	 * @return DocumentService The service.
 	 */
 	private function service(?VendorRenderService $vendor): DocumentService {
-		$log = $this->createMock(originalClassName: ObjectService::class);
+		$log = $this->createMock(type: ObjectService::class);
 		$log->method('saveObject')->willReturnCallback(function (array $object): array {
 			$this->logged[] = $object;
 			return $object;
 		});
-		$logResolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$logResolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$logResolver->method('resolve')->willReturn($log);
 
-		$templates = $this->createMock(originalClassName: TemplateService::class);
+		$templates = $this->createMock(type: TemplateService::class);
 		$templates->method('getPublishedTemplate')->willReturn(
 			['name' => 'Besluit', 'content' => '<p>{{ besluit }}</p>', 'version' => 2, 'vendorTemplateId' => 'besluit-standaard']
 		);
-		$resolver = $this->createMock(originalClassName: DataResolverService::class);
+		$resolver = $this->createMock(type: DataResolverService::class);
 		$resolver->method('resolve')->willReturn(['data' => ['besluit' => 'toegewezen'], 'errors' => [], 'warnings' => ['one ref was empty']]);
-		$this->renderer = $this->createMock(originalClassName: TemplateRenderer::class);
+		$this->renderer = $this->createMock(type: TemplateRenderer::class);
 		$this->renderer->method('renderTemplate')->willReturn('<p>toegewezen</p>');
-		$logger     = $this->createMock(originalClassName: LoggerInterface::class);
-		$rasterizer = $this->createMock(originalClassName: SvgRasterizer::class);
+		$logger     = $this->createMock(type: LoggerInterface::class);
+		$rasterizer = $this->createMock(type: SvgRasterizer::class);
 		$rasterizer->method('rasterizeInlineSvg')->willReturnCallback(
 			static fn (string $html, string $format): array => ['html' => $html, 'warnings' => []]
 		);
@@ -113,16 +113,16 @@ class DocumentServiceVendorEngineTest extends TestCase {
 			sources: new TemplateSources(templates: $templates, data: $resolver),
 			production: new DocumentProduction(
 				pipeline: new DocumentRenderPipeline(
-					rendering: new PdfRendering(renderer: $this->renderer, pdf: $this->createMock(originalClassName: PdfService::class)),
+					rendering: new PdfRendering(renderer: $this->renderer, pdf: $this->createMock(type: PdfService::class)),
 					objectResolver: $logResolver,
 					logger: $logger,
 					svgRasterizer: $rasterizer
 				),
-				jobs: $this->createMock(originalClassName: DocumentJobStore::class),
+				jobs: $this->createMock(type: DocumentJobStore::class),
 				vendor: $vendor
 			),
 			output: new DocumentOutput(
-				storage: $this->createMock(originalClassName: DocumentStorageService::class),
+				storage: $this->createMock(type: DocumentStorageService::class),
 				log: new GeneratedDocumentLogger(objectResolver: $logResolver, logger: $logger)
 			),
 		);

@@ -30,7 +30,7 @@ class AnswersSigningFolderTest extends TestCase {
 	 * @return void
 	 */
 	public function testGuardedWorkAnswersOrFailsWith500(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Failed to sign: disk full');
 		$host = new AnswersSigningFolderHost(l10n: $this->l10n(), logger: $logger);
 
@@ -47,7 +47,7 @@ class AnswersSigningFolderTest extends TestCase {
 	 * @return void
 	 */
 	public function testGuardedInputRefusesInvalidInputWith400(): void {
-		$host = new AnswersSigningFolderHost(l10n: $this->l10n(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$host = new AnswersSigningFolderHost(l10n: $this->l10n(), logger: $this->createMock(type: LoggerInterface::class));
 
 		$refused = $host->guardInput(work: static fn (): JSONResponse => throw new InvalidArgumentException(message: 'No folder given'));
 		$this->assertSame(expected: 400, actual: $refused->getStatus());
@@ -62,7 +62,7 @@ class AnswersSigningFolderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoDelegationsAnswers401Or503(): void {
-		$host = new AnswersSigningFolderHost(l10n: $this->l10n(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$host = new AnswersSigningFolderHost(l10n: $this->l10n(), logger: $this->createMock(type: LoggerInterface::class));
 
 		$this->assertSame(expected: 401, actual: $host->delegations(userId: '')->getStatus());
 		$unavailable = $host->delegations(userId: 'anna');
@@ -76,7 +76,7 @@ class AnswersSigningFolderTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreatedAndNotFound(): void {
-		$host = new AnswersSigningFolderHost(l10n: $this->l10n(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$host = new AnswersSigningFolderHost(l10n: $this->l10n(), logger: $this->createMock(type: LoggerInterface::class));
 
 		$this->assertSame(expected: [201, ['id' => 'f-1']], actual: [$host->made(data: ['id' => 'f-1'])->getStatus(), $host->made(data: ['id' => 'f-1'])->getData()]);
 		$this->assertSame(expected: [404, ['error' => 'gone']], actual: [$host->missing(message: 'gone')->getStatus(), $host->missing(message: 'gone')->getData()]);
@@ -88,7 +88,7 @@ class AnswersSigningFolderTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return $l10n;

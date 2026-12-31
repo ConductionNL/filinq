@@ -121,12 +121,12 @@ class ConsentServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->mockLogger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->mockContainer = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->mockAppManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->mockDeadlineChecker = $this->createMock(originalClassName: ObjectionDeadlineChecker::class);
-		$this->mockUpdateHandler = $this->createMock(originalClassName: ConsentUpdateHandler::class);
-		$this->mockScopeValidator = $this->createMock(originalClassName: ConsentScopeValidator::class);
+		$this->mockLogger = $this->createMock(type: LoggerInterface::class);
+		$this->mockContainer = $this->createMock(type: ContainerInterface::class);
+		$this->mockAppManager = $this->createMock(type: IAppManager::class);
+		$this->mockDeadlineChecker = $this->createMock(type: ObjectionDeadlineChecker::class);
+		$this->mockUpdateHandler = $this->createMock(type: ConsentUpdateHandler::class);
+		$this->mockScopeValidator = $this->createMock(type: ConsentScopeValidator::class);
 		$this->notesHelper = new ConsentNotesHelper();
 
 		// Default: OpenRegister is installed.
@@ -157,7 +157,7 @@ class ConsentServiceTest extends TestCase {
 	): array {
 		$capturedSaveArg = null;
 
-		$objectService = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objectService = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objectService->method('searchObjects')->willReturn($searchResults);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$capturedSaveArg): object {
@@ -166,12 +166,12 @@ class ConsentServiceTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')
 			->with('OCA\OpenRegister\Service\ObjectService')
 			->willReturn($objectService);
 
-		$policyMatcher = $this->createMock(originalClassName: PolicyMatchService::class);
+		$policyMatcher = $this->createMock(type: PolicyMatchService::class);
 		$policyMatcher->method('match')->willReturn($policyResult);
 
 		$service = new ConsentService(
@@ -258,7 +258,7 @@ class ConsentServiceTest extends TestCase {
 	 */
 	public function testUpdateConsentStatusDelegates(): void {
 		$expected = ['consentStatus' => 'granted'];
-		$policyMatcher = $this->createMock(originalClassName: PolicyMatchService::class);
+		$policyMatcher = $this->createMock(type: PolicyMatchService::class);
 		$service = new ConsentService(
 			logger: $this->mockLogger,
 			deadlineChecker: $this->mockDeadlineChecker,
@@ -286,7 +286,7 @@ class ConsentServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCheckObjectionDeadlineDelegates(): void {
-		$policyMatcher = $this->createMock(originalClassName: PolicyMatchService::class);
+		$policyMatcher = $this->createMock(type: PolicyMatchService::class);
 		$service = new ConsentService(
 			logger: $this->mockLogger,
 			deadlineChecker: $this->mockDeadlineChecker,
@@ -312,7 +312,7 @@ class ConsentServiceTest extends TestCase {
 	 */
 	public function testGetConsentsByDocumentDelegates(): void {
 		$expected = [['documentId' => 'doc-1', 'consentStatus' => 'pending']];
-		$policyMatcher = $this->createMock(originalClassName: PolicyMatchService::class);
+		$policyMatcher = $this->createMock(type: PolicyMatchService::class);
 		$service = new ConsentService(
 			logger: $this->mockLogger,
 			deadlineChecker: $this->mockDeadlineChecker,
@@ -341,10 +341,10 @@ class ConsentServiceTest extends TestCase {
 		$this->expectExceptionMessage(message: 'Failed to create consent request');
 
 		// Fresh app manager that reports OR not installed.
-		$noOrAppManager = $this->createMock(originalClassName: IAppManager::class);
+		$noOrAppManager = $this->createMock(type: IAppManager::class);
 		$noOrAppManager->method('getInstalledApps')->willReturn([]);
 
-		$policyMatcher = $this->createMock(originalClassName: PolicyMatchService::class);
+		$policyMatcher = $this->createMock(type: PolicyMatchService::class);
 		$service = new ConsentService(
 			logger: $this->mockLogger,
 			deadlineChecker: $this->mockDeadlineChecker,
@@ -463,7 +463,7 @@ class ConsentServiceTest extends TestCase {
 	 */
 	public function testTheStoredDeadlineIsTheCalculatedOneInIso8601(): void {
 		$deadline = new \DateTime('2027-02-08T10:30:00+00:00');
-		$checker = $this->createMock(originalClassName: ObjectionDeadlineChecker::class);
+		$checker = $this->createMock(type: ObjectionDeadlineChecker::class);
 		$checker->expects($this->once())->method('calculateDeadline')->willReturn($deadline);
 		$this->mockDeadlineChecker = $checker;
 		$bag = $this->buildService(searchResults: []);
@@ -797,8 +797,8 @@ class ConsentServiceTest extends TestCase {
 
 		// The default objection period is 28 days from the moment of creation.
 		$days = (strtotime((string)$capturedSaveArg['objectionDeadline']) - time()) / 86400;
-		$this->assertGreaterThan(expected: 27.9, actual: $days);
-		$this->assertLessThan(expected: 28.1, actual: $days);
+		$this->assertGreaterThan(minimum: 27.9, actual: $days);
+		$this->assertLessThan(maximum: 28.1, actual: $days);
 
 	}//end testNoPolicyMatchStillStartsTheWooWorkflowOnCreate()
 
@@ -950,7 +950,7 @@ class ConsentServiceTest extends TestCase {
 		foreach (['create' => [], 'update' => [$this->buildSavedObject(data: ['documentId' => 'doc-1', 'scope' => 'document'])]] as $path => $rows) {
 			$queries = [];
 			$writes  = [];
-			$objectService = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+			$objectService = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 			$objectService->method('searchObjects')->willReturnCallback(
 				function (array $query) use (&$queries, $rows): array {
 					$queries[] = $query;
@@ -965,9 +965,9 @@ class ConsentServiceTest extends TestCase {
 					return $this->buildSavedObject(data: $object);
 				}
 			);
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(type: ContainerInterface::class);
 			$container->method('get')->willReturn($objectService);
-			$policyMatcher = $this->createMock(originalClassName: PolicyMatchService::class);
+			$policyMatcher = $this->createMock(type: PolicyMatchService::class);
 			$policyMatcher->method('match')->willReturn(null);
 			$service = new ConsentService(
 				logger: $this->mockLogger,
@@ -1004,7 +1004,7 @@ class ConsentServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testValidateAndUpdateGatesAStandingConsentAndDelegates(): void {
-		$objectService = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objectService = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objectService->expects($this->once())->method('find')
 			->with(...LegacyObjectArgs::with(method: 'find', expected: [
 				'id' => 'c-1',
@@ -1012,10 +1012,10 @@ class ConsentServiceTest extends TestCase {
 				'schema' => 'sch-1',
 			]))
 			->willReturn($this->buildSavedObject(data: ['scope' => 'entity', 'consentStatus' => 'granted']));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
 
 		$this->mockScopeValidator->expects($this->once())->method('requireStandingConsentAdminGroup')->with($user);
@@ -1030,7 +1030,7 @@ class ConsentServiceTest extends TestCase {
 			deadlineChecker: $this->mockDeadlineChecker,
 			updateHandler: $this->mockUpdateHandler,
 			scopeValidator: $this->mockScopeValidator,
-			policyMatcher: $this->createMock(originalClassName: PolicyMatchService::class),
+			policyMatcher: $this->createMock(type: PolicyMatchService::class),
 			recordWriter: $this->buildRecordWriter(container: $container)
 		);
 
@@ -1046,9 +1046,9 @@ class ConsentServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testValidateAndUpdateOfAMissingRecordThrows(): void {
-		$objectService = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objectService = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objectService->method('find')->willReturn(null);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 		$this->mockUpdateHandler->expects($this->never())->method('updateConsentStatus');
 
@@ -1057,7 +1057,7 @@ class ConsentServiceTest extends TestCase {
 			deadlineChecker: $this->mockDeadlineChecker,
 			updateHandler: $this->mockUpdateHandler,
 			scopeValidator: $this->mockScopeValidator,
-			policyMatcher: $this->createMock(originalClassName: PolicyMatchService::class),
+			policyMatcher: $this->createMock(type: PolicyMatchService::class),
 			recordWriter: $this->buildRecordWriter(container: $container)
 		);
 
@@ -1076,7 +1076,7 @@ class ConsentServiceTest extends TestCase {
 	 * @return ConsentService
 	 */
 	private function recordingService(array $rows, array &$queries, array &$saves): ConsentService {
-		$objectService = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objectService = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objectService->method('searchObjects')->willReturnCallback(
 			function (array $query) use (&$queries, $rows): array {
 				$queries[] = $query;
@@ -1090,9 +1090,9 @@ class ConsentServiceTest extends TestCase {
 				return $this->buildSavedObject(data: $arguments[0]);
 			}
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
-		$policyMatcher = $this->createMock(originalClassName: PolicyMatchService::class);
+		$policyMatcher = $this->createMock(type: PolicyMatchService::class);
 		$policyMatcher->method('match')->willReturn(null);
 
 		return new ConsentService(
@@ -1334,7 +1334,7 @@ class ConsentServiceTest extends TestCase {
 	public function testValidateAndUpdateConsentChecksThenSavesAsTheUser(): void {
 		$stored = ['scope' => 'entity', 'consentStatus' => 'pending'];
 		$service = $this->serviceOverStoredConsent(stored: $stored);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('ingrid');
 		$update = ['consentStatus' => 'consent_given', 'evidence' => 'form'];
 
@@ -1374,7 +1374,7 @@ class ConsentServiceTest extends TestCase {
 
 		$service->validateAndUpdateConsent(update: new ConsentUpdate(consentId: 'c-1', register: 'r', schema: 's', data: ['objectionReason' => 'x']));
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$document = $this->serviceOverStoredConsent(stored: ['consentStatus' => 'pending']);
 		$document->validateAndUpdateConsent(update: new ConsentUpdate(consentId: 'c-2', register: 'r', schema: 's', data: ['objectionReason' => 'x']), user: $user);
 
@@ -1388,9 +1388,9 @@ class ConsentServiceTest extends TestCase {
 	 * @return ConsentService The service.
 	 */
 	private function serviceOverStoredConsent(array $stored): ConsentService {
-		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objects = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objects->method('find')->willReturn($this->buildSavedObject(data: $stored));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
 		return new ConsentService(
@@ -1398,7 +1398,7 @@ class ConsentServiceTest extends TestCase {
 			deadlineChecker: $this->mockDeadlineChecker,
 			updateHandler: $this->mockUpdateHandler,
 			scopeValidator: $this->mockScopeValidator,
-			policyMatcher: $this->createMock(originalClassName: PolicyMatchService::class),
+			policyMatcher: $this->createMock(type: PolicyMatchService::class),
 			recordWriter: $this->buildRecordWriter(container: $container)
 		);
 
@@ -1484,9 +1484,9 @@ class ConsentServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedIdempotencyLookupFallsThroughToCreate(): void {
-		$objectService = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objectService = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objectService->method('searchObjects')->willThrowException(new \Exception('search index down'));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 		$this->mockLogger->expects($this->once())->method('warning')->with(
 			'ConsentService: idempotency lookup failed, falling through to create',

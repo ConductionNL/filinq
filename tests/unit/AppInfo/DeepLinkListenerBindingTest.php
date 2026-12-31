@@ -60,7 +60,7 @@ class DeepLinkListenerBindingTest extends TestCase {
 	 */
 	public function testTheDeepLinkListenerIsBoundForFilinq(): void {
 		$bind = new ReflectionMethod(objectOrMethod: RegistrationBootstrap::class, method: 'bindDeepLinks');
-		$bind->invokeArgs(object: new RegistrationBootstrap(), args: [$this->createMock(originalClassName: IRegistrationContext::class)]);
+		$bind->invokeArgs(object: new RegistrationBootstrap(), args: [$this->createMock(type: IRegistrationContext::class)]);
 
 		$this->assertSame(
 			expected: [['appId' => 'filinq', 'listenerNs' => 'OCA\\Filinq\\Listener']],

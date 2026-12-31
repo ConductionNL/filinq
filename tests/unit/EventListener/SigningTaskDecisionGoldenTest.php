@@ -48,6 +48,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use stdClass;
+use OCA\Filinq\EventListener\SigningSequenceOwnership;
+use OCA\Filinq\EventListener\TaskEventValues;
 
 /**
  * Golden for completed sequence tasks.
@@ -68,6 +70,8 @@ use stdClass;
 #[UsesClass(SignerStepTask::class)]
 #[UsesClass(SignerApprovals::class)]
 #[UsesClass(SignerStepDecisionEvent::class)]
+#[UsesClass(SigningSequenceOwnership::class)]
+#[UsesClass(TaskEventValues::class)]
 class SigningTaskDecisionGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/signing-task-decision.json';

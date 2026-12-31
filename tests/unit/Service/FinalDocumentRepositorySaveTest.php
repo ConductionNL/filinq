@@ -40,7 +40,7 @@ class FinalDocumentRepositorySaveTest extends TestCase {
 	 * @return FinalDocumentRepository
 	 */
 	private function repository(): FinalDocumentRepository {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options): array {
 				$this->writes[] = [(string) ($object['status'] ?? ''), $options->uuid];
@@ -53,7 +53,7 @@ class FinalDocumentRepositorySaveTest extends TestCase {
 				];
 			}
 		);
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objectService);
 
 		return new FinalDocumentRepository(objectResolver: $resolver, logger: new NullLogger());

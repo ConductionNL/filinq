@@ -50,15 +50,15 @@ class SignedArtifactProducerPreflightTest extends TestCase {
 	 * @return SignedArtifactProducer
 	 */
 	private function producer(SigningProviderInterface $provider): SignedArtifactProducer {
-		$factory = $this->createMock(originalClassName: SigningProviderFactory::class);
+		$factory = $this->createMock(type: SigningProviderFactory::class);
 		$factory->method('getProvider')->willReturn($provider);
 
 		return new SignedArtifactProducer(
 			providerFactory: $factory,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			request: $this->createMock(originalClassName: IRequest::class),
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			finalDocuments: $this->createMock(originalClassName: FinalDocumentService::class)
+			userSession: $this->createMock(type: IUserSession::class),
+			request: $this->createMock(type: IRequest::class),
+			rootFolder: $this->createMock(type: IRootFolder::class),
+			finalDocuments: $this->createMock(type: FinalDocumentService::class)
 		);
 	}//end producer()
 
@@ -70,12 +70,12 @@ class SignedArtifactProducerPreflightTest extends TestCase {
 	 * @return NativeSigningProvider
 	 */
 	private function native(string $secret): NativeSigningProvider {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn($secret);
 
 		return new NativeSigningProvider(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			settingsService: $this->createMock(type: SettingsService::class),
 			config: $config
 		);
 	}//end native()
@@ -123,7 +123,7 @@ class SignedArtifactProducerPreflightTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherProviderIsNotAsked(): void {
-		$provider = $this->createMock(originalClassName: SigningProviderInterface::class);
+		$provider = $this->createMock(type: SigningProviderInterface::class);
 		$provider->expects($this->never())->method('produceSignedArtifact');
 
 		$this->producer(provider: $provider)->assertCanProduce(request: ['provider' => 'libresign', 'signatureLevel' => 'QES']);

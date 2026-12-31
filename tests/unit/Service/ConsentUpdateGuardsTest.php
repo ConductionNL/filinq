@@ -90,7 +90,7 @@ class ConsentUpdateGuardsTest extends TestCase {
 	private function handler(array $world): ConsentUpdateHandler {
 		$world = array_merge(['stored' => [], 'installed' => ['openregister'], 'findFails' => false, 'saveThrows' => null], $world);
 
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			static function () use ($world): ObjectEntity {
 				if ($world['findFails'] === true) {
@@ -115,13 +115,13 @@ class ConsentUpdateGuardsTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn($world['installed']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
 		return new ConsentUpdateHandler(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objects: new \OCA\Filinq\Service\DocumentObjectServiceResolver($container, $appManager)
 		);
 	}//end handler()
@@ -293,8 +293,8 @@ class ConsentUpdateGuardsTest extends TestCase {
 			],
 			actual: $event
 		);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $at);
-		$this->assertLessThanOrEqual(expected: $after, actual: $at);
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: $at);
+		$this->assertLessThanOrEqual(maximum: $after, actual: $at);
 	}//end testAStatusMoveIsRecordedByTheActor()
 
 	/**

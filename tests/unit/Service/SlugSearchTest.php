@@ -208,13 +208,13 @@ final class SlugSearchTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheResolverHandsOutASlugSearchOverItsObjectService(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->once())->method('searchObjectsBySlug')
 			->with('filinq', 'x')
 			->willReturn([['id' => 'row']]);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
 		$resolver = new DocumentObjectServiceResolver(container: $container, appManager: $apps);

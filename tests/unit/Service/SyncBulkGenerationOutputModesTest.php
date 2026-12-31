@@ -40,11 +40,11 @@ class SyncBulkGenerationOutputModesTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function itemFor(array $output): array {
-		$documents = $this->createMock(originalClassName: DocumentService::class);
+		$documents = $this->createMock(type: DocumentService::class);
 		$documents->method('generateDocument')->willReturn(
 			value: ['warnings' => [], 'content' => 'BYTES', 'output' => $output]
 		);
-		$logger = $this->createMock(originalClassName: GeneratedDocumentLogger::class);
+		$logger = $this->createMock(type: GeneratedDocumentLogger::class);
 		$logger->expects($this->never())->method('logFailure');
 
 		$run = new SyncBulkGeneration(documents: $documents, documentLogger: $logger);
@@ -127,11 +127,11 @@ class SyncBulkGenerationOutputModesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyRunCountsNothing(): void {
-		$documents = $this->createMock(originalClassName: DocumentService::class);
+		$documents = $this->createMock(type: DocumentService::class);
 		$documents->expects($this->never())->method('generateDocument');
 		$run = new SyncBulkGeneration(
 			documents: $documents,
-			documentLogger: $this->createMock(originalClassName: GeneratedDocumentLogger::class)
+			documentLogger: $this->createMock(type: GeneratedDocumentLogger::class)
 		);
 
 		$this->assertSame(

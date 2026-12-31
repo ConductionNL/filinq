@@ -62,7 +62,7 @@ class ReadableFileResolverTest extends TestCase {
 	 * @return File The file.
 	 */
 	private function file(string $name): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getName')->willReturn($name);
 
 		return $file;
@@ -86,7 +86,7 @@ class ReadableFileResolverTest extends TestCase {
 		bool $withOpenRegister = true,
 		bool $signedIn = true,
 	): ReadableFileResolver {
-		$userFolder = $this->createMock(originalClassName: Folder::class);
+		$userFolder = $this->createMock(type: Folder::class);
 		$userFolder->method('getById')->willReturnCallback(
 			function (int $fileId) use ($home): array {
 				if (isset($home[$fileId]) === false) {
@@ -96,12 +96,12 @@ class ReadableFileResolverTest extends TestCase {
 				return [$this->file(name: $home[$fileId])];
 			}
 		);
-		$rootFolder = $this->createMock(originalClassName: IRootFolder::class);
+		$rootFolder = $this->createMock(type: IRootFolder::class);
 		$rootFolder->method('getUserFolder')->willReturn($userFolder);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn('pieter');
 			$session->method('getUser')->willReturn($user);
 		}
@@ -145,7 +145,7 @@ class ReadableFileResolverTest extends TestCase {
 			}
 		};
 
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturnCallback(
 			static function (string $className) use ($withOpenRegister, $scope, $fileService): mixed {
 				if ($withOpenRegister === false) {
@@ -163,7 +163,7 @@ class ReadableFileResolverTest extends TestCase {
 			rootFolder: $rootFolder,
 			userSession: $session,
 			locator: $locator,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 	}//end resolver()
@@ -307,11 +307,11 @@ class ReadableFileResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableHomeAndAMissingObjectFileResolveToNull(): void {
-		$rootFolder = $this->createMock(originalClassName: IRootFolder::class);
+		$rootFolder = $this->createMock(type: IRootFolder::class);
 		$rootFolder->method('getUserFolder')->willThrowException(new RuntimeException('no storage'));
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$scope = new class {
 			/**
@@ -333,11 +333,11 @@ class ReadableFileResolverTest extends TestCase {
 				return 'not-a-node';
 			}
 		};
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturnCallback(
 			static fn (string $className): object => ($className === ReadableFileResolver::OR_READ_SCOPE ? $scope : $fileService)
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')->with(
 			$this->stringContains('in the reader\'s Files'),
 			$this->callback(static fn (array $context): bool => $context['fileId'] === 31 && $context['error'] === 'no storage')

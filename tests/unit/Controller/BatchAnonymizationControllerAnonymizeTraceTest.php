@@ -48,6 +48,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Filinq\Controller\Support\BatchAnonymizeChecks;
 
 /**
  * Characterization of the batch anonymise endpoint.
@@ -56,6 +57,7 @@ use RuntimeException;
 #[UsesClass(OutputFormatChoice::class)]
 #[UsesClass(SanitizeChoice::class)]
 #[UsesClass(BatchRunChoices::class)]
+#[UsesClass(BatchAnonymizeChecks::class)]
 class BatchAnonymizationControllerAnonymizeTraceTest extends TestCase {
 
 	private const REQUEST = [

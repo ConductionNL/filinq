@@ -44,20 +44,20 @@ class CustomDictionaryCapabilitiesControllerTest extends TestCase {
 	 * @return CustomDictionaryCapabilitiesController
 	 */
 	private function controller(bool $maintainer, bool $admin = false): CustomDictionaryCapabilitiesController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($admin);
 		$groups->method('isInGroup')->willReturnCallback(
 			static fn (string $uid, string $group): bool => $maintainer === true && $group === CustomDictionaryAccessGate::MAINTAINER_GROUP
 		);
 
 		$gate = new CustomDictionaryAccessGate(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			container: $this->createMock(type: ContainerInterface::class),
+			appManager: $this->createMock(type: IAppManager::class),
 			userSession: $session,
 			logger: new NullLogger(),
 			groupManager: $groups
@@ -65,7 +65,7 @@ class CustomDictionaryCapabilitiesControllerTest extends TestCase {
 
 		return new CustomDictionaryCapabilitiesController(
 			appName: 'filinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			gate: $gate
 		);
 

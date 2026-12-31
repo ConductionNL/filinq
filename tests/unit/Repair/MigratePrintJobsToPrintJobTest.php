@@ -46,10 +46,10 @@ class MigratePrintJobsToPrintJobTest extends TestCase {
 	 */
 	private function step(): MigratePrintJobsOutOfAppConfig {
 		return new MigratePrintJobsOutOfAppConfig(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			jobs: $this->createMock(originalClassName: PrintJobRepositoryInterface::class),
-			files: $this->createMock(originalClassName: PrintJobFileStoreInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			appConfig: $this->createMock(type: IAppConfig::class),
+			jobs: $this->createMock(type: PrintJobRepositoryInterface::class),
+			files: $this->createMock(type: PrintJobFileStoreInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end step()
 

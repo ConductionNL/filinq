@@ -172,17 +172,17 @@ class AnonymizationLinkServiceTest extends TestCase {
 	 * @return AnonymizationPersistenceService
 	 */
 	private function buildService(object $objectService, ?DocumentActionAudit $audit = null): AnonymizationPersistenceService {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
 
 		return new AnonymizationPersistenceService(
 			logger: new NullLogger(),
 			locator: new OpenRegisterServiceLocator($appManager, $container),
-			consentCrud: $this->createMock(originalClassName: ConsentCrudService::class),
-			consentService: $this->createMock(originalClassName: ConsentService::class),
+			consentCrud: $this->createMock(type: ConsentCrudService::class),
+			consentService: $this->createMock(type: ConsentService::class),
 			audit: $audit
 		);
 
@@ -355,7 +355,7 @@ class AnonymizationLinkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testARecordedLinkWritesTheAnonymisationIntoTheSourcesTrail(): void {
-		$audit = $this->createMock(originalClassName: DocumentActionAudit::class);
+		$audit = $this->createMock(type: DocumentActionAudit::class);
 		$audit->expects($this->once())->method('record')
 			->with(42, 'anonymised', ['anonymizedFileId' => 99, 'runCount' => 1])
 			->willReturn(true);
@@ -374,7 +374,7 @@ class AnonymizationLinkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedLinkWritesNothingIntoTheTrail(): void {
-		$audit = $this->createMock(originalClassName: DocumentActionAudit::class);
+		$audit = $this->createMock(type: DocumentActionAudit::class);
 		$audit->expects($this->never())->method('record');
 		$service = $this->buildService(
 			objectService: $this->makeObjectService(searchResult: [], saveReturn: null, saveThrows: true),

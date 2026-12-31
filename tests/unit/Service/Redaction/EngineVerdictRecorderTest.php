@@ -64,14 +64,14 @@ class EngineVerdictRecorderTest extends TestCase {
 	 */
 	private function linkInputFor(mixed $verification): array {
 		$captured = [];
-		$persistence = $this->createMock(originalClassName: AnonymizationPersistenceService::class);
+		$persistence = $this->createMock(type: AnonymizationPersistenceService::class);
 		$persistence->expects($this->once())->method('recordAnonymizationLink')->willReturnCallback(
 			static function (int $fileId, mixed $sourceNode, array $resultInfo) use (&$captured): array {
 				$captured = $resultInfo;
 				return $resultInfo;
 			}
 		);
-		$keys = $this->createMock(originalClassName: PseudonymMapRecorder::class);
+		$keys = $this->createMock(type: PseudonymMapRecorder::class);
 		$keys->method('record')->willReturnArgument(0);
 
 		$records = new AnonymisationRunRecords(verdicts: new RedactionVerdictRecorder(), persistence: $persistence, keys: $keys);
@@ -161,8 +161,8 @@ class EngineVerdictRecorderTest extends TestCase {
 	 */
 	public function testTheLocatorReadsTheEngineVerification(): void {
 		$locator = new OpenRegisterServiceLocator(
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class)
+			appManager: $this->createMock(type: IAppManager::class),
+			container: $this->createMock(type: ContainerInterface::class)
 		);
 		$engine = new class(self::leaking()) {
 			/**

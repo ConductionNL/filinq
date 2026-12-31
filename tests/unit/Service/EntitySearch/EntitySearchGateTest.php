@@ -24,6 +24,7 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -35,7 +36,7 @@ use RuntimeException;
  */
 #[CoversClass(EntitySearchGate::class)]
 #[UsesClass(EntitySearchRefusedException::class)]
-#[UsesClass(AdmitsConfiguredGroups::class)]
+#[UsesTrait(AdmitsConfiguredGroups::class)]
 class EntitySearchGateTest extends TestCase {
 
 	/**

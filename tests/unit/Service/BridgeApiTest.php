@@ -40,9 +40,9 @@ class BridgeApiTest extends TestCase {
 	 * @return void
 	 */
 	public function testProcessedIsHandedToTheBridge(): void {
-		$bridge = $this->createMock(originalClassName: BridgeService::class);
+		$bridge = $this->createMock(type: BridgeService::class);
 		$bridge->expects($this->once())->method('processed')->with(1101, 2201)->willReturn([['uuid' => 'd-1']]);
-		$api = new BridgeApi(bridge: $bridge, pickUp: $this->createMock(originalClassName: BridgeDossierPickUp::class));
+		$api = new BridgeApi(bridge: $bridge, pickUp: $this->createMock(type: BridgeDossierPickUp::class));
 
 		$this->assertSame(expected: [['uuid' => 'd-1']], actual: $api->processed(sourceFileId: 1101, resultFileId: 2201));
 	}//end testProcessedIsHandedToTheBridge()
@@ -53,9 +53,9 @@ class BridgeApiTest extends TestCase {
 	 * @return void
 	 */
 	public function testSourcesComeFromTheBridge(): void {
-		$bridge = $this->createMock(originalClassName: BridgeService::class);
+		$bridge = $this->createMock(type: BridgeService::class);
 		$bridge->expects($this->once())->method('sources')->willReturn([['id' => 'zgw-1', 'healthy' => true]]);
-		$api = new BridgeApi(bridge: $bridge, pickUp: $this->createMock(originalClassName: BridgeDossierPickUp::class));
+		$api = new BridgeApi(bridge: $bridge, pickUp: $this->createMock(type: BridgeDossierPickUp::class));
 
 		$this->assertSame(expected: [['id' => 'zgw-1', 'healthy' => true]], actual: $api->sources());
 	}//end testSourcesComeFromTheBridge()

@@ -24,6 +24,7 @@ namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\ReadsStoredObjectRows;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -36,7 +37,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
-#[CoversClass(ReadsStoredObjectRows::class)]
+#[CoversTrait(ReadsStoredObjectRows::class)]
 class ReadsStoredObjectRowsTest extends TestCase {
 
 	/**

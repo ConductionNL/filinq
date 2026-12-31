@@ -45,6 +45,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -59,7 +60,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
-#[CoversClass(AnswersNotAuthenticated::class)]
+#[CoversTrait(AnswersNotAuthenticated::class)]
 #[CoversClass(SettingsBackends::class)]
 #[CoversClass(AppConfiguration::class)]
 #[CoversClass(SigningServices::class)]

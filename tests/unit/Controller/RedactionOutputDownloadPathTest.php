@@ -56,6 +56,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -66,7 +67,7 @@ use RuntimeException;
 #[CoversClass(RedactionOutputController::class)]
 #[CoversClass(DownloadAgreementGate::class)]
 #[CoversClass(DownloadAgreementRepository::class)]
-#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesTrait(ReadsStoredObjectRows::class)]
 #[UsesClass(DocumentObjectServiceResolver::class)]
 #[UsesClass(SlugSearch::class)]
 #[UsesClass(ReadFailureLog::class)]

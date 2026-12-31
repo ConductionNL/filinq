@@ -102,6 +102,31 @@ class SupportedTypeProbe {
 		$editable = $this->extensionsFor(discoveryXml: $discoveryXml, action: 'edit');
 		$viewable = $this->extensionsFor(discoveryXml: $discoveryXml, action: 'view');
 
+		$types = $this->typesFor(editable: $editable, viewable: $viewable);
+
+		return [
+			'suite' => $suite,
+			'suiteVersion' => $this->versionFrom(discoveryXml: $discoveryXml),
+			'probedAt' => $probedAt,
+			'endpoint' => $endpoint,
+			'types' => $types,
+			// Anything the suite edits that this app has no opinion about. Not
+			// enabled — surfaced, so the gap is visible rather than silent.
+			'advertisedButUnhandled' => array_values(
+				array_diff(array_keys($editable), self::CANDIDATE_TYPES, self::REFUSED_TYPES)
+			),
+		];
+	}//end declare()
+
+	/**
+	 * Every candidate and refused type with whether it edits, whether it views, and why.
+	 *
+	 * @param array<string, mixed> $editable The extensions the suite edits, by extension.
+	 * @param array<string, mixed> $viewable The extensions the suite views, by extension.
+	 *
+	 * @return array<string, array<string, mixed>> The declared types.
+	 */
+	private function typesFor(array $editable, array $viewable): array {
 		// 🔴 The refused types are declared HERE, not omitted. Iterating only
 		// CANDIDATE_TYPES made the refusal below dead code — none of `docm`,
 		// `xlsm`, `pptm` or `odb` is a candidate, so `$refused` was false on
@@ -131,19 +156,8 @@ class SupportedTypeProbe {
 			];
 		}
 
-		return [
-			'suite' => $suite,
-			'suiteVersion' => $this->versionFrom(discoveryXml: $discoveryXml),
-			'probedAt' => $probedAt,
-			'endpoint' => $endpoint,
-			'types' => $types,
-			// Anything the suite edits that this app has no opinion about. Not
-			// enabled — surfaced, so the gap is visible rather than silent.
-			'advertisedButUnhandled' => array_values(
-				array_diff(array_keys($editable), self::CANDIDATE_TYPES, self::REFUSED_TYPES)
-			),
-		];
-	}//end declare()
+		return $types;
+	}//end typesFor()
 
 	/**
 	 * An empty declaration, for when the suite could not be reached.

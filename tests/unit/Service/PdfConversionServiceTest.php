@@ -307,7 +307,7 @@ class PdfConversionServiceTest extends TestCase {
 		$output = $this->fileMock(mime: 'application/pdf', name: 'README.pdf', path: '/u/admin/README.pdf');
 
 		$disabled = $this->stubBackend(name: 'office_app', available: false, supports: false, outcome: null);
-		$unsupported = $this->createMock(originalClassName: ConversionBackendInterface::class);
+		$unsupported = $this->createMock(type: ConversionBackendInterface::class);
 		$unsupported->method('name')->willReturn('phpword');
 		$unsupported->method('isAvailable')->willReturn(true);
 		$unsupported->method('canHandle')
@@ -317,7 +317,7 @@ class PdfConversionServiceTest extends TestCase {
 
 		$service = new PdfConversionService(
 			backends: [$disabled, $unsupported, $working],
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(
@@ -327,7 +327,7 @@ class PdfConversionServiceTest extends TestCase {
 
 		$failing = new PdfConversionService(
 			backends: [$disabled, $unsupported],
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		try {
 			$failing->convertToPdfReporting(source: $source);

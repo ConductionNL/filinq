@@ -668,22 +668,32 @@ export default {
 }
 
 .review-workbench__status {
+	position: relative;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 12px;
 	padding: 8px 12px;
 	border: 1px solid var(--color-border);
-	border-inline-start-width: 4px;
 	border-radius: var(--border-radius-large);
 }
 
-.review-workbench__status--reviewed {
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.review-workbench__status::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-large);
+	border-inline-start: 4px solid var(--color-border);
+	pointer-events: none;
+}
+
+.review-workbench__status--reviewed::before {
 	border-inline-start-color: var(--color-success);
 }
 
-.review-workbench__status--stale,
-.review-workbench__status--unchecked {
+.review-workbench__status--stale::before,
+.review-workbench__status--unchecked::before {
 	border-inline-start-color: var(--color-warning);
 }
 

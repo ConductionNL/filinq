@@ -66,8 +66,8 @@ final class PortalSignerActsTest extends TestCase {
 	 * @return PortalSignerActs The service.
 	 */
 	private function acts(): PortalSignerActs {
-		$this->signing = $this->createMock(originalClassName: SigningServiceInterface::class);
-		$objects = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$this->signing = $this->createMock(type: SigningServiceInterface::class);
+		$objects = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$objects->method('acrossOrganisations')->willReturnCallback(
 			function (string $reason, callable $operation): mixed {
 				$this->inside = true;

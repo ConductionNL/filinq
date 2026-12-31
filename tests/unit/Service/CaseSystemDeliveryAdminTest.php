@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\Filinq\Service\Support\CaseSystemDeliveryContext;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The bridge panel's calls on CaseSystemDeliveryService.
@@ -39,6 +41,7 @@ use RuntimeException;
  */
 #[CoversClass(CaseSystemDeliveryService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CaseSystemDestinationMatch::class)]
+#[UsesClass(CaseSystemDeliveryContext::class)]
 final class CaseSystemDeliveryAdminTest extends TestCase {
 
 	/**
@@ -106,7 +109,7 @@ final class CaseSystemDeliveryAdminTest extends TestCase {
 			}
 		);
 
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
 
 		return new CaseSystemDeliveryService(objects: $resolver, users: null);

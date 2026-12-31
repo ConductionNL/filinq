@@ -70,7 +70,7 @@ class AnonymizeRequestSummaryFlagTest extends TestCase {
 	 * @return AnonymizeRequestValidator
 	 */
 	private function validator(): AnonymizeRequestValidator {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new AnonymizeRequestValidator(l10n: $l10n);

@@ -52,9 +52,9 @@ class ConsentRecordNotificationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOutcomeIsSavedIntoTheRecordsRegisterAndSchema(): void {
-		$saved = $this->createMock(originalClassName: ObjectEntity::class);
+		$saved = $this->createMock(type: ObjectEntity::class);
 		$saved->method('getObject')->willReturn(['id' => 'c-1', 'notificationStatus' => 'sent']);
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->once())->method('saveObject')
 			->with(
 				['id' => 'c-1', 'notificationStatus' => 'sent'],
@@ -63,19 +63,19 @@ class ConsentRecordNotificationTest extends TestCase {
 				)
 			)
 			->willReturn($saved);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
 		$writer = new ConsentRecordWriter(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			openRegister: new OpenRegisterAccess(apps: $apps, container: $container),
 			rules: new ConsentRecordRules(
-				deadlineChecker: $this->createMock(originalClassName: ObjectionDeadlineChecker::class),
+				deadlineChecker: $this->createMock(type: ObjectionDeadlineChecker::class),
 				notesHelper: new ConsentNotesHelper(),
-				scopeValidator: $this->createMock(originalClassName: ConsentScopeValidator::class),
-				referentValidator: $this->createMock(originalClassName: ConsentPolicyReferentValidator::class)
+				scopeValidator: $this->createMock(type: ConsentScopeValidator::class),
+				referentValidator: $this->createMock(type: ConsentPolicyReferentValidator::class)
 			)
 		);
 

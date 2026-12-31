@@ -187,17 +187,28 @@ class OutputLayoutResolver implements OutputLayoutResolverInterface {
 		);
 
 		if (preg_match(self::SUBFOLDER_NAME_REGEX, $value) !== 1) {
-			$this->logger->warning(
-				'OutputLayoutResolver: configured subfolder name fails validation '
-				. '(/^[a-z0-9_-]+$/), falling back to default.',
-				[
-					'configured' => $value,
-					'default' => self::DEFAULT_SUBFOLDER_NAME,
-				]
-			);
+			$this->warnInvalidSubfolderName(value: $value);
 			return self::DEFAULT_SUBFOLDER_NAME;
 		}
 
 		return $value;
 	}//end getSubfolderName()
+
+	/**
+	 * Log that the configured subfolder name failed validation.
+	 *
+	 * @param string $value The configured value that was rejected.
+	 *
+	 * @return void
+	 */
+	private function warnInvalidSubfolderName(string $value): void {
+		$this->logger->warning(
+			'OutputLayoutResolver: configured subfolder name fails validation '
+			. '(/^[a-z0-9_-]+$/), falling back to default.',
+			[
+				'configured' => $value,
+				'default' => self::DEFAULT_SUBFOLDER_NAME,
+			]
+		);
+	}//end warnInvalidSubfolderName()
 }//end class

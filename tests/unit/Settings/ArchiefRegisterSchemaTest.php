@@ -330,7 +330,7 @@ class ArchiefRegisterSchemaTest extends TestCase {
 				static fn (array $row): bool => ($row['@self']['schema'] ?? '') === 'selectielijstEntry'
 			)
 		);
-		$this->assertGreaterThanOrEqual(expected: 2, actual: count($rows));
+		$this->assertGreaterThanOrEqual(minimum: 2, actual: count($rows));
 
 		$nominaties = [];
 		$categories = [];

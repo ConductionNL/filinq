@@ -95,10 +95,10 @@ class PhpWordBackendTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->tempManager = $this->createMock(originalClassName: ITempManager::class);
-		$this->pdfService = $this->createMock(originalClassName: PdfService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->tempManager = $this->createMock(type: ITempManager::class);
+		$this->pdfService = $this->createMock(type: PdfService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->backend = new PhpWordBackend(
 			appConfig: $this->appConfig,
@@ -316,7 +316,7 @@ class PhpWordBackendTest extends TestCase {
 		$pdfService->expects($this->once())
 			->method('generatePdfFromHtml')
 			->with(
-				$this->isType('string'),
+				$this->isString(),
 				$this->callback(
 					static function (array $options): bool {
 						return ($options['pdfa'] ?? null) === true

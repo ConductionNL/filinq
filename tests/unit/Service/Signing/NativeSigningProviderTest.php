@@ -66,8 +66,6 @@ class NativeSigningProviderTest extends TestCase {
 		$objectService = $this->getMockBuilder(ObjectService::class)
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->onlyMethods(['findAll', 'saveObject'])
 			->getMock();
 
@@ -368,8 +366,6 @@ class NativeSigningProviderTest extends TestCase {
 		$objectService = $this->getMockBuilder(ObjectService::class)
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->onlyMethods(['findAll', 'saveObject'])
 			->getMock();
 		$objectService->method('findAll')->willReturn([$session]);
@@ -412,8 +408,6 @@ class NativeSigningProviderTest extends TestCase {
 		$objectService = $this->getMockBuilder(ObjectService::class)
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->onlyMethods(['findAll', 'saveObject'])
 			->getMock();
 		$objectService->method('findAll')->willReturn([$session]);

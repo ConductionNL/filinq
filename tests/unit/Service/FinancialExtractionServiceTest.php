@@ -107,8 +107,6 @@ TEXT;
 		$this->objectService = $this->getMockBuilder(className: ObjectService::class)
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->onlyMethods(['saveObject', 'find'])
 			->getMock();
 
@@ -242,7 +240,7 @@ TEXT;
 		$this->assertTrue(condition: $reconciled['reconciled']);
 		foreach (['totalExcl', 'totalVat', 'totalIncl'] as $field) {
 			$this->assertGreaterThan(
-				expected: $unreconciled['fieldConfidence'][$field],
+				minimum: $unreconciled['fieldConfidence'][$field],
 				actual: $reconciled['fieldConfidence'][$field],
 				message: $field.' is raised only when the totals reconcile'
 			);

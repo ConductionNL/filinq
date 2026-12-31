@@ -223,7 +223,7 @@ class HuisstijlProfileSyncTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLogoAndCoverAreStoredAtAnAbsoluteAddress(): void {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(
 			static fn (string $url): string => 'https://cloud.example.nl' . $url
 		);
@@ -427,7 +427,7 @@ class HuisstijlProfileSyncTest extends TestCase {
 	}//end testAUrlGeneratorThatIsNoneLeavesAddressesAsTheyAre()
 
 	public function testAProfileWithoutALogoKeepsTheCoverAbsolute(): void {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://cloud.example.nl' . $url);
 		$profile = $this->profile();
 		$profile['logo'] = null;

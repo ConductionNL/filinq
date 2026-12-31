@@ -95,7 +95,7 @@ class ConsentCrudServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetConsentAnswersNullWhenOpenRegisterFindsNothing(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('find')->willThrowException(new DoesNotExistException('not found in any magic table'));
 		$this->mockSettingsService->method('getObjectService')->willReturn($objectService);
 
@@ -347,7 +347,7 @@ class ConsentCrudServiceTest extends TestCase {
 				return ['id' => 'c-1'];
 			}
 		};
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->expects($this->once())
 			->method('searchObjects')
 			->with(['@self' => ['register' => 'reg-1', 'schema' => 'schema-1', 'owner' => 'alice']])
@@ -367,7 +367,7 @@ class ConsentCrudServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testListConsentsWithoutOwnerIsUnscoped(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->expects($this->once())
 			->method('searchObjects')
 			->with(['@self' => ['register' => 'reg-1', 'schema' => 'schema-1']])
@@ -395,7 +395,7 @@ class ConsentCrudServiceTest extends TestCase {
 				return ['id' => 'c-9'];
 			}
 		};
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('find')->willReturnOnConsecutiveCalls(null, $serialisable, ['id' => 'row']);
 		$this->mockSettingsService->method('getObjectService')->willReturn($objectService);
 

@@ -77,13 +77,13 @@ class SigningMailTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mail = $this->createMock(originalClassName: ObjectBoundMail::class);
-		$urls       = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->mail = $this->createMock(type: ObjectBoundMail::class);
+		$urls       = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->with('filinq.dashboard.page')->willReturn('https://cloud.example.nl/apps/filinq/');
 		$this->signingMail = new SigningMail(
 			mail: $this->mail,
 			l10n: $this->l10n(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			urls: $urls
 		);
 		$this->target      = new ObjectBoundMailTarget(uuid: 'req-1', register: 'filinq', schema: 'signingRequest');
@@ -96,7 +96,7 @@ class SigningMailTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $p=[]): string => vsprintf($text, $p));
 
 		return $l10n;
@@ -363,7 +363,7 @@ class SigningMailTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAUrlGeneratorTheAccountSignerKeepsThePlainWording(): void {
-		$mail = $this->createMock(originalClassName: ObjectBoundMail::class);
+		$mail = $this->createMock(type: ObjectBoundMail::class);
 		$mail->expects($this->once())->method('toUser')
 			->with(
 				'bert',
@@ -375,7 +375,7 @@ class SigningMailTest extends TestCase {
 				)
 			)
 			->willReturn('dispatched');
-		$plain = new SigningMail(mail: $mail, l10n: $this->l10n(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$plain = new SigningMail(mail: $mail, l10n: $this->l10n(), logger: $this->createMock(type: LoggerInterface::class));
 
 		$plain->turnStarted(request: self::request(), signers: self::signers(a: 'SIGNED'), target: $this->target, after: 's-a');
 
@@ -459,9 +459,9 @@ class SigningMailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLinkAndANamelessDocument(): void {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willThrowException(new \RuntimeException('no route'));
-		$mail = $this->createMock(originalClassName: ObjectBoundMail::class);
+		$mail = $this->createMock(type: ObjectBoundMail::class);
 		$mail->expects($this->once())->method('toUser')
 			->with(
 				'bert',
@@ -473,7 +473,7 @@ class SigningMailTest extends TestCase {
 			->willReturn('dispatched');
 		$request = self::request();
 		$request['documentName'] = '  ';
-		$service = new SigningMail(mail: $mail, l10n: $this->l10n(), logger: $this->createMock(originalClassName: LoggerInterface::class), urls: $urls);
+		$service = new SigningMail(mail: $mail, l10n: $this->l10n(), logger: $this->createMock(type: LoggerInterface::class), urls: $urls);
 
 		$service->turnStarted(request: $request, signers: self::signers(a: 'SIGNED'), target: $this->target, after: 's-a');
 

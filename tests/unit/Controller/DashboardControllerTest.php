@@ -81,10 +81,10 @@ class DashboardControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->initialState = $this->createMock(originalClassName: IInitialState::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->initialState = $this->createMock(type: IInitialState::class);
+		$this->container = $this->createMock(type: ContainerInterface::class);
 		$this->controller = new DashboardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			initialState: $this->initialState,
 			container: $this->container
 		);
@@ -132,7 +132,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	public function testPageProvidesTheSettingsPayloadAsInitialState(): void {
 		$payload = ['enable_contract_term_extraction' => true, 'isAdmin' => false, 'openRegisters' => true];
-		$settings = $this->createMock(originalClassName: SettingsController::class);
+		$settings = $this->createMock(type: SettingsController::class);
 		$settings->method('index')->willReturn(new JSONResponse($payload));
 		$this->container->method('get')->with(SettingsController::class)->willReturn($settings);
 
@@ -148,7 +148,7 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailedSettingsReadGivesNullState(): void {
-		$settings = $this->createMock(originalClassName: SettingsController::class);
+		$settings = $this->createMock(type: SettingsController::class);
 		$settings->method('index')->willReturn(new JSONResponse(['error' => 'x'], Http::STATUS_INTERNAL_SERVER_ERROR));
 		$this->container->method('get')->willReturn($settings);
 
@@ -164,7 +164,7 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonArraySettingsBodyGivesNullState(): void {
-		$settings = $this->createMock(originalClassName: SettingsController::class);
+		$settings = $this->createMock(type: SettingsController::class);
 		$settings->method('index')->willReturn(new JSONResponse('ok'));
 		$this->container->method('get')->willReturn($settings);
 
@@ -196,18 +196,18 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function wireSetup(bool $isAdmin, ?JSONResponse $status, bool $noUser=false): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('sanne');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$signedIn = $user;
 		if ($noUser === true) {
 			$signedIn = null;
 		}
 
 		$session->method('getUser')->willReturn($signedIn);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->with('sanne')->willReturn($isAdmin);
-		$setup = $this->createMock(originalClassName: SetupController::class);
+		$setup = $this->createMock(type: SetupController::class);
 		if ($status !== null) {
 			$setup->method('status')->willReturn($status);
 		}
@@ -278,7 +278,7 @@ class DashboardControllerTest extends TestCase {
 	 */
 	public function testPageProvidesTheWalkthroughPreferencesAsInitialState(): void {
 		$asked = [];
-		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences = $this->createMock(type: PreferencesController::class);
 		$preferences->method('getPreference')->willReturnCallback(
 			function (string $key) use (&$asked): JSONResponse {
 				$asked[] = $key;
@@ -300,7 +300,7 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPageProvidesTheStoredPreferencesAsInitialState(): void {
-		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences = $this->createMock(type: PreferencesController::class);
 		$preferences->method('storedPreferences')->willReturn(['cnsavedviewmenu' => '{"views":[]}']);
 		$this->container->method('get')->with(PreferencesController::class)->willReturn($preferences);
 
@@ -314,7 +314,7 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoStoredPreferencesCarriesNothing(): void {
-		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences = $this->createMock(type: PreferencesController::class);
 		$preferences->method('storedPreferences')->willReturn(null);
 		$this->container->method('get')->willReturn($preferences);
 
@@ -328,7 +328,7 @@ class DashboardControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedPreferenceReadCarriesNoWalkthroughState(): void {
-		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences = $this->createMock(type: PreferencesController::class);
 		$preferences->method('getPreference')->willReturn(new JSONResponse(['message' => 'Not logged in'], Http::STATUS_UNAUTHORIZED));
 		$this->container->method('get')->willReturn($preferences);
 

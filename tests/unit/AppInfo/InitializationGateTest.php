@@ -93,7 +93,7 @@ class InitializationGateTest extends TestCase {
 	 * @return InitializationGate
 	 */
 	private function gate(): InitializationGate {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default=''): string {
 				if ($app !== 'filinq') {
@@ -103,7 +103,7 @@ class InitializationGateTest extends TestCase {
 				return ($this->stored[$key] ?? $default);
 			}
 		);
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			function (string $key): mixed {
 				$this->cacheReads++;
@@ -116,7 +116,7 @@ class InitializationGateTest extends TestCase {
 				return true;
 			}
 		);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createLocal')->willReturn($cache);
 
 		return new InitializationGate(config: $config, cacheFactory: $factory, settingsFile: $this->file);
@@ -254,9 +254,9 @@ class InitializationGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingCacheStillDecodesTheFile(): void {
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createLocal')->willThrowException(new \RuntimeException('no cache backend'));
-		$gate = new InitializationGate(config: $this->createMock(originalClassName: IAppConfig::class), cacheFactory: $factory, settingsFile: $this->file);
+		$gate = new InitializationGate(config: $this->createMock(type: IAppConfig::class), cacheFactory: $factory, settingsFile: $this->file);
 
 		$this->assertSame(expected: '8.117.0', actual: $gate->shippedVersion());
 
@@ -284,11 +284,11 @@ class InitializationGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testACacheThatFailsOnReadStillDecodesTheFile(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willThrowException(new \RuntimeException('cache read failed'));
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createLocal')->willReturn($cache);
-		$gate = new InitializationGate(config: $this->createMock(originalClassName: IAppConfig::class), cacheFactory: $factory, settingsFile: $this->file);
+		$gate = new InitializationGate(config: $this->createMock(type: IAppConfig::class), cacheFactory: $factory, settingsFile: $this->file);
 
 		$this->assertSame(expected: '8.117.0', actual: $gate->shippedVersion());
 

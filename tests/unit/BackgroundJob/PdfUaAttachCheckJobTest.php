@@ -216,7 +216,7 @@ class PdfUaAttachCheckJobTest extends TestCase {
 		);
 
 		$job = new PdfUaAttachCheckJob(
-			clock: $this->createMock(originalClassName: ITimeFactory::class),
+			clock: $this->createMock(type: ITimeFactory::class),
 			conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()),
 			tagger: $this->tagger(),
 			rootFolder: $root,
@@ -315,7 +315,7 @@ class PdfUaAttachCheckJobTest extends TestCase {
 		$root->method('getFirstNodeById')->willReturn(null);
 
 		$job = new PdfUaAttachCheckJob(
-			clock: $this->createMock(originalClassName: ITimeFactory::class),
+			clock: $this->createMock(type: ITimeFactory::class),
 			conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()),
 			tagger: $this->tagger(),
 			rootFolder: $root,
@@ -337,7 +337,7 @@ class PdfUaAttachCheckJobTest extends TestCase {
 		$check->expects($this->never())->method('checkFile');
 		$job = function (IRootFolder $root) use ($check): PdfUaAttachCheckJob {
 			return new PdfUaAttachCheckJob(
-				clock: $this->createMock(originalClassName: ITimeFactory::class),
+				clock: $this->createMock(type: ITimeFactory::class),
 				conformance: new AttachedPdfUaCheck(conformance: $check, objects: $this->resolverWithSeam()),
 				tagger: $this->tagger(),
 				rootFolder: $root,

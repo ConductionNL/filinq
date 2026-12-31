@@ -72,7 +72,7 @@ class ObjectBoundMailTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		include_once __DIR__.'/../../stubs/OpenRegisterMailStubs.php';
-		$this->mailer = $this->createMock(originalClassName: IMailer::class);
+		$this->mailer = $this->createMock(type: IMailer::class);
 
 	}//end setUp()
 
@@ -84,7 +84,7 @@ class ObjectBoundMailTest extends TestCase {
 	 * @return EmailSenderInterface
 	 */
 	private function sender(string $outcome='dispatched'): EmailSenderInterface {
-		$sender = $this->createMock(originalClassName: EmailSenderInterface::class);
+		$sender = $this->createMock(type: EmailSenderInterface::class);
 		$record = function (mixed $recipient, MailContent $content) use ($outcome): string {
 			$this->sent[] = [$recipient, $content];
 			return $outcome;
@@ -104,9 +104,9 @@ class ObjectBoundMailTest extends TestCase {
 	 * @return SchemaMapper
 	 */
 	private function mapper(int $id): SchemaMapper {
-		$entity = $this->createMock(originalClassName: Schema::class);
+		$entity = $this->createMock(type: Schema::class);
 		$entity->method('getId')->willReturn($id);
-		$mapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$mapper = $this->createMock(type: SchemaMapper::class);
 		$mapper->method('find')->willReturn($entity);
 
 		return $mapper;
@@ -122,7 +122,7 @@ class ObjectBoundMailTest extends TestCase {
 	 * @return ObjectBoundMail
 	 */
 	private function mail(array $services, ?string $uid='jan'): ObjectBoundMail {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): mixed {
 				if (array_key_exists($id, $services) === false) {
@@ -134,11 +134,11 @@ class ObjectBoundMailTest extends TestCase {
 		);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new ObjectBoundMail(container: $container, userSession: $session, mailer: $this->mailer);
@@ -244,7 +244,7 @@ class ObjectBoundMailTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegistersSenderTheMailerMailsTheAddress(): void {
-		$message = $this->createMock(originalClassName: IMessage::class);
+		$message = $this->createMock(type: IMessage::class);
 		$message->expects($this->once())->method('setTo')->with(['a@b.nl']);
 		$message->expects($this->once())->method('setSubject')->with('Onderwerp');
 		$message->expects($this->once())->method('setPlainBody')->with('Tekst');

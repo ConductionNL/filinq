@@ -52,6 +52,7 @@ use Psr\Container\ContainerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
+use OCA\Filinq\Service\AgentUser;
 
 #[CoversClass(AnonymizationService::class)]
 #[UsesClass(AnonymisationRunRecords::class)]
@@ -74,6 +75,7 @@ use RuntimeException;
 #[UsesClass(ReplacementVerificationService::class)]
 #[UsesClass(AnonymisationRecords::class)]
 #[UsesClass(AnonymisedOutputs::class)]
+#[UsesClass(AgentUser::class)]
 class AnonymizationServiceTailTest extends TestCase {
 	use BuildsAnonymizationService;
 

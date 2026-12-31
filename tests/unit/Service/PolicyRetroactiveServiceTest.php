@@ -72,9 +72,9 @@ class PolicyRetroactiveServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->mockLogger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->mockObjectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$this->mockPolicyMatcher = $this->createMock(originalClassName: PolicyMatchService::class);
+		$this->mockLogger = $this->createMock(type: LoggerInterface::class);
+		$this->mockObjectService = $this->createMock(type: ObjectServiceInterface::class);
+		$this->mockPolicyMatcher = $this->createMock(type: PolicyMatchService::class);
 
 	}//end setUp()
 

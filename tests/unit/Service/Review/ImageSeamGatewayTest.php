@@ -254,7 +254,7 @@ class ImageSeamGatewayTest extends TestCase {
 			}
 		};
 		foreach ([$older, $failing] as $seam) {
-			$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+			$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 			$locator->method('get')->willReturn($seam);
 			$gateway = new ImageSeamGateway(locator: $locator);
 
@@ -286,7 +286,7 @@ class ImageSeamGatewayTest extends TestCase {
 		};
 		foreach ([new class {
 		}, $failing] as $seam) {
-			$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+			$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 			$locator->method('get')->willReturn($seam);
 
 			$this->assertFalse(condition: (new ImageSeamGateway(locator: $locator))->detectsEmbeddedPdfImages());
@@ -305,7 +305,7 @@ class ImageSeamGatewayTest extends TestCase {
 		$this->assertTrue(condition: $this->gateway()->burnsPdfPages());
 		$this->assertFalse(condition: $this->gateway(installed: false)->burnsPdfPages());
 
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturn(new class {
 		});
 		$this->assertFalse(condition: (new ImageSeamGateway(locator: $locator))->burnsPdfPages());
@@ -393,7 +393,7 @@ class ImageSeamGatewayTest extends TestCase {
 				return '';
 			}
 		};
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturn($seam);
 
 		$this->assertFalse(condition: (new ImageSeamGateway(locator: $locator))->burnsPdfPages());

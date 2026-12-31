@@ -52,7 +52,7 @@ class AppConfigFlagTest extends TestCase {
 	 */
 	#[DataProvider('storedStrings')]
 	public function testAStoredStringIsReadAsAFlag(string $stored, bool $expected): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn($stored);
 		$config->expects($this->never())->method('getValueBool');
 
@@ -65,7 +65,7 @@ class AppConfigFlagTest extends TestCase {
 	 * @return void
 	 */
 	public function testATypedBooleanIsReadAsOne(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willThrowException(new AppConfigTypeConflictException('typed'));
 		$config->method('getValueBool')->willReturn(true);
 
@@ -78,7 +78,7 @@ class AppConfigFlagTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnsetFlagIsOff(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
 		$config->method('getValueBool')->willReturnArgument(2);
 

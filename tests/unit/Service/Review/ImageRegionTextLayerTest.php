@@ -42,8 +42,8 @@ class ImageRegionTextLayerTest extends TestCase {
 	 * @return list<array<string, mixed>> What the anonymise call is asked to replace.
 	 */
 	private function sentForReplacement(array $entities, array $regions): array {
-		$images = new ImageRedactionService(seam: $this->createMock(originalClassName: ImageSeamGateway::class));
-		$detection = new EntityDetectionService(resultParser: $this->createMock(originalClassName: AnonymizationResultParser::class));
+		$images = new ImageRedactionService(seam: $this->createMock(type: ImageSeamGateway::class));
+		$detection = new EntityDetectionService(resultParser: $this->createMock(type: AnonymizationResultParser::class));
 
 		return $detection->mapEntitiesForAnonymization(
 			entities: $images->attachRegions(entities: $entities, regions: $regions)

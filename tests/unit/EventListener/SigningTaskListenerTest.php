@@ -59,6 +59,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
+use OCA\Filinq\EventListener\SigningSequenceOwnership;
+use OCA\Filinq\EventListener\TaskEventValues;
 
 /**
  * Tests for SigningTaskListener.
@@ -80,6 +82,8 @@ use stdClass;
 #[UsesClass(SignerApprovals::class)]
 #[UsesClass(SignerSequenceTasks::class)]
 #[UsesClass(SignerStepDecisionEvent::class)]
+#[UsesClass(SigningSequenceOwnership::class)]
+#[UsesClass(TaskEventValues::class)]
 final class SigningTaskListenerTest extends TestCase {
 
 	/**
@@ -1034,7 +1038,7 @@ final class SigningTaskListenerTest extends TestCase {
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with(
-				$this->isType('string'),
+				$this->isString(),
 				['sequenceUuid' => 'seq-1', 'taskUuid' => 'task-1', 'objectUuid' => self::OWNED_OBJECT]
 			);
 
@@ -1204,7 +1208,7 @@ final class SigningTaskListenerTest extends TestCase {
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with(
-				$this->isType('string'),
+				$this->isString(),
 				['sequenceUuid' => 'seq-1', 'finalTaskUuid' => 'task-1', 'objectUuid' => self::OWNED_OBJECT]
 			);
 

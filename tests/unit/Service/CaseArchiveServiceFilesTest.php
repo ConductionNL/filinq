@@ -33,9 +33,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
+use OCA\Filinq\Service\ChosenFileOrder;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(CaseArchiveService::class)]
 #[CoversClass(CaseArchiveWriter::class)]
+#[UsesClass(ChosenFileOrder::class)]
 class CaseArchiveServiceFilesTest extends TestCase {
 
 	/**

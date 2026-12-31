@@ -106,8 +106,6 @@ class GuardianConsentGuardTest extends TestCase {
 		$objectService = $this->getMockBuilder(ObjectService::class)
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->onlyMethods(['find'])
 			->getMock();
 		$objectService->method('find')->willReturnCallback(

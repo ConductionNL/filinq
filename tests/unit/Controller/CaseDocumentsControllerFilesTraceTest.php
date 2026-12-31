@@ -64,7 +64,7 @@ class CaseDocumentsControllerFilesTraceTest extends TestCase {
 	 * @return CaseDocumentsController The controller.
 	 */
 	private function controller(bool $signedIn = true, string $mode = 'name'): CaseDocumentsController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnMap(valueMap: [['mode', 'name', $mode]]);
 
 		$session = $this->createMock(IUserSession::class);

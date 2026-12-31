@@ -42,7 +42,7 @@ class EngineTermSyncTest extends TestCase {
 	 */
 	public function testADeletedRuleIsSwitchedOffInTheEngine(): void {
 		$saved = [];
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$objects->method('searchObjectsBySlug')->willReturnCallback(
 			static fn (string $registerSlug, string $schemaSlug, array $filters = []): array => [
@@ -53,7 +53,7 @@ class EngineTermSyncTest extends TestCase {
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options) use (&$saved): ObjectEntityInterface {
 				$saved[(string)$options->uuid] = $object;
-				return $this->createMock(originalClassName: ObjectEntityInterface::class);
+				return $this->createMock(type: ObjectEntityInterface::class);
 			}
 		);
 
@@ -71,9 +71,9 @@ class EngineTermSyncTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheEngineNothingBreaks(): void {
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willThrowException(new RuntimeException('not available'));
-		$sync = new EngineTermSync(locator: $locator, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$sync = new EngineTermSync(locator: $locator, logger: $this->createMock(type: LoggerInterface::class));
 
 		$this->assertNull(actual: $sync->import());
 		$this->assertFalse(condition: $sync->retire(uuid: 'p-1'));
@@ -94,9 +94,9 @@ class EngineTermSyncTest extends TestCase {
 				throw new RuntimeException('database gone');
 			}
 		};
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturn($importer);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		(new EngineTermSync(locator: $locator, logger: $logger))->afterSave();
@@ -110,9 +110,9 @@ class EngineTermSyncTest extends TestCase {
 	 * @return EngineTermSync
 	 */
 	private function sync(ObjectServiceInterface $objects): EngineTermSync {
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturn($objects);
-		return new EngineTermSync(locator: $locator, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new EngineTermSync(locator: $locator, logger: $this->createMock(type: LoggerInterface::class));
 	}//end sync()
 
 	/**
@@ -162,13 +162,13 @@ class EngineTermSyncTest extends TestCase {
 				return ['id' => 'tr-9', 'source' => 'p-1'];
 			}
 		};
-		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects = $this->createMock(type: ObjectServiceInterface::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$objects->method('searchObjectsBySlug')->willReturn(['not a row', $row]);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options) use (&$saved): ObjectEntityInterface {
 				$saved[(string)$options->uuid] = $object;
-				return $this->createMock(originalClassName: ObjectEntityInterface::class);
+				return $this->createMock(type: ObjectEntityInterface::class);
 			}
 		);
 
@@ -184,8 +184,8 @@ class EngineTermSyncTest extends TestCase {
 	 * @return EngineTermSync
 	 */
 	private function syncOver(object $service): EngineTermSync {
-		$locator = $this->createMock(originalClassName: OpenRegisterServiceLocator::class);
+		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturn($service);
-		return new EngineTermSync(locator: $locator, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new EngineTermSync(locator: $locator, logger: $this->createMock(type: LoggerInterface::class));
 	}//end syncOver()
 }//end class

@@ -48,7 +48,7 @@ class DocumentFileActionListenerSignedTest extends TestCase {
 	 * @return void
 	 */
 	public function testACompletedSigningIsSigned(): void {
-		$audit = $this->createMock(originalClassName: DocumentActionAudit::class);
+		$audit = $this->createMock(type: DocumentActionAudit::class);
 		$audit->expects($this->once())->method(constraint: 'record')->with(
 			41,
 			'signed',
@@ -65,7 +65,7 @@ class DocumentFileActionListenerSignedTest extends TestCase {
 	 * @return void
 	 */
 	public function testASigningWithoutAFileWritesNothing(): void {
-		$audit = $this->createMock(originalClassName: DocumentActionAudit::class);
+		$audit = $this->createMock(type: DocumentActionAudit::class);
 		$audit->expects($this->never())->method(constraint: 'record');
 		$listener = $this->listener(audit: $audit);
 
@@ -80,9 +80,9 @@ class DocumentFileActionListenerSignedTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingWriteIsLogged(): void {
-		$audit = $this->createMock(originalClassName: DocumentActionAudit::class);
+		$audit = $this->createMock(type: DocumentActionAudit::class);
 		$audit->expects($this->once())->method(constraint: 'record')->willThrowException(exception: new RuntimeException(message: 'trail down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method(constraint: 'warning');
 
 		(new DocumentFileActionListener(audit: $audit, logger: $logger))->handle(event: $this->signed(fileId: 41));
@@ -107,7 +107,7 @@ class DocumentFileActionListenerSignedTest extends TestCase {
 	 * @return DocumentFileActionListener
 	 */
 	private function listener(DocumentActionAudit $audit): DocumentFileActionListener {
-		return new DocumentFileActionListener(audit: $audit, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new DocumentFileActionListener(audit: $audit, logger: $this->createMock(type: LoggerInterface::class));
 
 	}//end listener()
 

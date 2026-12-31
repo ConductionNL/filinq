@@ -6,6 +6,9 @@
  * Decides whether an OpenRegister task sequence belongs to one of Filinq's
  * signing requests, for SigningTaskListener.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * @category  EventListener
  * @package   OCA\Filinq\EventListener
  * @author    Conduction B.V. <info@conduction.nl>

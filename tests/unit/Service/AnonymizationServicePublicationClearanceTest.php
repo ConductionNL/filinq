@@ -61,8 +61,8 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	private function buildService(?ContainerInterface $container = null): AnonymizationService {
 		return $this->makeAnonymizationServiceFrom(
 			[
-				'container' => ($container ?? $this->createMock(originalClassName: ContainerInterface::class)),
-				'entityDetection' => $this->createMock(originalClassName: EntityDetectionService::class),
+				'container' => ($container ?? $this->createMock(type: ContainerInterface::class)),
+				'entityDetection' => $this->createMock(type: EntityDetectionService::class),
 			]
 		);
 
@@ -85,8 +85,8 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 		ConsentCrudService $consentCrud,
 		ConsentService $consentService,
 	): AnonymizationPersistenceService {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 
 		return new AnonymizationPersistenceService(
 			logger: new NullLogger(),
@@ -106,7 +106,7 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-06-14-publication-clearance-anonymise-payload/tasks.md#task-7
 	 */
 	public function testCheckUnredactedProhibitionsReturnsEmptyWhenPolicyServiceUnavailable(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('not found'));
 
 		$service = $this->buildService(container: $container);
@@ -153,7 +153,7 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 			}//end matchProhibitionHint()
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($fakePolicyService);
 
 		$service = $this->buildService(container: $container);
@@ -233,13 +233,13 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	 */
 	public function testCreateConsentsCallsConsentServiceOncePerEntry(): void {
 		// @var ConsentCrudService|MockObject $consentCrud
-		$consentCrud = $this->createMock(originalClassName: ConsentCrudService::class);
+		$consentCrud = $this->createMock(type: ConsentCrudService::class);
 		$consentCrud->method('getConsentConfig')->willReturn(
 			['register' => 'filinq', 'schema' => 'publicationConsent']
 		);
 
 		// @var ConsentService|MockObject $consentService
-		$consentService = $this->createMock(originalClassName: ConsentService::class);
+		$consentService = $this->createMock(type: ConsentService::class);
 		$consentService->expects($this->exactly(count: 2))
 			->method('createConsentRequest')
 			->willReturnCallback(
@@ -300,11 +300,11 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	 */
 	public function testCreateConsentsReturnsEmptyWhenConsentConfigNull(): void {
 		// @var ConsentCrudService|MockObject $consentCrud
-		$consentCrud = $this->createMock(originalClassName: ConsentCrudService::class);
+		$consentCrud = $this->createMock(type: ConsentCrudService::class);
 		$consentCrud->method('getConsentConfig')->willReturn(null);
 
 		// @var ConsentService|MockObject $consentService
-		$consentService = $this->createMock(originalClassName: ConsentService::class);
+		$consentService = $this->createMock(type: ConsentService::class);
 		$consentService->expects($this->never())->method('createConsentRequest');
 
 		$service = $this->buildPersistence(
@@ -340,7 +340,7 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 	 */
 	public function testCreateConsentsPreservesEntryOrder(): void {
 		// @var ConsentCrudService|MockObject $consentCrud
-		$consentCrud = $this->createMock(originalClassName: ConsentCrudService::class);
+		$consentCrud = $this->createMock(type: ConsentCrudService::class);
 		$consentCrud->method('getConsentConfig')->willReturn(
 			['register' => 'reg', 'schema' => 'sch']
 		);
@@ -348,7 +348,7 @@ class AnonymizationServicePublicationClearanceTest extends TestCase {
 		$order = [];
 
 		// @var ConsentService|MockObject $consentService
-		$consentService = $this->createMock(originalClassName: ConsentService::class);
+		$consentService = $this->createMock(type: ConsentService::class);
 		$consentService->method('createConsentRequest')
 			->willReturnCallback(
 				static function (

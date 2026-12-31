@@ -67,7 +67,7 @@ class ConsentUpdateFlowTest extends TestCase {
 	 * @return ConsentUpdateHandler The handler.
 	 */
 	private function handler(?array $stored, bool $saveFails=false): ConsentUpdateHandler {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			function (string $id, ?ObjectFindOptions $options = null, bool $_rbac = true) use ($stored): ?ObjectEntity {
 				$register = $options?->register;
@@ -100,12 +100,12 @@ class ConsentUpdateFlowTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -252,7 +252,7 @@ class ConsentUpdateFlowTest extends TestCase {
 	 */
 	public function testTheConsentsOfADocumentAreScopedToTheOwner(): void {
 		$queries = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('searchObjects')->willReturnCallback(
 			static function (array $query) use (&$queries): array {
 				$queries[] = $query;
@@ -261,12 +261,12 @@ class ConsentUpdateFlowTest extends TestCase {
 				return [$entity, ['id' => 'c-2']];
 			}
 		);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['openregister']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 		$handler = new ConsentUpdateHandler(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			objects: new \OCA\Filinq\Service\DocumentObjectServiceResolver($container, $appManager)
 		);
 

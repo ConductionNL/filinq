@@ -106,7 +106,7 @@ class DocumentDomainServiceTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(($signedIn === true) ? $user : null);
 
-		$gate = $this->createMock(originalClassName: IntakeAuthorizationGate::class);
+		$gate = $this->createMock(type: IntakeAuthorizationGate::class);
 		$gate->method('mayFileOnto')->willReturnCallback(
 			callback: function (string $register, string $schema, string $id) use ($mayWrite): bool {
 				$this->checked[] = $register . '/' . $schema . '/' . $id;

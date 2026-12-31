@@ -51,7 +51,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(BatchAnonymizeRun::class)]
 #[UsesClass(BatchAnonymizeRequest::class)]
 #[UsesClass(AnonymizeOptions::class)]
-#[UsesClass(BatchRequestService::class)]
 #[UsesClass(UnredactedEntitiesValidator::class)]
 class BatchAnonymizeServiceBackgroundTest extends TestCase {
 

@@ -166,9 +166,9 @@ class ListenerRegistrarTest extends TestCase {
 			->willReturnCallback(static function (string $event, string $listener) use (&$added): void {
 				$added[] = [$event, $listener];
 			});
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects(self::exactly(count: 2))->method('get')->willReturnMap(
-			[[IEventDispatcher::class, $dispatcher], [LoggerInterface::class, $this->createMock(originalClassName: LoggerInterface::class)]]
+			[[IEventDispatcher::class, $dispatcher], [LoggerInterface::class, $this->createMock(type: LoggerInterface::class)]]
 		);
 
 		(new ListenerRegistrar())->boot($container, 'filinq');

@@ -309,7 +309,7 @@ class AnonymizationServicePageScopeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableSourceIsNotCheckedForPageScopes(): void {
-		$scopes = $this->createMock(originalClassName: ScopeDecisionStore::class);
+		$scopes = $this->createMock(type: ScopeDecisionStore::class);
 		$scopes->expects($this->never())->method('decisionsFor');
 
 		(new ImageRedactionService(seam: $this->seam(burns: false), scopes: $scopes))->assertPageScopesBurnable(source: null);
@@ -325,7 +325,7 @@ class AnonymizationServicePageScopeTest extends TestCase {
 	 * @return File&MockObject The file.
 	 */
 	private function file(int $id, string $mime): File&MockObject {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn($id);
 		$file->method('getMimeType')->willReturn($mime);
 		$file->method('getName')->willReturn('besluit.pdf');
@@ -342,7 +342,7 @@ class AnonymizationServicePageScopeTest extends TestCase {
 	 * @return ImageSeamGateway&MockObject The seam.
 	 */
 	private function seam(bool $burns): ImageSeamGateway&MockObject {
-		$seam = $this->createMock(originalClassName: ImageSeamGateway::class);
+		$seam = $this->createMock(type: ImageSeamGateway::class);
 		$seam->method('available')->willReturn($burns);
 		$seam->method('burnsPdfPages')->willReturn($burns);
 		$seam->method('decidedRegionCount')->willReturn(0);
@@ -359,7 +359,7 @@ class AnonymizationServicePageScopeTest extends TestCase {
 	 * @return ScopeDecisionStore&MockObject The store.
 	 */
 	private function scopesWith(array $decisions): ScopeDecisionStore&MockObject {
-		$scopes = $this->createMock(originalClassName: ScopeDecisionStore::class);
+		$scopes = $this->createMock(type: ScopeDecisionStore::class);
 		$scopes->method('decisionsFor')->with(self::SOURCE)->willReturn($decisions);
 
 		return $scopes;
@@ -372,7 +372,7 @@ class AnonymizationServicePageScopeTest extends TestCase {
 	 * @return DocumentAnonymizeRunner&MockObject The runner.
 	 */
 	private function runner(): DocumentAnonymizeRunner&MockObject {
-		$runner = $this->createMock(originalClassName: DocumentAnonymizeRunner::class);
+		$runner = $this->createMock(type: DocumentAnonymizeRunner::class);
 		$runner->method('run')->willReturn(['anonymizedFileId' => self::OUTPUT, 'replacementCount' => 0]);
 
 		return $runner;
@@ -411,14 +411,14 @@ class AnonymizationServicePageScopeTest extends TestCase {
 				return $this->files[$fileId];
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $class) => match ($class) {
 				'OCA\OpenRegister\Service\FileService' => $fileService,
 				default => throw new \RuntimeException('Unknown service: ' . $class),
 			}
 		);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
 		return $this->makeAnonymizationServiceFrom(

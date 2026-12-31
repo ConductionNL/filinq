@@ -66,9 +66,9 @@ class DocumentDownloadedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testADownloadedFileIsDownloaded(): void {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->expects($this->any())->method(constraint: 'getId')->willReturn(41);
-		$downloads = $this->createMock(originalClassName: DocumentDownloadLog::class);
+		$downloads = $this->createMock(type: DocumentDownloadLog::class);
 		$downloads->expects($this->once())->method('downloaded')->with(fileId: 41, version: '', route: 'files')->willReturn(value: true);
 
 		$this->listener(downloads: $downloads, node: $file, path: 'Cases/letter.pdf')
@@ -82,12 +82,12 @@ class DocumentDownloadedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedDownloadIsNotWritten(): void {
-		$downloads = $this->createMock(originalClassName: DocumentDownloadLog::class);
+		$downloads = $this->createMock(type: DocumentDownloadLog::class);
 		$downloads->expects($this->never())->method('downloaded');
 		$event = new BeforeDirectFileDownloadEvent(path: '/Cases/letter.pdf');
 		$event->setSuccessful(successful: false);
 
-		$this->listener(downloads: $downloads, node: $this->createMock(originalClassName: File::class), path: 'Cases/letter.pdf')->handle(event: $event);
+		$this->listener(downloads: $downloads, node: $this->createMock(type: File::class), path: 'Cases/letter.pdf')->handle(event: $event);
 
 	}//end testARefusedDownloadIsNotWritten()
 
@@ -97,14 +97,14 @@ class DocumentDownloadedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingButADownloadedFileIsWritten(): void {
-		$downloads = $this->createMock(originalClassName: DocumentDownloadLog::class);
+		$downloads = $this->createMock(type: DocumentDownloadLog::class);
 		$downloads->expects($this->never())->method('downloaded');
 
-		$this->listener(downloads: $downloads, node: $this->createMock(originalClassName: Folder::class), path: 'Cases')
+		$this->listener(downloads: $downloads, node: $this->createMock(type: Folder::class), path: 'Cases')
 			->handle(event: new BeforeDirectFileDownloadEvent(path: '/Cases'));
-		$this->listener(downloads: $downloads, node: $this->createMock(originalClassName: File::class), path: '')
+		$this->listener(downloads: $downloads, node: $this->createMock(type: File::class), path: '')
 			->handle(event: new BeforeDirectFileDownloadEvent(path: '/'));
-		$this->listener(downloads: $downloads, node: $this->createMock(originalClassName: File::class), path: 'x')
+		$this->listener(downloads: $downloads, node: $this->createMock(type: File::class), path: 'x')
 			->handle(event: new Event());
 
 	}//end testNothingButADownloadedFileIsWritten()
@@ -115,18 +115,18 @@ class DocumentDownloadedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAUserNothingIsWritten(): void {
-		$downloads = $this->createMock(originalClassName: DocumentDownloadLog::class);
+		$downloads = $this->createMock(type: DocumentDownloadLog::class);
 		$downloads->expects($this->never())->method('downloaded');
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->expects($this->never())->method('getUserFolder');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->expects($this->any())->method(constraint: 'getUser')->willReturn(value: null);
 
 		$listener = new DocumentDownloadedListener(
 			downloads: $downloads,
 			rootFolder: $root,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$listener->handle(event: new BeforeDirectFileDownloadEvent(path: '/Cases/letter.pdf'));
 
@@ -138,13 +138,13 @@ class DocumentDownloadedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvablePathIsLogged(): void {
-		$downloads = $this->createMock(originalClassName: DocumentDownloadLog::class);
+		$downloads = $this->createMock(type: DocumentDownloadLog::class);
 		$downloads->expects($this->never())->method('downloaded');
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->expects($this->any())->method(constraint: 'get')->willThrowException(exception: new NotFoundException(message: 'gone'));
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->expects($this->any())->method(constraint: 'getUserFolder')->willReturn(value: $folder);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		(new DocumentDownloadedListener(downloads: $downloads, rootFolder: $root, userSession: $this->session(), logger: $logger))
@@ -162,16 +162,16 @@ class DocumentDownloadedListenerTest extends TestCase {
 	 * @return DocumentDownloadedListener
 	 */
 	private function listener(DocumentDownloadLog $downloads, mixed $node, string $path): DocumentDownloadedListener {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->expects($this->any())->method(constraint: 'get')->with($path)->willReturn(value: $node);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->expects($this->any())->method(constraint: 'getUserFolder')->with('anna')->willReturn(value: $folder);
 
 		return new DocumentDownloadedListener(
 			downloads: $downloads,
 			rootFolder: $root,
 			userSession: $this->session(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 	}//end listener()
@@ -182,9 +182,9 @@ class DocumentDownloadedListenerTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->expects($this->any())->method(constraint: 'getUID')->willReturn(value: 'anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->expects($this->any())->method(constraint: 'getUser')->willReturn(value: $user);
 
 		return $session;
