@@ -112,7 +112,7 @@ class DossierEntityGroupingGoldenTest extends TestCase {
 			}
 		};
 		$repository = $this->createMock(DossierObjectRepository::class);
-		$repository->method('entityRelationMapper')->willReturn($mapper);
+		$repository->method('entityRelationReads')->willReturn($mapper);
 		$labels = $this->createMock(BaseLabelResolver::class);
 		$labels->method('resolve')->willReturnCallback(
 			static fn (array $refs): array => array_combine(

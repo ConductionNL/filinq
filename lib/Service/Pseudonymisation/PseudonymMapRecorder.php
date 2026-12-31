@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\Pseudonymisation;
 
 use OCA\Filinq\Service\AnonymizationPersistenceService;
+use OCA\Filinq\Service\EntityRelationReads;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -256,9 +257,9 @@ class PseudonymMapRecorder {
 	 */
 	private function idsByValue(int $fileId): array {
 		try {
-			$mapper = $this->locator->get(className: 'OCA\OpenRegister\Db\EntityRelationMapper');
+			$reads = EntityRelationReads::fromLocator(locator: $this->locator);
 
-			return (array) $mapper->findEntityIdsByValueForFile($fileId);
+			return (array) $reads->findEntityIdsByValueForFile($fileId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[PseudonymMapRecorder] the entity rows of the file could not be read',

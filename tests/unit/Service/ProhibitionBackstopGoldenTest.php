@@ -80,6 +80,7 @@ final class ProhibitionBackstopGoldenTest extends TestCase {
 			[
 				'container:OCA\Filinq\Service\PolicyMatchService',
 				'locator:OCA\OpenRegister\Db\EntityRelationMapper',
+				'locator:OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface',
 				'threshold',
 				'anonymization:7',
 				'entities:7',

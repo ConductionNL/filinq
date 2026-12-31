@@ -132,6 +132,16 @@ class DossierObjectRepository {
 			return null;
 		}
 
+		return $this->resolveEntityRelationMapper();
+
+	}//end entityRelationMapper()
+
+	/**
+	 * Resolve the EntityRelationMapper from the container, logging when it cannot be.
+	 *
+	 * @return object|null The mapper, or null.
+	 */
+	private function resolveEntityRelationMapper(): ?object {
 		try {
 			return $this->container->get('OCA\OpenRegister\Db\EntityRelationMapper');
 		} catch (Exception $e) {
@@ -142,7 +152,30 @@ class DossierObjectRepository {
 			return null;
 		}
 
-	}//end entityRelationMapper()
+	}//end resolveEntityRelationMapper()
+
+	/**
+	 * Get the service holding OpenRegister's redaction reads, or null when unavailable.
+	 *
+	 * The reads interface when OpenRegister binds it, else the EntityRelationMapper
+	 * that holds the same reads, so the order of the two releases does not matter.
+	 *
+	 * @return object|null The service holding the reads, or null.
+	 *
+	 * @spec openspec/specs/anonymisation-grondslagen-summary/spec.md#requirement-a-per-dossier-summary-endpoint-must-exist
+	 */
+	public function entityRelationReads(): ?object {
+		if ($this->isOpenRegisterAvailable() === false) {
+			return null;
+		}
+
+		try {
+			return $this->container->get(EntityRelationReads::INTERFACE_NAME);
+		} catch (Exception) {
+			return $this->resolveEntityRelationMapper();
+		}
+
+	}//end entityRelationReads()
 
 	/**
 	 * Load the minimum dossier context the renderer needs.
