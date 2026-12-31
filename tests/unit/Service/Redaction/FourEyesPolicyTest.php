@@ -40,7 +40,7 @@ class FourEyesPolicyTest extends TestCase {
 	 * @return FourEyesPolicy
 	 */
 	private function make(string $mode): FourEyesPolicy {
-		$settings = $this->createStub(originalClassName: SettingsService::class);
+		$settings = $this->createStub(SettingsService::class);
 		$settings->method('getFourEyesMode')->willReturn($mode);
 
 		return new FourEyesPolicy(settings: $settings);
