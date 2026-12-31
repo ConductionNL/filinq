@@ -66,7 +66,7 @@ class PdfGenerationScenariosTest extends TestCase {
 	 * @spec openspec/specs/pdf-generation/spec.md#scenario-render-pdf-from-template-and-data
 	 */
 	public function testATemplateAndItsDataBecomeAPdf(): void {
-		$service = $this->service(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = $this->service(logger: $this->createMock(type: LoggerInterface::class));
 
 		$html = $service->renderTemplateToHtml(templateContent: '<h1>{{ title }}</h1>', data: ['title' => 'Hello']);
 		$pdf  = $service->renderPdf(templateContent: '<h1>{{ title }}</h1>', data: ['title' => 'Hello']);
@@ -85,7 +85,7 @@ class PdfGenerationScenariosTest extends TestCase {
 	 */
 	public function testAnIfAroundAForRendersEveryItem(): void {
 		$template = '{% if items %}{% for item in items %}{{ item }}{% endfor %}{% endif %}';
-		$renderer = $this->renderer(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$renderer = $this->renderer(logger: $this->createMock(type: LoggerInterface::class));
 
 		$this->assertSame(expected: 'abc', actual: $renderer->renderTemplate(templateContent: $template, data: ['items' => ['a', 'b', 'c']]));
 		$this->assertSame(expected: '', actual: $renderer->renderTemplate(templateContent: $template, data: ['items' => []]));
@@ -100,7 +100,7 @@ class PdfGenerationScenariosTest extends TestCase {
 	 * @spec openspec/specs/pdf-generation/spec.md#scenario-mpdf-generation-failure
 	 */
 	public function testAnMpdfFailureDuringGenerationIsLoggedAndA500(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with($this->stringStartsWith(prefix: 'mPDF generation failed: '));
 

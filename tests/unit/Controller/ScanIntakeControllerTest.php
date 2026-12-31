@@ -213,13 +213,13 @@ class ScanIntakeControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-scan-intake-from-a-watched-folder/specs/scan-intake/spec.md
 	 */
 	public function testSplitStillWorksThroughTake(): void {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getPath')->willReturn('/beheerder/files/Scans/batch.pdf');
 		$file->method('getId')->willReturn(42);
 
-		$userFolder = $this->createMock(originalClassName: Folder::class);
+		$userFolder = $this->createMock(type: Folder::class);
 		$userFolder->method('getById')->with(42)->willReturn([$file]);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->with('beheerder')->willReturn($userFolder);
 
 		$profiles = $this->profiles();
@@ -235,13 +235,13 @@ class ScanIntakeControllerTest extends TestCase {
 		$batches->expects($this->once())->method('take')->with($file, $profile)
 			->willReturn(['uuid' => 'batch-1', 'status' => 'split']);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('beheerder');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$controller = new ScanIntakeController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			setup: new ScanSetupServices(sheets: $this->sheets(), profiles: $profiles),
 			batches: $batches,
 			rootFolder: $root,
@@ -260,24 +260,24 @@ class ScanIntakeControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testABatchAtTheFilesRootIsLookedUpAsSlash(): void {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getPath')->willReturn('/beheerder/files');
 
-		$userFolder = $this->createMock(originalClassName: Folder::class);
+		$userFolder = $this->createMock(type: Folder::class);
 		$userFolder->method('getById')->with(43)->willReturn([$file]);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->with('beheerder')->willReturn($userFolder);
 
 		$profiles = $this->profiles();
 		$profiles->expects($this->once())->method('forPath')->with('/')->willReturn(null);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('beheerder');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$controller = new ScanIntakeController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			setup: new ScanSetupServices(sheets: $this->sheets(), profiles: $profiles),
 			batches: $this->getMockBuilder(className: ScanBatchService::class)
 				->disableOriginalConstructor()

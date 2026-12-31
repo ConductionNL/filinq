@@ -43,9 +43,9 @@ class DocumentObjectServiceResolverTest extends TestCase {
 	 * @return DocumentObjectServiceResolver
 	 */
 	private function resolver(array $installed, object $service): DocumentObjectServiceResolver {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn($installed);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($service);
 
 		return new DocumentObjectServiceResolver(container: $container, appManager: $apps);
@@ -58,7 +58,7 @@ class DocumentObjectServiceResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheContractIsTheObjectService(): void {
-		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service = $this->createMock(type: ObjectServiceInterface::class);
 
 		$this->assertSame(expected: $service, actual: $this->resolver(installed: ['openregister'], service: $service)->contract());
 
@@ -72,7 +72,7 @@ class DocumentObjectServiceResolverTest extends TestCase {
 	public function testWithoutOpenRegisterThereIsNoContract(): void {
 		$this->expectException(exception: RuntimeException::class);
 
-		$this->resolver(installed: ['files'], service: $this->createMock(originalClassName: ObjectServiceInterface::class))->contract();
+		$this->resolver(installed: ['files'], service: $this->createMock(type: ObjectServiceInterface::class))->contract();
 
 	}//end testWithoutOpenRegisterThereIsNoContract()
 
@@ -84,8 +84,8 @@ class DocumentObjectServiceResolverTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-24-specify-capability-rows/tasks.md#task-5.1
 	 */
 	public function testAcrossOrganisationsRunsThroughTheSeam(): void {
-		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
-		$seam = new class($this->createMock(originalClassName: LoggerInterface::class)) extends SystemContextSeam {
+		$service = $this->createMock(type: ObjectServiceInterface::class);
+		$seam = new class($this->createMock(type: LoggerInterface::class)) extends SystemContextSeam {
 			/**
 			 * What the seam was run with.
 			 *
@@ -107,9 +107,9 @@ class DocumentObjectServiceResolverTest extends TestCase {
 				return $operation();
 			}
 		};
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($seam, $service): object {
 				if ($id === SystemContextSeam::class) {
@@ -137,10 +137,10 @@ class DocumentObjectServiceResolverTest extends TestCase {
 	 */
 	public function testWithoutASeamNothingRuns(): void {
 		$ran = false;
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new class('none') extends \RuntimeException implements ContainerExceptionInterface {
 		});
-		$resolver = new DocumentObjectServiceResolver(container: $container, appManager: $this->createMock(originalClassName: IAppManager::class));
+		$resolver = new DocumentObjectServiceResolver(container: $container, appManager: $this->createMock(type: IAppManager::class));
 
 		try {
 			$resolver->acrossOrganisations(

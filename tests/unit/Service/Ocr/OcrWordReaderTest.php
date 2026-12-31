@@ -62,7 +62,7 @@ class OcrWordReaderTest extends TestCase {
 	 */
 	private function reader(array $tsvByImage, int $pages = 0, ?array &$asked = null): OcrWordReader {
 		$asked = [];
-		$rasterizer = $this->createMock(originalClassName: PdfPageRasterizer::class);
+		$rasterizer = $this->createMock(type: PdfPageRasterizer::class);
 		$rasterizer->method('pages')->willReturnCallback(
 			static function (string $pdfPath, int $dpi, string $directory) use ($pages): array {
 				$paths = [];
@@ -74,7 +74,7 @@ class OcrWordReaderTest extends TestCase {
 				return $paths;
 			}
 		);
-		$tesseract = $this->createMock(originalClassName: TesseractCommand::class);
+		$tesseract = $this->createMock(type: TesseractCommand::class);
 		$tesseract->method('words')->willReturnCallback(
 			static function (string $filePath, string $languages, int $dpi) use ($tsvByImage, &$asked): string {
 				$asked[] = [basename($filePath), $languages, $dpi];
@@ -125,9 +125,9 @@ class OcrWordReaderTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-1.1
 	 */
 	public function testAnImageIsPageOne(): void {
-		$rasterizer = $this->createMock(originalClassName: PdfPageRasterizer::class);
+		$rasterizer = $this->createMock(type: PdfPageRasterizer::class);
 		$rasterizer->expects($this->never())->method('pages');
-		$tesseract = $this->createMock(originalClassName: TesseractCommand::class);
+		$tesseract = $this->createMock(type: TesseractCommand::class);
 		$tesseract->expects($this->once())->method('words')->with('/tmp/foto.jpg', 'nld', 200)
 			->willReturn(self::tsv(words: [['Bezwaar', 1240, 1754, 620, 175]]));
 
@@ -162,9 +162,9 @@ class OcrWordReaderTest extends TestCase {
 	 */
 	public function testARenderFailureThrowsAndCleansUp(): void {
 		$before = glob(sys_get_temp_dir() . '/filinq_ocrwords_*');
-		$rasterizer = $this->createMock(originalClassName: PdfPageRasterizer::class);
+		$rasterizer = $this->createMock(type: PdfPageRasterizer::class);
 		$rasterizer->method('pages')->willThrowException(new RuntimeException('The Imagick extension is not loaded.'));
-		$reader = new OcrWordReader(tesseract: $this->createMock(originalClassName: TesseractCommand::class), rasterizer: $rasterizer);
+		$reader = new OcrWordReader(tesseract: $this->createMock(type: TesseractCommand::class), rasterizer: $rasterizer);
 
 		try {
 			$reader->read(path: '/tmp/scan.pdf', isPdf: true, languages: 'nld', dpi: 300);

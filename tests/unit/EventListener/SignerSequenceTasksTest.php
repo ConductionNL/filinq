@@ -330,7 +330,7 @@ final class SignerSequenceTasksTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
-			->with($this->isType('string'), ['sequenceUuid' => 'seq-1']);
+			->with($this->isString(), ['sequenceUuid' => 'seq-1']);
 
 		$reader = new SignerSequenceTasks(container: $container, logger: $logger);
 

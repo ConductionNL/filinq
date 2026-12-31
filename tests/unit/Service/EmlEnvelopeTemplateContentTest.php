@@ -69,7 +69,7 @@ class EmlEnvelopeTemplateContentTest extends TestCase {
 	 * @return string The envelope HTML.
 	 */
 	private function render(array $headers, array $body, array $inlineImages = []): string {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$templates = new TemplateRenderer($logger, new ChartSvgRenderer(), new TableHtmlRenderer());
 		$renderer = new EmlEnvelopeRenderer(new PdfService($logger, $templates), $templates, $logger);
 

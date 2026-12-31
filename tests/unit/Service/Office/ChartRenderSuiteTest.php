@@ -98,7 +98,7 @@ class ChartRenderSuiteTest extends TestCase {
 		// The margin is deliberately loose: a drawn chart adds its paths and its
 		// labels' glyphs, a skipped part adds nothing.
 		$this->assertGreaterThan(
-			expected: (int)(strlen($without) * 1.2),
+			minimum: (int)(strlen($without) * 1.2),
 			actual: strlen($with),
 			message: sprintf(
 				'the chart run (%d B) is not clearly larger than the control (%d B): the suite may have skipped the chart part',

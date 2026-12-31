@@ -38,6 +38,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,8 +48,8 @@ use RuntimeException;
  * Characterization of single correspondence generation and job polling.
  */
 #[CoversClass(CorrespondenceController::class)]
-#[UsesClass(AnswersNotAuthenticated::class)]
-#[UsesClass(ReadsCurrentUserId::class)]
+#[UsesTrait(AnswersNotAuthenticated::class)]
+#[UsesTrait(ReadsCurrentUserId::class)]
 class CorrespondenceControllerGenerateTraceTest extends TestCase {
 
 	private CorrespondenceServiceInterface&MockObject $corr;

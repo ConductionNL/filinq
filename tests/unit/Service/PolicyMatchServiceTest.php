@@ -153,6 +153,60 @@ class PolicyMatchServiceTest extends TestCase {
 	}//end testMatchProhibitionIgnoresStandingConsent()
 
 	/**
+	 * An entity matching a prohibition and a standing consent resolves to the prohibition.
+	 *
+	 * @return void
+	 */
+	public function testAProhibitionBeatsAStandingConsentForTheSameEntity(): void {
+		$service = $this->makeService(
+			[
+				[
+					'uuid' => 'R-STANDING-2',
+					'kind' => PolicyMatchService::KIND_STANDING_CONSENT,
+					'entityType' => 'PERSON',
+					'primaryName' => 'Standing',
+					'matchRules' => [['type' => 'exact', 'value' => 'Kuiper']],
+				],
+				[
+					'uuid' => 'R-PROHIBIT-2',
+					'kind' => PolicyMatchService::KIND_PROHIBITION,
+					'entityType' => 'PERSON',
+					'primaryName' => 'Prohibited',
+					'matchRules' => [['type' => 'exact', 'value' => 'Kuiper']],
+				],
+			]
+		);
+
+		$match = $service->match('Kuiper', 'PERSON');
+
+		$this->assertSame('R-PROHIBIT-2', $match['uuid']);
+		$this->assertSame(PolicyMatchService::KIND_PROHIBITION, $match['kind']);
+
+	}//end testAProhibitionBeatsAStandingConsentForTheSameEntity()
+
+	/**
+	 * Of several matching prohibitions the lower UUID is the one the match names.
+	 *
+	 * @return void
+	 */
+	public function testTheLowerUuidAmongSeveralProhibitionsIsNamed(): void {
+		$rule = static fn (string $uuid): array => [
+			'uuid' => $uuid,
+			'kind' => PolicyMatchService::KIND_PROHIBITION,
+			'entityType' => 'PERSON',
+			'primaryName' => 'Rule '.$uuid,
+			'matchRules' => [['type' => 'exact', 'value' => 'Kuiper']],
+		];
+		$service = $this->makeService([$rule('R-PROHIBIT-4'), $rule('R-PROHIBIT-3')]);
+
+		$match = $service->match('Kuiper', 'PERSON');
+
+		$this->assertSame('R-PROHIBIT-3', $match['uuid']);
+		$this->assertSame(PolicyMatchService::KIND_PROHIBITION, $match['kind']);
+
+	}//end testTheLowerUuidAmongSeveralProhibitionsIsNamed()
+
+	/**
 	 * No rule matches — null.
 	 *
 	 * @return void

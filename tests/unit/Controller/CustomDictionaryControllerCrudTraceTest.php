@@ -38,6 +38,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,7 +48,7 @@ use RuntimeException;
  * Characterization of the custom dictionary CRUD endpoints.
  */
 #[CoversClass(CustomDictionaryController::class)]
-#[UsesClass(AnswersNotAuthenticated::class)]
+#[UsesTrait(AnswersNotAuthenticated::class)]
 #[UsesClass(ServerErrorAnswer::class)]
 class CustomDictionaryControllerCrudTraceTest extends TestCase {
 

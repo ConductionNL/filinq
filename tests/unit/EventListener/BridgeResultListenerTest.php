@@ -50,10 +50,10 @@ class BridgeResultListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testItCountsTheProcessedDocuments(): void {
-		$bridge = $this->createMock(originalClassName: BridgeApiInterface::class);
+		$bridge = $this->createMock(type: BridgeApiInterface::class);
 		$bridge->expects($this->once())->method('processed')->with(1101, 2201)->willReturn([['uuid' => 'd-1']]);
 
-		$recorder = new BridgeResultListener(bridge: $bridge, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$recorder = new BridgeResultListener(bridge: $bridge, logger: $this->createMock(type: LoggerInterface::class));
 
 		$this->assertSame(expected: 1, actual: $recorder->record(sourceFileId: 1101, resultFileId: 2201));
 	}//end testItCountsTheProcessedDocuments()
@@ -64,9 +64,9 @@ class BridgeResultListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedAndSwallowed(): void {
-		$bridge = $this->createMock(originalClassName: BridgeApiInterface::class);
+		$bridge = $this->createMock(type: BridgeApiInterface::class);
 		$bridge->method('processed')->willThrowException(new RuntimeException('lifecycle refused'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'not recorded'),
 			$this->callback(
@@ -87,9 +87,9 @@ class BridgeResultListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAnonymisedEventReachesTheBridge(): void {
-		$bridge = $this->createMock(originalClassName: BridgeApiInterface::class);
+		$bridge = $this->createMock(type: BridgeApiInterface::class);
 		$bridge->expects($this->once())->method('processed')->with(1101, 2201)->willReturn([]);
-		$recorder = new BridgeResultListener(bridge: $bridge, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$recorder = new BridgeResultListener(bridge: $bridge, logger: $this->createMock(type: LoggerInterface::class));
 
 		$recorder->handle(
 			event: new DocumentAnonymisedEvent(
@@ -107,9 +107,9 @@ class BridgeResultListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherEventsAreIgnored(): void {
-		$bridge = $this->createMock(originalClassName: BridgeApiInterface::class);
+		$bridge = $this->createMock(type: BridgeApiInterface::class);
 		$bridge->expects($this->never())->method('processed');
 
-		(new BridgeResultListener(bridge: $bridge, logger: $this->createMock(originalClassName: LoggerInterface::class)))->handle(event: new Event());
+		(new BridgeResultListener(bridge: $bridge, logger: $this->createMock(type: LoggerInterface::class)))->handle(event: new Event());
 	}//end testOtherEventsAreIgnored()
 }//end class

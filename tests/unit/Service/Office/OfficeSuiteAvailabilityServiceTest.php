@@ -61,12 +61,12 @@ class OfficeSuiteAvailabilityServiceTest extends TestCase {
 	 * @return OfficeSuiteAvailabilityService
 	 */
 	private function service(): OfficeSuiteAvailabilityService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default): string => $this->configured[$app] ?? $default
 		);
 
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->expects(self::once())->method('createDistributed')->with('filinq-office')->willReturn($this->cache);
 
 		return new OfficeSuiteAvailabilityService(
@@ -82,8 +82,8 @@ class OfficeSuiteAvailabilityServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->probe      = $this->createMock(originalClassName: OfficeSuiteCapabilityServiceInterface::class);
-		$this->cache      = $this->createMock(originalClassName: ICache::class);
+		$this->probe      = $this->createMock(type: OfficeSuiteCapabilityServiceInterface::class);
+		$this->cache      = $this->createMock(type: ICache::class);
 		$this->configured = [];
 	}//end setUp()
 

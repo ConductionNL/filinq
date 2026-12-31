@@ -83,12 +83,12 @@ class ConsentRequestSenderTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mail           = $this->createMock(originalClassName: ObjectBoundMail::class);
-		$this->correspondence = $this->createMock(originalClassName: CorrespondenceService::class);
-		$this->config         = $this->createMock(originalClassName: IAppConfig::class);
-		$deadlines            = $this->createMock(originalClassName: ObjectionDeadlineChecker::class);
+		$this->mail           = $this->createMock(type: ObjectBoundMail::class);
+		$this->correspondence = $this->createMock(type: CorrespondenceService::class);
+		$this->config         = $this->createMock(type: IAppConfig::class);
+		$deadlines            = $this->createMock(type: ObjectionDeadlineChecker::class);
 		$deadlines->method('getObjectionPeriodDays')->willReturn(28);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $p=[]): string => vsprintf($text, $p));
 
 		$this->sender = new ConsentRequestSender(
@@ -97,7 +97,7 @@ class ConsentRequestSenderTest extends TestCase {
 			deadlines: $deadlines,
 			config: $this->config,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 	}//end setUp()
@@ -146,7 +146,7 @@ class ConsentRequestSenderTest extends TestCase {
 		$this->assertSame(expected: 'sent', actual: $outcome['notificationStatus']);
 		$this->assertSame(expected: 'email', actual: $outcome['notificationChannel']);
 		$sentAt = new DateTimeImmutable($outcome['notificationSentAt']);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $sentAt);
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: $sentAt);
 		$this->assertSame(expected: $sentAt->modify('+28 days')->format('c'), actual: $outcome['objectionDeadline']);
 		$this->assertNull(actual: $outcome['notificationError']);
 
@@ -263,10 +263,10 @@ class ConsentRequestSenderTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewPendingRecordIsSentAndTheOutcomeStored(): void {
-		$writer = $this->createMock(originalClassName: ConsentRecordWriter::class);
+		$writer = $this->createMock(type: ConsentRecordWriter::class);
 		$writer->method('findExistingConsent')->willReturn(null);
 		$writer->method('createNewConsent')->willReturn(['id' => 'c-1', 'notificationStatus' => 'pending', 'wasUpdated' => false]);
-		$sender = $this->createMock(originalClassName: ConsentRequestSender::class);
+		$sender = $this->createMock(type: ConsentRequestSender::class);
 		$sender->expects($this->once())->method('send')
 			->with(
 				['id' => 'c-1', 'notificationStatus' => 'pending', 'wasUpdated' => false],
@@ -300,10 +300,10 @@ class ConsentRequestSenderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStandingConsentRecordAsksNobody(): void {
-		$writer = $this->createMock(originalClassName: ConsentRecordWriter::class);
+		$writer = $this->createMock(type: ConsentRecordWriter::class);
 		$writer->method('createNewConsent')->willReturn(['id' => 'c-1', 'notificationStatus' => 'skipped']);
 		$writer->expects($this->never())->method('recordNotification');
-		$sender = $this->createMock(originalClassName: ConsentRequestSender::class);
+		$sender = $this->createMock(type: ConsentRequestSender::class);
 		$sender->expects($this->never())->method('send');
 
 		$result = $this->consentService(writer: $writer, sender: $sender)
@@ -322,15 +322,15 @@ class ConsentRequestSenderTest extends TestCase {
 	 * @return ConsentService
 	 */
 	private function consentService(ConsentRecordWriter $writer, ConsentRequestSender $sender): ConsentService {
-		$policies = $this->createMock(originalClassName: PolicyMatchService::class);
+		$policies = $this->createMock(type: PolicyMatchService::class);
 		$policies->method('match')->willReturn(null);
 
 		return new ConsentService(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			deadlineChecker: $this->createMock(originalClassName: ObjectionDeadlineChecker::class),
-			updateHandler: $this->createMock(originalClassName: ConsentUpdateHandler::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			deadlineChecker: $this->createMock(type: ObjectionDeadlineChecker::class),
+			updateHandler: $this->createMock(type: ConsentUpdateHandler::class),
 			policyMatcher: $policies,
-			scopeValidator: $this->createMock(originalClassName: ConsentScopeValidator::class),
+			scopeValidator: $this->createMock(type: ConsentScopeValidator::class),
 			recordWriter: $writer,
 			sender: $sender
 		);

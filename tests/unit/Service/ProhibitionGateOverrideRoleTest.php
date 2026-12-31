@@ -52,15 +52,15 @@ class ProhibitionGateOverrideRoleTest extends TestCase {
 	 * @return ProhibitionGateService
 	 */
 	private function gate(bool $mayOverride): ProhibitionGateService {
-		$matcher = $this->createMock(originalClassName: PolicyMatchService::class);
+		$matcher = $this->createMock(type: PolicyMatchService::class);
 		$matcher->method('matchProhibitionHint')->willReturn(['ruleId' => 'R-X', 'ruleName' => 'Undercover']);
 
-		$mapper = $this->createMock(originalClassName: EntityRelationMapper::class);
+		$mapper = $this->createMock(type: EntityRelationMapper::class);
 		$mapper->method('findEntitiesForFile')->willReturn(
 			[['relation_id' => 7, 'entity_id' => 42, 'entity_value' => 'Jansen', 'entity_type' => 'PERSON', 'confidence' => 0.5]]
 		);
 
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object = []): array {
 				$this->audits[] = $object;
@@ -68,7 +68,7 @@ class ProhibitionGateOverrideRoleTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): mixed => match ($id) {
 				'OCA\Filinq\Service\PolicyMatchService' => $matcher,
@@ -77,19 +77,19 @@ class ProhibitionGateOverrideRoleTest extends TestCase {
 				default => null,
 			}
 		);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueFloat')->willReturnArgument(2);
 		$config->method('getValueBool')->willReturnArgument(2);
 		$config->method('getValueString')->willReturnArgument(2);
 
-		$authority = $this->createMock(originalClassName: ProhibitionOverrideAuthority::class);
+		$authority = $this->createMock(type: ProhibitionOverrideAuthority::class);
 		$authority->method('mayOverride')->willReturn($mayOverride);
 
 		return new ProhibitionGateService(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			appConfig: $config,
 			container: $container,
 			locator: new OpenRegisterServiceLocator(appManager: $apps, container: $container),
@@ -151,19 +151,19 @@ class ProhibitionGateOverrideRoleTest extends TestCase {
 	 * @spec openspec/specs/anonymisation-prohibition-gate/spec.md
 	 */
 	public function testTheThresholdIsReadUnderTheSpecifiedKey(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueFloat')->willReturnCallback(
 			static fn (string $app, string $key, float $default = 0.0): float => ($app === 'filinq' && $key === 'filinq.prohibition.high_confidence_threshold') ? 0.95 : $default
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$apps = $this->createMock(type: IAppManager::class);
 
 		$gate = new ProhibitionGateService(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			appConfig: $config,
 			container: $container,
 			locator: new OpenRegisterServiceLocator(appManager: $apps, container: $container),
-			authority: $this->createMock(originalClassName: ProhibitionOverrideAuthority::class)
+			authority: $this->createMock(type: ProhibitionOverrideAuthority::class)
 		);
 
 		$this->assertSame(expected: 0.95, actual: $gate->getHighConfidenceThreshold());

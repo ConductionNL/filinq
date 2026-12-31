@@ -1206,31 +1206,7 @@ export default {
 			if (names.length === 0) return
 			try {
 				const failed = await myDocumentsStore.deleteDocuments(names)
-				if (failed.length > 0) {
-					showError(
-						n(
-							'filinq',
-							'Failed to delete {count} item',
-							'Failed to delete {count} items',
-							failed.length,
-							{
-								count: failed.length,
-							},
-						),
-					)
-				} else {
-					showSuccess(
-						n(
-							'filinq',
-							'Deleted {count} item',
-							'Deleted {count} items',
-							names.length,
-							{
-								count: names.length,
-							},
-						),
-					)
-				}
+				this.showBulkDeleteOutcome(names.length, failed.length)
 			} catch (err) {
 				console.error('Bulk delete failed:', err)
 				showError(t('filinq', 'Failed to delete the selected items'))
@@ -1238,6 +1214,22 @@ export default {
 				this.selectedIds = []
 				this.bulkDeleteNames = []
 			}
+		},
+
+		/**
+		 * Say how many of the deleted items were removed, or how many failed.
+		 *
+		 * @param {number} total How many items were asked to be deleted.
+		 * @param {number} failedCount How many of them failed.
+		 * @return {void}
+		 * @spec exclude UI toast wording for the bulk delete outcome; no Filinq domain semantics.
+		 */
+		showBulkDeleteOutcome(total, failedCount) {
+			if (failedCount > 0) {
+				showError(n('filinq', 'Failed to delete {count} item', 'Failed to delete {count} items', failedCount, { count: failedCount }))
+				return
+			}
+			showSuccess(n('filinq', 'Deleted {count} item', 'Deleted {count} items', total, { count: total }))
 		},
 
 		/**

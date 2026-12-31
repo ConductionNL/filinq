@@ -41,12 +41,12 @@ class UnownEvidenceRecordsTest extends TestCase {
 	 * @return UnownEvidenceRecords
 	 */
 	private function step(array $tables, array $schemas, array &$updates): UnownEvidenceRecords {
-		$register = $this->createMock(originalClassName: IResult::class);
+		$register = $this->createMock(type: IResult::class);
 		$register->method('fetch')->willReturn(['id' => 4]);
-		$schemaRows = $this->createMock(originalClassName: IResult::class);
+		$schemaRows = $this->createMock(type: IResult::class);
 		$schemaRows->method('fetchAll')->willReturn($schemas);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('tableExists')->willReturnCallback(static fn (string $table): bool => in_array(needle: $table, haystack: $tables, strict: true));
 		$db->method('executeQuery')->willReturnOnConsecutiveCalls($register, $schemaRows);
 		$db->method('executeStatement')->willReturnCallback(
@@ -56,7 +56,7 @@ class UnownEvidenceRecordsTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
 
 		return new UnownEvidenceRecords(db: $db, appConfig: $config);
@@ -78,7 +78,7 @@ class UnownEvidenceRecordsTest extends TestCase {
 			updates: $updates
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertCount(expectedCount: 2, haystack: $updates);
 		$this->assertStringContainsString(needle: '*PREFIX*openregister_table_4_10', haystack: $updates[0][0]);
@@ -115,7 +115,7 @@ class UnownEvidenceRecordsTest extends TestCase {
 		$updates = [];
 		$step = $this->step(tables: [], schemas: [], updates: $updates);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: [], actual: $updates);
 

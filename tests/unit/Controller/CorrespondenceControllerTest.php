@@ -182,4 +182,47 @@ class CorrespondenceControllerTest extends TestCase {
 		$this->assertSame(404, $result->getStatus());
 
 	}//end testJobStatusReturns404ForUnknownJob()
+
+	/**
+	 * Test jobStatus refuses another user's job.
+	 *
+	 * @return void
+	 */
+	public function testJobStatusReturns403ForAnotherUsersJob(): void {
+		$this->mockCorrSvc->method('getJobStatus')->willReturn(['ownerUserId' => 'someone-else', 'state' => 'done']);
+
+		$result = $this->controller->jobStatus('job-1');
+
+		$this->assertSame(403, $result->getStatus());
+
+	}//end testJobStatusReturns403ForAnotherUsersJob()
+
+	/**
+	 * Test jobStatus fails closed on a status that names no owner.
+	 *
+	 * @return void
+	 */
+	public function testJobStatusReturns403WhenTheStatusNamesNoOwner(): void {
+		$this->mockCorrSvc->method('getJobStatus')->willReturn(['state' => 'done']);
+
+		$result = $this->controller->jobStatus('job-1');
+
+		$this->assertSame(403, $result->getStatus());
+
+	}//end testJobStatusReturns403WhenTheStatusNamesNoOwner()
+
+	/**
+	 * Test jobStatus returns the caller's own job with its id added.
+	 *
+	 * @return void
+	 */
+	public function testJobStatusReturnsTheCallersOwnJob(): void {
+		$this->mockCorrSvc->method('getJobStatus')->willReturn(['ownerUserId' => 'testuser', 'state' => 'done']);
+
+		$result = $this->controller->jobStatus('job-1');
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(['ownerUserId' => 'testuser', 'state' => 'done', 'jobId' => 'job-1'], $result->getData());
+
+	}//end testJobStatusReturnsTheCallersOwnJob()
 }//end class

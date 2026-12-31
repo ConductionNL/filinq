@@ -28,6 +28,7 @@ use OCA\Filinq\Service\StoredRecordFields;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,7 +38,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(IntakeRepository::class)]
 #[UsesClass(StoredRecordFields::class)]
-#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesTrait(ReadsStoredObjectRows::class)]
 #[UsesClass(DocumentObjectServiceResolver::class)]
 #[UsesClass(SlugSearch::class)]
 class IntakeRepositorySignalsTest extends TestCase {

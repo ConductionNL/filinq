@@ -56,11 +56,11 @@ class MergeDocumentsJobTest extends TestCase {
 	 */
 	public function testTheSweepRunsEveryFiveMinutes(): void {
 		$job = new MergeDocumentsJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			jobs: $this->createMock(originalClassName: MergeJobRepositoryInterface::class),
-			merges: $this->createMock(originalClassName: DocumentMergeServiceInterface::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			time: $this->createMock(type: ITimeFactory::class),
+			jobs: $this->createMock(type: MergeJobRepositoryInterface::class),
+			merges: $this->createMock(type: DocumentMergeServiceInterface::class),
+			userSession: $this->createMock(type: IUserSession::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: 300, actual: (new ReflectionProperty(class: $job, property: 'interval'))->getValue($job));
@@ -80,11 +80,11 @@ class MergeDocumentsJobTest extends TestCase {
 			['uuid' => 'm-4', 'inputs' => [4]],
 			['uuid' => 'm-5', 'inputs' => [5]],
 		];
-		$jobs = $this->createMock(originalClassName: MergeJobRepositoryInterface::class);
+		$jobs = $this->createMock(type: MergeJobRepositoryInterface::class);
 		$jobs->expects($this->once())->method('findQueued')->willReturn($queued);
 
 		$resumed = [];
-		$merges  = $this->createMock(originalClassName: DocumentMergeServiceInterface::class);
+		$merges  = $this->createMock(type: DocumentMergeServiceInterface::class);
 		$merges->method('resume')->willReturnCallback(
 			static function (array $job) use (&$resumed): array {
 				$resumed[] = $job['uuid'];
@@ -96,7 +96,7 @@ class MergeDocumentsJobTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with(
@@ -106,10 +106,10 @@ class MergeDocumentsJobTest extends TestCase {
 
 		$this->sweep(
 			job: new MergeDocumentsJob(
-				time: $this->createMock(originalClassName: ITimeFactory::class),
+				time: $this->createMock(type: ITimeFactory::class),
 				jobs: $jobs,
 				merges: $merges,
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				userSession: $this->createMock(type: IUserSession::class),
 				logger: $logger
 			)
 		);
@@ -123,19 +123,19 @@ class MergeDocumentsJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyQueueDoesNothing(): void {
-		$jobs = $this->createMock(originalClassName: MergeJobRepositoryInterface::class);
+		$jobs = $this->createMock(type: MergeJobRepositoryInterface::class);
 		$jobs->method('findQueued')->willReturn([]);
-		$merges = $this->createMock(originalClassName: DocumentMergeServiceInterface::class);
+		$merges = $this->createMock(type: DocumentMergeServiceInterface::class);
 		$merges->expects($this->never())->method('resume');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		$this->sweep(
 			job: new MergeDocumentsJob(
-				time: $this->createMock(originalClassName: ITimeFactory::class),
+				time: $this->createMock(type: ITimeFactory::class),
 				jobs: $jobs,
 				merges: $merges,
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				userSession: $this->createMock(type: IUserSession::class),
 				logger: $logger
 			)
 		);

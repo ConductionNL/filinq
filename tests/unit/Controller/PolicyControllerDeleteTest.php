@@ -79,20 +79,20 @@ class PolicyControllerDeleteTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$mockRequest = $this->createMock(originalClassName: IRequest::class);
-		$mockLogger = $this->createMock(originalClassName: LoggerInterface::class);
-		$mockL10n = $this->createMock(originalClassName: IL10N::class);
+		$mockRequest = $this->createMock(type: IRequest::class);
+		$mockLogger = $this->createMock(type: LoggerInterface::class);
+		$mockL10n = $this->createMock(type: IL10N::class);
 		$mockL10n->method('t')->willReturnCallback(
 			static function (string $text, array $params = []): string {
 				return vsprintf($text, $params);
 			}
 		);
 
-		$this->mockCrudService = $this->createMock(originalClassName: PolicyCrudService::class);
+		$this->mockCrudService = $this->createMock(type: PolicyCrudService::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$mockUserSession = $this->createMock(originalClassName: IUserSession::class);
+		$mockUserSession = $this->createMock(type: IUserSession::class);
 		$mockUserSession->method('getUser')->willReturn($user);
 
 		$this->controller = new PolicyController(

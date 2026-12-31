@@ -78,7 +78,7 @@ class ObjectTypeBindingProvisionerTest extends TestCase {
 	 * @return ObjectTypeBindingProvisioner
 	 */
 	private function provisioner(?array $registers, array $schemas, ?LoggerInterface $logger=null): ObjectTypeBindingProvisioner {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default=''): string => ($this->values[$key] ?? $default)
 		);
@@ -138,7 +138,7 @@ class ObjectTypeBindingProvisionerTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => match ($id) {
 				'OCA\OpenRegister\Service\RegisterService' => $registerService,
@@ -149,7 +149,7 @@ class ObjectTypeBindingProvisionerTest extends TestCase {
 		return new ObjectTypeBindingProvisioner(
 			config: $config,
 			container: $container,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 
 	}//end provisioner()
@@ -253,7 +253,7 @@ class ObjectTypeBindingProvisionerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheProvisionedCountIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->stringContains('Provisioned object type bindings'),
 			$this->callback(static fn (array $context): bool => $context['count'] === 1 && $context['register'] === 26)
@@ -265,7 +265,7 @@ class ObjectTypeBindingProvisionerTest extends TestCase {
 			logger: $logger
 		)->provision();
 
-		$quiet = $this->createMock(originalClassName: LoggerInterface::class);
+		$quiet = $this->createMock(type: LoggerInterface::class);
 		$quiet->expects($this->never())->method('info');
 		$this->provisioner(registers: [], schemas: [], logger: $quiet)->provision();
 

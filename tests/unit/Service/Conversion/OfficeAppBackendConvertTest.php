@@ -56,15 +56,15 @@ class OfficeAppBackendConvertTest extends TestCase {
 	 * @return array{0: OfficeAppBackend, 1: File, 2: mixed} The backend, the source and the node the lookup answers.
 	 */
 	private function backend(array $world): array {
-		$converted = $this->createMock(originalClassName: File::class);
-		$existing = $this->createMock(originalClassName: File::class);
+		$converted = $this->createMock(type: File::class);
+		$existing = $this->createMock(type: File::class);
 		$existing->method('delete')->willReturnCallback(
 			function (): void {
 				$this->calls[] = 'delete existing';
 			}
 		);
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getPath')->willReturn('/anna/files/Zaken');
 		$folder->method('nodeExists')->willReturnCallback(
 			function (string $name) use ($world): bool {
@@ -86,18 +86,18 @@ class OfficeAppBackendConvertTest extends TestCase {
 				}
 
 				if ($world['lookup'] === 'folder') {
-					return $this->createMock(originalClassName: Folder::class);
+					return $this->createMock(type: Folder::class);
 				}
 
 				return $converted;
 			}
 		);
 
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getName')->willReturn('brief.v2.docx');
 		$source->method('getParent')->willReturn($folder);
 
-		$manager = $this->createMock(originalClassName: IConversionManager::class);
+		$manager = $this->createMock(type: IConversionManager::class);
 		$manager->method('convert')->willReturnCallback(
 			function (File $file, string $mime, ?string $destination) use ($world, $source): string {
 				$which = 'other';
@@ -116,13 +116,13 @@ class OfficeAppBackendConvertTest extends TestCase {
 
 		$user = null;
 		if ($world['user'] === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message, array $context = []): void {
 				$this->calls[] = ['warning' => $message, 'context' => $context];
@@ -135,9 +135,9 @@ class OfficeAppBackendConvertTest extends TestCase {
 
 		$backend = new OfficeAppBackend(
 			conversionManager: $manager,
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+			rootFolder: $this->createMock(type: IRootFolder::class),
 			userSession: $session,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			logger: $logger,
 		);
 

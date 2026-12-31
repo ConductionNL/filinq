@@ -9,7 +9,7 @@ instance setting when left empty. Every member reads them; only an admin of
 the organisation (or an instance admin) can save, which the server enforces.
 
 @spec openspec/changes/archive/2026-11-28-multi-tenant-hardening/tasks.md#4-frontend
-@spec openspec/changes/declarative-pages/specs/declarative-pages/spec.md#requirement-the-organisation-settings-page-is-a-manifest-settings-page
+@spec openspec/specs/declarative-pages/spec.md#requirement-the-organisation-settings-page-is-a-manifest-settings-page
 -->
 
 <template>

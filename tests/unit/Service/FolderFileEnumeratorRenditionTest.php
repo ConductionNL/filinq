@@ -116,9 +116,9 @@ class FolderFileEnumeratorRenditionTest extends TestCase {
 	public function testWithoutTheRepositoryNothingIsLeftOut(): void {
 		$folder = $this->folder(files: [$this->file(id: 10, name: 'brief.txt'), $this->file(id: 11, name: 'brief.pdf')]);
 		$enumerator = new FolderFileEnumerator(
-			layout: $this->createMock(originalClassName: OutputLayoutResolver::class),
-			confidentialityLabel: $this->createMock(originalClassName: ConfidentialityLabelService::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class)
+			layout: $this->createMock(type: OutputLayoutResolver::class),
+			confidentialityLabel: $this->createMock(type: ConfidentialityLabelService::class),
+			appConfig: $this->createMock(type: IAppConfig::class)
 		);
 
 		$this->assertSame(expected: [10, 11], actual: $this->ids(files: $enumerator->enumerate(folder: $folder)));
@@ -137,15 +137,15 @@ class FolderFileEnumeratorRenditionTest extends TestCase {
 		$output = $this->folder(files: [$this->file(id: 50, name: 'brief.docx')]);
 		$output->method('getName')->willReturn('geanonimiseerd');
 		$output->expects($this->never())->method('getDirectoryListing');
-		$folder = $this->folder(files: [$this->file(id: 10, name: 'brief.txt'), $this->createMock(originalClassName: Node::class), $sub, $output]);
+		$folder = $this->folder(files: [$this->file(id: 10, name: 'brief.txt'), $this->createMock(type: Node::class), $sub, $output]);
 
-		$layout = $this->createMock(originalClassName: OutputLayoutResolver::class);
+		$layout = $this->createMock(type: OutputLayoutResolver::class);
 		$layout->method('getSubfolderName')->willReturn('geanonimiseerd');
 		$enumerator = new FolderFileEnumerator(
 			layout: $layout,
-			confidentialityLabel: $this->createMock(originalClassName: ConfidentialityLabelService::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			renditions: $this->createMock(originalClassName: ReviewRenditionRepository::class)
+			confidentialityLabel: $this->createMock(type: ConfidentialityLabelService::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
+			renditions: $this->createMock(type: ReviewRenditionRepository::class)
 		);
 
 		$this->assertSame(expected: [10, 40], actual: $this->ids(files: $enumerator->enumerateRecursive(folder: $folder)));
@@ -167,9 +167,9 @@ class FolderFileEnumeratorRenditionTest extends TestCase {
 				$this->file(id: 4, name: 'd.txt'),
 			]
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturn('true');
-		$labels = $this->createMock(originalClassName: ConfidentialityLabelService::class);
+		$labels = $this->createMock(type: ConfidentialityLabelService::class);
 		$labels->method('getLabelForFile')->willReturnCallback(
 			static fn (int $id): ?ConfidentialityLabel => match ($id) {
 				2, 4 => new ConfidentialityLabel(label: 'Vertrouwelijk', level: 3),
@@ -177,7 +177,7 @@ class FolderFileEnumeratorRenditionTest extends TestCase {
 			}
 		);
 		$enumerator = new FolderFileEnumerator(
-			layout: $this->createMock(originalClassName: OutputLayoutResolver::class),
+			layout: $this->createMock(type: OutputLayoutResolver::class),
 			confidentialityLabel: $labels,
 			appConfig: $config
 		);
@@ -195,15 +195,15 @@ class FolderFileEnumeratorRenditionTest extends TestCase {
 	 * @return FolderFileEnumerator
 	 */
 	private function enumerator(array $renditions): FolderFileEnumerator {
-		$repository = $this->createMock(originalClassName: ReviewRenditionRepository::class);
+		$repository = $this->createMock(type: ReviewRenditionRepository::class);
 		$repository->method('findFor')->willReturnCallback(
 			static fn (int $sourceFileId): ?array => ($renditions[$sourceFileId] ?? null)
 		);
 
 		return new FolderFileEnumerator(
-			layout: $this->createMock(originalClassName: OutputLayoutResolver::class),
-			confidentialityLabel: $this->createMock(originalClassName: ConfidentialityLabelService::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			layout: $this->createMock(type: OutputLayoutResolver::class),
+			confidentialityLabel: $this->createMock(type: ConfidentialityLabelService::class),
+			appConfig: $this->createMock(type: IAppConfig::class),
 			renditions: $repository
 		);
 
@@ -218,7 +218,7 @@ class FolderFileEnumeratorRenditionTest extends TestCase {
 	 * @return Folder
 	 */
 	private function folder(array $files): Folder {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getDirectoryListing')->willReturn($files);
 		return $folder;
 
@@ -234,7 +234,7 @@ class FolderFileEnumeratorRenditionTest extends TestCase {
 	 * @return File
 	 */
 	private function file(int $id, string $name): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn($id);
 		$file->method('getName')->willReturn($name);
 		return $file;

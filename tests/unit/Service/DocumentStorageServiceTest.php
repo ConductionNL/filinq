@@ -198,7 +198,8 @@ class DocumentStorageServiceTest extends TestCase {
 		// pre-rename spelling on purpose (see DocumentService::DEFAULT_OUTPUT_FOLDER_PREFIX):
 		// it is a real directory in the user's Files tree holding every document
 		// already generated, so renaming it would orphan them.
-		$userFolder->method('nodeExists')->with('DocuDesk')->willReturn(false);
+		// The final-document check asks about the whole target path first, then the folder resolver about 'DocuDesk'.
+		$userFolder->method('nodeExists')->with($this->logicalOr('DocuDesk', 'DocuDesk/procest'))->willReturn(false);
 		$userFolder->expects($this->once())->method('newFolder')->with('DocuDesk');
 		$userFolder->method('get')->with('DocuDesk')->willReturn($filinq);
 

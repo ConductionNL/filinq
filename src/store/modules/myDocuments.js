@@ -493,29 +493,7 @@ export const useMyDocumentsStore = defineStore('myDocuments', {
 					throw new Error('User not authenticated')
 				}
 
-				// Fetch the authoritative source↔anonymized pairing in parallel
-				// with the listing so the loop below can flag anonymized
-				// outputs without guessing from filenames.
-				const linksPromise = this.fetchAnonymizationLinks()
-
-				// Use Nextcloud WebDAV API to list folder contents. Encode the
-				// path so names with `?`/`#`/`&` don't break the request URL.
-				const webdavUrl = generateRemoteUrl(
-					`dav/files/${user.uid}${encodeDavPath(targetPath)}`,
-				)
-
-				const entries = await propfindEntries(webdavUrl, {
-					depth: '1',
-					props: LISTING_PROPS,
-				})
-
-				// Links are needed to flag anonymized outputs; wait for them
-				// before building the document list.
-				await linksPromise
-				const { anonymizedIds } = this.linkMaps
-				this.documents = entries
-					.map((resp) => listingDocument(resp, anonymizedIds))
-					.filter(Boolean)
+				this.documents = await this.listFolderDocuments(targetPath, user)
 
 				// Flag each dossier (folder) as fully anonymized or not, so the
 				// overview can tag it "Anonymized" once every source inside has
@@ -540,6 +518,39 @@ export const useMyDocumentsStore = defineStore('myDocuments', {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * List a folder over WebDAV as documents, with the anonymized outputs
+		 * flagged from the authoritative source/anonymized pairing.
+		 *
+		 * @param {string} targetPath Path of the folder to list.
+		 * @param {object} user       Current user (for the WebDAV URL).
+		 * @return {Promise<Array<object>>} The documents, unsorted.
+		 * @spec openspec/specs/anonymization-link/spec.md#requirement-bidirectional-lookup-via-or-search-api-req-alink-03
+		 */
+		async listFolderDocuments(targetPath, user) {
+			// Fetch the pairing in parallel with the listing so the outputs
+			// are flagged without guessing from filenames.
+			const linksPromise = this.fetchAnonymizationLinks()
+
+			// Encode the path so names with `?`/`#`/`&` don't break the URL.
+			const webdavUrl = generateRemoteUrl(
+				`dav/files/${user.uid}${encodeDavPath(targetPath)}`,
+			)
+
+			const entries = await propfindEntries(webdavUrl, {
+				depth: '1',
+				props: LISTING_PROPS,
+			})
+
+			// Links are needed to flag anonymized outputs; wait for them
+			// before building the document list.
+			await linksPromise
+			const { anonymizedIds } = this.linkMaps
+			return entries
+				.map((resp) => listingDocument(resp, anonymizedIds))
+				.filter(Boolean)
 		},
 
 		/**

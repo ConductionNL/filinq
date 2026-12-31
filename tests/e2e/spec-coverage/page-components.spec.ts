@@ -118,24 +118,21 @@ test.describe('page components — anonymization', () => {
 // ---------------------------------------------------------------------------
 
 test.describe('page components — dashboard', () => {
-	test('DashboardIndex paints its consent KPI links at the app root', async ({
+	test('the dashboard paints its consent KPI tiles as links at the app root', async ({
 		page,
 	}) => {
 		await go(page, '')
-		// The KPI tiles are <RouterLink>s with explicit aria-labels written in
-		// DashboardIndex's template — the shell has no such links.
-		await expect(
-			page.getByRole('link', { name: /^Total Consents/ }),
-		).toBeVisible()
-		await expect(
-			page.getByRole('link', { name: /^Pending consents/ }),
-		).toBeVisible()
-		await expect(
-			page.getByRole('link', { name: /^Approved consents/ }),
-		).toBeVisible()
-		await expect(
-			page.getByRole('link', { name: /^Objected consents/ }),
-		).toBeVisible()
+		// The KPI tiles are the shared stat widgets of the manifest dashboard
+		// page; each carries a route to the consent overview, so it renders as
+		// a link.
+		for (const name of [
+			/^Total Consents/,
+			/^Pending/,
+			/^Approved/,
+			/^Objected/,
+		]) {
+			await expect(page.getByRole('link', { name }).first()).toBeVisible()
+		}
 	})
 
 	test('the dashboard paints the one anonymisation widget in its quick-anonymisation panel', async ({

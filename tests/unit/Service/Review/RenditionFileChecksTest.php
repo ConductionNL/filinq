@@ -45,7 +45,7 @@ class RenditionFileChecksTest extends TestCase {
 	 * @return File The mock.
 	 */
 	private function file(int $mtime, string $content): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getMTime')->willReturn($mtime);
 		$file->method('getContent')->willReturn($content);
 		return $file;
@@ -91,7 +91,7 @@ class RenditionFileChecksTest extends TestCase {
 	 * @return File The mock.
 	 */
 	private function source(string $mime, Folder $parent): File {
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getMimeType')->willReturn($mime);
 		$source->method('getName')->willReturn('report.docx');
 		$source->method('getParent')->willReturn($parent);
@@ -105,7 +105,7 @@ class RenditionFileChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPdfOrImageSourceNeverOverwrites(): void {
-		$parent = $this->createMock(originalClassName: Folder::class);
+		$parent = $this->createMock(type: Folder::class);
 		$parent->expects($this->never())->method('nodeExists');
 		$checks = new RenditionFileChecks();
 
@@ -122,15 +122,15 @@ class RenditionFileChecksTest extends TestCase {
 	public function testAConversionOverwritesOnlyAnotherFilesPdf(): void {
 		$checks = new RenditionFileChecks();
 
-		$empty = $this->createMock(originalClassName: Folder::class);
-		$empty->method('nodeExists')->with(value: 'report.pdf')->willReturn(value: false);
+		$empty = $this->createMock(type: Folder::class);
+		$empty->method('nodeExists')->with('report.pdf')->willReturn(value: false);
 		$this->assertFalse(condition: $checks->wouldOverwrite(source: $this->source(mime: 'application/msword', parent: $empty), previous: null));
 
-		$node = $this->createMock(originalClassName: File::class);
+		$node = $this->createMock(type: File::class);
 		$node->method('getId')->willReturn(7);
-		$taken = $this->createMock(originalClassName: Folder::class);
-		$taken->method('nodeExists')->with(value: 'report.pdf')->willReturn(value: true);
-		$taken->method('get')->with(value: 'report.pdf')->willReturn($node);
+		$taken = $this->createMock(type: Folder::class);
+		$taken->method('nodeExists')->with('report.pdf')->willReturn(value: true);
+		$taken->method('get')->with('report.pdf')->willReturn($node);
 
 		$msword = $this->source(mime: 'application/msword', parent: $taken);
 		$this->assertTrue(condition: $checks->wouldOverwrite(source: $msword, previous: ['fileId' => 9]));

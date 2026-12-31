@@ -82,7 +82,7 @@ class FileListingServiceTest extends TestCase {
 			$this->ocrResultRepository(),
 			$this->ocrRunService($this->ocrService()),
 			$this->createMock(\OCA\Filinq\Service\ReadableFileResolver::class),
-			$this->createMock(originalClassName: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
+			$this->createMock(type: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
 			$this->createMock(\OCA\Filinq\Service\FileRecordReferences::class)
 		);
 
@@ -169,7 +169,7 @@ class FileListingServiceTest extends TestCase {
 			$this->ocrResultRepository(),
 			$this->ocrRunService($this->ocrService()),
 			$this->createMock(\OCA\Filinq\Service\ReadableFileResolver::class),
-			$this->createMock(originalClassName: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
+			$this->createMock(type: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
 			$this->createMock(\OCA\Filinq\Service\FileRecordReferences::class)
 		);
 
@@ -205,7 +205,7 @@ class FileListingServiceTest extends TestCase {
 	public function testTheFileStatusCarriesTheReviewMarkAndTheRecords(): void {
 		$resolver = $this->createMock(\OCA\Filinq\Service\ReadableFileResolver::class);
 		$resolver->method('node')->willReturn($this->ocrFile(id: 7));
-		$bridge = $this->createMock(originalClassName: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class);
+		$bridge = $this->createMock(type: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class);
 		$bridge->method('marksFor')->willReturn([7 => ['checkedAt' => '2026-12-24T00:00:00Z']]);
 		$records = $this->createMock(\OCA\Filinq\Service\FileRecordReferences::class);
 		$records->method('forFile')->willReturn(['generatedDocumentId' => 'gd-1']);
@@ -253,7 +253,7 @@ class FileListingServiceTest extends TestCase {
 			$results,
 			$this->ocrRunService($this->ocrService()),
 			$this->createMock(\OCA\Filinq\Service\ReadableFileResolver::class),
-			$this->createMock(originalClassName: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
+			$this->createMock(type: \OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface::class),
 			$this->createMock(\OCA\Filinq\Service\FileRecordReferences::class)
 		);
 		$this->mockFileUploadService->method('getCurrentUserId')->willReturn('admin');

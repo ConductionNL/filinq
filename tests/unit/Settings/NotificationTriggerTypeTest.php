@@ -64,6 +64,6 @@ class NotificationTriggerTypeTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 0, actual: $checked);
+		$this->assertGreaterThan(minimum: 0, actual: $checked);
 	}//end testEveryRuleIsOneOpenRegisterRuns()
 }//end class

@@ -41,6 +41,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use stdClass;
+use OCA\Filinq\EventListener\SigningSequenceOwnership;
+use OCA\Filinq\EventListener\TaskEventValues;
 
 /**
  * Characterization of the terminal-task handling.
@@ -49,6 +51,8 @@ use stdClass;
 #[UsesClass(SignerStepDecision::class)]
 #[UsesClass(SignerStepTask::class)]
 #[UsesClass(SignerApprovals::class)]
+#[UsesClass(SigningSequenceOwnership::class)]
+#[UsesClass(TaskEventValues::class)]
 class SigningTaskListenerTerminalTraceTest extends TestCase {
 
 	private const OWNED = 'sign-req-1';

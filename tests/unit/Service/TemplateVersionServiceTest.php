@@ -498,7 +498,7 @@ class TemplateVersionServiceTest extends TestCase {
 	 * @spec openspec/specs/template-management/spec.md#scenario-restore-writes-auto-snapshot-then-overwrites-template
 	 */
 	public function testARestoreSnapshotsTheCurrentStateBeforeWritingTheTargetBack(): void {
-		$target = $this->createMock(originalClassName: ObjectEntity::class);
+		$target = $this->createMock(type: ObjectEntity::class);
 		$target->method('jsonSerialize')->willReturn(
 			[
 				'id'          => 'ver-2',
@@ -511,12 +511,12 @@ class TemplateVersionServiceTest extends TestCase {
 				'orientation' => 'L',
 			]
 		);
-		$snapshot = $this->createMock(originalClassName: ObjectEntity::class);
+		$snapshot = $this->createMock(type: ObjectEntity::class);
 		$snapshot->method('jsonSerialize')->willReturn(['id' => 'ver-3', 'version' => 3]);
 
 		$order = [];
 		$saved = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturn($target);
 		$objects->method('buildSearchQuery')->willReturn([]);
 		$objects->method('searchObjectsPaginated')->willReturn(['results' => [], 'total' => 2]);
@@ -530,7 +530,7 @@ class TemplateVersionServiceTest extends TestCase {
 		$this->setUpWithOpenRegister(mockObjectService: $objects);
 		$this->mockResolver->method('getVersionRegisterAndSchema')->willReturn(['register' => 'reg', 'schema' => 'templateVersion']);
 
-		$templates = $this->createMock(originalClassName: TemplateService::class);
+		$templates = $this->createMock(type: TemplateService::class);
 		$templates->method('getTemplate')->willReturn(['id' => 'tmpl-1', 'content' => '<p>current</p>', 'name' => 'Current Name']);
 		$templates->expects($this->once())->method('updateTemplateWithoutVersion')->willReturnCallback(
 			static function (string $id, array $data) use (&$order): array {

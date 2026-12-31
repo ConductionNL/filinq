@@ -46,9 +46,9 @@ class AgentUserTest extends TestCase {
 	 * @return ContainerInterface The container.
 	 */
 	private function containerWith(?IUser $user): ContainerInterface {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(value: $user);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(IUserSession::class)->willReturn(value: $session);
 		return $container;
 
@@ -60,7 +60,7 @@ class AgentUserTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSignedInUsersIdIsReturned(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn(value: 'griffier');
 
 		$this->assertSame(expected: 'griffier', actual: (new AgentUser(container: $this->containerWith(user: $user)))->uid());
@@ -83,7 +83,7 @@ class AgentUserTest extends TestCase {
 	 * @return void
 	 */
 	public function testAContainerThatCannotResolveTheSessionGivesAnEmptyId(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(exception: new RuntimeException(message: 'no session'));
 
 		$this->assertSame(expected: '', actual: (new AgentUser(container: $container))->uid());

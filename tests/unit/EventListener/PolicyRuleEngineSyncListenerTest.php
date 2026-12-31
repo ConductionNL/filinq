@@ -43,7 +43,7 @@ class PolicyRuleEngineSyncListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testATermRuleWriteReachesTheEngine(): void {
-		$move = $this->createMock(originalClassName: EnginePolicyMove::class);
+		$move = $this->createMock(type: EnginePolicyMove::class);
 		$move->expects($this->exactly(count: 2))->method('ruleWritten');
 		$move->expects($this->once())->method('ruleDeleted')->with('c-1');
 		$listener = new PolicyRuleEngineSyncListener(move: $move, container: $this->schemas());
@@ -63,7 +63,7 @@ class PolicyRuleEngineSyncListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableSchemaIsLeftAlone(): void {
-		$move = $this->createMock(originalClassName: EnginePolicyMove::class);
+		$move = $this->createMock(type: EnginePolicyMove::class);
 		$move->expects($this->never())->method('ruleWritten');
 		$move->expects($this->never())->method('ruleDeleted');
 		$listener = new PolicyRuleEngineSyncListener(move: $move, container: $this->schemas());
@@ -121,7 +121,7 @@ class PolicyRuleEngineSyncListenerTest extends TestCase {
 				};
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($mapper);
 		return $container;
 	}//end schemas()

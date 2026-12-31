@@ -79,7 +79,7 @@ class ArchiveJobSchemaTest extends TestCase {
 		$properties = $this->schema()['properties'];
 		foreach (['ceilingBytes', 'totalBytes'] as $name) {
 			$this->assertSame(expected: 0, actual: $properties[$name]['minimum'], message: $name);
-			$this->assertGreaterThan(expected: 2147483647, actual: $properties[$name]['maximum'], message: $name);
+			$this->assertGreaterThan(minimum: 2147483647, actual: $properties[$name]['maximum'], message: $name);
 		}
 	}//end testByteCountsFitPastTwoGibibytes()
 }//end class

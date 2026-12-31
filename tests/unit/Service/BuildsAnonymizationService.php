@@ -205,7 +205,7 @@ trait BuildsAnonymizationService {
 	 * @return FourEyesPolicy The policy.
 	 */
 	private function fourEyesPolicy(string $mode): FourEyesPolicy {
-		$settings = $this->createConfiguredMock(originalClassName: SettingsService::class, configuration: ['getFourEyesMode' => $mode]);
+		$settings = $this->createConfiguredMock(type: SettingsService::class, configuration: ['getFourEyesMode' => $mode]);
 
 		return new FourEyesPolicy(settings: $settings);
 
@@ -219,7 +219,7 @@ trait BuildsAnonymizationService {
 	 * @return ProhibitionOverrideAuthority
 	 */
 	protected function overrideAuthority(bool $granted): ProhibitionOverrideAuthority {
-		$authority = $this->createMock(originalClassName: ProhibitionOverrideAuthority::class);
+		$authority = $this->createMock(type: ProhibitionOverrideAuthority::class);
 		$authority->method('mayOverride')->willReturn($granted);
 
 		return $authority;

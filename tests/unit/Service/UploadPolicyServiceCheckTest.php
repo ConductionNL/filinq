@@ -38,6 +38,7 @@ use RuntimeException;
 #[CoversClass(UploadPolicyService::class)]
 #[UsesClass(UploadRefusedException::class)]
 #[UsesClass(SlugSearch::class)]
+#[UsesClass(DocumentObjectServiceResolver::class)]
 class UploadPolicyServiceCheckTest extends TestCase {
 
 	private const PDF = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n";
@@ -51,19 +52,19 @@ class UploadPolicyServiceCheckTest extends TestCase {
 	 * @return UploadPolicyService
 	 */
 	private function service(mixed $rows, ?LoggerInterface $logger = null): UploadPolicyService {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		if ($rows instanceof RuntimeException === true) {
 			$objects->method('searchObjectsBySlug')->willThrowException(exception: $rows);
 		} else {
 			$objects->method('searchObjectsBySlug')->willReturn(value: $rows);
 		}
 
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn(value: $objects);
 
 		return new UploadPolicyService(
 			objectResolver: $resolver,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}
 
@@ -115,7 +116,7 @@ class UploadPolicyServiceCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadablePolicyIsLoggedAndTreatedAsNone(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'could not read the upload policy'),
 			$this->callback(callback: static fn (array $context): bool => $context['error'] === 'store down')
@@ -224,7 +225,7 @@ class UploadPolicyServiceCheckTest extends TestCase {
 		$refused = $this->refusal(service: $this->withPolicy(policy: []), fileName: 'empty.pdf', contents: '');
 		$this->assertStringContainsString(needle: 'could not be read', haystack: $refused->getMessage());
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$lenient = $this->service(rows: [['name' => 'Lenient', 'refuseUnknownType' => false]], logger: $logger);
 

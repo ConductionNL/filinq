@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Filinq\Service\Support\CaseSystemDeliveryContext;
 
 #[CoversClass(CaseSystemDeliveryController::class)]
 #[UsesClass(CaseSystemDeliveryService::class)]
@@ -47,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Controller\Support\DeliveryRetryAnswer::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\CurrentCaller::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CaseSystemDestinationMatch::class)]
+#[UsesClass(CaseSystemDeliveryContext::class)]
 class CaseSystemDeliveryControllerTest extends TestCase {
 
 	/**

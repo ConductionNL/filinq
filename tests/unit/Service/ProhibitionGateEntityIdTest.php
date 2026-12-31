@@ -64,17 +64,17 @@ class ProhibitionGateEntityIdTest extends TestCase {
 	 * @return ProhibitionGateService
 	 */
 	private function gate(array $relations, array $names): ProhibitionGateService {
-		$matcher = $this->createMock(originalClassName: PolicyMatchService::class);
+		$matcher = $this->createMock(type: PolicyMatchService::class);
 		$matcher->method('matchProhibitionHint')->willReturn(['ruleId' => 'R-PROHIBIT-1', 'ruleName' => 'Politiemedewerker undercover (Jansen)']);
-		$mapper = $this->createMock(originalClassName: EntityRelationMapper::class);
+		$mapper = $this->createMock(type: EntityRelationMapper::class);
 		$mapper->method('findEntitiesForFile')->willReturn($relations);
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturnCallback(static fn (mixed ...$args): array => ['canonicalName' => $names[(int)($args[0] ?? $args['id'] ?? 0)] ?? '']);
 		$objects->method('saveObject')->willReturnCallback(function (): array {
 			$this->saves++;
 			return [];
 		});
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): mixed => match ($id) {
 				'OCA\Filinq\Service\PolicyMatchService' => $matcher,
@@ -83,9 +83,9 @@ class ProhibitionGateEntityIdTest extends TestCase {
 				default => null,
 			}
 		);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueFloat')->willReturnArgument(2);
 		$config->method('getValueBool')->willReturnArgument(2);
 		$config->method('getValueString')->willReturnArgument(2);
@@ -95,7 +95,7 @@ class ProhibitionGateEntityIdTest extends TestCase {
 			appConfig: $config,
 			container: $container,
 			locator: new OpenRegisterServiceLocator(appManager: $apps, container: $container),
-			authority: $this->createMock(originalClassName: ProhibitionOverrideAuthority::class)
+			authority: $this->createMock(type: ProhibitionOverrideAuthority::class)
 		);
 	}//end gate()
 
@@ -191,11 +191,11 @@ class ProhibitionGateEntityIdTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedLookupExpandsToNothing(): void {
-		$mapper = $this->createMock(originalClassName: EntityRelationMapper::class);
+		$mapper = $this->createMock(type: EntityRelationMapper::class);
 		$mapper->method('findEntitiesForFile')->willThrowException(new \RuntimeException('down'));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($mapper);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 		$expander = new EntityIdExpander(
 			logger: new NullLogger(),
@@ -212,11 +212,11 @@ class ProhibitionGateEntityIdTest extends TestCase {
 	 * @return OpenRegisterServiceLocator
 	 */
 	private function locator(): OpenRegisterServiceLocator {
-		$mapper = $this->createMock(originalClassName: EntityRelationMapper::class);
+		$mapper = $this->createMock(type: EntityRelationMapper::class);
 		$mapper->method('findEntitiesForFile')->willReturn($this->relations());
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($mapper);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
 		return new OpenRegisterServiceLocator(appManager: $apps, container: $container);

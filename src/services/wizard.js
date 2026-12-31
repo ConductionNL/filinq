@@ -74,7 +74,10 @@ function isAsked(question, scope) {
 	if (!on) {
 		return true
 	}
-	return scope.visible.has(on) && conditionHolds(question.condition, scope.answers[on])
+	return (
+		scope.visible.has(on)
+		&& conditionHolds(question.condition, scope.answers[on])
+	)
 }
 
 /**
@@ -112,7 +115,11 @@ function conditionHolds(condition, answer) {
  * @return {boolean}
  */
 function sameAnswer(answer, value) {
-	return answer !== undefined && answer !== null && String(answer) === String(value ?? '')
+	return (
+		answer !== undefined
+		&& answer !== null
+		&& String(answer) === String(value ?? '')
+	)
 }
 
 /**
@@ -301,36 +308,65 @@ export function formToQuestion(form) {
 		question.helpText = form.helpText.trim()
 	}
 	if (form.type === 'choice') {
-		question.choices = form.choicesText
-			.split('\n')
-			.map((line) => line.trim())
-			.filter(Boolean)
-			.map((line) => {
-				const at = line.indexOf('=')
-				return at > 0
-					? {
-							value: line.slice(0, at).trim(),
-							label: line.slice(at + 1).trim(),
-						}
-					: { value: line, label: line }
-			})
+		question.choices = choicesOf(form.choicesText)
 	}
-	if (form.type === 'registerObject') {
-		question.register = form.register.trim()
-		question.schema = form.schema.trim()
-	} else if (form.mapsTo.trim()) {
-		question.mapsTo = form.mapsTo.trim()
-	}
+	Object.assign(question, answerTarget(form))
 	if (form.conditionKey) {
-		question.condition = {
-			questionKey: form.conditionKey,
-			operator: form.conditionOperator,
-		}
-		if (form.conditionOperator !== 'answered') {
-			question.condition.value = form.conditionValue
-		}
+		question.condition = conditionOf(form)
 	}
 	return question
+}
+
+/**
+ * The choices a "value=label" text lists, one per line; a line without "=" is its own value and label.
+ *
+ * @param {string} text The choices text.
+ * @return {Array<{value: string, label: string}>} The choices.
+ */
+function choicesOf(text) {
+	return text
+		.split('\n')
+		.map((line) => line.trim())
+		.filter(Boolean)
+		.map((line) => {
+			const at = line.indexOf('=')
+			return at > 0
+				? {
+						value: line.slice(0, at).trim(),
+						label: line.slice(at + 1).trim(),
+					}
+				: { value: line, label: line }
+		})
+}
+
+/**
+ * Where the answer goes: the register and schema of a register object, else the data path it maps to.
+ *
+ * @param {object} form The form.
+ * @return {object} The `register` and `schema`, or `mapsTo`, or nothing.
+ */
+function answerTarget(form) {
+	if (form.type === 'registerObject') {
+		return { register: form.register.trim(), schema: form.schema.trim() }
+	}
+	return form.mapsTo.trim() ? { mapsTo: form.mapsTo.trim() } : {}
+}
+
+/**
+ * The condition a form sets; an "answered" condition carries no value.
+ *
+ * @param {object} form The form.
+ * @return {object} The condition.
+ */
+function conditionOf(form) {
+	const condition = {
+		questionKey: form.conditionKey,
+		operator: form.conditionOperator,
+	}
+	if (form.conditionOperator !== 'answered') {
+		condition.value = form.conditionValue
+	}
+	return condition
 }
 
 const KEY_PATTERN = /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/
@@ -522,15 +558,7 @@ export async function generateWithWizard(
 	try {
 		const response = await axios.post(
 			generateUrl('/apps/filinq/api/documents/generate'),
-			{
-				templateId,
-				dataRefs: payload.dataRefs,
-				options: {
-					format,
-					adHocData: payload.adHocData,
-					wizardContext: payload.wizardContext,
-				},
-			},
+			generateRequest({ templateId, payload, format }),
 			{ responseType: 'blob' },
 		)
 		return {
@@ -539,13 +567,44 @@ export async function generateWithWizard(
 			filename: filenameOf(response.headers),
 		}
 	} catch (error) {
-		const body = await readErrorBody(error?.response?.data)
-		return {
-			ok: false,
-			status: error?.response?.status ?? 0,
-			error: body.error || '',
-			errors: body.errors || {},
-		}
+		return refusalOf(error)
+	}
+}
+
+/**
+ * The body of the generate request for a translated wizard run.
+ *
+ * @param {object} run The run.
+ * @param {string} run.templateId The template.
+ * @param {object} run.payload The translated answers (`dataRefs`, `adHocData`, `wizardContext`).
+ * @param {string} run.format pdf, odf, docx or html.
+ * @return {object} The request body.
+ */
+function generateRequest({ templateId, payload, format }) {
+	return {
+		templateId,
+		dataRefs: payload.dataRefs,
+		options: {
+			format,
+			adHocData: payload.adHocData,
+			wizardContext: payload.wizardContext,
+		},
+	}
+}
+
+/**
+ * A failed generate call as the refusal the wizard shows.
+ *
+ * @param {Error} error The failed request.
+ * @return {Promise<object>} { ok: false, status, error, errors }.
+ */
+async function refusalOf(error) {
+	const body = await readErrorBody(error?.response?.data)
+	return {
+		ok: false,
+		status: error?.response?.status ?? 0,
+		error: body.error || '',
+		errors: body.errors || {},
 	}
 }
 

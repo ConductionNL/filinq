@@ -245,9 +245,9 @@ class SettingsControllerTest extends TestCase {
 	 */
 	public function testIndexListsTheRegistersOnlyWhenIncluded(): void {
 		foreach (['registers' => true, 'registers, other' => true, '' => false, 'other' => false] as $include => $expected) {
-			$request = $this->createMock(originalClassName: IRequest::class);
+			$request = $this->createMock(type: IRequest::class);
 			$request->method('getParam')->willReturnMap([['include', '', (string) $include]]);
-			$settingsService = $this->createMock(originalClassName: SettingsService::class);
+			$settingsService = $this->createMock(type: SettingsService::class);
 			$settingsService->method('getAllSettings')->willReturn(['availableRegisters' => []]);
 			$calls = $this->never();
 			$want = [];
@@ -342,7 +342,7 @@ class SettingsControllerTest extends TestCase {
 		$groupManager->method('isAdmin')->willReturn($isAdmin);
 
 		if ($request === null) {
-			$request = $this->createMock(originalClassName: IRequest::class);
+			$request = $this->createMock(type: IRequest::class);
 			$request->method('getParams')->willReturn(['grondslag' => 'AVG-6.1.c']);
 		}
 

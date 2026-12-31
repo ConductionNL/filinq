@@ -128,13 +128,195 @@
 		{
 			"id": "Dashboard",
 			"route": "/",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Dashboard",
-			"component": "DashboardIndex",
 			"config": {
-				"documentationUrl": "https://filinq.conduction.nl"
+				"documentationUrl": "https://filinq.conduction.nl",
+				"widgets": [
+					{
+						"id": "total-consents",
+						"title": "Total Consents",
+						"type": "stat",
+						"content": {
+							"label": "Total Consents",
+							"icon": "FileDocumentMultipleOutline",
+							"route": {
+								"name": "Consent"
+							},
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"source": {
+								"register": "filinq",
+								"schema": "publicationConsent",
+								"metric": "count"
+							}
+						}
+					},
+					{
+						"id": "pending",
+						"title": "Pending",
+						"type": "stat",
+						"content": {
+							"label": "Pending",
+							"icon": "ClockOutline",
+							"route": {
+								"name": "Consent"
+							},
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"source": {
+								"register": "filinq",
+								"schema": "publicationConsent",
+								"metric": "count",
+								"filter": {
+									"consentStatus": "pending"
+								}
+							}
+						}
+					},
+					{
+						"id": "approved",
+						"title": "Approved",
+						"type": "stat",
+						"content": {
+							"label": "Approved",
+							"icon": "CheckCircleOutline",
+							"route": {
+								"name": "Consent"
+							},
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"source": {
+								"register": "filinq",
+								"schema": "publicationConsent",
+								"metric": "count",
+								"filter": {
+									"consentStatus": "consent_given"
+								}
+							}
+						}
+					},
+					{
+						"id": "objected",
+						"title": "Objected",
+						"type": "stat",
+						"content": {
+							"label": "Objected",
+							"icon": "CloseCircleOutline",
+							"route": {
+								"name": "Consent"
+							},
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"source": {
+								"register": "filinq",
+								"schema": "publicationConsent",
+								"metric": "count",
+								"filter": {
+									"consentStatus": "objection_received"
+								}
+							}
+						}
+					},
+					{
+						"id": "pending-consents",
+						"title": "Pending Consents",
+						"type": "object-table",
+						"content": {
+							"register": "filinq",
+							"schema": "publicationConsent",
+							"filter": {
+								"consentStatus": "pending"
+							},
+							"limit": 10,
+							"hideHeader": true,
+							"emptyText": "No pending consents",
+							"rowRoute": "ConsentDetail",
+							"viewAllRoute": {
+								"name": "Consent"
+							},
+							"viewAllLabel": "Open the consent overview",
+							"columns": [
+								{
+									"key": "entityText",
+									"label": "Entity"
+								}
+							]
+						}
+					},
+					{
+						"id": "anonymization",
+						"title": "Quick Anonymization",
+						"type": "custom"
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "total-consents",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": "2",
+						"widgetId": "pending",
+						"gridX": 3,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": "3",
+						"widgetId": "approved",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": "4",
+						"widgetId": "objected",
+						"gridX": 9,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2,
+						"showTitle": false
+					},
+					{
+						"id": "5",
+						"widgetId": "pending-consents",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 6,
+						"gridHeight": 7
+					},
+					{
+						"id": "6",
+						"widgetId": "anonymization",
+						"gridX": 6,
+						"gridY": 2,
+						"gridWidth": 6,
+						"gridHeight": 7
+					}
+				]
 			},
-			"_note": "DashboardIndex is a self-contained view that renders a single CnDashboardPage (KPI cards + recent-activity list + quick-anonymization panel). It is mounted via type:\"custom\" so only one CnDashboardPage renders — wrapping it as a body widget of a type:\"dashboard\" page nested CnDashboardPage-in-CnDashboardPage (hydra dashboard-antipattern)."
+			"slots": {
+				"widget-anonymization": "DashboardAnonymizationWidget"
+			},
+			"_note": "Consent KPIs and the pending list are shared stat and object-table widgets over the publicationConsent schema, so OpenRegister's read rule decides what each reader counts and sees: officers and admins all consents, other users their own (owner). The one custom cell is DashboardAnonymizationWidget: the quick upload with the admin-only anonymiser backend warning above it."
 		},
 		{
 			"id": "Comparison",

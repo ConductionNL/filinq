@@ -350,7 +350,7 @@ class PdfServiceTest extends TestCase {
 		try {
 			$page = '<p>'.str_repeat(string: 'Separator sheet for box 117. ', times: 400).'</p>';
 			$html = implode(separator: '<pagebreak />', array: array_fill(start_index: 0, count: 12, value: $page));
-			$this->assertGreaterThan(expected: 100000, actual: strlen($html));
+			$this->assertGreaterThan(minimum: 100000, actual: strlen($html));
 
 			$pdf = $this->service->generatePdfFromHtml(html: $html);
 

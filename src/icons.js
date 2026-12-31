@@ -26,9 +26,11 @@ import Cash from 'vue-material-design-icons/Cash.vue'
 import CertificateOutline from 'vue-material-design-icons/CertificateOutline.vue'
 import ChartBoxOutline from 'vue-material-design-icons/ChartBoxOutline.vue'
 import ChatQuestionOutline from 'vue-material-design-icons/ChatQuestionOutline.vue'
+import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import CheckDecagram from 'vue-material-design-icons/CheckDecagram.vue'
 import ClipboardCheckOutline from 'vue-material-design-icons/ClipboardCheckOutline.vue'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
+import CloseCircleOutline from 'vue-material-design-icons/CloseCircleOutline.vue'
 import DeleteClock from 'vue-material-design-icons/DeleteClock.vue'
 import Domain from 'vue-material-design-icons/Domain.vue'
 import EmailArrowRightOutline from 'vue-material-design-icons/EmailArrowRightOutline.vue'
@@ -104,9 +106,11 @@ export default {
 	CertificateOutline,
 	ChartBoxOutline,
 	ChatQuestionOutline,
+	CheckCircleOutline,
 	CheckDecagram,
 	ClipboardCheckOutline,
 	ClockOutline,
+	CloseCircleOutline,
 	Domain,
 	EmailMultipleOutline,
 	EmailArrowRightOutline,

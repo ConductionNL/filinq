@@ -130,9 +130,9 @@ class AnonymizationControllerReviewGateTest extends TestCase {
 	 */
 	private function runnerTheEngineRefuses(string $reason, string $message): DocumentAnonymizeRunner {
 		$bridge = new WorkbenchEngineBridge(
-			locator: $this->createMock(originalClassName: OpenRegisterServiceLocator::class),
-			records: $this->createMock(originalClassName: RedactionReviewMarkRepository::class),
-			users: $this->createMock(originalClassName: IUserManager::class)
+			locator: $this->createMock(type: OpenRegisterServiceLocator::class),
+			records: $this->createMock(type: RedactionReviewMarkRepository::class),
+			users: $this->createMock(type: IUserManager::class)
 		);
 		$refusal = $bridge->refusalOf(
 			error: new ReviewRequiredException(reason: $reason, undecided: 0, message: $message),

@@ -266,7 +266,7 @@ class SearchablePdfWriterTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-ocr-word-positions-and-text-layer/tasks.md#task-2.1
 	 */
 	public function testABlankPageIsNotCountedAsAPageWithText(): void {
-		$rasterizer = $this->createMock(originalClassName: PdfPageRasterizer::class);
+		$rasterizer = $this->createMock(type: PdfPageRasterizer::class);
 		$rasterizer->method('pages')->willReturnCallback(
 			static function (string $pdfPath, int $dpi, string $directory): array {
 				$paths = [$directory . '/page_0.png', $directory . '/page_1.png', $directory . '/page_2.png'];
@@ -277,7 +277,7 @@ class SearchablePdfWriterTest extends TestCase {
 				return $paths;
 			}
 		);
-		$tesseract = $this->createMock(originalClassName: TesseractCommand::class);
+		$tesseract = $this->createMock(type: TesseractCommand::class);
 		$tesseract->method('words')->willReturnCallback(
 			static function (string $filePath): string {
 				if (basename($filePath) === 'page_1.png') {

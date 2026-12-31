@@ -449,7 +449,7 @@ class ReportRenderControllerTest extends TestCase {
 				return $values[$key] ?? $default;
 			});
 		$this->renderService->expects($this->once())->method('render')
-			->with('report-card', null, [], $this->isType('array'))
+			->with('report-card', null, [], $this->isArray())
 			->willReturn(['documentRef' => '1']);
 
 		$this->assertSame(200, $this->controller->render()->getStatus());

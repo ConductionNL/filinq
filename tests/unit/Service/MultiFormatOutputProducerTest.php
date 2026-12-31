@@ -130,7 +130,7 @@ class MultiFormatOutputProducerTest extends TestCase {
 		$pipeline = new DocumentRenderPipeline(new PdfRendering(renderer: $renderer, pdf: $pdf), $objectResolver, new NullLogger(), $rasterizer, null, $office);
 		$logger = new GeneratedDocumentLogger($objectResolver, new NullLogger());
 		$documents = new DocumentService(
-			production: new DocumentProduction(pipeline: $pipeline, jobs: $this->createMock(originalClassName: DocumentJobStore::class)),
+			production: new DocumentProduction(pipeline: $pipeline, jobs: $this->createMock(type: DocumentJobStore::class)),
 			output: new DocumentOutput(storage: $storage, log: $logger),
 			sources: new TemplateSources(templates: $templates, data: $resolver)
 		);

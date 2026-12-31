@@ -89,11 +89,11 @@ class LegalHoldRecordFreezeTest extends TestCase {
 				return null;
 			}
 		};
-		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objects = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objects->method('find')->willReturn($record);
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
-		$freeze = new LegalHoldRecordFreeze(objectResolver: $resolver, locator: $this->createMock(originalClassName: OpenRegisterServiceLocator::class));
+		$freeze = new LegalHoldRecordFreeze(objectResolver: $resolver, locator: $this->createMock(type: OpenRegisterServiceLocator::class));
 
 		self::assertFalse(condition: method_exists($record, 'getRetention'));
 		self::assertSame(expected: $record, actual: $freeze->load(ref: 'doc-1'));
@@ -231,13 +231,13 @@ class LegalHoldRecordFreezeTest extends TestCase {
 	 */
 	public function testHeldAsSeenByReadsOnlyUsableRecords(): void {
 		$malformed = $this->record(retention: ['legalHold' => 'yes']);
-		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Service\ObjectService::class);
+		$objects = $this->createMock(type: \OCA\OpenRegister\Service\ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			static fn (string $id): object => ($id === 'plain' ? new \stdClass() : $malformed)
 		);
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objects);
-		$freeze = new LegalHoldRecordFreeze(objectResolver: $resolver, locator: $this->createMock(originalClassName: OpenRegisterServiceLocator::class));
+		$freeze = new LegalHoldRecordFreeze(objectResolver: $resolver, locator: $this->createMock(type: OpenRegisterServiceLocator::class));
 
 		$this->assertNull($freeze->heldAsSeenBy(ref: 'plain'));
 		$this->assertFalse($freeze->heldAsSeenBy(ref: 'doc-1'));
