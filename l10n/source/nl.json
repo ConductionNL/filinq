@@ -4,7 +4,7 @@
         "No versions found, or file versions are not available on this instance.": "Geen versies gevonden, of bestandsversies zijn op deze installatie niet beschikbaar.",
         "The current state is saved as a new version first.": "De huidige stand wordt eerst als nieuwe versie bewaard.",
         "You may not search detected entities.": "Je mag geen gevonden entiteiten doorzoeken.",
-        "No entity matches this value.": "Geen entiteit past bij deze waarde.",
+        "No entity found. Type a value, or pick a type or category.": "Geen entiteit gevonden. Typ een waarde, of kies een type of categorie.",
         "Anonymisation decisions": "Anonimiseringsbesluiten",
         "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "Het verzoek om toestemming voor publicatie kon niet worden aangemaakt. Je besluit om deze entiteit niet te anonimiseren blijft staan: zet het uit en weer aan om het opnieuw te proberen.",
         "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.": "\"%1$s\" mag niet ongeanonimiseerd worden gepubliceerd: verbodsregel \"%2$s\" is van toepassing, dus het wordt toch geanonimiseerd.",

@@ -126,6 +126,19 @@ describe('entity search service', () => {
 		)
 		expect(app).toContain('entitySearch: { allowed: false }')
 	})
+
+	it('the page sends no search until a value, type or category is chosen', () => {
+		const page = effectiveManifest().pages.find((p) => p.id === 'EntitySearch')
+		const source = page.config.sourceConfig
+		// The API refuses an empty search (every search is logged), so the
+		// endpoint source waits for the search box or one of its filters.
+		expect(source.requiresInput).toBe(true)
+		expect(source.searchParam).toBe('query')
+		expect(Object.keys(source.searchFields).sort()).toEqual(['category', 'type'])
+		expect(page.config.emptyText).toBe(
+			'No entity found. Type a value, or pick a type or category.',
+		)
+	})
 })
 
 describe('EntityOccurrences', () => {

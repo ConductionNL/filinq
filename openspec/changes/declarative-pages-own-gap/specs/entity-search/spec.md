@@ -4,7 +4,9 @@
 
 The entity search page (`/entity-search`) SHALL be a `type: "index"` page over
 the `endpoint` source reading `GET api/entity-search`, with the search term sent
-as `query` and `type` and `category` as filters. A row SHALL open
+as `query` and `type` and `category` as filters. The page SHALL send no
+search until a value, a type or a category is chosen, because the API refuses
+an empty search. A row SHALL open
 `/entity-search/{uuid}`, a `type: "detail"` page over `GET
 api/entity-search/{uuid}` that mounts the `EntityOccurrences` section. That
 section SHALL list the readable documents with their dossier, anonymisation
@@ -29,3 +31,9 @@ remain for entity search.
 - GIVEN a user outside the gate
 - WHEN they open the entity search page directly
 - THEN the page says "You may not search detected entities." instead of an empty list
+
+#### Scenario: The page waits for a search value
+@e2e exclude nc-vue's endpointSourceRequiresInput.spec.js covers the wait; tests/vitest/entitySearch.spec.js asserts the page sets it
+- GIVEN a permitted user
+- WHEN they open the entity search page without typing a value or choosing a filter
+- THEN no search is sent and the page says "No entity found. Type a value, or pick a type or category."

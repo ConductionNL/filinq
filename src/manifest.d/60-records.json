@@ -222,10 +222,11 @@
 						"type": {"param": "type", "single": true},
 						"category": {"param": "category", "single": true}
 					},
-					"refusedText": "You may not search detected entities."
+					"refusedText": "You may not search detected entities.",
+					"requiresInput": true
 				},
 				"rowRoute": "EntitySearchDetail",
-				"emptyText": "No entity matches this value.",
+				"emptyText": "No entity found. Type a value, or pick a type or category.",
 				"columns": [
 					{"key": "value", "label": "Value"},
 					{"key": "type", "label": "Type"},
