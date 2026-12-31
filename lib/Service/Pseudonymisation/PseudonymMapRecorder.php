@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\Filinq\Service\Pseudonymisation;
 
 use OCA\Filinq\Service\AnonymizationPersistenceService;
-use OCA\Filinq\Service\EntityRelationReads;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -257,7 +256,7 @@ class PseudonymMapRecorder {
 	 */
 	private function idsByValue(int $fileId): array {
 		try {
-			$reads = EntityRelationReads::fromLocator(locator: $this->locator);
+			$reads = $this->locator->entityRelationReads();
 
 			return (array) $reads->findEntityIdsByValueForFile($fileId);
 		} catch (Throwable $e) {

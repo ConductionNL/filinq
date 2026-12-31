@@ -80,7 +80,7 @@ final class ProhibitionBackstopGoldenTest extends TestCase {
 			[
 				'container:OCA\Filinq\Service\PolicyMatchService',
 				'locator:OCA\OpenRegister\Db\EntityRelationMapper',
-				'locator:OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface',
+				'locator:reads',
 				'threshold',
 				'anonymization:7',
 				'entities:7',
@@ -211,6 +211,10 @@ final class ProhibitionBackstopGoldenTest extends TestCase {
 		$locator = $this->createMock(OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturnCallback(static function (string $className) use (&$calls, $mapper): object {
 			$calls[] = 'locator:' . $className;
+			return $mapper;
+		});
+		$locator->method('entityRelationReads')->willReturnCallback(static function () use (&$calls, $mapper): object {
+			$calls[] = 'locator:reads';
 			return $mapper;
 		});
 

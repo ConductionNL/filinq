@@ -124,14 +124,14 @@ class SkipRelationConsentGate {
 	 * @return list<string> The entity texts.
 	 */
 	private function skippedValues(int $fileId): array {
-		$reads = EntityRelationReads::fromLocator(locator: $this->locator);
+		$reads = $this->locator->entityRelationReads();
 		if (method_exists($reads, 'findSkippedEntityValuesForFile') === true) {
 			$values = array_map('trim', array_map('strval', $reads->findSkippedEntityValuesForFile($fileId)));
 
 			return array_values(array_filter($values, static fn (string $value): bool => $value !== ''));
 		}
 
-		return $this->skippedValuesFromRows(mapper: $this->locator->get(className: EntityRelationReads::MAPPER_NAME), fileId: $fileId);
+		return $this->skippedValuesFromRows(mapper: $this->locator->get(className: OpenRegisterServiceLocator::ENTITY_RELATION_MAPPER), fileId: $fileId);
 
 	}//end skippedValues()
 

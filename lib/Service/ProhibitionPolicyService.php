@@ -196,8 +196,8 @@ class ProhibitionPolicyService {
 			return [];
 		}
 
-		$mapper = $this->locator->get(className: EntityRelationReads::MAPPER_NAME);
-		$reads = EntityRelationReads::fromLocator(locator: $this->locator);
+		$mapper = $this->locator->get(className: 'OCA\OpenRegister\Db\EntityRelationMapper');
+		$reads = $this->locator->entityRelationReads();
 
 		$sources = ['matcher' => $matcher, 'mapper' => $mapper, 'reads' => $reads];
 

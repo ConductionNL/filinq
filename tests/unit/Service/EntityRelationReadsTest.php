@@ -24,7 +24,6 @@ use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentService;
 use OCA\Filinq\Service\DossierFolderResolver;
 use OCA\Filinq\Service\DossierObjectRepository;
-use OCA\Filinq\Service\EntityRelationReads;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\SkipRelationConsentClassifier;
 use OCA\Filinq\Service\SkipRelationConsentGate;
@@ -42,7 +41,7 @@ use stdClass;
 /**
  * The redaction reads resolve through the interface first and the mapper second.
  */
-#[CoversClass(EntityRelationReads::class)]
+#[CoversClass(OpenRegisterServiceLocator::class)]
 #[CoversClass(DossierObjectRepository::class)]
 #[CoversClass(SkipRelationConsentGate::class)]
 #[UsesClass(SkipRelationConsentClassifier::class)]
@@ -56,19 +55,21 @@ class EntityRelationReadsTest extends TestCase {
 	 *
 	 * @return OpenRegisterServiceLocator The double.
 	 */
-	private function locator(array $bound): OpenRegisterServiceLocator {
-		$locator = $this->createMock(OpenRegisterServiceLocator::class);
-		$locator->method('get')->willReturnCallback(
+	private function locator(array $bound, bool $installed=true): OpenRegisterServiceLocator {
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn(($installed === true) ? ['openregister'] : []);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
 			static function (string $className) use ($bound): object {
 				if (isset($bound[$className]) === false) {
-					throw new RuntimeException($className . ' is not available.');
+					throw new RuntimeException($className . ' is not bound.');
 				}
 
 				return $bound[$className];
 			}
 		);
 
-		return $locator;
+		return new OpenRegisterServiceLocator($apps, $container);
 	}//end locator()
 
 	/**
@@ -78,9 +79,9 @@ class EntityRelationReadsTest extends TestCase {
 	 */
 	public function testTheBoundInterfaceIsResolvedFirst(): void {
 		$reads = new stdClass();
-		$locator = $this->locator([EntityRelationReads::INTERFACE_NAME => $reads, EntityRelationReads::MAPPER_NAME => new stdClass()]);
+		$locator = $this->locator([OpenRegisterServiceLocator::ENTITY_RELATION_READS => $reads, OpenRegisterServiceLocator::ENTITY_RELATION_MAPPER => new stdClass()]);
 
-		$this->assertSame($reads, EntityRelationReads::fromLocator(locator: $locator));
+		$this->assertSame($reads, $locator->entityRelationReads());
 	}//end testTheBoundInterfaceIsResolvedFirst()
 
 	/**
@@ -90,9 +91,9 @@ class EntityRelationReadsTest extends TestCase {
 	 */
 	public function testWithoutTheInterfaceTheMapperIsResolved(): void {
 		$mapper = new stdClass();
-		$locator = $this->locator([EntityRelationReads::MAPPER_NAME => $mapper]);
+		$locator = $this->locator([OpenRegisterServiceLocator::ENTITY_RELATION_MAPPER => $mapper]);
 
-		$this->assertSame($mapper, EntityRelationReads::fromLocator(locator: $locator));
+		$this->assertSame($mapper, $locator->entityRelationReads());
 	}//end testWithoutTheInterfaceTheMapperIsResolved()
 
 	/**
@@ -103,7 +104,7 @@ class EntityRelationReadsTest extends TestCase {
 	public function testWithoutOpenRegisterTheFailureReachesTheCaller(): void {
 		$this->expectException(RuntimeException::class);
 
-		EntityRelationReads::fromLocator(locator: $this->locator([]));
+		$this->locator(bound: [])->entityRelationReads();
 	}//end testWithoutOpenRegisterTheFailureReachesTheCaller()
 
 	/**
@@ -136,7 +137,7 @@ class EntityRelationReadsTest extends TestCase {
 				throw new RuntimeException('the mapper rows were read');
 			}
 		};
-		$locator = $this->locator([EntityRelationReads::INTERFACE_NAME => $reads, EntityRelationReads::MAPPER_NAME => $mapper]);
+		$locator = $this->locator([OpenRegisterServiceLocator::ENTITY_RELATION_READS => $reads, OpenRegisterServiceLocator::ENTITY_RELATION_MAPPER => $mapper]);
 		$crud = $this->createMock(ConsentCrudService::class);
 		$crud->method('getConsentConfig')->willReturn(['register' => 'r', 'schema' => 's']);
 		$service = $this->createMock(ConsentService::class);
@@ -161,11 +162,11 @@ class EntityRelationReadsTest extends TestCase {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 		$bound = $this->createMock(ContainerInterface::class);
-		$bound->method('get')->willReturnMap([[EntityRelationReads::INTERFACE_NAME, $reads], [EntityRelationReads::MAPPER_NAME, $mapper]]);
+		$bound->method('get')->willReturnMap([[OpenRegisterServiceLocator::ENTITY_RELATION_READS, $reads], [OpenRegisterServiceLocator::ENTITY_RELATION_MAPPER, $mapper]]);
 		$unbound = $this->createMock(ContainerInterface::class);
 		$unbound->method('get')->willReturnCallback(
 			static function (string $id) use ($mapper): object {
-				if ($id === EntityRelationReads::MAPPER_NAME) {
+				if ($id === OpenRegisterServiceLocator::ENTITY_RELATION_MAPPER) {
 					return $mapper;
 				}
 

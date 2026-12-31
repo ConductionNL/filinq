@@ -170,7 +170,7 @@ class DossierObjectRepository {
 		}
 
 		try {
-			return $this->container->get(EntityRelationReads::INTERFACE_NAME);
+			return $this->container->get('OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface');
 		} catch (Exception) {
 			return $this->resolveEntityRelationMapper();
 		}

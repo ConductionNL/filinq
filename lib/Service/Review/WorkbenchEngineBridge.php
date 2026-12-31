@@ -43,7 +43,6 @@ namespace OCA\Filinq\Service\Review;
 use DateTime;
 use OCA\Filinq\Exception\RedactionNotReviewedException;
 use OCA\Filinq\Kernel\Contracts\WorkbenchEngineBridgeInterface;
-use OCA\Filinq\Service\EntityRelationReads;
 use OCA\Filinq\Service\OpenRegisterServiceLocator;
 use OCA\Filinq\Service\Redaction\RedactionReviewMarkRepository;
 use OCP\IL10N;
@@ -192,7 +191,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 			$this->confirm(mapper: $relations, relation: $relation, user: $user);
 		}
 
-		$detections = EntityRelationReads::fromLocator(locator: $this->locator)->findDetectionsForReview($fileId);
+		$detections = $this->locator->entityRelationReads()->findDetectionsForReview($fileId);
 		$runId = $this->runIdOf(detections: $detections);
 
 		$run = ['fileId' => $fileId, 'runId' => $runId, 'userId' => $userId];
