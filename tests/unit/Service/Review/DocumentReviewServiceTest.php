@@ -142,7 +142,7 @@ class DocumentReviewServiceTest extends TestCase {
 	 * @return WorkbenchEngineBridgeInterface&MockObject
 	 */
 	private function engineWith(?bool $required): WorkbenchEngineBridgeInterface&MockObject {
-		$engine = $this->createMock(originalClassName: WorkbenchEngineBridgeInterface::class);
+		$engine = $this->createMock(type: WorkbenchEngineBridgeInterface::class);
 		$engine->method('requiresReview')->willReturn(value: $required);
 		$engine->method('markReviewed')->willReturnCallback(
 			function (int $fileId, string $userId, string $note = ''): array {

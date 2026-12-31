@@ -54,19 +54,19 @@ class FormDocumentControllerTest extends TestCase {
 	 * @return FormDocumentController The controller.
 	 */
 	private function controller(array $params): FormDocumentController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default)
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
-		$this->forms = $this->createMock(originalClassName: FormDocumentFiling::class);
+		$this->forms = $this->createMock(type: FormDocumentFiling::class);
 
 		return new FormDocumentController(
 			request: $request,
 			forms: $this->forms,
 			l10n: $l10n,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 	}//end controller()

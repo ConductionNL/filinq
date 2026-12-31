@@ -44,7 +44,7 @@ class ServerErrorAnswerTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedRecordIsA400(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 		$logger->expects($this->once())->method('info');
 
@@ -65,7 +65,7 @@ class ServerErrorAnswerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyOtherFailureIsA500(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$answer = $this->answerer(logger: $logger)->answer(message: 'Failed: ', exception: new Exception('database gone'));
@@ -83,7 +83,7 @@ class ServerErrorAnswerTest extends TestCase {
 	 * @return ServerErrorAnswer
 	 */
 	private function answerer(LoggerInterface $logger): ServerErrorAnswer {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf($text, $parameters)
 		);

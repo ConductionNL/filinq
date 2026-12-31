@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Filinq\Service\InFlightConsentRecord;
 
 /**
  * The retroactive sweep: which in-flight records are loaded, which the rules
@@ -45,6 +46,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ObjectResultExtractor::class)]
 #[UsesClass(PolicyRuleNormaliser::class)]
 #[UsesClass(SystemContextSeam::class)]
+#[UsesClass(InFlightConsentRecord::class)]
 class PolicyRetroactiveServiceCoverageTest extends TestCase {
 
 	/**
@@ -93,7 +95,7 @@ class PolicyRetroactiveServiceCoverageTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->matcher = $this->createMock(PolicyMatchService::class);
 		$this->objectService = $this->createMock(ObjectServiceInterface::class);
-		$this->seamLogger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->seamLogger = $this->createMock(type: LoggerInterface::class);
 		$this->systemRuns = 0;
 		$this->objectService->method('runAsSystem')->willReturnCallback(
 			function (callable $operation): mixed {
@@ -113,7 +115,7 @@ class PolicyRetroactiveServiceCoverageTest extends TestCase {
 	 * @return ObjectEntityInterface&MockObject
 	 */
 	private function stampedProhibition(?string $organisation): ObjectEntityInterface&MockObject {
-		$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity = $this->createMock(type: ObjectEntityInterface::class);
 		$entity->method('getOrganisation')->willReturn($organisation);
 
 		return $entity;
@@ -371,7 +373,7 @@ class PolicyRetroactiveServiceCoverageTest extends TestCase {
 	 */
 	public function testSweepRunsAsTheSystemThroughTheLoggedSeam(): void {
 		$inside = false;
-		$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 		$this->objectService->expects($this->once())->method('runAsSystem')->willReturnCallback(
 			function (callable $operation) use (&$inside): mixed {
 				$inside = true;
@@ -397,7 +399,7 @@ class PolicyRetroactiveServiceCoverageTest extends TestCase {
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function () use (&$inside, &$calls): ObjectEntityInterface {
 				$calls[] = ['saveObject', $inside];
-				return $this->createMock(originalClassName: ObjectEntityInterface::class);
+				return $this->createMock(type: ObjectEntityInterface::class);
 			}
 		);
 		$this->matcher->method('entityMatchesAnyRule')->willReturn(true);
@@ -447,7 +449,7 @@ class PolicyRetroactiveServiceCoverageTest extends TestCase {
 			->willReturnCallback(
 				function (array $object, ...$rest) use (&$written): ObjectEntityInterface {
 					$written[] = $object['id'];
-					return $this->createMock(originalClassName: ObjectEntityInterface::class);
+					return $this->createMock(type: ObjectEntityInterface::class);
 				}
 			);
 
@@ -470,7 +472,7 @@ class PolicyRetroactiveServiceCoverageTest extends TestCase {
 			new Exception('lookup down'),
 		];
 		foreach ($lookups as $found) {
-			$this->objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+			$this->objectService = $this->createMock(type: ObjectServiceInterface::class);
 			if ($found instanceof Exception) {
 				$this->objectService->method('find')->willThrowException($found);
 			} else {

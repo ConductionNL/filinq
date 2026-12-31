@@ -92,8 +92,8 @@ class WatchedFileArrivedListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->userFolder = $this->createMock(originalClassName: Folder::class);
-		$this->rootFolder = $this->createMock(originalClassName: IRootFolder::class);
+		$this->userFolder = $this->createMock(type: Folder::class);
+		$this->rootFolder = $this->createMock(type: IRootFolder::class);
 		$this->rootFolder->method('getUserFolder')->willReturnCallback(
 			function (string $uid): Folder {
 				if ($uid !== 'alice') {
@@ -103,9 +103,9 @@ class WatchedFileArrivedListenerTest extends TestCase {
 				return $this->userFolder;
 			}
 		);
-		$this->profiles = $this->createMock(originalClassName: ScanProfileServiceInterface::class);
-		$this->batches = $this->createMock(originalClassName: ScanBatchServiceInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->profiles = $this->createMock(type: ScanProfileServiceInterface::class);
+		$this->batches = $this->createMock(type: ScanBatchServiceInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -149,7 +149,7 @@ class WatchedFileArrivedListenerTest extends TestCase {
 	 * @return File&MockObject
 	 */
 	private function fileInFolder(string $mime = 'application/pdf'): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn(42);
 		$file->method('getMimetype')->willReturn($mime);
 		$this->userFolder->method('getById')->with(42)->willReturn([$file]);
@@ -271,7 +271,7 @@ class WatchedFileArrivedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFolderIdIsNotAccepted(): void {
-		$this->userFolder->method('getById')->willReturn([$this->createMock(originalClassName: Folder::class)]);
+		$this->userFolder->method('getById')->willReturn([$this->createMock(type: Folder::class)]);
 		$this->batches->expects(self::never())->method('take');
 		$this->batches->expects(self::never())->method('storedFor');
 

@@ -186,7 +186,7 @@ final class DocumentGenerationRequestedListenerWooTest extends TestCase {
 			wooDecisions: new DisclosureDecisionContextBuilder(
 				grounds: new RefusalGroundsResolver(
 					appManager: $apps,
-					container: $this->createMock(originalClassName: ContainerInterface::class),
+					container: $this->createMock(type: ContainerInterface::class),
 					logger: new NullLogger()
 				)
 			)

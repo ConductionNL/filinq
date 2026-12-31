@@ -29,6 +29,7 @@ use OCA\Filinq\Tests\Support\LegacyObjectArgs;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,7 +40,7 @@ use RuntimeException;
  * review service refuses, and what it treats as due or not due.
  */
 #[CoversClass(DocumentReviewService::class)]
-#[UsesClass(ReadsStoredObjectRows::class)]
+#[UsesTrait(ReadsStoredObjectRows::class)]
 #[UsesClass(DocumentObjectServiceResolver::class)]
 #[UsesClass(SlugSearch::class)]
 class DocumentReviewServiceEdgeTest extends TestCase {

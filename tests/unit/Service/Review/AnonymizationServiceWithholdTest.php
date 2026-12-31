@@ -81,7 +81,7 @@ class AnonymizationServiceWithholdTest extends TestCase {
 	public function testAWithheldDocumentIsCommittedWithoutOutput(): void {
 		$scopes = $this->scopesWith(decisions: [self::PAGES, ['scope' => 'document', 'bases' => ['5.1.1.c']]]);
 		$scopes->expects($this->once())->method('withhold')->with(812004, ['5.1.1.c'], 'alice');
-		$runner = $this->createMock(originalClassName: DocumentAnonymizeRunner::class);
+		$runner = $this->createMock(type: DocumentAnonymizeRunner::class);
 		$runner->expects($this->never())->method('run');
 
 		$options = (new AnonymizeOptions())->withUserId(userId: 'alice');
@@ -109,7 +109,7 @@ class AnonymizationServiceWithholdTest extends TestCase {
 		);
 		$scopes->expects($this->once())->method('withhold')->with(812004, ['5.1.2.e', '7'], '');
 
-		$result = $this->service(scopes: $scopes, runner: $this->createMock(originalClassName: DocumentAnonymizeRunner::class))
+		$result = $this->service(scopes: $scopes, runner: $this->createMock(type: DocumentAnonymizeRunner::class))
 			->anonymizeDocument(fileId: 812004, entities: []);
 
 		$this->assertSame(expected: ['5.1.2.e', '7'], actual: $result['withheldBases']);
@@ -122,7 +122,7 @@ class AnonymizationServiceWithholdTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheStoreNothingIsWithheld(): void {
-		$images = new ImageRedactionService(seam: $this->createMock(originalClassName: ImageSeamGateway::class));
+		$images = new ImageRedactionService(seam: $this->createMock(type: ImageSeamGateway::class));
 
 		$this->assertNull(actual: $images->withheldOutcome(fileId: 812004, userId: 'alice'));
 
@@ -136,7 +136,7 @@ class AnonymizationServiceWithholdTest extends TestCase {
 	 * @return ScopeDecisionStore&MockObject The store.
 	 */
 	private function scopesWith(array $decisions): ScopeDecisionStore&MockObject {
-		$scopes = $this->createMock(originalClassName: ScopeDecisionStore::class);
+		$scopes = $this->createMock(type: ScopeDecisionStore::class);
 		$scopes->method('decisionsFor')->with(812004)->willReturn($decisions);
 
 		return $scopes;
@@ -152,7 +152,7 @@ class AnonymizationServiceWithholdTest extends TestCase {
 	 * @return AnonymizationService The service.
 	 */
 	private function service(ScopeDecisionStore $scopes, DocumentAnonymizeRunner $runner): AnonymizationService {
-		$images = new ImageRedactionService(seam: $this->createMock(originalClassName: ImageSeamGateway::class), scopes: $scopes);
+		$images = new ImageRedactionService(seam: $this->createMock(type: ImageSeamGateway::class), scopes: $scopes);
 
 		return $this->makeAnonymizationServiceFrom(deps: ['images' => $images, 'anonymizeRunner' => $runner]);
 

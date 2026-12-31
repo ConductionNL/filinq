@@ -25,10 +25,11 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 use OCA\Filinq\Controller\ReadsTypedRequestParameters;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-#[CoversClass(ReadsTypedRequestParameters::class)]
+#[CoversTrait(ReadsTypedRequestParameters::class)]
 class ReadsTypedRequestParametersTest extends TestCase {
 
 	/**

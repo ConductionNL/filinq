@@ -785,7 +785,7 @@ class AnonymizationControllerTest extends TestCase {
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
 	public function testAnonymizeReturns401WithoutASession(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->mockRequest->expects($this->never())->method('getParams');
 		$controller = new AnonymizationController(
@@ -793,7 +793,7 @@ class AnonymizationControllerTest extends TestCase {
 			request: $this->mockRequest,
 			logger: $this->mockLogger,
 			l10n: $this->mockL10n,
-			appConfig: $this->createMock(originalClassName: \OCP\IAppConfig::class),
+			appConfig: $this->createMock(type: \OCP\IAppConfig::class),
 			anonymizeRequest: new AnonymizeRequestService(logger: $this->mockLogger, anonymizationService: $this->mockAnonService, l10n: $this->mockL10n, rootFolder: $this->mockRootFolder, userSession: $session)
 		);
 
@@ -812,7 +812,7 @@ class AnonymizationControllerTest extends TestCase {
 	 * @spec openspec/specs/anonymization/spec.md
 	 */
 	public function testFilesReturns401WithoutASession(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->mockFileService->expects($this->never())->method('listProcessedFiles');
 		$controller = new AnonymizationController(
@@ -820,7 +820,7 @@ class AnonymizationControllerTest extends TestCase {
 			request: $this->mockRequest,
 			logger: $this->mockLogger,
 			l10n: $this->mockL10n,
-			appConfig: $this->createMock(originalClassName: \OCP\IAppConfig::class),
+			appConfig: $this->createMock(type: \OCP\IAppConfig::class),
 			anonymizeRequest: new AnonymizeRequestService(
 				logger: $this->mockLogger,
 				anonymizationService: $this->mockAnonService,

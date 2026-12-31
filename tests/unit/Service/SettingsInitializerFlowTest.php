@@ -75,7 +75,7 @@ class SettingsInitializerFlowTest extends TestCase {
 	 * @return SettingsInitializer The initializer.
 	 */
 	private function initializer(array $world): SettingsInitializer {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default = ''): string {
 				$this->calls[] = 'get ' . $key;
@@ -90,7 +90,7 @@ class SettingsInitializerFlowTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			function () use ($world): bool {
 				$this->calls[] = 'isInstalled';
@@ -116,7 +116,7 @@ class SettingsInitializerFlowTest extends TestCase {
 			}
 		);
 
-		$configurationService = $this->createMock(originalClassName: ConfigurationService::class);
+		$configurationService = $this->createMock(type: ConfigurationService::class);
 		$configurationService->method('importFromApp')->willReturnCallback(
 			function (string $appId, array $data, string $version) use ($world): array {
 				$shape = 'other';
@@ -133,7 +133,7 @@ class SettingsInitializerFlowTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($world, $configurationService): object {
 				$this->calls[] = 'container ' . substr($id, (int)strrpos($id, '\\') + 1);
@@ -141,7 +141,7 @@ class SettingsInitializerFlowTest extends TestCase {
 					return $configurationService;
 				}
 				if ($id === ObjectTypeBindingProvisioner::class && array_key_exists('provisioned', $world) === true) {
-					$provisioner = $this->createMock(originalClassName: ObjectTypeBindingProvisioner::class);
+					$provisioner = $this->createMock(type: ObjectTypeBindingProvisioner::class);
 					$provisioner->method('provision')->willReturnCallback(
 						function () use ($world): ?int {
 							$this->calls[] = 'provision';
@@ -155,7 +155,7 @@ class SettingsInitializerFlowTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			function (string $message): void {
 				$this->calls[] = 'log error ' . $message;

@@ -159,8 +159,8 @@ class DocumentRegisterValidityTest extends TestCase {
 			$this->assertSame(expected: [], actual: $errors, message: 'Seed ' . $label . ' does not fit its schema.');
 		}
 
-		$this->assertGreaterThanOrEqual(expected: 7, actual: $counted['managedDocumentType'], message: 'The starter set of document types is seeded.');
-		$this->assertGreaterThanOrEqual(expected: 3, actual: $counted['managedDocument'], message: 'Example documents are seeded.');
+		$this->assertGreaterThanOrEqual(minimum: 7, actual: $counted['managedDocumentType'], message: 'The starter set of document types is seeded.');
+		$this->assertGreaterThanOrEqual(minimum: 3, actual: $counted['managedDocument'], message: 'Example documents are seeded.');
 
 	}//end testTheDocumentSeedsFitTheirSchemas()
 

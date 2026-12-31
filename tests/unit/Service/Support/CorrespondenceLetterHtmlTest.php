@@ -67,7 +67,7 @@ class CorrespondenceLetterHtmlTest extends TestCase {
 	 * @return TemplateRenderer&MockObject
 	 */
 	private function renderer(array &$seen): TemplateRenderer {
-		$renderer = $this->createMock(originalClassName: TemplateRenderer::class);
+		$renderer = $this->createMock(type: TemplateRenderer::class);
 		$renderer->method('renderTemplate')->willReturnCallback(
 			static function (string $templateContent, array $data) use (&$seen): string {
 				$seen[] = ['template' => $templateContent, 'data' => $data];

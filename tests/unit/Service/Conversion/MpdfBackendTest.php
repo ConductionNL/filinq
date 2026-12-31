@@ -85,9 +85,9 @@ class MpdfBackendTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->pdfService = $this->createMock(originalClassName: PdfService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->pdfService = $this->createMock(type: PdfService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->backend = new MpdfBackend(
 			pdfService: $this->pdfService,
@@ -195,12 +195,12 @@ class MpdfBackendTest extends TestCase {
 		$htmlContent = '<html><body>Hello</body></html>';
 		$pdfBytes = '%PDF-1.4 fake';
 
-		$folder = $this->createMock(originalClassName: Folder::class);
-		$outputFile = $this->createMock(originalClassName: File::class);
+		$folder = $this->createMock(type: Folder::class);
+		$outputFile = $this->createMock(type: File::class);
 		$folder->method('nodeExists')->willReturn(false);
 		$folder->method('newFile')->willReturn($outputFile);
 
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getName')->willReturn('page.html');
 		$source->method('getContent')->willReturn($htmlContent);
 		$source->method('getParent')->willReturn($folder);
@@ -221,11 +221,11 @@ class MpdfBackendTest extends TestCase {
 		$textContent = 'Hello world';
 		$pdfBytes = '%PDF-1.4 fake';
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('nodeExists')->willReturn(false);
-		$folder->method('newFile')->willReturn($this->createMock(originalClassName: File::class));
+		$folder->method('newFile')->willReturn($this->createMock(type: File::class));
 
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getName')->willReturn('note.txt');
 		$source->method('getContent')->willReturn($textContent);
 		$source->method('getParent')->willReturn($folder);
@@ -254,15 +254,15 @@ class MpdfBackendTest extends TestCase {
 	 */
 	public function testConvertDeletesExistingOutputFile(): void {
 		$pdfBytes = '%PDF-1.4 fake';
-		$existingPdf = $this->createMock(originalClassName: File::class);
+		$existingPdf = $this->createMock(type: File::class);
 		$existingPdf->expects($this->once())->method('delete');
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('nodeExists')->willReturn(true);
 		$folder->method('get')->willReturn($existingPdf);
-		$folder->method('newFile')->willReturn($this->createMock(originalClassName: File::class));
+		$folder->method('newFile')->willReturn($this->createMock(type: File::class));
 
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getName')->willReturn('page.html');
 		$source->method('getContent')->willReturn('<p>hi</p>');
 		$source->method('getParent')->willReturn($folder);
@@ -279,7 +279,7 @@ class MpdfBackendTest extends TestCase {
 	 * @return void
 	 */
 	public function testConvertThrowsWhenPdfServiceFails(): void {
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getName')->willReturn('page.html');
 		$source->method('getContent')->willReturn('<p>hi</p>');
 		$source->method('getPath')->willReturn('/u/admin/page.html');
@@ -301,7 +301,7 @@ class MpdfBackendTest extends TestCase {
 	 * @return void
 	 */
 	public function testARenderingFailureIsLoggedAndRecorded(): void {
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getName')->willReturn('notes.md');
 		$source->method('getContent')->willReturn('# hi');
 		$source->method('getPath')->willReturn('/u/admin/notes.md');

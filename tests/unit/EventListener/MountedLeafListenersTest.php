@@ -118,9 +118,10 @@ class MountedLeafListenersTest extends TestCase {
 	 *
 	 * @param class-string $class The listener.
 	 * @param string $id The leaf id.
+	 * @param mixed ...$descriptorFields The rest of the provider row, which this test does not read.
 	 */
 	#[DataProvider('listeners')]
-	public function testIgnoresOtherEventsAndLogsAFailedRegistration(string $class, string $id): void {
+	public function testIgnoresOtherEventsAndLogsAFailedRegistration(string $class, string $id, mixed ...$descriptorFields): void {
 		$quiet = $this->createMock(LoggerInterface::class);
 		$quiet->expects($this->never())->method('warning');
 		$this->listener(class: $class, logger: $quiet)->handle(new Event());

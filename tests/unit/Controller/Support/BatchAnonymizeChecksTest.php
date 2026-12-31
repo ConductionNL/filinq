@@ -56,10 +56,10 @@ class BatchAnonymizeChecksTest extends TestCase {
 	 * @return BatchAnonymizeChecks The checks.
 	 */
 	private function checks(): BatchAnonymizeChecks {
-		$this->request = $this->createMock(originalClassName: BatchRequestServiceInterface::class);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$this->request = $this->createMock(type: BatchRequestServiceInterface::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(callback: static fn (string $app, string $key, string $default = ''): string => $default);
-		return new BatchAnonymizeChecks(batchRequest: $this->request, appConfig: $config, l10n: $this->createMock(originalClassName: IL10N::class));
+		return new BatchAnonymizeChecks(batchRequest: $this->request, appConfig: $config, l10n: $this->createMock(type: IL10N::class));
 
 	}//end checks()
 

@@ -56,7 +56,7 @@ class FinalDocumentRepositoryReadTest extends TestCase {
 	 * @return FinalDocumentRepository The repository under test.
 	 */
 	private function repository(?array $rows, ?string $language=null): FinalDocumentRepository {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(type: ObjectService::class);
 		$objectService->method('searchObjectsBySlug')->willReturnCallback(
 			function () use ($rows): array {
 				$this->reads++;
@@ -67,18 +67,18 @@ class FinalDocumentRepositoryReadTest extends TestCase {
 				return $rows;
 			}
 		);
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($objectService);
 
 		if ($language === null) {
 			return new FinalDocumentRepository(objectResolver: $resolver, logger: new NullLogger());
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturn($language);
 
 		return new FinalDocumentRepository(

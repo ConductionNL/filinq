@@ -116,7 +116,7 @@ trait OcrDoubles {
 						$this->createMock(\OCP\Files\IRootFolder::class),
 						$this->createMock(\OCP\IUserSession::class)
 					),
-					$this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class),
+					$this->createMock(type: \OCA\Filinq\Service\Ocr\OcrScanPositions::class),
 				]
 			)
 			->onlyMethods(['isTesseractAvailable', 'getTesseractVersion', 'extractTextFromImage', 'extractTextFromPdf'])

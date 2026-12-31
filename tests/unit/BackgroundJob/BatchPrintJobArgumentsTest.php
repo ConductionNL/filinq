@@ -79,15 +79,15 @@ class BatchPrintJobArgumentsTest extends TestCase {
 	 * @return void
 	 */
 	private function runWith(mixed $argument, ?IUserManager $users = null): void {
-		$this->previous = $this->createMock(originalClassName: IUser::class);
-		$alice          = $this->createMock(originalClassName: IUser::class);
+		$this->previous = $this->createMock(type: IUser::class);
+		$alice          = $this->createMock(type: IUser::class);
 
 		if ($users === null) {
-			$users = $this->createMock(originalClassName: IUserManager::class);
+			$users = $this->createMock(type: IUserManager::class);
 			$users->method('get')->willReturnMap([['alice', $alice], ['mallory', null]]);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($this->previous);
 		$session->method('setVolatileActiveUser')->willReturnCallback(
 			function (?IUser $user): void {
@@ -96,7 +96,7 @@ class BatchPrintJobArgumentsTest extends TestCase {
 		);
 
 		$job = new BatchPrintJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			printJobSvc: $this->printJobs,
 			users: $users,
 			userSession: $session,
@@ -112,8 +112,8 @@ class BatchPrintJobArgumentsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->printJobs = $this->createMock(originalClassName: PrintJobServiceInterface::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->printJobs = $this->createMock(type: PrintJobServiceInterface::class);
+		$this->logger    = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -181,7 +181,7 @@ class BatchPrintJobArgumentsTest extends TestCase {
 			->method('error')
 			->with('BatchPrintJob: the user who asked for the job is not known', ['jobId' => 'j']);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->expects($this->never())->method('get');
 
 		$this->runWith(argument: ['jobId' => 'j', 'templateId' => 't'], users: $users);

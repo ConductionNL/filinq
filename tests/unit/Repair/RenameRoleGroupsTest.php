@@ -59,7 +59,7 @@ class RenameRoleGroupsTest extends TestCase {
 	 * @return RenameRoleGroups
 	 */
 	private function step(): RenameRoleGroups {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('get')->willReturnCallback(fn (string $gid): ?IGroup => isset($this->members[$gid]) ? $this->group(gid: $gid) : null);
 		$groups->method('createGroup')->willReturnCallback(
 			function (string $gid): IGroup {
@@ -69,7 +69,7 @@ class RenameRoleGroupsTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('hasKey')->willReturnCallback(fn (string $app, string $key): bool => isset($this->settings[$key]));
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->settings[$key] ?? $default)
@@ -103,11 +103,11 @@ class RenameRoleGroupsTest extends TestCase {
 	 * @return IGroup
 	 */
 	private function group(string $gid): IGroup {
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(type: IGroup::class);
 		$group->method('getUsers')->willReturnCallback(
 			fn (): array => array_map(
 				function (string $uid): IUser {
-					$user = $this->createMock(originalClassName: IUser::class);
+					$user = $this->createMock(type: IUser::class);
 					$user->method('getUID')->willReturn($uid);
 					return $user;
 				},
@@ -136,7 +136,7 @@ class RenameRoleGroupsTest extends TestCase {
 		$this->members = ['docudesk-policy-admins' => ['anna', 'bob'], 'filinq-policy-admins' => ['bob']];
 		$this->settings = ['subject_erasure_groups' => '["docudesk-privacy-officer","docudesk-policy-admins","auditors"]'];
 
-		$this->step()->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step()->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: ['bob', 'anna'], actual: $this->members['filinq-policy-admins']);
 		$this->assertSame(expected: ['anna', 'bob'], actual: $this->members['docudesk-policy-admins']);
@@ -157,10 +157,10 @@ class RenameRoleGroupsTest extends TestCase {
 	public function testItRunsOnce(): void {
 		$this->members = ['docudesk-policy-admins' => ['anna']];
 		$step = $this->step();
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 		$this->members['filinq-policy-admins'] = [];
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->members['filinq-policy-admins']);
 		$this->assertSame(expected: '1', actual: $this->settings[RenameRoleGroups::DONE_KEY]);
@@ -181,7 +181,7 @@ class RenameRoleGroupsTest extends TestCase {
 			'prohibition_override_groups' => '["docudesk-woo-officers","filinq-woo-officers",7]',
 		];
 
-		$this->step()->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step()->run(output: $this->createMock(type: IOutput::class));
 
 		$this->assertSame(expected: '{"a":"docudesk-policy-admins"}', actual: $this->settings['subject_erasure_groups']);
 		$this->assertSame(expected: 'docudesk-policy-admins', actual: $this->settings['legal_hold_authority_groups']);

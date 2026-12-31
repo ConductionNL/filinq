@@ -41,6 +41,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Filinq\Service\Review\RenditionFileChecks;
 
 /**
  * Which rendition each kind of source gets, how it is stored and reused, and detection on it.
@@ -49,6 +50,8 @@ use RuntimeException;
  */
 #[CoversClass(ReviewRenditionService::class)]
 #[UsesClass(OpenRegisterTextExtractionCall::class)]
+#[UsesClass(RenditionFileChecks::class)]
+#[UsesClass(ScanOcrText::class)]
 class ReviewRenditionServiceTest extends TestCase {
 
 	/**

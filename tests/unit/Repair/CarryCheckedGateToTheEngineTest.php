@@ -47,7 +47,7 @@ class CarryCheckedGateToTheEngineTest extends TestCase {
 	 */
 	public function testAnEnforcedGateIsCarriedOverOnce(): void {
 		$this->stored['openregister fileManagement'] = '{"anonymisation":{"fourEyes":false},"upload":{"maxSize":5}}';
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info');
 		$step = new CarryCheckedGateToTheEngine(appConfig: $this->config());
 
@@ -103,7 +103,7 @@ class CarryCheckedGateToTheEngineTest extends TestCase {
 	 */
 	private function carried(): bool {
 		$before = ($this->stored['openregister fileManagement'] ?? null);
-		(new CarryCheckedGateToTheEngine(appConfig: $this->config()))->run(output: $this->createMock(originalClassName: IOutput::class));
+		(new CarryCheckedGateToTheEngine(appConfig: $this->config()))->run(output: $this->createMock(type: IOutput::class));
 
 		return ($this->stored['openregister fileManagement'] ?? null) !== $before;
 
@@ -115,7 +115,7 @@ class CarryCheckedGateToTheEngineTest extends TestCase {
 	 * @return IAppConfig The config.
 	 */
 	private function config(): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->stored[$app . ' ' . $key] ?? $default)
 		);

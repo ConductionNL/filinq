@@ -52,7 +52,7 @@ class BatchJobProgressTest extends TestCase {
 	 * @return LoggerInterface The logger.
 	 */
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['error', 'warning', 'info'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -82,7 +82,7 @@ class BatchJobProgressTest extends TestCase {
 	 * @return BatchDocumentJob The job.
 	 */
 	private function documentJob(): BatchDocumentJob {
-		$service = $this->createMock(originalClassName: DocumentServiceInterface::class);
+		$service = $this->createMock(type: DocumentServiceInterface::class);
 		$service->method('generateDocument')->willReturnCallback(
 			function (string $templateId, array $dataRefs, array $options): array {
 				$this->calls[] = ['generate' => $templateId, 'dataRefs' => $dataRefs, 'options' => $options];
@@ -105,7 +105,7 @@ class BatchJobProgressTest extends TestCase {
 		);
 
 		return new BatchDocumentJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			documentSvc: $service,
 			logger: $this->logger()
 		);
@@ -117,7 +117,7 @@ class BatchJobProgressTest extends TestCase {
 	 * @return BatchCorrespondenceJob The job.
 	 */
 	private function correspondenceJob(): BatchCorrespondenceJob {
-		$service = $this->createMock(originalClassName: CorrespondenceServiceInterface::class);
+		$service = $this->createMock(type: CorrespondenceServiceInterface::class);
 		$service->method('generate')->willReturnCallback(
 			function (string $templateId, array $dataRefs, array $options): array {
 				$this->calls[] = ['generate' => $templateId, 'dataRefs' => $dataRefs, 'options' => $options];
@@ -136,7 +136,7 @@ class BatchJobProgressTest extends TestCase {
 		);
 
 		return new BatchCorrespondenceJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(type: ITimeFactory::class),
 			corrSvc: $service,
 			logger: $this->logger()
 		);

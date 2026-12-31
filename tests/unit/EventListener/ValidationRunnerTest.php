@@ -101,9 +101,9 @@ class ValidationRunnerTest extends TestCase {
 
 		$mapper = null;
 		if (array_key_exists('schemaProperties', $options) === true) {
-			$schema = $this->createMock(originalClassName: Schema::class);
+			$schema = $this->createMock(type: Schema::class);
 			$schema->method('getProperties')->willReturn($options['schemaProperties']);
-			$mapper = $this->createMock(originalClassName: SchemaMapper::class);
+			$mapper = $this->createMock(type: SchemaMapper::class);
 			$mapper->method('find')->willReturnCallback(function (string|int $id) use ($schema): Schema {
 				$this->lines[] = ['schema', (string) $id, []];
 				return $schema;

@@ -352,8 +352,6 @@ class SigningAuditServiceTest extends TestCase {
 		$objectService = $this->getMockBuilder(className: ObjectService::class)
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->onlyMethods(['find'])
 			->getMock();
 		$objectService->expects($this->once())
@@ -406,8 +404,6 @@ class SigningAuditServiceTest extends TestCase {
 		$objectService = $this->getMockBuilder(className: ObjectService::class)
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->onlyMethods(['find'])
 			->getMock();
 		$objectService->method('find')->willReturn(null);

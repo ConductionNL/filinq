@@ -216,7 +216,7 @@ class PolicyRuleShapeTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function containerWith(object $mapper): ContainerInterface {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Db\SchemaMapper')->willReturn($mapper);
 
 		return $container;

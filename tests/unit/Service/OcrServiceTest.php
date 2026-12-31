@@ -88,16 +88,16 @@ class OcrServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->mockLogger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->mockConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->mockRootFolder = $this->createMock(originalClassName: IRootFolder::class);
-		$this->mockUserSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->mockLogger = $this->createMock(type: LoggerInterface::class);
+		$this->mockConfig = $this->createMock(type: IAppConfig::class);
+		$this->mockRootFolder = $this->createMock(type: IRootFolder::class);
+		$this->mockUserSession = $this->createMock(type: IUserSession::class);
 
 		$this->ocrService = new OcrService(
 			logger: $this->mockLogger,
 			config: $this->mockConfig,
 			userFiles: new SessionUserFile(rootFolder: $this->mockRootFolder, userSession: $this->mockUserSession),
-			positions: $this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
+			positions: $this->createMock(type: \OCA\Filinq\Service\Ocr\OcrScanPositions::class)
 		);
 
 	}//end setUp()

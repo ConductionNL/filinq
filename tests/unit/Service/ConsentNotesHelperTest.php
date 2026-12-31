@@ -306,7 +306,7 @@ class ConsentNotesHelperTest extends TestCase {
 		$result = $this->helper->truncateAtWordBoundary(value: $value);
 
 		$this->assertLessThanOrEqual(
-			expected: ConsentNotesHelper::LEGAL_BASIS_MAX_LENGTH,
+			maximum: ConsentNotesHelper::LEGAL_BASIS_MAX_LENGTH,
 			actual: mb_strlen(string: $result),
 			message: 'Truncated string must not exceed LEGAL_BASIS_MAX_LENGTH.'
 		);

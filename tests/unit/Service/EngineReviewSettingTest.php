@@ -41,9 +41,9 @@ class EngineReviewSettingTest extends TestCase {
 	 * @return OpenRegisterAvailabilityService
 	 */
 	private function engine(bool $installed, ?object $settings): OpenRegisterAvailabilityService {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(value: array_filter(array: ['openregister'], callback: fn (): bool => $installed));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($settings): object {
 				if ($id !== 'OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface' || $settings === null) {

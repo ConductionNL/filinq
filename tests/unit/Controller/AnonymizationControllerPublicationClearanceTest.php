@@ -121,26 +121,26 @@ class AnonymizationControllerPublicationClearanceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->mockRequest = $this->createMock(originalClassName: IRequest::class);
-		$this->mockLogger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->mockAnonService = $this->createMock(originalClassName: AnonymizationService::class);
-		$this->mockFileService = $this->createMock(originalClassName: FileListingService::class);
-		$this->mockL10n = $this->createMock(originalClassName: IL10N::class);
+		$this->mockRequest = $this->createMock(type: IRequest::class);
+		$this->mockLogger = $this->createMock(type: LoggerInterface::class);
+		$this->mockAnonService = $this->createMock(type: AnonymizationService::class);
+		$this->mockFileService = $this->createMock(type: FileListingService::class);
+		$this->mockL10n = $this->createMock(type: IL10N::class);
 		$this->mockL10n->method('t')->willReturnCallback(
 			static function (string $text): string {
 				return $text;
 			}
 		);
 
-		$mockUser = $this->createMock(originalClassName: IUser::class);
+		$mockUser = $this->createMock(type: IUser::class);
 		$mockUser->method('getUID')->willReturn('test-user');
-		$this->mockUserSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->mockUserSession = $this->createMock(type: IUserSession::class);
 		$this->mockUserSession->method('getUser')->willReturn($mockUser);
 
-		$mockFile = $this->createMock(originalClassName: File::class);
-		$mockFolder = $this->createMock(originalClassName: Folder::class);
+		$mockFile = $this->createMock(type: File::class);
+		$mockFolder = $this->createMock(type: Folder::class);
 		$mockFolder->method('getById')->willReturn([$mockFile]);
-		$this->mockRootFolder = $this->createMock(originalClassName: IRootFolder::class);
+		$this->mockRootFolder = $this->createMock(type: IRootFolder::class);
 		$this->mockRootFolder->method('getUserFolder')->willReturn($mockFolder);
 
 		$this->controller = new AnonymizationController(

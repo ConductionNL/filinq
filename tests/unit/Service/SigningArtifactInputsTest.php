@@ -35,7 +35,7 @@ class SigningArtifactInputsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheContextRecordsTheSignerAndEvidence(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getDisplayName')->willReturn('Anna de Vries');
 		$host = $this->host(user: $user);
 
@@ -84,10 +84,10 @@ class SigningArtifactInputsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDocumentIsTheInitiatorsOwnFile(): void {
-		$file   = $this->createMock(originalClassName: File::class);
-		$folder = $this->createMock(originalClassName: Folder::class);
-		$folder->method('getById')->willReturnMap([[42, [$this->createMock(originalClassName: Folder::class), $file]], [43, []]]);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$file   = $this->createMock(type: File::class);
+		$folder = $this->createMock(type: Folder::class);
+		$folder->method('getById')->willReturnMap([[42, [$this->createMock(type: Folder::class), $file]], [43, []]]);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->with('anna')->willReturn($folder);
 		$host = $this->host(user: null, root: $root);
 
@@ -112,15 +112,15 @@ class SigningArtifactInputsTest extends TestCase {
 	 * @return SigningArtifactInputsHost
 	 */
 	private function host(?IUser $user, ?IRootFolder $root=null): SigningArtifactInputsHost {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.1');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new SigningArtifactInputsHost(
 			request: $request,
 			userSession: $session,
-			rootFolder: ($root ?? $this->createMock(originalClassName: IRootFolder::class))
+			rootFolder: ($root ?? $this->createMock(type: IRootFolder::class))
 		);
 	}//end host()
 }//end class

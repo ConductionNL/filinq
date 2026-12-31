@@ -37,7 +37,7 @@ class OfficeCapabilitiesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowReturnsBooleansOnly(): void {
-		$availability = $this->createMock(originalClassName: OfficeSuiteAvailabilityServiceInterface::class);
+		$availability = $this->createMock(type: OfficeSuiteAvailabilityServiceInterface::class);
 		$availability->expects(self::once())->method('resolve')->willReturn(
 			[
 				'available' => true,
@@ -51,7 +51,7 @@ class OfficeCapabilitiesControllerTest extends TestCase {
 
 		$controller = new OfficeCapabilitiesController(
 			appName: 'filinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			availability: $availability,
 		);
 
@@ -78,12 +78,12 @@ class OfficeCapabilitiesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowReportsAbsentWhenNoSuiteAnswers(): void {
-		$availability = $this->createMock(originalClassName: OfficeSuiteAvailabilityServiceInterface::class);
+		$availability = $this->createMock(type: OfficeSuiteAvailabilityServiceInterface::class);
 		$availability->method('resolve')->willReturn(['available' => false, 'suites' => []]);
 
 		$controller = new OfficeCapabilitiesController(
 			appName: 'filinq',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			availability: $availability,
 		);
 

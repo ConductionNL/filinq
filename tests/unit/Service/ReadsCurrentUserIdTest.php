@@ -35,6 +35,7 @@ use OCA\Filinq\Service\Support\PdfConversions;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -47,7 +48,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
-#[CoversClass(ReadsCurrentUserId::class)]
+#[CoversTrait(ReadsCurrentUserId::class)]
 #[CoversClass(SigningFolderController::class)]
 #[CoversClass(CaseArchiveService::class)]
 #[CoversClass(DocumentDomainService::class)]

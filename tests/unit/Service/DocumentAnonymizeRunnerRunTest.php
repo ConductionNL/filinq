@@ -240,7 +240,7 @@ class DocumentAnonymizeRunnerRunTest extends TestCase {
 		$this->pdf->method('convertResultToPdf')->willReturnArgument(0);
 		$unredacted = [['value' => 'Gemeente', 'type' => 'ORG']];
 		$this->persistence->expects($this->once())->method('createConsentsForUnredactedEntities')
-			->with($this->isType('array'), $unredacted)
+			->with($this->isArray(), $unredacted)
 			->willReturnCallback(static fn (array $resultInfo): array => $resultInfo + ['createdConsents' => 1]);
 
 		$result = $this->runner()->run(7, [], self::options(['unredactedEntities' => $unredacted]));

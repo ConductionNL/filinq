@@ -353,7 +353,7 @@ class SignatureVerificationLinkServiceTest extends TestCase {
 	 * @spec openspec/specs/signature-verification-portal/spec.md#scenario-the-token-lookup-reaches-the-record-for-a-visitor-without-an-organisation
 	 */
 	public function testTheTokenLookupRunsThroughTheSeam(): void {
-		$seam = new class($this->createMock(originalClassName: LoggerInterface::class)) extends SystemContextSeam {
+		$seam = new class($this->createMock(type: LoggerInterface::class)) extends SystemContextSeam {
 			/**
 			 * The reasons the seam was run with.
 			 *
@@ -375,9 +375,9 @@ class SignatureVerificationLinkServiceTest extends TestCase {
 				return $operation();
 			}
 		};
-		$resolver = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$resolver = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($this->objects);
-		$resolver->method('contract')->willReturn($this->createMock(originalClassName: ObjectServiceInterface::class));
+		$resolver->method('contract')->willReturn($this->createMock(type: ObjectServiceInterface::class));
 		$service = new SignatureVerificationLinkService(objectResolver: $resolver, verifier: $this->verifier, seam: $seam);
 		$token = str_repeat('ab', 16);
 		$this->objects->method('searchObjectsBySlug')->willReturn([['token' => $token, 'fileName' => 'mine.pdf']]);

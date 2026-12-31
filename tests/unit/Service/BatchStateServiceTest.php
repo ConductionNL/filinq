@@ -113,14 +113,14 @@ class BatchStateServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->mockRepository = $this->createMock(originalClassName: BatchStateRepository::class);
-		$this->mockCache = $this->createMock(originalClassName: ICache::class);
-		$this->mockAppConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->mockLogger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->mockUserSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->mockGroupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$this->mockRepository = $this->createMock(type: BatchStateRepository::class);
+		$this->mockCache = $this->createMock(type: ICache::class);
+		$this->mockAppConfig = $this->createMock(type: IAppConfig::class);
+		$this->mockLogger = $this->createMock(type: LoggerInterface::class);
+		$this->mockUserSession = $this->createMock(type: IUserSession::class);
+		$this->mockGroupManager = $this->createMock(type: IGroupManager::class);
 
-		$mockCacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$mockCacheFactory = $this->createMock(type: ICacheFactory::class);
 		$mockCacheFactory->method('createDistributed')
 			->with('filinq')
 			->willReturn($this->mockCache);
@@ -277,7 +277,7 @@ class BatchStateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetBatchReturnsBatchArray(): void {
-		$mockUser = $this->createMock(originalClassName: IUser::class);
+		$mockUser = $this->createMock(type: IUser::class);
 		$mockUser->method('getUID')->willReturn('user1');
 		$this->mockUserSession->method('getUser')->willReturn($mockUser);
 		$this->mockGroupManager->method('isAdmin')->willReturn(false);
@@ -304,7 +304,7 @@ class BatchStateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetBatchThrowsForForeignBatch(): void {
-		$mockUser = $this->createMock(originalClassName: IUser::class);
+		$mockUser = $this->createMock(type: IUser::class);
 		$mockUser->method('getUID')->willReturn('attacker');
 		$this->mockUserSession->method('getUser')->willReturn($mockUser);
 		$this->mockGroupManager->method('isAdmin')->willReturn(false);
@@ -324,7 +324,7 @@ class BatchStateServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetBatchAllowsAdminToAccessForeignBatch(): void {
-		$mockUser = $this->createMock(originalClassName: IUser::class);
+		$mockUser = $this->createMock(type: IUser::class);
 		$mockUser->method('getUID')->willReturn('admin-user');
 		$this->mockUserSession->method('getUser')->willReturn($mockUser);
 		$this->mockGroupManager->method('isAdmin')->willReturn(true);

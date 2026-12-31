@@ -52,11 +52,11 @@ class ContractRepositoryTest extends TestCase {
 	 * @return ContractRepository
 	 */
 	private function repository(): ContractRepository {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($this->objects);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getInstalledApps')->willReturn(['openregister']);
 
 		return new ContractRepository(objectResolver: new DocumentObjectServiceResolver(container: $container, appManager: $apps));

@@ -126,9 +126,7 @@ class EntityConsolidationProhibitionTest extends TestCase {
 		BasesResolverService|MockObject $basesResolver,
 	): EntityConsolidationService {
 		// Container returns an empty entity mapper (no file entities).
-		$mockMapper = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['findEntitiesForFile'])
-			->getMock();
+		$mockMapper = $this->createMock(type: \OCA\Filinq\Tests\Support\EntityRelationMapperDouble::class);
 		$mockMapper->method('findEntitiesForFile')->willReturn([]);
 
 		$this->container->method('get')->willReturn($mockMapper);
@@ -162,9 +160,7 @@ class EntityConsolidationProhibitionTest extends TestCase {
 		PolicyMatchService|MockObject $policyMatch,
 		BasesResolverService|MockObject $basesResolver,
 	): EntityConsolidationService {
-		$mockMapper = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['findEntitiesForFile'])
-			->getMock();
+		$mockMapper = $this->createMock(type: \OCA\Filinq\Tests\Support\EntityRelationMapperDouble::class);
 		$mockMapper->method('findEntitiesForFile')->willReturn($entities);
 
 		$this->container->method('get')->willReturn($mockMapper);
@@ -299,7 +295,7 @@ class EntityConsolidationProhibitionTest extends TestCase {
 		$basesResolver = $this->createMock(BasesResolverService::class);
 		$basesResolver->method('resolveBasesForBatch')->willReturn([]);
 
-		$mapper = $this->getMockBuilder(\stdClass::class)->addMethods(['findEntitiesForFile'])->getMock();
+		$mapper = $this->createMock(type: \OCA\Filinq\Tests\Support\EntityRelationMapperDouble::class);
 		$mapper->method('findEntitiesForFile')->willReturnOnConsecutiveCalls(
 			[['entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen', 'confidence' => 0.78]],
 			[['entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen', 'confidence' => 0.91]],

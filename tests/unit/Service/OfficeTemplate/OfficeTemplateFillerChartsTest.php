@@ -96,12 +96,12 @@ class OfficeTemplateFillerChartsTest extends TestCase {
 	 * @return OfficeTemplateFiller
 	 */
 	private function filler(): OfficeTemplateFiller {
-		$png = $this->createMock(originalClassName: File::class);
+		$png = $this->createMock(type: File::class);
 		$png->method('getSize')->willReturn(strlen((string) base64_decode(self::PNG)));
 		$png->method('isReadable')->willReturn(true);
 		$png->method('getMimeType')->willReturn('image/png');
 		$png->method('getContent')->willReturn((string) base64_decode(self::PNG));
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('getFirstNodeById')->willReturnCallback(
 			static function (int $id) use ($png): ?File {
 				if ($id !== 42) {
@@ -111,17 +111,17 @@ class OfficeTemplateFillerChartsTest extends TestCase {
 				return $png;
 			}
 		);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->method('getUserFolder')->willReturn($folder);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->method('getValueInt')->willReturnCallback(static fn (string $app, string $key, int $default): int => $default);
 
-		$temp = $this->createMock(originalClassName: ITempManager::class);
+		$temp = $this->createMock(type: ITempManager::class);
 		$temp->method('getTemporaryFile')->willReturnCallback(
 			function (): string {
 				$path = (string) tempnam(sys_get_temp_dir(), 'filinq-img');

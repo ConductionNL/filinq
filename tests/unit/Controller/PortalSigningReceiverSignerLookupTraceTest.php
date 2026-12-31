@@ -233,7 +233,7 @@ class PortalSigningReceiverSignerLookupTraceTest extends TestCase {
 	 * @return DocumentObjectServiceResolver The stub.
 	 */
 	private function passThroughObjects(): DocumentObjectServiceResolver {
-		$objects = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$objects = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$objects->method('acrossOrganisations')->willReturnCallback(
 			function (string $reason, callable $operation): mixed {
 				$this->acrossOrganisationsReasons[] = $reason;

@@ -64,14 +64,14 @@ class DocumentFinalityRuleServiceEdgeTest extends TestCase {
 	 * @return DocumentFinalityRuleService The service under test.
 	 */
 	private function service(): DocumentFinalityRuleService {
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
-		$resolver      = $this->createMock(originalClassName: DocumentObjectServiceResolver::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
+		$this->logger  = $this->createMock(type: LoggerInterface::class);
+		$resolver      = $this->createMock(type: DocumentObjectServiceResolver::class);
 		$resolver->method('resolve')->willReturn($this->objects);
 
 		return new DocumentFinalityRuleService(
 			objectResolver: $resolver,
-			finalDocuments: $this->createMock(originalClassName: FinalDocumentService::class),
+			finalDocuments: $this->createMock(type: FinalDocumentService::class),
 			logger: $this->logger
 		);
 	}//end service()

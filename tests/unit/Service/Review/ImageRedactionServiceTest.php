@@ -276,7 +276,7 @@ class ImageRedactionServiceTest extends TestCase {
 	 * @return ImageRedactionService The service.
 	 */
 	private function imagesWithProbe(bool $found): ImageRedactionService {
-		$probe = $this->createMock(originalClassName: PdfEmbeddedImageProbe::class);
+		$probe = $this->createMock(type: PdfEmbeddedImageProbe::class);
 		$probe->method('carriesImages')->willReturn($found);
 
 		return new ImageRedactionService(seam: $this->seam, embeddedImages: $probe);

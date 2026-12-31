@@ -63,7 +63,7 @@ class JobQueueTest extends TestCase {
 	 */
 	#[DataProvider('jobProvider')]
 	public function testAJobIsQueuedAsItsClass(string $name, string $class): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(type: IJobList::class);
 		$jobList->expects($this->once())->method('add')->with($class, ['id' => 7]);
 
 		(new JobQueue(jobList: $jobList))->add(job: $name, argument: ['id' => 7]);
@@ -76,7 +76,7 @@ class JobQueueTest extends TestCase {
 	 * @return void
 	 */
 	public function testAJobIsRemovedAsItsClass(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(type: IJobList::class);
 		$jobList->expects($this->once())->method('remove')->with(FolderExtractionJob::class, ['batchId' => 'b1']);
 
 		(new JobQueue(jobList: $jobList))->remove(job: JobQueueInterface::FOLDER_EXTRACTION, argument: ['batchId' => 'b1']);
@@ -89,7 +89,7 @@ class JobQueueTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownJobIsRefused(): void {
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(type: IJobList::class);
 		$jobList->expects($this->never())->method('add');
 
 		$this->expectException(exception: InvalidArgumentException::class);

@@ -31,6 +31,7 @@ use OCA\Filinq\Service\EmlAnonymizationService;
 use OCA\Filinq\Service\Pdfa3ConversionService;
 use OCA\Filinq\Service\StripsFileExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -43,7 +44,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
  */
-#[CoversClass(StripsFileExtension::class)]
+#[CoversTrait(StripsFileExtension::class)]
 #[CoversClass(EmlBackend::class)]
 #[CoversClass(LibreOfficeHeadlessBackend::class)]
 #[CoversClass(MpdfBackend::class)]

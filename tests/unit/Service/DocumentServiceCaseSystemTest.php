@@ -50,6 +50,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Filinq\Service\DeliveryRequestReader;
+use OCA\Filinq\Service\Support\CaseSystemDeliveryContext;
 
 #[CoversClass(DocumentService::class)]
 #[UsesClass(CaseSystemDeliveryService::class)]
@@ -65,6 +67,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\Filinq\Service\SlugSearch::class)]
 #[UsesClass(\OCA\Filinq\Service\TemplateService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Filinq\Service\Support\CaseSystemDestinationMatch::class)]
+#[UsesClass(DeliveryRequestReader::class)]
+#[UsesClass(CaseSystemDeliveryContext::class)]
 class DocumentServiceCaseSystemTest extends TestCase {
 
 	/**

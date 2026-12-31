@@ -66,31 +66,31 @@ class ScanIntakeProfileFolderTest extends TestCase {
 	 * @return ScanIntakeController
 	 */
 	private function controller(string $nodePath): ScanIntakeController {
-		$parent = $this->createMock(originalClassName: Folder::class);
+		$parent = $this->createMock(type: Folder::class);
 		$parent->expects(matcher: $this->any())->method(constraint: 'getPath')->willReturn(value: dirname(path: $nodePath));
 
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->expects(matcher: $this->any())->method(constraint: 'getPath')->willReturn(value: $nodePath);
 		$file->expects(matcher: $this->any())->method(constraint: 'getId')->willReturn(value: 42);
 		$file->expects(matcher: $this->any())->method(constraint: 'getParent')->willReturn(value: $parent);
 
-		$userFolder = $this->createMock(originalClassName: Folder::class);
+		$userFolder = $this->createMock(type: Folder::class);
 		$userFolder->expects(matcher: $this->any())->method(constraint: 'getById')->willReturn(value: [$file]);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(type: IRootFolder::class);
 		$root->expects(matcher: $this->any())->method(constraint: 'getUserFolder')->willReturn(value: $userFolder);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->expects(matcher: $this->any())->method(constraint: 'getUID')->willReturn(value: 'fenna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->expects(matcher: $this->any())->method(constraint: 'getUser')->willReturn(value: $user);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(type: IAppConfig::class);
 		$config->expects(matcher: $this->any())->method(constraint: 'getValueString')->willReturn(value: 
 			(string) json_encode(value: [['id' => 'post', 'watchedFolder' => 'Scans/Post']])
 		);
-		$profiles = new ScanProfileService(config: $config, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$profiles = new ScanProfileService(config: $config, logger: $this->createMock(type: LoggerInterface::class));
 
-		$batches = $this->createMock(originalClassName: ScanBatchServiceInterface::class);
+		$batches = $this->createMock(type: ScanBatchServiceInterface::class);
 		$batches->expects(matcher: $this->any())->method(constraint: 'take')->willReturnCallback(
 			function (File $file, array $profile): array {
 				$this->cutWith = $profile;
@@ -100,8 +100,8 @@ class ScanIntakeProfileFolderTest extends TestCase {
 		);
 
 		return new ScanIntakeController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			setup: new ScanSetupServices(sheets: $this->createMock(originalClassName: SeparatorSheetServiceInterface::class), profiles: $profiles),
+			request: $this->createMock(type: IRequest::class),
+			setup: new ScanSetupServices(sheets: $this->createMock(type: SeparatorSheetServiceInterface::class), profiles: $profiles),
 			batches: $batches,
 			rootFolder: $root,
 			userSession: $session

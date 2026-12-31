@@ -142,7 +142,7 @@ class OcrProcessFileGoldenTest extends TestCase {
 					$logger,
 					$config,
 					new SessionUserFile(rootFolder: $root, userSession: $session),
-					$this->createMock(originalClassName: \OCA\Filinq\Service\Ocr\OcrScanPositions::class),
+					$this->createMock(type: \OCA\Filinq\Service\Ocr\OcrScanPositions::class),
 				]
 			)
 			->onlyMethods(['isTesseractAvailable', 'processNode'])

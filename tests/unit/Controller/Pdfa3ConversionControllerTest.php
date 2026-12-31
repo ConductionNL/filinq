@@ -270,12 +270,12 @@ class Pdfa3ConversionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testConvertReturns401WhenNotAuthenticated(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$controller = new Pdfa3ConversionController(
-			feedback: new ControllerFeedback(l10n: $l10n, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			feedback: new ControllerFeedback(l10n: $l10n, logger: $this->createMock(type: LoggerInterface::class)),
 			appName: 'filinq',
 			request: $this->mockRequest,
 			service: $this->mockService,
@@ -297,8 +297,8 @@ class Pdfa3ConversionControllerTest extends TestCase {
 	 */
 	public function testConvertReturns404WhenTheNodeIsNoFile(): void {
 		$this->mockRequest->method('getParam')->willReturnMap([['fileId', 0, '42']]);
-		$mockUserFolder = $this->createMock(originalClassName: Folder::class);
-		$mockUserFolder->method('getById')->willReturn([$this->createMock(originalClassName: Folder::class)]);
+		$mockUserFolder = $this->createMock(type: Folder::class);
+		$mockUserFolder->method('getById')->willReturn([$this->createMock(type: Folder::class)]);
 		$this->mockRootFolder->method('getUserFolder')->willReturn($mockUserFolder);
 
 		$result = $this->controller->convert();
@@ -324,8 +324,8 @@ class Pdfa3ConversionControllerTest extends TestCase {
 					['filename', 'document-pdfa3.pdf', 'document-pdfa3.pdf'],
 				]
 			);
-		$mockFile = $this->createMock(originalClassName: File::class);
-		$mockUserFolder = $this->createMock(originalClassName: Folder::class);
+		$mockFile = $this->createMock(type: File::class);
+		$mockUserFolder = $this->createMock(type: Folder::class);
 		$mockUserFolder->method('getById')->willReturn([$mockFile]);
 		$this->mockRootFolder->method('getUserFolder')->willReturn($mockUserFolder);
 
@@ -357,8 +357,8 @@ class Pdfa3ConversionControllerTest extends TestCase {
 	 */
 	public function testConvertReturns500OnAnUnexpectedFailure(): void {
 		$this->mockRequest->method('getParam')->willReturnMap([['fileId', 0, 42]]);
-		$mockUserFolder = $this->createMock(originalClassName: Folder::class);
-		$mockUserFolder->method('getById')->willReturn([$this->createMock(originalClassName: File::class)]);
+		$mockUserFolder = $this->createMock(type: Folder::class);
+		$mockUserFolder->method('getById')->willReturn([$this->createMock(type: File::class)]);
 		$this->mockRootFolder->method('getUserFolder')->willReturn($mockUserFolder);
 		$this->mockService->method('convertExistingPdf')->willThrowException(new \RuntimeException(message: 'gs crashed'));
 

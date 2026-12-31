@@ -102,11 +102,11 @@ class OfficeAppBackendTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->conversionManager = $this->createMock(originalClassName: IConversionManager::class);
-		$this->rootFolder = $this->createMock(originalClassName: IRootFolder::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->conversionManager = $this->createMock(type: IConversionManager::class);
+		$this->rootFolder = $this->createMock(type: IRootFolder::class);
+		$this->userSession = $this->createMock(type: IUserSession::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->backend = new OfficeAppBackend(
 			conversionManager: $this->conversionManager,
@@ -227,9 +227,9 @@ class OfficeAppBackendTest extends TestCase {
 	public function testConvertThrowsWithoutUserSession(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getName')->willReturn('doc.docx');
-		$source->method('getParent')->willReturn($this->createMock(originalClassName: Folder::class));
+		$source->method('getParent')->willReturn($this->createMock(type: Folder::class));
 
 		$this->expectException(exception: ConversionFailedException::class);
 		$this->backend->convert(source: $source);
@@ -242,15 +242,15 @@ class OfficeAppBackendTest extends TestCase {
 	 * @return void
 	 */
 	public function testConvertThrowsWhenManagerThrows(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
 		$this->userSession->method('getUser')->willReturn($user);
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(type: Folder::class);
 		$folder->method('nodeExists')->willReturn(false);
 		$folder->method('getPath')->willReturn('/admin/files');
 
-		$source = $this->createMock(originalClassName: File::class);
+		$source = $this->createMock(type: File::class);
 		$source->method('getName')->willReturn('doc.docx');
 		$source->method('getParent')->willReturn($folder);
 

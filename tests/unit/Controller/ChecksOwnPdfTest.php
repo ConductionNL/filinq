@@ -140,7 +140,7 @@ class ChecksOwnPdfTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableFileHasNoFindings(): void {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getContent')->willThrowException(new \RuntimeException('gone'));
 
 		$this->assertSame(expected: [], actual: $this->host(file: null)->call(method: 'heuristicFindings', arguments: [$file]));
@@ -152,7 +152,7 @@ class ChecksOwnPdfTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReadableFileIsChecked(): void {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getContent')->willReturn('%PDF-1.4 not a tagged pdf');
 
 		$expected = (new AccessibilityChecks())->findings(profile: [], mime: 'application/pdf', content: '%PDF-1.4 not a tagged pdf');
@@ -169,7 +169,7 @@ class ChecksOwnPdfTest extends TestCase {
 	 * @return File The file.
 	 */
 	private function file(string $mime, bool $updateable=true): File {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getMimetype')->willReturn($mime);
 		$file->method('isUpdateable')->willReturn($updateable);
 
@@ -185,10 +185,10 @@ class ChecksOwnPdfTest extends TestCase {
 	 * @return object The host.
 	 */
 	private function host(?File $file, ?object $regeneration=null): object {
-		$ownFiles = $this->createMock(originalClassName: OwnFileResolverInterface::class);
+		$ownFiles = $this->createMock(type: OwnFileResolverInterface::class);
 		$ownFiles->method('fileOf')->willReturn($file);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new class ($ownFiles, $l10n, $regeneration) {

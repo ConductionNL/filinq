@@ -127,8 +127,6 @@ class SigningServiceGuardianConsentTest extends TestCase {
 		$objectService = $this->getMockBuilder(ObjectService::class)
 			->disableOriginalConstructor()
 			->disableOriginalClone()
-			->disableArgumentCloning()
-			->disallowMockingUnknownTypes()
 			->onlyMethods(['find', 'saveObject'])
 			->getMock();
 		$objectService->method('find')->willReturnCallback(

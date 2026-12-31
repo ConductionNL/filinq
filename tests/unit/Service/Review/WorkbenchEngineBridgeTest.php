@@ -119,7 +119,7 @@ class WorkbenchEngineBridgeTest extends TestCase {
 			}
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturnCallback(fn (string $uid): IUser => $this->reviewer(uid: $uid));
 
 		return new WorkbenchEngineBridge(locator: $locator, records: $this->records, users: $users);
@@ -133,7 +133,7 @@ class WorkbenchEngineBridgeTest extends TestCase {
 	 * @return IUser
 	 */
 	private function reviewer(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 
 		return $user;

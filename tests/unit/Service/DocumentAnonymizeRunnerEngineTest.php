@@ -56,7 +56,7 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 	 */
 	private function runner(?WorkbenchEngineBridge $engine): DocumentAnonymizeRunner {
 		$runner = (new ReflectionClass(DocumentAnonymizeRunner::class))->newInstanceWithoutConstructor();
-		$records = $this->createMock(originalClassName: AnonymisationRunRecords::class);
+		$records = $this->createMock(type: AnonymisationRunRecords::class);
 		$records->method('preserveStructure')->willReturn(null);
 		(new ReflectionProperty(DocumentAnonymizeRunner::class, 'runRecords'))->setValue($runner, $records);
 		(new ReflectionProperty(DocumentAnonymizeRunner::class, 'engine'))->setValue($runner, $engine);
@@ -71,9 +71,9 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 	 */
 	private function bridge(): WorkbenchEngineBridge {
 		return new WorkbenchEngineBridge(
-			locator: $this->createMock(originalClassName: OpenRegisterServiceLocator::class),
-			records: $this->createMock(originalClassName: RedactionReviewMarkRepository::class),
-			users: $this->createMock(originalClassName: IUserManager::class)
+			locator: $this->createMock(type: OpenRegisterServiceLocator::class),
+			records: $this->createMock(type: RedactionReviewMarkRepository::class),
+			users: $this->createMock(type: IUserManager::class)
 		);
 	}//end bridge()
 
