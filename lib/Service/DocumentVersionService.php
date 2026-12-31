@@ -155,10 +155,34 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 
 		$entry['restorable']        = ($current === false && $final === false);
 		$entry['comparable']        = ($current === false);
+		$entry['modifiedAt']        = gmdate(format: 'c', timestamp: (int)$entry['timestamp']);
+		$entry['sizeLabel']         = $this->sizeLabel(bytes: (int)$entry['size']);
 
 		return $entry;
 
 	}//end withRowFacts()
+
+	/**
+	 * A file size in bytes, KB or MB with one decimal, as the version list shows it.
+	 *
+	 * @param int $bytes The size in bytes.
+	 *
+	 * @return string The size for a reader.
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap/specs/document-versions/spec.md
+	 */
+	private function sizeLabel(int $bytes): string {
+		if ($bytes < 1024) {
+			return $bytes.' B';
+		}
+
+		if ($bytes < 1048576) {
+			return number_format(num: ($bytes / 1024), decimals: 1, decimal_separator: '.', thousands_separator: '').' KB';
+		}
+
+		return number_format(num: ($bytes / 1048576), decimals: 1, decimal_separator: '.', thousands_separator: '').' MB';
+
+	}//end sizeLabel()
 
 	/**
 	 * The list entry of the file's current content.

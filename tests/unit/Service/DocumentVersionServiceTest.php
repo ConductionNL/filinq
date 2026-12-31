@@ -293,6 +293,29 @@ class DocumentVersionServiceTest extends TestCase {
 	}//end testListVersionsRowsCarryTheirActionFacts()
 
 	/**
+	 * Each row says when it was written as an ISO date and its size in words,
+	 * so the declared list shows them without a custom view.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap/specs/document-versions/spec.md
+	 */
+	public function testListVersionsRowsCarryTheirDisplayFacts(): void {
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->wireFolder([$this->mockFile(Constants::PERMISSION_READ)]);
+		$this->container->method('get')->willReturn($this->twoPriorVersions());
+		$this->finalDocuments->method('refusalFor')->with(42)->willReturn(null);
+
+		$result = $this->buildService()->listVersions(fileId: 42);
+
+		$this->assertSame('1970-01-01T00:33:20+00:00', $result[0]['modifiedAt']);
+		$this->assertSame('1970-01-01T00:25:00+00:00', $result[1]['modifiedAt']);
+		$this->assertSame('1.2 KB', $result[0]['sizeLabel']);
+		$this->assertSame('20 B', $result[1]['sizeLabel']);
+
+	}//end testListVersionsRowsCarryTheirDisplayFacts()
+
+	/**
 	 * A final document offers no restore on any row, but still compares.
 	 *
 	 * @return void
