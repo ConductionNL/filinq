@@ -65,6 +65,21 @@ describe('the Versions page', () => {
 		expect(keys).toEqual(['modifiedAt', 'author', 'sizeLabel', 'isCurrent'])
 	})
 
+	it('labels every row in the Current column, earlier versions included', async () => {
+		const { formatValueMap } =
+			await import('@conduction/nextcloud-vue/src/utils/builtInFormatters.js')
+		const column = versionsPage().config.columns.find(
+			(c) => c.key === 'isCurrent',
+		)
+		expect(formatValueMap(true, {}, {}, column.formatterOptions)).toBe(
+			'Current version',
+		)
+		// An empty label falls back to the raw value, which rendered "false".
+		expect(formatValueMap(false, {}, {}, column.formatterOptions)).toBe(
+			'Earlier version',
+		)
+	})
+
 	it('offers restore only on a row that may be restored, behind a confirmation', () => {
 		const restore = action('restore')
 		expect(restore.type).toBe('open-modal')

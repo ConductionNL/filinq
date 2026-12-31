@@ -352,7 +352,7 @@
 						"key": "isCurrent",
 						"label": "Current",
 						"formatter": "valueMap",
-						"formatterOptions": {"map": {"true": "Current version", "false": ""}}
+						"formatterOptions": {"map": {"true": "Current version", "false": "Earlier version"}}
 					}
 				],
 				"actions": [

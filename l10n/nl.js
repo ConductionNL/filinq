@@ -6220,6 +6220,7 @@ OC.L10N.register(
         "Create Standing Consent": "Doorlopende toestemming aanmaken",
         "Create your first template to get started.": "Maak je eerste sjabloon aan om te beginnen.",
         "Current version": "Huidige versie",
+        "Earlier version": "Eerdere versie",
         "DOCX (editable)": "DOCX (bewerkbaar)",
         "Data references": "Gegevensreferenties",
         "Default Request Expiry (days)": "Standaard verlooptijd verzoek (dagen)",
