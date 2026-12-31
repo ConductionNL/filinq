@@ -47,6 +47,20 @@ export function versionDownloadUrl(fileId, versionTimestamp) {
 }
 
 /**
+ * Open a version row's bytes in a new tab: the Versions page's Download action.
+ *
+ * @param {{ item: { fileId: number, downloadTimestamp: number } }} scope The row the action was picked on.
+ * @return {void}
+ * @spec openspec/changes/declarative-pages-own-gap/specs/document-versions/spec.md
+ */
+export function openVersionDownload({ item }) {
+	if (!item || !item.fileId) {
+		return
+	}
+	window.open(versionDownloadUrl(item.fileId, item.downloadTimestamp ?? 0), '_blank', 'noopener')
+}
+
+/**
  * Restore a prior version (requires write access).
  *
  * @param {number} fileId The Nextcloud file id.

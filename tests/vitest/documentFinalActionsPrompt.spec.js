@@ -1,12 +1,13 @@
 /*!
- * Golden: the versions panel's reason dialog — the copy per action and what
- * submitting it calls, emits and shows — recorded on the implementation
- * where both were if/else chains.
+ * Golden: the final-document widget's reason dialog — the copy per action and
+ * what submitting it calls, emits and shows. Recorded first on the versions
+ * panel, where both were if/else chains; the widget took the dialog over when
+ * the Versions page became manifest config.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec exclude characterization test of the versions panel reason dialog
+ * @spec exclude characterization test of the final-document widget reason dialog
  */
 
 import { join } from 'node:path'
@@ -51,18 +52,18 @@ vi.mock('../../src/services/finalDocumentService.js', () => ({
 }))
 
 /**
- * A versions panel on file 7.
+ * A final-document widget on file 7.
  *
  * @return {Promise<object>} The instance.
  */
 async function panel() {
 	const options = await loadSfcOptions(
-		join(import.meta.dirname, '../../src/views/versions/VersionsView.vue'),
+		join(import.meta.dirname, '../../src/views/versions/DocumentFinalActions.vue'),
 	)
 	return createInstance(options, { props: { initialFileId: 7 } })
 }
 
-describe('versions panel reason dialog golden', () => {
+describe('final-document widget reason dialog golden', () => {
 	it('the copy per dialog', async () => {
 		const vm = await panel()
 		const copy = {}
@@ -76,7 +77,7 @@ describe('versions panel reason dialog golden', () => {
 			vm.prompt = prompt
 			copy[prompt || '(none)'] = vm.promptCopy
 		}
-		golden('versionsViewPrompt-copy', copy)
+		golden('documentFinalActionsPrompt-copy', copy)
 	})
 
 	const SUBMITS = {
@@ -87,7 +88,7 @@ describe('versions panel reason dialog golden', () => {
 		'an unknown dialog': ['constructor', ''],
 		'finalise refused': ['finalise', 'finaliseDocument'],
 		'correct refused without a message': ['correct', 'correctDocument-bare'],
-		'the reload fails': ['unfreeze', 'listVersions'],
+		'the reload fails': ['unfreeze', 'readFinalState'],
 	}
 	for (const [name, [prompt, failing]] of Object.entries(SUBMITS)) {
 		it('submit: ' + name, async () => {
@@ -97,7 +98,7 @@ describe('versions panel reason dialog golden', () => {
 			vm.prompt = prompt
 			vm.error = 'stale'
 			await vm.submitPrompt('because')
-			golden('versionsViewPrompt-submit-' + name.replace(/\W+/g, '-'), {
+			golden('documentFinalActionsPrompt-submit-' + name.replace(/\W+/g, '-'), {
 				calls: world.calls,
 				emitted: vm.$emitted,
 				prompt: vm.prompt,

@@ -6,11 +6,11 @@
 			"because"
 		],
 		[
-			"listVersions",
+			"readFinalState",
 			7
 		]
 	],
 	"emitted": [],
 	"prompt": "",
-	"error": "listVersions refused"
+	"error": ""
 }

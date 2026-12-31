@@ -487,35 +487,5 @@
 			"view": null,
 			"unhandled": ["refused", "refused"]
 		}
-	},
-	"versionRestore": {
-		"confirm": {
-			"title": "Restore version",
-			"text": "Restore to version {n}? The current state will be saved as a new version first. {\"n\":1700000000}",
-			"noClose": false,
-			"buttons": [
-				{
-					"label": "Cancel",
-					"variant": null,
-					"disabled": false,
-					"busyIcon": false
-				},
-				{
-					"label": "Restore",
-					"variant": "primary",
-					"disabled": false,
-					"busyIcon": false
-				}
-			]
-		},
-		"loading": {
-			"view": null,
-			"calls": [["versionService.js", "restoreVersion", 0, 1700000000]]
-		},
-		"success": null,
-		"error": {
-			"view": null,
-			"unhandled": []
-		}
 	}
 }

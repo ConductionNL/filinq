@@ -60,6 +60,7 @@
  */
 
 import { defineAsyncComponent } from 'vue'
+import { openVersionDownload } from './services/versionService.js'
 
 /**
  * One registry component, loaded on first render (PERF-HANDOFF fleet lazy
@@ -154,7 +155,6 @@ const SubjectErasures = lazy(
 )
 const TemplateDetail = lazy(() => import('./views/templates/TemplateDetail.vue'))
 const TemplateImport = lazy(() => import('./views/templates/TemplateImport.vue'))
-const VersionsView = lazy(() => import('./views/versions/VersionsView.vue'))
 const DocumentFinalActions = lazy(() => import('./views/versions/DocumentFinalActions.vue'))
 const WizardRunner = lazy(() => import('./views/wizard/WizardRunner.vue'))
 
@@ -208,7 +208,8 @@ export default {
 	EntityOccurrences: { kind: 'section', component: EntityOccurrences },
 	PublicationsPage: { kind: 'page', component: PublicationsPage },
 	ComparisonView: { kind: 'page', component: ComparisonView },
-	VersionsView: { kind: 'page', component: VersionsView },
+	// The Versions page's Download row action.
+	downloadVersion: { kind: 'handler', handler: openVersionDownload },
 	DocumentFinalActions: { kind: 'widget', component: DocumentFinalActions },
 	CorrespondenceIndex: { kind: 'page', component: CorrespondenceIndex },
 	DraftEditor: { kind: 'page', component: DraftEditor },

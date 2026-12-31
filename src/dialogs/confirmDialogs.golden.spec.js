@@ -363,10 +363,6 @@ const SITES = {
 		page: '../views/templates/TemplateDetail.vue',
 		open: { restoreTarget: ROW },
 	},
-	versionRestore: {
-		page: '../views/versions/VersionsView.vue',
-		open: { restoreTarget: ROW },
-	},
 }
 
 const GOLDEN = path.join(__dirname, '../../tests/jest/golden/confirm-dialogs.json')

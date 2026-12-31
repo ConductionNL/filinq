@@ -1,5 +1,8 @@
 {
     "translations": {
+        "You may not read the versions of this document.": "You may not read the versions of this document.",
+        "No versions found, or file versions are not available on this instance.": "No versions found, or file versions are not available on this instance.",
+        "The current state is saved as a new version first.": "The current state is saved as a new version first.",
         "You may not search detected entities.": "You may not search detected entities.",
         "No entity matches this value.": "No entity matches this value.",
         "Anonymisation decisions": "Anonymisation decisions",
