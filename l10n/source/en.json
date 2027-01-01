@@ -1,5 +1,8 @@
 {
     "translations": {
+        "In total": "In total",
+        "Status changed": "Status changed",
+        "You may not read print jobs.": "You may not read print jobs.",
         "Anonymisation decisions": "Anonymisation decisions",
         "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.",
         "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.": "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.",

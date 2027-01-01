@@ -71,18 +71,46 @@ describe('the print jobs page', () => {
 		expect(canDownload({ status: 'queued', rendered: 3 })).toBe(true)
 	})
 
-	it('is a routed page with a menu entry, and Correspondence sends to print', () => {
+	it('is an index page over the jobs endpoint with a download row action and a menu entry', () => {
 		const manifest = effectiveManifest()
 		const page = manifest.pages.find((p) => p.id === 'PrintJobs')
-		expect(page.component).toBe('PrintJobs')
+		expect(page.type).toBe('index')
+		expect(page.component).toBeUndefined()
+		expect(page.config.entitySource).toBe('endpoint')
+		expect(page.config.sourceConfig.url).toBe('/apps/filinq/api/print/jobs')
+		expect(page.config.sourceConfig.rowsPath).toBe('results')
+		expect(page.config.columns.map((c) => c.key)).toEqual([
+			'requestedAt',
+			'filename',
+			'rendered',
+			'total',
+			'status',
+			'statusChangedAt',
+			'statusDetails',
+		])
+		const statusMap = page.config.columns.find((c) => c.key === 'status')
+			.formatterOptions.map
+		expect(Object.keys(statusMap)).toEqual([
+			'rendering',
+			'queued',
+			'sent',
+			'printed',
+			'failed',
+		])
+		const download = page.config.actions.find((a) => a.id === 'download')
+		expect(download).toMatchObject({
+			type: 'api-call',
+			method: 'GET',
+			url: '/apps/filinq/api/print/jobs/{objectId}/download',
+			download: true,
+			visibleWhen: { field: 'rendered', op: 'gt', value: 0 },
+		})
 		expect(manifest.menu.some((m) => m.route === 'PrintJobs')).toBe(true)
 		const registry = readFileSync(
 			new URL('../../src/registry.js', import.meta.url),
 			'utf8',
 		)
-		expect(registry).toMatch(
-			/PrintJobs: \{ kind: 'page', component: PrintJobs \}/,
-		)
+		expect(registry).not.toMatch(/PrintJobs/)
 		const correspondence = readFileSync(
 			new URL(
 				'../../src/views/correspondence/CorrespondenceIndex.vue',
