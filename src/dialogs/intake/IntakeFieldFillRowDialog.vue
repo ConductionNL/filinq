@@ -146,10 +146,23 @@ export default {
 				await decideFields(id, decisions)
 				this.$emit('close')
 			} catch (error) {
-				this.error = error?.response?.data?.error
-					|| t('filinq', 'The decisions could not be saved.')
+				this.error = this.decisionError(error)
 			}
 			this.saving = false
+		},
+
+		/**
+		 * The words for a failed save.
+		 *
+		 * @param {object} error The failed request.
+		 *
+		 * @return {string} The server's reason, else a general one.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
+		decisionError(error) {
+			return error?.response?.data?.error
+				|| t('filinq', 'The decisions could not be saved.')
 		},
 	},
 }
