@@ -152,10 +152,116 @@
 		{
 			"id": "SigningRequestDetail",
 			"route": "/signing/:id",
-			"type": "custom",
+			"type": "detail",
 			"title": "Signing Request Detail",
-			"component": "SigningRequestDetail",
-			"_note": "Signing request detail view driven by signingStore. Links to SignatureVerification (restored — REQ-DDOSR-004) for the document's file id. MUST stay declared AFTER the static /signing/new route: vue-router matches in declaration order, so a leading :id route swallows /signing/new."
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/signing/requests/{id}"
+				},
+				"indexRoute": "SigningRequests",
+				"titleField": "documentName",
+				"statusPill": {
+					"field": "status",
+					"labels": {
+						"DRAFT": "Draft",
+						"PENDING": "Waiting",
+						"IN_PROGRESS": "In progress",
+						"COMPLETED": "Completed",
+						"DECLINED": "Declined",
+						"CANCELLED": "Cancelled",
+						"EXPIRED": "Expired"
+					},
+					"colorMap": {
+						"DRAFT": "default",
+						"PENDING": "warning",
+						"IN_PROGRESS": "primary",
+						"COMPLETED": "success",
+						"DECLINED": "error",
+						"CANCELLED": "default",
+						"EXPIRED": "error"
+					}
+				},
+				"headerFields": [
+					"signatureLevel",
+					"signingMode",
+					"provider"
+				],
+				"bodyWidgets": [
+					{
+						"id": "signing-request-actions",
+						"component": "SigningRequestActions",
+						"placement": "before-body",
+						"props": {
+							"objectId": "@objectId"
+						}
+					}
+				],
+				"widgets": [
+					{
+						"id": "signing-recipients",
+						"type": "record-list",
+						"title": "Recipients",
+						"content": {
+							"objectRows": {
+								"path": "recipients"
+							},
+							"presentation": "rows",
+							"title": "{name}",
+							"meta": "{role}",
+							"emptyText": "No recipients yet.",
+							"pill": {
+								"field": "status",
+								"labels": {
+									"PENDING": "Waiting",
+									"SIGNED": "Signed",
+									"ACCEPTED": "Accepted",
+									"DECLINED": "Declined"
+								},
+								"colorMap": {
+									"PENDING": "warning",
+									"SIGNED": "success",
+									"ACCEPTED": "success",
+									"DECLINED": "error"
+								}
+							}
+						}
+					},
+					{
+						"id": "signing-audit-trail",
+						"type": "record-list",
+						"title": "Audit Trail",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/filinq/api/signing/requests/@objectId/audit"
+							},
+							"presentation": "rows",
+							"title": "{action}",
+							"meta": "{actorDisplayName} · {timestamp|date}",
+							"emptyText": "No audit entries yet."
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "signing-recipients",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					},
+					{
+						"id": "2",
+						"widgetId": "signing-audit-trail",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
+				]
+			},
+			"_note": "One signing request as a type:detail page over filinq's own GET api/signing/requests/{id}, which answers not found for a request the reader may not see, so the page's shared not-found state covers both. The header names the document, the status is the pill and level, mode and provider are header fields. Recipients are rows of the record (role and state per recipient) and the audit trail is read from GET api/signing/requests/{id}/audit. The SigningRequestActions section keeps what acts on the request: Linked apps, the envelope panel, signing after an identity step-up, Verify, the evidence card and Withdraw (creator of an open request only; the server decides). Declared in declarative-pages-g1-3. MUST stay declared AFTER the static /signing/new route: vue-router matches in declaration order, so a leading :id route swallows /signing/new."
 		},
 		{
 			"id": "SignatureVerification",

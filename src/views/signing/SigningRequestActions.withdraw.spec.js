@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Withdrawing a signing request from its detail page: the action shows only
+ * Withdrawing a signing request from the actions on its detail page: the action shows only
  * to the creator of an open request, a refusal shows the server's message
  * (which names the creator), and a withdrawal reloads the request.
  *
@@ -12,6 +12,8 @@
 let mockCurrentUser = { uid: 'alice' }
 
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: () => mockCurrentUser }))
+const mockEmit = jest.fn()
+jest.mock('@nextcloud/event-bus', () => ({ emit: (...args) => mockEmit(...args) }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/vue', () => ({
 	NcButton: {},
@@ -28,7 +30,7 @@ jest.mock('../../services/signerStepUp.js', () => ({
 }))
 jest.mock('../../store/modules/signing.js', () => ({ useSigningStore: () => ({}) }))
 
-const SigningRequestDetail = require('./SigningRequestDetail.vue').default
+const SigningRequestActions = require('./SigningRequestActions.vue').default
 
 /**
  * A bare page carrying the component's computed and methods over a store.
@@ -37,12 +39,16 @@ const SigningRequestDetail = require('./SigningRequestDetail.vue').default
  * @return {object} The page.
  */
 function page(store) {
-	const self = { id: 'req-1', signingStore: store, ...SigningRequestDetail.data() }
-	for (const [name, method] of Object.entries(SigningRequestDetail.methods)) {
+	const self = {
+		id: 'req-1',
+		signingStore: store,
+		...SigningRequestActions.data(),
+	}
+	for (const [name, method] of Object.entries(SigningRequestActions.methods)) {
 		self[name] = method.bind(self)
 	}
 	Object.defineProperty(self, 'canWithdraw', {
-		get: () => SigningRequestDetail.computed.canWithdraw.call(self),
+		get: () => SigningRequestActions.computed.canWithdraw.call(self),
 	})
 	return self
 }
@@ -118,6 +124,6 @@ describe('withdrawing a signing request', () => {
 		expect(self.withdrawn).toBe(true)
 		expect(self.withdrawError).toBe('')
 		expect(store.fetchSigningRequest).toHaveBeenCalledWith('req-1')
-		expect(store.fetchAuditTrail).toHaveBeenCalledWith('req-1')
+		expect(mockEmit).toHaveBeenCalledWith('cn:page:refresh', {})
 	})
 })

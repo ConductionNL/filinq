@@ -3,60 +3,17 @@
   - SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<div class="signing-request-detail">
+	<div class="signing-request-actions">
 		<NcLoadingIcon
 			v-if="signingStore.loading && !signingStore.signingRequest"
 			:size="44" />
 		<template v-else-if="signingStore.signingRequest">
-			<h2>{{ signingStore.signingRequest.documentName }}</h2>
 			<NcButton
 				v-if="leafSidebarAvailable"
 				variant="tertiary"
 				@click="toggleLeafSidebar">
 				{{ t('filinq', 'Linked apps') }}
 			</NcButton>
-			<div class="detail-grid">
-				<div>
-					<strong>{{ t('filinq', 'Status') }}</strong>:
-					{{ signingStore.signingRequest.status }}
-				</div>
-				<div>
-					<strong>{{ t('filinq', 'Level') }}</strong>:
-					{{ signingStore.signingRequest.signatureLevel }}
-				</div>
-				<div>
-					<strong>{{ t('filinq', 'Mode') }}</strong>:
-					{{ signingStore.signingRequest.signingMode }}
-				</div>
-				<div>
-					<strong>{{ t('filinq', 'Provider') }}</strong>:
-					{{ signingStore.signingRequest.provider }}
-				</div>
-			</div>
-			<h3>{{ t('filinq', 'Recipients') }}</h3>
-			<table v-if="recipients.length > 0" class="audit-table">
-				<thead>
-					<tr>
-						<th scope="col">{{ t('filinq', 'Name') }}</th>
-						<th scope="col">{{ t('filinq', 'Role') }}</th>
-						<th scope="col">{{ t('filinq', 'State') }}</th>
-						<th scope="col">
-							{{ t('filinq', 'Signed or accepted at') }}
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="recipient in recipients" :key="recipient.id">
-						<td>{{ recipient.name }}</td>
-						<td>{{ recipient.role }}</td>
-						<td>{{ recipient.status }}</td>
-						<td>{{ recipient.at }}</td>
-					</tr>
-				</tbody>
-			</table>
-			<p v-else>
-				{{ t('filinq', 'No recipients yet.') }}
-			</p>
 			<SigningEnvelopePanel
 				v-if="signingStore.signingRequest.envelopeRef"
 				:envelopeId="signingStore.signingRequest.envelopeRef"
@@ -117,40 +74,13 @@
 				data-testid="signing-request-withdraw-error">
 				{{ withdrawError }}
 			</NcNoteCard>
-			<h3>{{ t('filinq', 'Audit Trail') }}</h3>
-			<table v-if="signingStore.auditTrail.length > 0" class="audit-table">
-				<thead>
-					<tr>
-						<th scope="col">{{ t('filinq', 'Action') }}</th>
-						<th scope="col">{{ t('filinq', 'Actor') }}</th>
-						<th scope="col">{{ t('filinq', 'Timestamp') }}</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr
-						v-for="entry in signingStore.auditTrail"
-						:key="entry.id || entry.uuid">
-						<td>{{ entry.action }}</td>
-						<td>{{ entry.actorDisplayName }}</td>
-						<td>
-							{{
-								entry.timestamp
-									? new Date(entry.timestamp).toLocaleString()
-									: '-'
-							}}
-						</td>
-					</tr>
-				</tbody>
-			</table>
-			<p v-else>
-				{{ t('filinq', 'No audit entries yet.') }}
-			</p>
 		</template>
 	</div>
 </template>
 
 <script>
 import { getCurrentUser } from '@nextcloud/auth'
+import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import CancelSigningRequestDialog from '../../dialogs/CancelSigningRequestDialog.vue'
@@ -160,7 +90,6 @@ import SigningEvidenceCard from './SigningEvidenceCard.vue'
 import { stepUpReturn } from '../../services/signerStepUp.js'
 import { recordLeafSidebarMixin } from '../../sidebars/recordSidebar.js'
 import { useSigningStore } from '../../store/modules/signing.js'
-import { recipientRows } from './recipientList.js'
 
 /**
  * The states a signing request can still be withdrawn from.
@@ -168,7 +97,7 @@ import { recipientRows } from './recipientList.js'
 const OPEN_STATUSES = ['DRAFT', 'PENDING', 'IN_PROGRESS']
 
 export default {
-	name: 'SigningRequestDetail',
+	name: 'SigningRequestActions',
 	components: {
 		CancelSigningRequestDialog,
 		NcButton,
@@ -190,33 +119,21 @@ export default {
 
 	props: {
 		/**
-		 * The signing request to show.
-		 *
-		 * MUST be named `id`, because that is the name of the route
-		 * parameter. src/main.js builds this route with `props: true` for
-		 * any path containing a `:`, and vue-router's `props: true` passes
-		 * `route.params` through BY NAME. The manifest route is
-		 * `/signing/:id`, so a prop called anything else is simply never
-		 * supplied — this was declared `requestId` and arrived `undefined`,
-		 * which made the page fetch `/api/signing/requests/undefined` and
-		 * render blank for every request. Its sibling
-		 * SignatureVerification has always worked because its route is
-		 * `/signing/verify/:fileId` and its prop is `fileId` — the names
-		 * match there by accident of naming, not by design.
+		 * The signing request the detail page shows, as the page's `@objectId`.
 		 */
-		id: { type: String, required: true },
+		objectId: { type: String, required: true },
 	},
 
 	/**
-	 * Load the signing request and its audit trail on mount.
+	 * Load the signing request the actions work on.
 	 *
-	 * @param props
+	 * @param {object} props The section's props, with the record id.
+	 * @return {object} The signing store and the translate function.
 	 * @spec openspec/changes/digital-signing-integration/tasks.md#8-3
 	 */
 	setup(props) {
 		const signingStore = useSigningStore()
-		signingStore.fetchSigningRequest(props.id)
-		signingStore.fetchAuditTrail(props.id)
+		signingStore.fetchSigningRequest(props.objectId)
 		return { signingStore, t }
 	},
 
@@ -230,6 +147,15 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The signing request id the actions work on.
+		 *
+		 * @return {string} The page's record id.
+		 */
+		id() {
+			return this.objectId
+		},
+
 		/**
 		 * Whether the viewer may withdraw this request: only its creator, and
 		 * only while it is still open. The server decides; this only hides a
@@ -270,17 +196,6 @@ export default {
 		stepUpDone() {
 			return this.returned.status === 'done' && this.returned.signerId !== ''
 		},
-
-		/**
-		 * Who signs and who only accepts, with their state and time (REQ-SAO-001..003).
-		 *
-		 * @return {Array<object>} The recipient rows.
-		 *
-		 * @spec openspec/changes/archive/2026-11-25-signing-accept-only-recipient/tasks.md#4-screens
-		 */
-		recipients() {
-			return recipientRows(this.signingStore.signingRequest?.recipients)
-		},
 	},
 
 	methods: {
@@ -299,8 +214,7 @@ export default {
 			)
 			if (result) {
 				this.signed = true
-				await this.signingStore.fetchSigningRequest(this.id)
-				await this.signingStore.fetchAuditTrail(this.id)
+				await this.reload()
 			}
 		},
 
@@ -326,7 +240,8 @@ export default {
 		},
 
 		/**
-		 * Read the request and its audit trail again after the envelope changed them.
+		 * Read the request again after an action changed it, and let the page
+		 * read its header, recipients and audit trail again.
 		 *
 		 * @return {Promise<void>}
 		 *
@@ -334,7 +249,7 @@ export default {
 		 */
 		async reload() {
 			await this.signingStore.fetchSigningRequest(this.id)
-			await this.signingStore.fetchAuditTrail(this.id)
+			emit('cn:page:refresh', {})
 		},
 
 		/**
@@ -356,26 +271,11 @@ export default {
 </script>
 
 <style scoped>
-.signing-request-detail {
-	padding: 20px;
-}
-
-.detail-grid {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
+.signing-request-actions {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
 	gap: 12px;
-	margin-bottom: 20px;
-}
-
-.audit-table {
-	width: 100%;
-	border-collapse: collapse;
-}
-
-.audit-table th,
-.audit-table td {
-	padding: 10px;
-	text-align: start;
-	border-bottom: 1px solid var(--color-border);
+	padding: 0 20px 20px;
 }
 </style>
