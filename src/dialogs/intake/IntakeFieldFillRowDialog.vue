@@ -74,76 +74,57 @@ export default {
 		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
 		 */
 		async suggest() {
-			if (!(await this.fillingIsAvailable())) {
-				this.failed(this.offered ? '' : this.refusal())
+			if (!(await this.canSuggest())) {
+				this.giveUp(null)
 				return
 			}
-			await this.requestSuggestion().catch((error) => {
-				this.failed(this.messageFor(error))
-			})
+			try {
+				this.suggestion = await suggestFields(this.suggestionRequest())
+			} catch (error) {
+				this.giveUp(error)
+			}
 		},
 
 		/**
-		 * Ask the suggestion route for the record this dialog is about.
+		 * The request for the record the document is assigned to.
+		 *
+		 * @return {object} The file and the record to suggest values for.
 		 *
 		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
 		 */
-		async requestSuggestion() {
+		suggestionRequest() {
 			const record = this.target || this.object.assignedTo || {}
-			this.suggestion = await suggestFields({
+			return {
 				fileId: this.object.file,
 				register: record.register,
 				schema: record.schema,
 				objectId: record.id,
-			})
-		},
-
-		/**
-		 * What to tell the clerk about a refused suggestion, empty when it is expected.
-		 *
-		 * @param {Error} error The refusal.
-		 * @return {string} The sentence, or empty for none.
-		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
-		 */
-		messageFor(error) {
-			const status = error?.response?.status
-			if (this.offered && [409, 503].includes(status)) {
-				return ''
 			}
-			return error?.response?.data?.error || this.refusal()
 		},
 
 		/**
-		 * Whether field filling is on and the document has a file to read.
+		 * Whether filling is on and the document has a file to read.
 		 *
-		 * @return {Promise<boolean>} True when it can go ahead.
+		 * @return {Promise<boolean>} True when a suggestion can be asked for.
 		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
 		 */
-		async fillingIsAvailable() {
+		async canSuggest() {
 			const available = await fetchFieldFillStatus()
 				.then((status) => status?.available === true, () => false)
 			return available && Boolean(this.object.file)
 		},
 
 		/**
-		 * The sentence shown when the fields could not be filled.
+		 * Close the dialog, saying why unless the list offered it unasked.
 		 *
-		 * @return {string} The sentence.
+		 * @param {object|null} error The failed request, or null when filling is off.
 		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
 		 */
-		refusal() {
-			return t('filinq', 'The fields could not be filled from the document.')
-		},
-
-		/**
-		 * Close the dialog, telling the clerk why unless the reason is empty.
-		 *
-		 * @param {string} message What to show, empty for nothing.
-		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
-		 */
-		failed(message) {
-			if (message) {
-				showError(message)
+		giveUp(error) {
+			const quiet = this.offered && (!error || [409, 503].includes(error?.response?.status))
+			if (!quiet) {
+				showError(error?.response?.data?.error
+					|| t('filinq', 'The fields could not be filled from the document.'))
 			}
 			this.$emit('close')
 		},
@@ -161,14 +142,27 @@ export default {
 			}
 			this.saving = true
 			this.error = ''
-			await decideFields(id, decisions).then(
-				() => this.$emit('close'),
-				(error) => {
-					this.error = error?.response?.data?.error
-						|| t('filinq', 'The decisions could not be saved.')
-				},
-			)
+			try {
+				await decideFields(id, decisions)
+				this.$emit('close')
+			} catch (error) {
+				this.error = this.decisionError(error)
+			}
 			this.saving = false
+		},
+
+		/**
+		 * The words for a failed save.
+		 *
+		 * @param {object} error The failed request.
+		 *
+		 * @return {string} The server's reason, else a general one.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
+		decisionError(error) {
+			return error?.response?.data?.error
+				|| t('filinq', 'The decisions could not be saved.')
 		},
 	},
 }

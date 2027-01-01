@@ -6,4 +6,4 @@
 - [x] `ClassificationPending`: declare as index page entitySource endpoint; accept/reject suggestion row actions.
 - [ ] `SigningRequestForm`: declare as form page: signer-chain create.
 - [ ] Delete the components and CSS that are no longer used, and update or remove their specs.
-- [x] Spec delta and tests (Classification suggestions, Intake and Email ingestion slices).
+- [x] Spec delta and tests (Classification suggestions, Email ingestion and Intake slices).

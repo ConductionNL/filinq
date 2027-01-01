@@ -47,7 +47,9 @@ export default {
 		},
 	},
 
-	/** @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config */
+	/**
+	 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+	 */
 	mounted() {
 		if (!this.isPdf) {
 			showError(t('filinq', 'Only a PDF that is still locked can have its password removed.'))

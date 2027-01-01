@@ -56,6 +56,7 @@ The Intake page SHALL be a manifest index page over `GET api/intake/documents` a
 - **GIVEN** a waiting document
 - **WHEN** the clerk chooses Reject and gives no reason
 - **THEN** Confirm stays disabled, and with a reason the reject route is called with it
+
 ### Requirement: The email ingestion page is manifest config
 
 The EmailIngestion page SHALL be a manifest index page over `GET api/email-ingestion` and SHALL NOT be a routed custom page. It SHALL show the filed emails, the files that could not be filed and the emails still being received as tabs of one page, Filed, Not filed and Received, each asking the endpoint for its own status. The list SHALL carry a `conversion` field on every filed email (`converted` or `not-converted`) so the page can say Not converted. It SHALL offer no create, edit, copy or delete. A filed email without its PDF copy SHALL offer Convert again, which calls the convert route for that email; no other row SHALL offer it. A conversion that again makes no PDF copy SHALL answer 409, so the page says the email is still not converted instead of reporting success. Scan inboxes now SHALL call the scan route and reload the list. Both routes keep their admin check.
