@@ -4174,6 +4174,8 @@
         "How many records the run looked at.": "How many records the run looked at.",
         "Integrity scan": "Integrity scan",
         "Missing": "Missing",
+        "{n} missing": "{n} missing",
+        "The dossiers could not be read. Try again later.": "The dossiers could not be read. Try again later.",
         "Orphaned": "Orphaned",
         "Records checked": "Records checked",
         "Records whose file no longer resolves.": "Records whose file no longer resolves.",

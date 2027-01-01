@@ -545,6 +545,7 @@ final class DossierManagementServiceTest extends TestCase {
 		self::assertCount(1, $rows);
 		self::assertSame(2, $rows[0]['documentCount']);
 		self::assertSame(2, $rows[0]['missingCount']);
+		self::assertSame('', $rows[0]['basesText']);
 
 	}//end testIndexReportsMissingSeparately()
 

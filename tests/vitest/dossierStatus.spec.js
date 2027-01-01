@@ -34,7 +34,7 @@ const STATUSES = [
 ]
 
 describe('dossier status golden', () => {
-	for (const view of ['DossierDetail', 'DossierIndex']) {
+	for (const view of ['DossierDetail']) {
 		it(view, async () => {
 			const options = await loadSfcOptions(
 				join(

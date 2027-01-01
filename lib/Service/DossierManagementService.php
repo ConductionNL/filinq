@@ -164,13 +164,15 @@ class DossierManagementService implements DossierManagementServiceInterface {
 		}
 
 		$members = $this->context->members(object: $object, payload: $payload);
+		$bases   = $this->context->resolveBases(payload: $payload);
 
 		return ['id' => $uuid] + $this->headOf(payload: $payload) + [
 			'status' => $this->reader->statusOf(payload: $payload),
 			'checkedOn' => (string)($payload['checkedOn'] ?? ''),
 			'documentCount' => count($members['documents']),
 			'missingCount' => $members['missing'],
-			'bases' => $this->context->resolveBases(payload: $payload),
+			'bases' => $bases,
+			'basesText' => implode(', ', array_column($bases, 'label')),
 		];
 
 	}//end rowOf()

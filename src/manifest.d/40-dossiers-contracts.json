@@ -26,10 +26,95 @@
 		{
 			"id": "Dossiers",
 			"route": "/dossiers",
-			"type": "custom",
+			"type": "index",
 			"title": "Dossiers",
-			"component": "DossierIndex",
-			"_note": "The dossier is Filinq's unit of municipal work — folder batches run on it, the legal-bases summary reports on it — and until 2026-09-07 it had a schema, a spec and a controller but NO surface: a user could not create or open one anywhere in the app. type:custom rather than type:index because the row context (document count as home-folder ∪ documents[], resolved legal-basis chips, lifecycle status) is aggregated by DossierManagementController, not readable from a plain OR index."
+			"config": {
+				"description": "A dossier groups the documents that are anonymised together under one or more Woo Art. 5 legal bases.",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/dossiers",
+					"rowsPath": "results",
+					"refusedText": "The dossiers could not be read. Try again later."
+				},
+				"saveEndpoint": {
+					"create": "/apps/filinq/api/dossiers",
+					"fields": [
+						"name",
+						"description",
+						"bases"
+					]
+				},
+				"form": {
+					"fields": [
+						{
+							"key": "name",
+							"label": "Name",
+							"required": true
+						},
+						{
+							"key": "description",
+							"label": "Description"
+						},
+						{
+							"key": "bases",
+							"label": "Legal bases",
+							"type": "array",
+							"optionsFrom": {
+								"register": "filinq",
+								"schema": "base",
+								"valueField": "@self.slug",
+								"labelField": "name"
+							}
+						}
+					]
+				},
+				"rowRoute": "DossierDetail",
+				"addLabel": "New dossier",
+				"emptyText": "No dossiers yet. Create one to group the documents you want to anonymise together.",
+				"columns": [
+					{
+						"key": "name",
+						"label": "Name"
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"open": "Open",
+								"in-review": "In review",
+								"processed": "Processed",
+								"published": "Published",
+								"closed": "Closed"
+							}
+						}
+					},
+					{
+						"key": "documentCount",
+						"label": "Documents"
+					},
+					{
+						"key": "missingCount",
+						"label": "Missing",
+						"formatter": "conditionalPhrase",
+						"formatterOptions": {
+							"positive": "{n} missing",
+							"zero": ""
+						}
+					},
+					{
+						"key": "basesText",
+						"label": "Legal bases"
+					},
+					{
+						"key": "checkedOn",
+						"label": "Last reviewed",
+						"formatter": "date"
+					}
+				]
+			},
+			"_note": "The dossier is Filinq's unit of municipal work: folder batches run on it, the legal-bases summary reports on it. An index over the endpoint source: GET api/dossiers aggregates the row (document count as home folder and documents[], missing count, resolved legal-basis labels in basesText, lifecycle status), so a plain OpenRegister index cannot list it. Create is saveEndpoint to POST api/dossiers, which also creates the bound home folder; the legal bases are a multiselect read from the base register. DossierFormModal stays for the auto-dossier flow on upload."
 		},
 		{
 			"id": "DossierDetail",
