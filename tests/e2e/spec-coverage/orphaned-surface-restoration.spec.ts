@@ -140,15 +140,31 @@ test.describe('orphaned-surface-restoration — signing authoring + verify', () 
 	}) => {
 		// @e2e openspec/specs/orphaned-surface-restoration/spec.md#verify-page-renders-the-backend-verdict-verbatim
 		const guard = attachConsoleGuard(page)
+		await page.route('**/api/signing/verify/1', (route) =>
+			route.fulfill({
+				status: 200,
+				contentType: 'application/json',
+				body: JSON.stringify({
+					fileId: 1,
+					fileName: 'contract.pdf',
+					verdict: 'tampered',
+					isValid: false,
+					signatures: [
+						{ signer: 'Ada Lovelace', status: 'invalid', reason: 'mac-mismatch' },
+					],
+				}),
+			}),
+		)
 		await go(page, 'signing/verify/1')
 		await expect(page).toHaveURL(/\/apps\/filinq\/signing\/verify\/1/)
-		// The page is a declared detail page over the verify endpoint: it shows the
-		// verdict pill and the signature rows, or the shared not-found state when the
-		// endpoint refuses the file. Either way the app shell stays up.
+		// The declared detail page draws the backend verdict and one row per signature.
+		await expect(page.getByText('Tampered').first()).toBeVisible()
+		await expect(page.getByText('Ada Lovelace')).toBeVisible()
 		await expect(
-			page
-				.getByText('Verification provided by the signing engine.')
-				.or(page.getByText(/not found/i)),
+			page.getByText('Signature no longer matches the document'),
+		).toBeVisible()
+		await expect(
+			page.getByText('Verification provided by the signing engine.'),
 		).toBeVisible()
 
 		expect(

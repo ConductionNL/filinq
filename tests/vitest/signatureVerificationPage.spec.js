@@ -32,6 +32,27 @@ describe('SignatureVerification page', () => {
 		)
 	})
 
+	it('writes each reason in words, with nothing for a verified row', () => {
+		const list = page.config.widgets.find((w) => w.type === 'record-list')
+		const meta = list.content.meta
+		const byReason = Object.fromEntries(
+			meta.cases.map((c) => [c.when.value, c.text]),
+		)
+		expect(byReason['mac-mismatch']).toBe(
+			'Signature no longer matches the document',
+		)
+		expect(Object.keys(byReason).sort()).toEqual([
+			'external-signature-unsupported',
+			'legacy-assertion-v1',
+			'mac-mismatch',
+			'signing-secret-not-configured',
+		])
+		expect(
+			meta.cases.every((c) => c.when.field === 'reason' && c.when.op === 'eq'),
+		).toBe(true)
+		expect(meta.text).toBe('')
+	})
+
 	it('shows the backend verdict as the pill with every tri-state label', () => {
 		const pill = page.config.statusPill
 		expect(pill.field).toBe('verdict')

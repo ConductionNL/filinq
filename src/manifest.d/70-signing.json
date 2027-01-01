@@ -301,7 +301,43 @@
 							},
 							"presentation": "rows",
 							"title": "{signer}",
-							"meta": "{reason}",
+							"meta": {
+								"cases": [
+									{
+										"when": {
+											"field": "reason",
+											"op": "eq",
+											"value": "legacy-assertion-v1"
+										},
+										"text": "Legacy signature format, cannot be re-verified"
+									},
+									{
+										"when": {
+											"field": "reason",
+											"op": "eq",
+											"value": "external-signature-unsupported"
+										},
+										"text": "External signature, not yet supported"
+									},
+									{
+										"when": {
+											"field": "reason",
+											"op": "eq",
+											"value": "mac-mismatch"
+										},
+										"text": "Signature no longer matches the document"
+									},
+									{
+										"when": {
+											"field": "reason",
+											"op": "eq",
+											"value": "signing-secret-not-configured"
+										},
+										"text": "Server verification secret not configured"
+									}
+								],
+								"text": ""
+							},
 							"pill": {
 								"field": "status",
 								"labels": {
