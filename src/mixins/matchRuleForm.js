@@ -83,19 +83,26 @@ export const matchRuleForm = {
 		 */
 		resetForm() {
 			const blank = this.blankForm()
-			if (this.editingRecord) {
-				this.form = {
-					...blank,
-					...this.editingRecord,
-					matchRules: Array.isArray(this.editingRecord.matchRules)
-						? this.editingRecord.matchRules.map((r) => ({ ...r }))
-						: [],
-				}
-			} else {
-				this.form = blank
-			}
-			if (typeof this.normaliseForm === 'function') {
-				this.form = this.normaliseForm(this.form, blank)
+			const form = this.editingRecord
+				? this.formFromRecord(blank)
+				: blank
+			this.form = typeof this.normaliseForm === 'function'
+				? this.normaliseForm(form, blank)
+				: form
+		},
+
+		/**
+		 * The blank form overlaid with `editingRecord`, match rules copied.
+		 *
+		 * @param {object} blank The empty form.
+		 * @return {object}
+		 */
+		formFromRecord(blank) {
+			const rules = this.editingRecord.matchRules
+			return {
+				...blank,
+				...this.editingRecord,
+				matchRules: Array.isArray(rules) ? rules.map((r) => ({ ...r })) : [],
 			}
 		},
 
