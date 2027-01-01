@@ -598,10 +598,10 @@ class AnonymizationControllerTest extends TestCase {
 
 		$response = $this->controller->anonymize(fileId: 1);
 
-		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(expected: 200, actual: $response->getStatus());
 		foreach ($result as $field => $value) {
-			$this->assertArrayHasKey($field, $response->getData(), 'pre-change field ' . $field);
-			$this->assertSame($value, $response->getData()[$field]);
+			$this->assertArrayHasKey(key: $field, array: $response->getData(), message: 'pre-change field ' . $field);
+			$this->assertSame(expected: $value, actual: $response->getData()[$field]);
 		}
 
 	}//end testAPreChangeClientGetsEveryFieldItAlwaysRead()
