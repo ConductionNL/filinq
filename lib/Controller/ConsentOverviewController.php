@@ -50,9 +50,9 @@ class ConsentOverviewController extends Controller {
 	 * @param ConsentAccess               $access      Says which records the caller may read
 	 * @param ConsentOverview             $overview    Shapes the rows and the key figures
 	 * @param ConsentCrudServiceInterface $crudService Reads the consent records
-	 * @param IUserSession                $userSession Tells who is signed in
 	 * @param IL10N                       $l10n        Translates the refusals
 	 * @param LoggerInterface             $logger      Logs a failed read
+	 * @param IUserSession                $userSession Tells who is signed in
 	 *
 	 * @return void
 	 */
@@ -62,9 +62,9 @@ class ConsentOverviewController extends Controller {
 		private readonly ConsentAccess $access,
 		private readonly ConsentOverview $overview,
 		private readonly ConsentCrudServiceInterface $crudService,
-		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
+		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 

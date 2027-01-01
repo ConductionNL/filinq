@@ -169,9 +169,9 @@ class ConsentOverviewControllerTest extends TestCase {
 			new ConsentAccess(userSession: $session, groupManager: $this->groups),
 			new ConsentOverview(),
 			$this->crud,
-			$session,
 			$l10n,
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			$session
 		);
 
 	}//end controller()
