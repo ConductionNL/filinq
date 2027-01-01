@@ -1,5 +1,15 @@
 {
     "translations": {
+        "Add records to the hold": "Add records to the hold",
+        "All": "All",
+        "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.": "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.",
+        "No records are frozen by this hold yet.": "No records are frozen by this hold yet.",
+        "Release the hold": "Release the hold",
+        "The hold is released.": "The hold is released.",
+        "The records are added to the hold.": "The records are added to the hold.",
+        "The records could not be retried.": "The records could not be retried.",
+        "The records that failed are retried.": "The records that failed are retried.",
+        "You may not read legal holds.": "You may not read legal holds.",
         "Converted": "Converted",
         "In total": "In total",
         "Not converted": "Not converted",

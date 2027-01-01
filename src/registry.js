@@ -112,7 +112,6 @@ const EntitySearch = lazy(() => import('./views/entitySearch/EntitySearch.vue'))
 const FlowDetailSidebar = lazy(() => import('./views/flows/FlowDetailSidebar.vue'))
 const IntakeIndex = lazy(() => import('./views/intake/IntakeIndex.vue'))
 const ScanProfileModal = lazy(() => import('./dialogs/ScanProfileModal.vue'))
-const LegalHolds = lazy(() => import('./views/legalHolds/LegalHolds.vue'))
 const MailArchiveImport = lazy(
 	() => import('./views/mailArchiveImport/MailArchiveImport.vue'),
 )
@@ -189,7 +188,6 @@ export default {
 	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
-	LegalHolds: { kind: 'page', component: LegalHolds },
 	ContractWorkspace: { kind: 'section', component: ContractWorkspace },
 	BatchOperationDetail: { kind: 'section', component: BatchOperationDetail },
 	DestructionListReview: { kind: 'section', component: DestructionListReview },

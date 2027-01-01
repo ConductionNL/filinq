@@ -124,10 +124,285 @@
 		{
 			"id": "LegalHolds",
 			"route": "/legal-holds",
-			"type": "custom",
+			"type": "index",
 			"title": "Legal holds",
-			"component": "LegalHolds",
-			"_note": "The hold register (e-discovery-legal-hold): legal matters and the records they freeze, with placement per record, retry and release. type:custom because it reads GET api/legal-holds, which serves hold authority only (admins plus legal_hold_authority_groups); the legalHoldCase schema itself is admin-only in OpenRegister."
+			"config": {
+				"description": "Records under a legal hold cannot be destroyed or deleted until the hold is released.",
+				"actionToggles": {
+					"showViewAction": false,
+					"showEditAction": false,
+					"showCopyAction": false,
+					"showDeleteAction": false
+				},
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/legal-holds",
+					"rowsPath": "results",
+					"refusedText": "You may not read legal holds."
+				},
+				"rowKey": "uuid",
+				"rowRoute": "LegalHoldDetail",
+				"saveEndpoint": {
+					"create": "/apps/filinq/api/legal-holds",
+					"fields": [
+						"name",
+						"holdType",
+						"reason",
+						"caseReference",
+						"custodian",
+						"scopeDocuments",
+						"scopeDossiers"
+					]
+				},
+				"form": {
+					"fields": [
+						{
+							"key": "name",
+							"label": "Name",
+							"required": true
+						},
+						{
+							"key": "holdType",
+							"label": "Matter type",
+							"type": "enum",
+							"required": true,
+							"options": [
+								{
+									"value": "litigation",
+									"label": "Litigation"
+								},
+								{
+									"value": "audit",
+									"label": "Audit"
+								},
+								{
+									"value": "woo-appeal",
+									"label": "Woo appeal"
+								},
+								{
+									"value": "other",
+									"label": "Other"
+								}
+							]
+						},
+						{
+							"key": "reason",
+							"label": "Why are the records frozen?",
+							"required": true
+						},
+						{
+							"key": "caseReference",
+							"label": "Case reference (optional)"
+						},
+						{
+							"key": "custodian",
+							"label": "Custodian user id (optional)"
+						},
+						{
+							"key": "scopeDocuments",
+							"label": "Document record ids, one per line",
+							"type": "textarea"
+						},
+						{
+							"key": "scopeDossiers",
+							"label": "Dossier ids, one per line",
+							"type": "textarea"
+						}
+					]
+				},
+				"addLabel": "New legal hold",
+				"emptyText": "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.",
+				"quickFilterStyle": "tabs",
+				"quickFilters": [
+					{
+						"label": "All",
+						"filter": {},
+						"default": true
+					},
+					{
+						"label": "Active",
+						"filter": {
+							"status": "active"
+						}
+					},
+					{
+						"label": "Released",
+						"filter": {
+							"status": "released"
+						}
+					}
+				],
+				"columns": [
+					{
+						"key": "name",
+						"label": "Name",
+						"sortable": true
+					},
+					{
+						"key": "holdType",
+						"label": "Matter type",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"litigation": "Litigation",
+								"audit": "Audit",
+								"woo-appeal": "Woo appeal",
+								"other": "Other"
+							}
+						}
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"active": "Active",
+								"released": "Released"
+							}
+						}
+					},
+					{
+						"key": "custodian",
+						"label": "Custodian"
+					},
+					{
+						"key": "placedAt",
+						"label": "Placed",
+						"formatter": "datetime"
+					}
+				]
+			},
+			"_note": "The hold register (e-discovery-legal-hold) as an index over the endpoint source: GET api/legal-holds serves hold authority only (admins plus legal_hold_authority_groups), and the legalHoldCase schema itself is admin-only in OpenRegister, so a plain OpenRegister index cannot list it. Active and Released are tabs that send the status parameter. New legal hold is saveEndpoint to POST api/legal-holds; the record and dossier lists are one id per line and the endpoint reads a text as a list. The matter-type and custodian filters of the old page are not carried over yet. One hold opens on LegalHoldDetail. Declared in declarative-pages-g1-3."
+		},
+		{
+			"id": "LegalHoldDetail",
+			"route": "/legal-holds/:id",
+			"type": "detail",
+			"title": "Legal hold",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/legal-holds/{id}"
+				},
+				"indexRoute": "LegalHolds",
+				"titleField": "name",
+				"statusPill": {
+					"field": "status",
+					"labels": {
+						"active": "Active",
+						"released": "Released"
+					},
+					"colorMap": {
+						"active": "warning",
+						"released": "default"
+					}
+				},
+				"headerFields": [
+					"holdType",
+					"caseReference",
+					"custodian",
+					"reason",
+					"placedAt",
+					"releasedBy",
+					"releasedAt",
+					"releaseReason"
+				],
+				"headerActions": [
+					{
+						"id": "retry",
+						"label": "Retry",
+						"icon": "Reload",
+						"type": "api-call",
+						"url": "/apps/filinq/api/legal-holds/@objectId/retry",
+						"visibleWhen": {
+							"field": "protection",
+							"op": "in",
+							"value": [
+								"partial",
+								"none"
+							]
+						},
+						"successMessage": "The records that failed are retried.",
+						"errorMessage": "The records could not be retried."
+					},
+					{
+						"id": "add-to-hold",
+						"label": "Add to hold",
+						"icon": "Plus",
+						"type": "open-form",
+						"formTitle": "Add records to the hold",
+						"formConfirmLabel": "Add to hold",
+						"endpoint": {
+							"url": "/apps/filinq/api/legal-holds/@objectId/scope",
+							"method": "POST"
+						},
+						"visibleWhen": {
+							"field": "status",
+							"value": "active"
+						},
+						"formProperties": {
+							"scopeDocuments": {
+								"type": "string",
+								"title": "Add document record ids, one per line",
+								"format": "textarea"
+							}
+						},
+						"successMessage": "The records are added to the hold."
+					},
+					{
+						"id": "release",
+						"label": "Release",
+						"icon": "LockOpenVariantOutline",
+						"type": "open-form",
+						"formTitle": "Release the hold",
+						"formConfirmLabel": "Release",
+						"endpoint": {
+							"url": "/apps/filinq/api/legal-holds/@objectId/release",
+							"method": "POST"
+						},
+						"visibleWhen": {
+							"field": "status",
+							"value": "active"
+						},
+						"formProperties": {
+							"releaseReason": {
+								"type": "string",
+								"title": "Why is the hold released?",
+								"format": "textarea"
+							}
+						},
+						"successMessage": "The hold is released."
+					}
+				],
+				"widgets": [
+					{
+						"id": "legal-hold-records",
+						"type": "record-list",
+						"title": "Records",
+						"content": {
+							"objectRows": {
+								"path": "fanOut"
+							},
+							"presentation": "rows",
+							"title": "{ref}",
+							"meta": "{record} {recordError} {fileError}",
+							"emptyText": "No records are frozen by this hold yet."
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "legal-hold-records",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
+				]
+			},
+			"_note": "One legal hold as a type:detail page over GET api/legal-holds/{id}. Retry, Add to hold and Release are header actions on the retry, scope and release routes; all three check hold authority on the server, and Add to hold and Release show on an active hold only. Placement per record is the records list read from fanOut. Declared in declarative-pages-g1-3."
 		},
 		{
 			"id": "DestructionLists",

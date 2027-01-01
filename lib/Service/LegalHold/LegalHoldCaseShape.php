@@ -205,13 +205,18 @@ class LegalHoldCaseShape {
 	/**
 	 * Clean record references: strings, trimmed, each once.
 	 *
-	 * @param mixed $value The submitted list.
+	 * @param mixed $value The submitted list, or a text with one reference per line.
 	 *
 	 * @return array<int, string> The references.
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-e-discovery-legal-hold/tasks.md#task-2.2
 	 */
 	public function refs(mixed $value): array {
+		if (is_string($value) === true) {
+			// A form sends a text area, one id per line; split it like the list it stands for.
+			$value = (preg_split('/[\s,;]+/', $value, -1, PREG_SPLIT_NO_EMPTY) ?: []);
+		}
+
 		if (is_array($value) === false) {
 			return [];
 		}

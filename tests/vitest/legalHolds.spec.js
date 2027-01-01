@@ -37,6 +37,19 @@ vi.mock('@nextcloud/axios', () => ({
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 
+function holdPages() {
+	const manifest = JSON.parse(
+		readFileSync(
+			new URL('../../src/manifest.d/60-records.json', import.meta.url),
+			'utf8',
+		),
+	)
+	return manifest.pages.filter((p) =>
+		['LegalHolds', 'LegalHoldDetail'].includes(p.id),
+	)
+}
+const byId = (pages) => Object.fromEntries(pages.map((p) => [p.id, p]))
+
 describe('legal hold service', () => {
 	beforeEach(() => {
 		calls.length = 0
@@ -121,8 +134,48 @@ describe('the hold register surfaces', () => {
 	})
 
 	it('ships no review, tagging or export surface', () => {
-		const page = read('../../src/views/legalHolds/LegalHolds.vue')
-		const template = page.slice(0, page.indexOf('<script>'))
-		expect(template).not.toMatch(/export|tagging|review/i)
+		const pages = holdPages()
+		const text = JSON.stringify(pages.map((p) => ({ ...p, _note: undefined })))
+		expect(text).not.toMatch(/export|tagging|review/i)
+	})
+
+	it('declares the register as an index over the hold endpoint, not a custom page', () => {
+		const { LegalHolds } = byId(holdPages())
+		expect(LegalHolds.type).toBe('index')
+		expect(LegalHolds.config.entitySource).toBe('endpoint')
+		expect(LegalHolds.config.sourceConfig.url).toBe(
+			'/apps/filinq/api/legal-holds',
+		)
+		expect(LegalHolds.config.saveEndpoint.create).toBe(
+			'/apps/filinq/api/legal-holds',
+		)
+		expect(LegalHolds.config.rowRoute).toBe('LegalHoldDetail')
+		expect(LegalHolds.config.quickFilters.map((f) => f.filter.status)).toEqual([
+			undefined,
+			'active',
+			'released',
+		])
+	})
+
+	it('keeps retry, add to hold and release reachable from the hold page', () => {
+		const { LegalHoldDetail } = byId(holdPages())
+		expect(LegalHoldDetail.type).toBe('detail')
+		const actions = Object.fromEntries(
+			LegalHoldDetail.config.headerActions.map((a) => [a.id, a]),
+		)
+		expect(actions.retry.url).toBe(
+			'/apps/filinq/api/legal-holds/@objectId/retry',
+		)
+		expect(actions['add-to-hold'].endpoint.url).toBe(
+			'/apps/filinq/api/legal-holds/@objectId/scope',
+		)
+		expect(actions.release.endpoint.url).toBe(
+			'/apps/filinq/api/legal-holds/@objectId/release',
+		)
+		expect(actions.release.formProperties.releaseReason).toBeDefined()
+		expect(actions.release.visibleWhen).toEqual({
+			field: 'status',
+			value: 'active',
+		})
 	})
 })
