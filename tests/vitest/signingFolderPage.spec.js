@@ -26,6 +26,7 @@ describe('the signing folder page', () => {
 		expect(folder.config.sourceConfig).toMatchObject({ url: '/apps/filinq/api/signing/folder', rowsPath: 'entries', totalPath: 'total', pages: true })
 		expect(folder.config.rowKey).toBe('requestId')
 		expect(folder.config.rowGroups.field).toBe('caseLabel')
+		expect(folder.config.actionToggles).toMatchObject({ showAdd: false, showMassCopy: false, showMassDelete: false, showMassExport: false, showMassImport: false })
 	})
 
 	it('shows the columns the old table showed', () => {
@@ -42,16 +43,17 @@ describe('the signing folder page', () => {
 		expect(actions['fill-in-and-sign']).toMatchObject({ type: 'open-modal', target: 'SigningFolderFillInDialog', visibleWhen: { field: 'fields', op: 'notEmpty' } })
 	})
 
-	it('signs a selection through the pass dialog and keeps the delegations after the list', () => {
+	it('signs a selection through the pass dialog and opens the delegations from the header', () => {
 		const config = page().config
 		expect(config.bulkActions).toEqual([expect.objectContaining({ id: 'sign-selected', type: 'open-modal', target: 'SigningFolderPassDialog' })])
-		expect(config.afterList.map((w) => w.type)).toEqual(['SigningDelegations'])
+		expect(config.headerActions).toEqual([expect.objectContaining({ id: 'delegations', type: 'open-modal', target: 'SigningDelegationsDialog' })])
+		expect(config.afterList).toBeUndefined()
 	})
 
 	it('registers every piece the page names, and the old view is gone', () => {
 		const source = registry()
-		for (const key of ['SigningFolderPassDialog', 'SigningFolderReadModal', 'SigningFolderFillInDialog', 'SigningDelegations']) {
-			expect(source).toMatch(new RegExp(`\\b${key}: \\{ kind: '(modal|widget)'`))
+		for (const key of ['SigningFolderPassDialog', 'SigningFolderReadModal', 'SigningFolderFillInDialog', 'SigningDelegationsDialog']) {
+			expect(source).toMatch(new RegExp(`\\b${key}: \\{ kind: 'modal'`))
 		}
 		expect(source).not.toMatch(/views\/signing\/SigningFolder\.vue/)
 		expect(existsSync(new URL('../../src/views/signing/SigningFolder.vue', import.meta.url))).toBe(false)
