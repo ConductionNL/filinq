@@ -444,6 +444,12 @@ export default {
 			return consentStore.consentItem
 		},
 
+		/**
+		 * Whether the anonymisation switch is locked by a publication prohibition.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
+		 */
 		toggleLocked() {
 			return this.policyMatchKind === 'prohibition'
 		},
