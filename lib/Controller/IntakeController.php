@@ -130,14 +130,40 @@ class IntakeController extends Controller {
 		}
 
 		if ($mode === 'detached') {
-			$detached = $this->handling->intake->listDetached();
-
-			return new JSONResponse(
-				data: ['results' => $detached, 'total' => count($detached), 'mode' => 'detached'],
-				statusCode: Http::STATUS_OK
-			);
+			return $this->detachedListing();
 		}
 
+		return $this->waitingListing(display: $display);
+
+	}//end listing()
+
+	/**
+	 * The documents taken back off a record.
+	 *
+	 * @return JSONResponse The list.
+	 *
+	 * @spec openspec/specs/document-intake-inbox/spec.md
+	 */
+	private function detachedListing(): JSONResponse {
+		$detached = $this->handling->intake->listDetached();
+
+		return new JSONResponse(
+			data: ['results' => $detached, 'total' => count($detached), 'mode' => 'detached'],
+			statusCode: Http::STATUS_OK
+		);
+
+	}//end detachedListing()
+
+	/**
+	 * The documents waiting for a case, with how far the notification reaches.
+	 *
+	 * @param TranslatableDisplay $display Shows translatable subjects and reasons as text.
+	 *
+	 * @return JSONResponse The list.
+	 *
+	 * @spec openspec/specs/document-intake-inbox/spec.md
+	 */
+	private function waitingListing(TranslatableDisplay $display): JSONResponse {
 		$waiting = $display->rows(rows: $this->handling->intake->listWaiting(), fields: self::TRANSLATABLE);
 
 		return new JSONResponse(
@@ -149,7 +175,7 @@ class IntakeController extends Controller {
 			statusCode: Http::STATUS_OK
 		);
 
-	}//end listing()
+	}//end waitingListing()
 
 	/**
 	 * The overdue documents.
