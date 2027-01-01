@@ -7951,6 +7951,8 @@ OC.L10N.register(
         "active while the link works, expired after its date, revoked when taken back.": "active zolang de link werkt, expired na de datum, revoked als hij is ingetrokken.",
         "Taken back": "Ingetrokken",
         "Take back": "Intrekken",
+        "The link stops working at once. This cannot be undone.": "De link werkt direct niet meer. Dit kan niet ongedaan worden gemaakt.",
+        "The link is taken back.": "De link is ingetrokken.",
         "Bundle": "Bundel",
         "Copied": "Gekopieerd",
         "Copy link": "Link kopiëren",

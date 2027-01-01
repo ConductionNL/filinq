@@ -168,7 +168,7 @@ class DossierEntityCollector {
 	 * @return array<int, array<string, mixed>> Raw relation rows.
 	 */
 	private function fetchAnonymisedRows(int $fileId): array {
-		$mapper = $this->repository->entityRelationMapper();
+		$mapper = $this->repository->entityRelationReads();
 		if ($mapper === null) {
 			$this->logger->warning(
 				'LegalBasesSummaryService: EntityRelationMapper unavailable; producing empty entity set',

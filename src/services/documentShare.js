@@ -14,7 +14,6 @@
  */
 
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { answer } from './apiAnswer.js'
 
@@ -79,116 +78,6 @@ export function createShare(input) {
 		body.password = input.password
 	}
 	return answer(axios.post(sharesUrl(), body))
-}
-
-/**
- * Take a link back.
- *
- * @param {string} uuid The share record.
- *
- * @return {Promise<object>} `{ok, data}` or `{ok: false, status, error}`.
- *
- * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-3.3
- */
-export function revokeShare(uuid) {
-	return answer(axios.delete(`${sharesUrl()}/${encodeURIComponent(uuid)}`))
-}
-
-/**
- * The list query: newest first, and only the user's own links unless the user is an admin.
- *
- * @param {object} user `{uid, isAdmin}`.
- *
- * @return {object} The query parameters.
- *
- * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-3.3
- */
-function shareListParams(user) {
-	const params = { _limit: 200, _order: { sharedAt: 'DESC' } }
-	if (user?.isAdmin !== true) {
-		params.sharedBy = user?.uid ?? ''
-	}
-	return params
-}
-
-/**
- * The share records the page lists: the user's own, or everyone's for an admin.
- *
- * @param {object} user `{uid, isAdmin}`.
- *
- * @return {Promise<object>} `{ok, data: {results}}` or `{ok: false, status, error}`.
- *
- * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-3.3
- */
-export async function listShares(user) {
-	const outcome = await answer(
-		axios.get(
-			generateUrl('/apps/openregister/api/objects/filinq/documentShare'),
-			{ params: shareListParams(user) },
-		),
-	)
-	if (!outcome.ok) {
-		return outcome
-	}
-	const results = Array.isArray(outcome.data?.results) ? outcome.data.results : []
-	return { ok: true, data: { results: results.map(shareRow) } }
-}
-
-/**
- * One record as a row: its id, what left, and how it ended.
- *
- * @param {object} record The documentShare object.
- *
- * @return {object} The row.
- *
- * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-3.3
- */
-export function shareRow(record) {
-	const files = Array.isArray(record.files) ? record.files : []
-	return {
-		...record,
-		id: record.uuid || record['@self']?.id || record.id || '',
-		what: files
-			.map((file) =>
-				file.version ? `${file.name} (${file.version})` : file.name,
-			)
-			.join(', '),
-	}
-}
-
-/**
- * The label of a share's state.
- *
- * @param {object} row The share row.
- *
- * @return {string} "Active", "Expired", or "Taken back" with who.
- *
- * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-3.3
- */
-export function shareStateLabel(row) {
-	if (row.status === 'revoked') {
-		if (row.revokedBy === 'removed in Files') {
-			return t('filinq', 'Removed in Files')
-		}
-		return t('filinq', 'Taken back by {name}', { name: row.revokedBy || '' })
-	}
-	if (row.status === 'expired') {
-		return t('filinq', 'Expired')
-	}
-	return t('filinq', 'Active')
-}
-
-/**
- * Whether a share can still be taken back.
- *
- * @param {object} row The share row.
- *
- * @return {boolean} True while it is active.
- *
- * @spec openspec/changes/archive/2026-11-25-share-document-links/tasks.md#task-3.3
- */
-export function canTakeBack(row) {
-	return row.status === 'active'
 }
 
 /**

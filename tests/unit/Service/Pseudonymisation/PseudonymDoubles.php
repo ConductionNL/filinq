@@ -271,6 +271,7 @@ trait PseudonymDoubles {
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => match ($id) {
 				'OCA\OpenRegister\Db\EntityRelationMapper' => $mapper,
+				'OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface' => throw new \RuntimeException('not bound'),
 				default => $objects,
 			}
 		);

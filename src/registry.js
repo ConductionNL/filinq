@@ -99,9 +99,6 @@ const CorrespondenceIndex = lazy(
 const CustomDictionaryDetail = lazy(
 	() => import('./views/customDictionary/CustomDictionaryDetail.vue'),
 )
-const CustomDictionaryIndex = lazy(
-	() => import('./views/customDictionary/CustomDictionaryIndex.vue'),
-)
 const DashboardAnonymizationWidget = lazy(
 	() => import('./views/dashboard/DashboardAnonymizationWidget.vue'),
 )
@@ -128,9 +125,6 @@ const MailArchiveImport = lazy(
 )
 const MyDocumentsIndex = lazy(
 	() => import('./views/myDocuments/MyDocumentsIndex.vue'),
-)
-const SharedLinksIndex = lazy(
-	() => import('./views/myDocuments/SharedLinksIndex.vue'),
 )
 const OrganisationSettingsSection = lazy(
 	() => import('./views/organisation/OrganisationSettingsSection.vue'),
@@ -188,7 +182,6 @@ export default {
 	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
-	SharedLinksIndex: { kind: 'page', component: SharedLinksIndex },
 	PrintJobs: { kind: 'page', component: PrintJobs },
 	LegalHolds: { kind: 'page', component: LegalHolds },
 	ContractDetail: { kind: 'page', component: ContractDetail },
@@ -217,7 +210,6 @@ export default {
 	DraftEditor: { kind: 'page', component: DraftEditor },
 	ProhibitionIndex: { kind: 'page', component: PolicyRuleIndex },
 	StandingConsentIndex: { kind: 'page', component: PolicyRuleIndex },
-	CustomDictionaryIndex: { kind: 'page', component: CustomDictionaryIndex },
 	DossierIndex: { kind: 'page', component: DossierIndex },
 	DossierDetail: { kind: 'page', component: DossierDetail },
 	DossierFormModal: { kind: 'modal', component: DossierFormModal },

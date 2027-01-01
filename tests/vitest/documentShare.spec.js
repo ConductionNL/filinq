@@ -11,17 +11,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
 	canShare,
-	canTakeBack,
 	createShare,
 	latestExpiry,
-	listShares,
 	preflightShare,
-	revokeShare,
 	shareFileIds,
 	shareLabels,
 	shareMegabytes,
-	shareRow,
-	shareStateLabel,
 } from '../../src/services/documentShare.js'
 
 const calls = []
@@ -139,46 +134,6 @@ describe('documentShare service', () => {
 			ok: false,
 			status: 403,
 			error: 'Sharing is not allowed',
-		})
-	})
-
-	it('takes a link back by its record', async () => {
-		await revokeShare('a/b')
-
-		expect(calls).toEqual([['delete', '/apps/filinq/api/shares/a%2Fb']])
-	})
-
-	it("lists a clerk's own shares, and everyone's for an admin", async () => {
-		const clerk = await listShares({ uid: 'clara', isAdmin: false })
-		await listShares({ uid: 'root', isAdmin: true })
-
-		expect(calls[0][1]).toBe(
-			'/apps/openregister/api/objects/filinq/documentShare',
-		)
-		expect(calls[0][2].params.sharedBy).toBe('clara')
-		expect('sharedBy' in calls[1][2].params).toBe(false)
-		expect(clerk.data.results[0]).toMatchObject({
-			id: 's-1',
-			what: 'besluit.pdf (e7), advies.pdf',
-		})
-	})
-
-	it('names how a share ended', () => {
-		expect(shareStateLabel({ status: 'active' })).toBe('Active')
-		expect(shareStateLabel({ status: 'expired' })).toBe('Expired')
-		expect(shareStateLabel({ status: 'revoked', revokedBy: 'clara' })).toBe(
-			'Taken back by clara',
-		)
-		expect(
-			shareStateLabel({ status: 'revoked', revokedBy: 'removed in Files' }),
-		).toBe('Removed in Files')
-		expect([
-			canTakeBack({ status: 'active' }),
-			canTakeBack({ status: 'expired' }),
-		]).toEqual([true, false])
-		expect(shareRow({ '@self': { id: 'x' } })).toMatchObject({
-			id: 'x',
-			what: '',
 		})
 	})
 
