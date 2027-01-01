@@ -145,7 +145,11 @@ test.describe('orphaned-surface-restoration — signing authoring + verify', () 
 		// The page is a declared detail page over the verify endpoint: it shows the
 		// verdict pill and the signature rows, or the shared not-found state when the
 		// endpoint refuses the file. Either way the app shell stays up.
-		await expect(page.locator('#content')).toBeVisible()
+		await expect(
+			page
+				.getByText('Verification provided by the signing engine.')
+				.or(page.getByText(/not found/i)),
+		).toBeVisible()
 
 		expect(
 			guard.server5xx.filter((e) => !e.includes('/signing/verify/1')),

@@ -26,6 +26,12 @@ describe('SignatureVerification page', () => {
 		)
 	})
 
+	it('attributes the verdict to the signing engine', () => {
+		expect(page.config.description).toBe(
+			'Verification provided by the signing engine.',
+		)
+	})
+
 	it('shows the backend verdict as the pill with every tri-state label', () => {
 		const pill = page.config.statusPill
 		expect(pill.field).toBe('verdict')

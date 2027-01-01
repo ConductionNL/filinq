@@ -108,7 +108,7 @@ is owned by `bulk-signing-field-builder`.
 
 #### Scenario: Verify page renders the backend verdict verbatim
 
-- GIVEN a signed file and the restored verify page at `/signing/verify/:fileId`
+- GIVEN a signed file and the restored verify page at `/signing/verify/:id`
 - WHEN a user opens it from a request detail
 - THEN it shows the `signing#verify/{fileId}` result attributed to the signing engine and does not compute or assert its own validity
 - @e2e tests/e2e/spec-coverage/orphaned-surface-restoration.spec.ts

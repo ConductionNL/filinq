@@ -168,6 +168,7 @@
 					"url": "/apps/filinq/api/signing/verify/{id}"
 				},
 				"titleField": "fileName",
+				"description": "Verification provided by the signing engine.",
 				"statusPill": {
 					"field": "verdict",
 					"labels": {
