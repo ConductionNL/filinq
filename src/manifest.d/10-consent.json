@@ -45,6 +45,7 @@
 			"type": "index",
 			"title": "Publish never",
 			"config": {
+				"showTitle": true,
 				"entitySource": "endpoint",
 				"sourceConfig": {
 					"url": "/apps/filinq/api/policy/prohibitions",
@@ -90,9 +91,9 @@
 						"sortable": true,
 						"widget": "badge",
 						"colorMap": {
+							"critical": "error",
 							"high": "error",
-							"medium": "warning",
-							"low": "default"
+							"normal": "default"
 						}
 					},
 					{
@@ -129,6 +130,7 @@
 			"type": "index",
 			"title": "Publish always",
 			"config": {
+				"showTitle": true,
 				"entitySource": "endpoint",
 				"sourceConfig": {
 					"url": "/apps/filinq/api/policy/standing-consents",
@@ -183,7 +185,8 @@
 					{
 						"key": "validUntil",
 						"label": "Valid until",
-						"sortable": true
+						"sortable": true,
+						"formatter": "date"
 					},
 					{
 						"key": "active",
