@@ -668,6 +668,7 @@ binary.
 
 #### Scenario: Office template object carries source reference and hash
 
+@e2e tests/e2e/spec-coverage/office-template-authoring.spec.ts
 - GIVEN an uploaded office template
 - WHEN its object is fetched via `GET /api/templates/{id}`
 - THEN it contains `templateType: office`, an integer `sourceFileId`, a `contentHash`, and its `mergeFields`
@@ -687,6 +688,7 @@ and duplication, each as the scenarios below state.
 
 #### Scenario: New source upload creates a version and restore brings it back
 
+@e2e tests/e2e/spec-coverage/office-template-authoring.spec.ts
 - GIVEN an office template with source revision A
 - WHEN revision B is uploaded and then version A is restored via `POST /api/templates/{id}/versions/{versionId}/restore`
 - THEN a snapshot of A existed before B took effect, an auto-snapshot of B is written on restore
@@ -695,6 +697,7 @@ and duplication, each as the scenarios below state.
 
 #### Scenario: Office template preview renders through the cascade
 
+@e2e tests/e2e/spec-coverage/office-template-authoring.spec.ts
 - GIVEN an office template with `${aanvrager.naam}` and preview data `{"aanvrager": {"naam": "A. de Vries"}}`
 - WHEN the preview endpoint is called
 - THEN the returned preview shows "A. de Vries" at the tag position

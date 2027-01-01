@@ -92,6 +92,7 @@ disclosed. Filinq SHALL NOT assemble a disclosure package; dossiq holds the
 documents and assembles it.
 
 #### Scenario: dossiq drafts a partial disclosure decision
+@e2e tests/e2e/workflows/woo-request-workflow.spec.ts
 - GIVEN a Woo case in dossiq with three assessed documents: 1 disclose, 2 partially disclose on 5.1.2.e, 3 withhold on 5.1.2.e and 5.2.1
 - WHEN dossiq requests `woo-besluit` and then `woo-inventarislijst` with the same `wooDecision`
 - THEN both files are stored, the letter names documents 2 and 3 with their grounds in words, and the inventory lists 1, 2 and 3 with the same numbers and assessments

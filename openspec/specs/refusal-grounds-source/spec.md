@@ -28,6 +28,7 @@ throws `WooRefusalGroundsUnavailable`. It SHALL NOT answer an empty list as a
 result; an unreadable snapshot SHALL throw.
 
 #### Scenario: dossiq installed
+@e2e tests/e2e/spec-coverage/grondslagen-read-from-dossiq.spec.ts
 - GIVEN dossiq installed with ground `5.1.2.e` active
 - WHEN a reviewer opens the grondslag picker in the review table
 - THEN the picker lists dossiq's grounds by label and article, and choosing `5.1.2.e` stores the code `5.1.2.e`
