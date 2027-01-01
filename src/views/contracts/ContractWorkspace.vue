@@ -326,8 +326,8 @@ import { useSettingsStore } from '../../store/modules/settings.js'
 
 /**
  * Contract workspace: the body of the Contract detail page (a manifest detail
- * page over the documentContract object, which draws the header, the status
- * pill and the not-found state). One contract: its terms, parties, documents, signing status and suggested
+ * page over the documentContract object, which draws the header and the
+ * not-found state). One contract: its terms, parties, documents, signing status and suggested
  * terms, with the lifecycle actions. The contract is read from OpenRegister's
  * object API as the caller; the actions go through the app's routes.
  *
@@ -497,17 +497,9 @@ export default {
 		id() {
 			this.load()
 		},
-	},
 
-	/**
-	 * Load the contract on mount.
-	 *
-	 * @return {Promise<void>}
-	 * @spec openspec/changes/archive/2026-09-30-contract-lifecycle-management/tasks.md#3-1
-	 */
-	watch: {
 		/**
-		 * Show the refreshed contract in the page header (title, status pill)
+		 * Show the refreshed contract in the page header (its title)
 		 * after an action or a re-read, without a second fetch.
 		 *
 		 * @param {object|null} contract The contract as last read.
@@ -520,6 +512,12 @@ export default {
 		},
 	},
 
+	/**
+	 * Load the contract on mount.
+	 *
+	 * @return {Promise<void>}
+	 * @spec openspec/changes/archive/2026-09-30-contract-lifecycle-management/tasks.md#3-1
+	 */
 	mounted() {
 		return this.load()
 	},
