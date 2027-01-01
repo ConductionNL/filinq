@@ -50,6 +50,7 @@ When a target folder contains legacy `_anonymized`-suffixed redactions from a pr
 - **WHEN** processed via the batch anonymise endpoint OR the folder analysis flow
 - **THEN** both flows discover the same set of sources (excluding legacy `_anonymized`-suffixed files)
 - **AND** both flows produce the same destinations in the subfolder
+- @e2e exclude both flows use one enumerator and one layout mover, so there is no screen to compare; covered by PHPUnit `tests/unit/Service/FolderBatchServiceTest.php::testEnumerateFilesExcludesLegacyAnonymizedOutputs` (the shared enumerator drops `_anonymized` files) and, for the destination `<folder>/anonymised/<clean-name>`, `tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php::testPostProcessMovePlacesFileAtExpectedPath` (batch) beside `tests/unit/Service/AnonymizeRequestSubfolderTest.php::testTheFolderFlowMovesTheCopyAndItsDerivative` (folder flow)
 
 ### Requirement: Folder decisions pass the publication prohibition check
 
