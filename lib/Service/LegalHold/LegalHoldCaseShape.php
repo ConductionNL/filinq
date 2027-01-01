@@ -212,6 +212,11 @@ class LegalHoldCaseShape {
 	 * @spec openspec/changes/archive/2026-09-29-e-discovery-legal-hold/tasks.md#task-2.2
 	 */
 	public function refs(mixed $value): array {
+		if (is_string($value) === true) {
+			// A form sends one text field: split it on white space, commas and semicolons.
+			$value = preg_split('/[\s,;]+/', $value, -1, PREG_SPLIT_NO_EMPTY);
+		}
+
 		if (is_array($value) === false) {
 			return [];
 		}

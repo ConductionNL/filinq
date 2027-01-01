@@ -56,7 +56,9 @@ class LegalHoldCaseShapeTest extends TestCase {
 	public function testReferencesAreCleaned(): void {
 		$shape = new LegalHoldCaseShape();
 
-		$this->assertSame([], $shape->refs(value: 'doc-1'));
+		$this->assertSame(['doc-1'], $shape->refs(value: 'doc-1'));
+		$this->assertSame(['a', 'b', 'c'], $shape->refs(value: "a\nb, c;a"));
+		$this->assertSame([], $shape->refs(value: 7));
 		$this->assertSame(
 			['doc-1', '42'],
 			$shape->refs(value: [' doc-1 ', ['nested'], 'doc-1', '', 42, str_repeat('x', 65), null])
