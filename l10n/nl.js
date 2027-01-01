@@ -4203,6 +4203,7 @@ OC.L10N.register(
         "_{shown} of {total} call_::_{shown} of {total} calls_": ["{shown} van {total} aanroep","{shown} van {total} aanroepen"],
         "_{count} package · {installed} installed_::_{count} packages · {installed} installed_": ["{count} pakket · {installed} geïnstalleerd","{count} pakketten · {installed} geïnstalleerd"],
         "__nextcloud-vue-l10n__": "1",
+        "Converted": "Omgezet",
         "In total": "Totaal",
         "Not converted": "Niet omgezet",
         "Status changed": "Status gewijzigd",

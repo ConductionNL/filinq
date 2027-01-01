@@ -34,6 +34,7 @@ const NOT_CONVERTED = {
 	status: 'filed',
 	sourceFileRef: '201',
 	pdfFileRef: null,
+	conversion: 'not-converted',
 	ingestedAt: '2026-09-30T10:00:00+00:00',
 	dossierRef: 'dossier-1',
 }
@@ -113,12 +114,14 @@ test.describe('email ingestion status', () => {
 			(route) => {
 				converted = true
 				return route.fulfill({
-					json: { ...NOT_CONVERTED, pdfFileRef: '202' },
+					json: { ...NOT_CONVERTED, pdfFileRef: '202', conversion: 'converted' },
 				})
 			},
 		)
 		await stubList(page, () => [
-			converted ? { ...NOT_CONVERTED, pdfFileRef: '202' } : NOT_CONVERTED,
+			converted
+				? { ...NOT_CONVERTED, pdfFileRef: '202', conversion: 'converted' }
+				: NOT_CONVERTED,
 		])
 		await goStatus(page)
 

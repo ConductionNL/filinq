@@ -38,11 +38,12 @@ describe('EmailIngestion page', () => {
 		expect(page().config.actionToggles).toEqual({ showAdd: false })
 	})
 
-	it('shows filed and not filed emails as two tabs, each asking for its status', () => {
+	it('shows filed, not filed and received emails as tabs, each asking for its status', () => {
 		expect(page().config.quickFilterStyle).toBe('tabs')
 		expect(page().config.quickFilters.map((tab) => [tab.label, tab.filter])).toEqual([
 			['Filed', { status: 'filed' }],
 			['Not filed', { status: 'failed' }],
+			['Received', { status: 'received' }],
 		])
 		expect(page().config.quickFilters[0].default).toBe(true)
 	})
@@ -67,9 +68,15 @@ describe('EmailIngestion page', () => {
 
 	it('offers Convert again only on a filed email without its PDF copy', () => {
 		const convert = action('convert-again')
-		expect(isRowActionVisible(convert, { status: 'filed', pdfFileRef: null })).toBe(true)
-		expect(isRowActionVisible(convert, { status: 'filed', pdfFileRef: '202' })).toBe(false)
-		expect(isRowActionVisible(convert, { status: 'failed', pdfFileRef: null })).toBe(false)
+		expect(isRowActionVisible(convert, { status: 'filed', conversion: 'not-converted' })).toBe(true)
+		expect(isRowActionVisible(convert, { status: 'filed', conversion: 'converted' })).toBe(false)
+		expect(isRowActionVisible(convert, { status: 'failed', conversion: '' })).toBe(false)
+	})
+
+	it('names the conversion state from a field the list always fills for a filed email', () => {
+		const pdf = page().config.columns.find((column) => column.label === 'PDF copy')
+		expect(pdf.key).toBe('conversion')
+		expect(pdf.formatterOptions.map).toEqual({ 'not-converted': 'Not converted', converted: 'Converted' })
 	})
 
 	it('scans the inboxes through the scan route', () => {

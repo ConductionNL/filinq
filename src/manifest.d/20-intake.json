@@ -177,6 +177,13 @@
 							"status": "failed"
 						},
 						"showCount": true
+					},
+					{
+						"label": "Received",
+						"filter": {
+							"status": "received"
+						},
+						"showCount": true
 					}
 				],
 				"columns": [
@@ -198,12 +205,13 @@
 						"label": "Dossier"
 					},
 					{
-						"key": "pdfFileRef",
+						"key": "conversion",
 						"label": "PDF copy",
 						"formatter": "valueMap",
 						"formatterOptions": {
 							"map": {
-								"": "Not converted"
+								"not-converted": "Not converted",
+								"converted": "Converted"
 							}
 						}
 					},
@@ -236,17 +244,9 @@
 						"successMessage": "The PDF copy is ready.",
 						"errorMessage": "The email is still not converted. Try again later.",
 						"visibleWhen": {
-							"all": [
-								{
-									"field": "status",
-									"op": "eq",
-									"value": "filed"
-								},
-								{
-									"field": "pdfFileRef",
-									"op": "empty"
-								}
-							]
+							"field": "conversion",
+							"op": "eq",
+							"value": "not-converted"
 						}
 					}
 				],
@@ -263,7 +263,7 @@
 					}
 				]
 			},
-			"_note": "The emails filed from watched inbox folders into their dossiers, and the files that could not be filed, with the reason (email-ingestion), as an index over the endpoint source: filinq's own GET api/email-ingestion, which serves admins only. Filed and Not filed are tabs of the one page, each the same endpoint with its status parameter. Convert again is an api-call row action on the convert route, shown only on a filed email without its PDF copy. Scan inboxes now is an api-call header action on the scan route; both routes check the admin setting themselves."
+			"_note": "The emails filed from watched inbox folders into their dossiers, and the files that could not be filed, with the reason (email-ingestion), as an index over the endpoint source: filinq's own GET api/email-ingestion, which serves admins only. Filed, Not filed and Received are tabs of the one page, each the same endpoint with its status parameter. Convert again is an api-call row action on the convert route, shown only on a filed email without its PDF copy (the list's conversion field); a conversion that again makes no PDF answers 409. Scan inboxes now is an api-call header action on the scan route; both routes check the admin setting themselves."
 		},
 		{
 			"id": "Intake",
