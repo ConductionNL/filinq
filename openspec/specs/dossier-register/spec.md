@@ -180,6 +180,9 @@ A dossier SHALL be attached to a Nextcloud folder by setting the `@self.folder` 
 Because Filinq relies on OpenRegister's audit trail for review-history (design.md D3), every update that changes the `checkedOn` field SHALL produce an entry in the audit trail that identifies the acting user and the timestamp of the change. This requirement is satisfied by OpenRegister's existing audit-trail mapper; no Filinq code is needed, but the scenario SHALL be verified to prevent regressions.
 
 #### Scenario: Setting `checkedOn` produces an audit-trail entry with the actor
+
+@e2e exclude server-side audit write with no page of its own — covered by Newman (tests/integration/filinq-dossier-audit.postman_collection.json::the audit trail names the actor and the new checkedOn)
+
 - **WHEN** user `alice` PUTs a dossier with `checkedOn: "2026-04-23T10:00:00+00:00"`
 - **THEN** `AuditTrailMapper::findByObject(<dossier-uuid>)` returns at least one entry with `actor = "alice"`, the new `checkedOn` value in the diff, and a timestamp at the moment of the write
 
