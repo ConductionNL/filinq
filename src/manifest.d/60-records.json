@@ -325,7 +325,7 @@
 					{
 						"id": "retry",
 						"label": "Retry",
-						"icon": "Reload",
+						"icon": "Refresh",
 						"type": "api-call",
 						"url": "/apps/filinq/api/legal-holds/@objectId/retry",
 						"visibleWhen": {
@@ -366,7 +366,7 @@
 					{
 						"id": "release",
 						"label": "Release",
-						"icon": "LockOpenVariantOutline",
+						"icon": "LockOutline",
 						"type": "open-form",
 						"formTitle": "Release the hold",
 						"formConfirmLabel": "Release",

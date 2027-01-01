@@ -212,14 +212,7 @@ class LegalHoldCaseShape {
 	 * @spec openspec/changes/archive/2026-09-29-e-discovery-legal-hold/tasks.md#task-2.2
 	 */
 	public function refs(mixed $value): array {
-		if (is_string($value) === true) {
-			// A form sends a text area, one id per line; split it like the list it stands for.
-			$parts = preg_split('/[\s,;]+/', $value, -1, PREG_SPLIT_NO_EMPTY);
-			$value = [];
-			if (is_array($parts) === true) {
-				$value = $parts;
-			}
-		}
+		$value = $this->splitText($value);
 
 		if (is_array($value) === false) {
 			return [];
@@ -240,4 +233,27 @@ class LegalHoldCaseShape {
 		return $refs;
 
 	}//end refs()
+
+	/**
+	 * Split a text area into its references; any other value passes through.
+	 *
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return mixed The list of references, or the value unchanged.
+	 *
+	 * @spec openspec/changes/archive/2026-09-29-e-discovery-legal-hold/tasks.md#task-2.2
+	 */
+	private function splitText(mixed $value): mixed {
+		if (is_string($value) === false) {
+			return $value;
+		}
+
+		$parts = preg_split('/[\s,;]+/', $value, -1, PREG_SPLIT_NO_EMPTY);
+		if (is_array($parts) === true) {
+			return $parts;
+		}
+
+		return [];
+
+	}//end splitText()
 }//end class
