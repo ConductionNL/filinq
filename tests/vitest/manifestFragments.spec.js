@@ -45,7 +45,7 @@ const PAGES_BEFORE = [
 	['SigningFolder', '/signing-folder'],
 	['SigningRequestForm', '/signing/new'],
 	['SigningRequestDetail', '/signing/:id'],
-	['SignatureVerification', '/signing/verify/:fileId'],
+	['SignatureVerification', '/signing/verify/:id'],
 	['MyDocuments', '/my-documents'],
 	['SharedLinks', '/my-documents/shared-links'],
 	['Publications', '/publications/:id?'],

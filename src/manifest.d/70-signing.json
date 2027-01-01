@@ -159,11 +159,71 @@
 		},
 		{
 			"id": "SignatureVerification",
-			"route": "/signing/verify/:fileId",
-			"type": "custom",
+			"route": "/signing/verify/:id",
+			"type": "detail",
 			"title": "Signature Verification",
-			"component": "SignatureVerification",
-			"_note": "Read-only verify page over signing#verify/{fileId} (SigningVerificationService); renders the backend verdict verbatim, attributed to the signing engine — it does not compute or assert its own validity. Linked from SigningRequestDetail. Restored — openspec/changes/orphaned-surface-restoration (REQ-DDOSR-004)."
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/signing/verify/{id}"
+				},
+				"titleField": "fileName",
+				"statusPill": {
+					"field": "verdict",
+					"labels": {
+						"verified": "Verified",
+						"tampered": "Tampered",
+						"unverifiable": "Unverifiable",
+						"mixed": "Mixed"
+					},
+					"colorMap": {
+						"verified": "success",
+						"tampered": "error",
+						"unverifiable": "warning",
+						"mixed": "warning"
+					}
+				},
+				"widgets": [
+					{
+						"id": "signature-verdicts",
+						"type": "record-list",
+						"title": "Signatures",
+						"content": {
+							"objectRows": {
+								"path": "signatures"
+							},
+							"presentation": "rows",
+							"title": "{signer}",
+							"meta": "{reason}",
+							"pill": {
+								"field": "status",
+								"labels": {
+									"verified": "Verified",
+									"invalid": "Invalid",
+									"unverifiable": "Unverifiable"
+								},
+								"colorMap": {
+									"verified": "success",
+									"invalid": "error",
+									"unverifiable": "warning"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "signature-verdicts",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5,
+						"showTitle": false
+					}
+				]
+			},
+			"_note": "Read-only verify page over GET api/signing/verify/{fileId} (SigningVerificationService), as a detail page over the endpoint source: the verdict is the status pill and each signature a row with its own pill. It renders the backend verdict verbatim, attributed to the signing engine, and computes nothing itself. Linked from SigningRequestDetail (route param id is the document file id). The old page also took a typed file id; a reader now arrives from the request. Restored in orphaned-surface-restoration (REQ-DDOSR-004), declared in declarative-pages-g1-3."
 		}
 	]
 }

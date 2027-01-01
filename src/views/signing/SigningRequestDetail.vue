@@ -347,7 +347,7 @@ export default {
 			this.$router.push({
 				name: 'SignatureVerification',
 				params: {
-					fileId: String(this.signingStore.signingRequest.documentFileId),
+					id: String(this.signingStore.signingRequest.documentFileId),
 				},
 			})
 		},
