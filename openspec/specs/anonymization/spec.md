@@ -1413,7 +1413,7 @@ failure contract.
 - WHEN the run completes
 - THEN the delivered PDF has been sanitized AFTER conversion (no producer/source identity metadata, no hidden payload)
 - AND a `sanitizationRecord` references the delivered artifact
-- @e2e tests/e2e/spec-coverage/document-sanitization.spec.ts
+- @e2e exclude covered by tests/unit/Service/Pseudonymisation/DocumentAnonymizeRunnerSanitizationTest.php::testTheSanitizeFlagCleansTheConvertedPdfAfterTheConversion (phpunit); the test asserts the pass runs after the PDF conversion on the delivered PDF's file id and that the run result references the sanitized file and its record; the PDF bytes themselves are OpenRegister's
 
 #### Scenario: Omitted flag preserves pre-change behaviour
 
