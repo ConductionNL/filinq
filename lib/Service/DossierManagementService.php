@@ -164,18 +164,29 @@ class DossierManagementService implements DossierManagementServiceInterface {
 		}
 
 		$members = $this->context->members(object: $object, payload: $payload);
-		$bases   = $this->context->resolveBases(payload: $payload);
 
-		return ['id' => $uuid] + $this->headOf(payload: $payload) + [
+		return ['id' => $uuid] + $this->headOf(payload: $payload) + $this->basesOf(payload: $payload) + [
 			'status' => $this->reader->statusOf(payload: $payload),
 			'checkedOn' => (string)($payload['checkedOn'] ?? ''),
 			'documentCount' => count($members['documents']),
 			'missingCount' => $members['missing'],
-			'bases' => $bases,
-			'basesText' => implode(', ', array_column($bases, 'label')),
 		];
 
 	}//end rowOf()
+
+	/**
+	 * The resolved legal bases of a dossier, and their labels as one text.
+	 *
+	 * @param array<string, mixed> $payload The dossier payload.
+	 *
+	 * @return array{bases: array<int, array<string, mixed>>, basesText: string} The bases.
+	 */
+	private function basesOf(array $payload): array {
+		$bases = $this->context->resolveBases(payload: $payload);
+
+		return ['bases' => $bases, 'basesText' => implode(', ', array_column($bases, 'label'))];
+
+	}//end basesOf()
 
 	/**
 	 * The name and description of a dossier.
