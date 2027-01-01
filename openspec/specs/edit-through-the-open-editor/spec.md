@@ -55,6 +55,7 @@ an editor session holds the document.
 
 #### Scenario: The lock is never taken from the editor
 
+- @e2e exclude a server-side lock rule with no screen of its own: the agent asks for the lock once, is refused, and never releases or writes under the editor's lock — covered by PHPUnit (tests/unit/Service/Editing/EditSessionServiceTest.php::testAnotherOwnersLockIsARefusalNotAWait)
 - **GIVEN** a document locked by an open editor
 - **WHEN** an agent edit is applied
 - **THEN** the editor's lock MUST NOT be broken, replaced or extended by the agent

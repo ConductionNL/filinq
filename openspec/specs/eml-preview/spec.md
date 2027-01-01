@@ -65,6 +65,8 @@ The in-app file viewer MUST render a `message/rfc822` / `.eml` file by loading t
 
 #### Scenario: Toggle switches between original preview and anonymised PDF
 
+- @e2e exclude the toggle is the file viewer store swapping which file the page mounts, and the viewer routing choosing the props for it — covered by vitest (tests/vitest/emlPreviewToggle.spec.js)
+
 - **GIVEN** an `.eml` whose anonymised PDF variant has been produced
 - **WHEN** the user toggles between original and anonymised
 - **THEN** the original side shows the EML preview endpoint's PDF
