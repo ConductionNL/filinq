@@ -140,6 +140,8 @@ If hard referential integrity becomes a real need, a follow-up change can either
 
 #### Scenario: Referencing a known base succeeds
 
+@e2e exclude pure data rule: what the register stores for a base reference, no screen of its own — covered by PHPUnit (tests/unit/Settings/DossierRegisterConfigTest.php::testAKnownBaseSlugIsStoredVerbatimAndResolvable)
+
 - **GIVEN** a tenant-created `base` with slug `persoonsgegevens`
 - **WHEN** a client creates a dossier with `bases: ["persoonsgegevens"]`
 - **THEN** the dossier is created with the slug stored verbatim
@@ -194,6 +196,9 @@ Because Filinq relies on OpenRegister's audit trail for review-history (design.m
 The `filinq` register SHALL ship with 3–5 seed dossier objects covering the municipality, consultancy, and travel-agency personas defined in ADR-016. At least one seed dossier SHALL have an empty `bases` array to demonstrate optionality, and at least one SHALL have `null` for `checkedOn` to demonstrate the unreviewed state. Seed dossiers SHALL reference `base` seed objects via their slugs (resolved by the loader to UUIDs).
 
 #### Scenario: Seeded dossiers are visible after install
+
+@e2e exclude pure data rule: the seed set the register ships, no screen of its own — covered by PHPUnit (tests/unit/Settings/DossierRegisterConfigTest.php::testFiveOrMoreSeedDossiersExist)
+
 - **WHEN** Filinq is installed and `RegistersLoader` completes
 - **THEN** `GET /api/objects/dossier` returns at least three seed objects with stable names matching the design.md seed list
 
@@ -223,6 +228,8 @@ entry in `appinfo/routes.php` MUST name the controller's actual public method
   payload), never a router-level `ReflectionException` / HTTP 500
 
 #### Scenario: Frontend regeneration action succeeds end-to-end
+
+@e2e exclude the stored outcome of the regeneration is backend state — covered by PHPUnit (tests/unit/Service/DossierObjectRepositoryTest.php::testUpdateDossierConfigurationSavesMergedMetadataAndFolder, which asserts grondslagen.fileId and lastGeneratedAt are written and the folder and other configuration are kept)
 
 - GIVEN a user viewing `FolderAnonymizationView.vue` with "Append a
   grondslagen-summary page" enabled
