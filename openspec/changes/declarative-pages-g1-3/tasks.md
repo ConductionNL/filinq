@@ -4,7 +4,7 @@
 - [x] `PrintJobs`: declare as index page entitySource endpoint (api/print/jobs) with download row action.
 - [ ] `LegalHolds`: declare as index page + create form modal; holds with records.
 - [x] `SigningFolder`: declare as index page entitySource endpoint grouped by case.
-- [ ] `SigningRequestDetail`: declare as detail page entitySource endpoint with status/actions.
+- [x] `SigningRequestDetail`: declare as detail page entitySource endpoint with status/actions.
 - [ ] `SignatureVerification`: declare as detail-style read-only page showing backend verdict.
 - [x] Delete the components and CSS that are no longer used (PrintJobs), and update or remove their specs.
 - [ ] Spec delta and tests for the remaining pages.

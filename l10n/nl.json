@@ -280,6 +280,7 @@
         "The validation checks could not run on this document": "De validatiecontroles konden niet op dit document worden uitgevoerd",
         "This operation takes no options": "Deze bewerking heeft geen opties",
         "Failed to accept the document": "Het document kon niet worden geaccepteerd",
+        "Accept only": "Alleen accepteren",
         "A signing request needs at least one signer": "Een ondertekenverzoek heeft minstens één ondertekenaar nodig",
         "Declined": "Geweigerd",
         "This document has fields to fill in. Open it to sign.": "Dit document heeft velden om in te vullen. Open het om te ondertekenen.",

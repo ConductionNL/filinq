@@ -153,8 +153,8 @@ const SigningDelegationsDialog = lazy(() => import('./modals/SigningDelegationsD
 const SigningFolderPassDialog = lazy(() => import('./modals/SigningFolderPassDialog.vue'))
 const SigningFolderReadModal = lazy(() => import('./modals/SigningFolderReadModal.vue'))
 const SigningFolderFillInDialog = lazy(() => import('./modals/SigningFolderFillInDialog.vue'))
-const SigningRequestDetail = lazy(
-	() => import('./views/signing/SigningRequestDetail.vue'),
+const SigningRequestActions = lazy(
+	() => import('./views/signing/SigningRequestActions.vue'),
 )
 const SigningRequestForm = lazy(
 	() => import('./views/signing/SigningRequestForm.vue'),
@@ -190,12 +190,12 @@ export default {
 	TemplateDetail: { kind: 'page', component: TemplateDetail },
 	TemplateImport: { kind: 'page', component: TemplateImport },
 	WizardRunner: { kind: 'page', component: WizardRunner },
-	// The signing folder page's row, bulk and after-list pieces (declarative-pages-g1-3).
+	// The signing folder page's row, bulk and header-action pieces (declarative-pages-g1-3).
 	SigningDelegationsDialog: { kind: 'modal', component: SigningDelegationsDialog },
 	SigningFolderPassDialog: { kind: 'modal', component: SigningFolderPassDialog },
 	SigningFolderReadModal: { kind: 'modal', component: SigningFolderReadModal },
 	SigningFolderFillInDialog: { kind: 'modal', component: SigningFolderFillInDialog },
-	SigningRequestDetail: { kind: 'page', component: SigningRequestDetail },
+	SigningRequestActions: { kind: 'section', component: SigningRequestActions },
 	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
