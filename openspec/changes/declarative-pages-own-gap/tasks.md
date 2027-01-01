@@ -8,5 +8,5 @@
 - [x] 2.2b The version list gives each row `modifiedAt` and `sizeLabel`
 - [x] 2.3 Delete `VersionsView` and its CSS; update `document-versions` spec
 - [x] 2.4 Bump `@conduction/nextcloud-vue` to a release that carries ConductionNL/nextcloud-vue#3847, then check the page on a stack
-- [ ] 3.1 Screenshots of both converted pages in the PR
-- [ ] 2.5 Entity search sends no request until a value, type or category is chosen: the API refuses an empty search (400, by design: every search is logged), so the page opens on an error state today. Needs an endpoint-source option in nc-vue (the story's "search page source" gap, ConductionNL/nextcloud-vue#3907), then the manifest uses it. The manifest sets `requiresInput: true` now; the dependency bump follows once #3907 is in a dev build
+- [x] 3.1 Screenshots of both converted pages in the PR
+- [x] 2.5 Entity search sends no request until a value, type or category is chosen: the API refuses an empty search (400, by design: every search is logged), so the page opens on an error state today. Needs an endpoint-source option in nc-vue (the story's "search page source" gap, ConductionNL/nextcloud-vue#3907), then the manifest uses it. The manifest sets `requiresInput: true` now; 2.313.0-dev.51 carries it and the page opens on the prompt to type a value
