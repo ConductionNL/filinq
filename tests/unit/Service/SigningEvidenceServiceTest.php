@@ -139,6 +139,8 @@ class SigningEvidenceServiceTest extends TestCase {
 		$this->assertSame('AES', $evidence['signers'][0]['assurance']);
 		$this->assertSame(['CREATED', 'VIEWED', 'COMPLETED'], array_column($evidence['steps'], 'action'));
 		$this->assertSame('bob', $evidence['steps'][1]['actor']);
+		$this->assertSame(['2026-11-09T10:00:00+00:00', '2026-11-09T11:00:00+00:00', '2026-11-12T10:00:00+00:00'], array_column($evidence['steps'], 'at'));
+		$this->assertSame('contract.pdf', $evidence['documentName']);
 		$this->assertSame(str_repeat('b', 64), $evidence['hashBefore']);
 		$this->assertSame(hash('sha256', 'signed bytes'), $evidence['hashAfter']);
 		$this->assertSame('0123456789abcdef', $evidence['signedVersionTag']);

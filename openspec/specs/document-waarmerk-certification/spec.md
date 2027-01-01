@@ -60,6 +60,8 @@ The UI and docs MUST NOT claim a qualified seal.
 
 #### Scenario: What the stamp page and the record carry
 
+<!-- @e2e exclude covered by tests/unit/Service/Waarmerk/WaarmerkStampComposerTest.php::testAppendsTheStampAsTheFinalPage + tests/unit/Service/WaarmerkServiceTest.php::testPrepareSealsTheArtifact + tests/unit/Service/WaarmerkServiceTest.php::testRecordStoresWriteOnce + tests/unit/Service/Waarmerk/WaarmerkStoreTest.php::testRevokeChangesOnlyTheRevocationFields + tests/unit/Service/Waarmerk/WaarmerkStoreTest.php::testRevokeRefusesEvidenceChangesAndUndo (phpunit) and tests/vitest/waarmerkOrganisationSeal.spec.js (vitest) — the composer test appends one page after two source pages and hands the stamp the organisation, sealedAt, verification code and URL with a QR rendered locally as an SVG data URI; the vitest asserts the stamp template prints the mark, those facts and the QR with the no-qualified-seal note, and that the seal dialog and admin settings call the waarmerk an organisation seal; the service test asserts documentHash is the sha256 of the sealed bytes, the CMS verifies against the fingerprint, and the record carries seal type, subject, a well-formed code, sealedAt, sealedBy and status active; the store tests refuse every change but the revocation fields. The hash covers the final bytes, which already carry the code, so there is no separate canonicalisation step -->
+
 - GIVEN a document sealed with a waarmerk
 - WHEN the sealed artifact and its record are read
 - THEN the stamp page shows the waarmerk mark, organisation name, `sealedAt`, the verification code and a QR encoding the public verification URL, the QR generated locally with no external service
@@ -206,6 +208,8 @@ beyond the title and the checksums. The signing request page MUST offer it
 as the board `filinq/FqSigningRequest` draws.
 
 #### Scenario: What the evidence document holds, and where it is offered
+
+<!-- @e2e exclude covered by tests/unit/Service/SigningEvidenceServiceTest.php::testDownloadOfACompletedRequest + ::testAnOpenRequestIsRefusedNamingTheOpenSigners + ::testCopyToDossier (phpunit) and src/views/signing/SigningEvidenceCard.spec.js (jest) — the service test asserts the evidence names the document, its sha256 before and after signing, each signer with name, method and assurance level, and every step with its actor and time, and that an open request is refused; the card spec asserts a finished request offers "Download evidence document (pdf)" and "Copy to dossier" and an open one offers neither -->
 
 - GIVEN a signing request in a terminal state
 - WHEN its evidence document is produced
