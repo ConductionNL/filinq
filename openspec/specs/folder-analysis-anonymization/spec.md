@@ -28,6 +28,7 @@ The folder analysis flow (orchestrating extraction + anonymisation across all fi
 - **WHEN** the job's anonymisation step runs
 - **THEN** outputs land in the configured subfolder
 - **AND** the output paths recorded in any persisted job state reflect the subfolder location
+- @e2e exclude scheduled work with no rendered surface; covered by PHPUnit `tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php::testABackgroundRunPlacesTheOutputInTheSubfolderAndRecordsIt` (the per-file step the background run uses moves the output into the subfolder and records that path)
 
 ### Requirement: The folder flow MUST coexist cleanly with pre-change outputs
 
