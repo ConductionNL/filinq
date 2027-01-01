@@ -78,6 +78,26 @@ class EmailIngestionControllerTest extends TestCase {
 	}//end testRescanThenListFiledAndFailed()
 
 	/**
+	 * Every listed row carries the state the status page shows, and the list can be narrowed by it.
+	 *
+	 * @return void
+	 */
+	public function testRowsCarryTheirStateAndCanBeFilteredByIt(): void {
+		$this->drop(folderId: self::INBOX, name: 'outlook.msg', content: 'cfbf');
+		$controller = $this->controller();
+		$controller->scan();
+
+		$all = $controller->index()->getData()['results'];
+		$failed = $controller->index(state: 'failed')->getData()['results'];
+		$none = $controller->index(state: 'not-converted')->getData()['results'];
+
+		$this->assertSame(['failed'], array_column($all, 'state'));
+		$this->assertCount(1, $failed);
+		$this->assertSame([], $none);
+
+	}//end testRowsCarryTheirStateAndCanBeFilteredByIt()
+
+	/**
 	 * Retry answers 404 for an unknown record and 409 for a failed one.
 	 *
 	 * @return void

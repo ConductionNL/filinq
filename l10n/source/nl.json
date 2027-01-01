@@ -321,6 +321,7 @@
         "Sent at": "Verzonden op",
         "The emails could not be loaded.": "De e-mails konden niet worden geladen.",
         "The inboxes could not be scanned.": "De inboxen konden niet worden doorzocht.",
+        "The inboxes were scanned.": "De inboxen zijn doorzocht.",
         "Emails handled: {count}": "Verwerkte e-mails: {count}",
         "The email is still not converted. Try again later.": "De e-mail is nog steeds niet omgezet. Probeer het later opnieuw.",
         "The PDF copy is ready.": "De PDF-kopie is klaar.",

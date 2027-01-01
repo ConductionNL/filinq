@@ -328,6 +328,7 @@
         "Sent at": "Sent at",
         "The emails could not be loaded.": "The emails could not be loaded.",
         "The inboxes could not be scanned.": "The inboxes could not be scanned.",
+        "The inboxes were scanned.": "The inboxes were scanned.",
         "Emails handled: {count}": "Emails handled: {count}",
         "The email is still not converted. Try again later.": "The email is still not converted. Try again later.",
         "The PDF copy is ready.": "The PDF copy is ready.",

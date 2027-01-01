@@ -72,22 +72,30 @@ class EmailIngestionController extends Controller {
 	}//end __construct()
 
 	/**
-	 * The ingested emails, newest first, filtered by status and dossier.
+	 * The ingested emails, newest first, filtered by status, state and dossier.
+	 *
+	 * Every row also carries its `state` (filed, not-converted, failed or received),
+	 * the word the status page shows: a filed email without its PDF copy is its own state.
 	 *
 	 * @param string $status  filed or failed; '' for all.
 	 * @param string $dossier A dossier; '' for all.
+	 * @param string $state   filed, not-converted, failed or received; '' for all.
 	 *
 	 * @return JSONResponse {results}.
 	 *
 	 * @spec openspec/changes/archive/2026-10-01-email-ingestion/tasks.md#3-1
 	 */
 	#[AuthorizedAdminSetting(settings: FilinqAdmin::class)]
-	public function index(string $status = '', string $dossier = ''): JSONResponse {
+	public function index(string $status = '', string $dossier = '', string $state = ''): JSONResponse {
 		$filters = array_filter(['status' => $status, 'dossierRef' => $dossier], static fn (string $value): bool => $value !== '');
 
 		return $this->answer(
-			action: function () use ($filters): array {
-				$rows = $this->repository->search(filters: $filters);
+			action: function () use ($filters, $state): array {
+				$rows = array_map(static fn (array $row): array => $row + ['state' => self::stateOf(row: $row)], $this->repository->search(filters: $filters));
+				if ($state !== '') {
+					$rows = array_values(array_filter($rows, static fn (array $row): bool => $row['state'] === $state));
+				}
+
 				usort($rows, static fn (array $left, array $right): int => strcmp((string) ($right['ingestedAt'] ?? ''), (string) ($left['ingestedAt'] ?? '')));
 
 				return ['results' => $rows];
@@ -95,6 +103,30 @@ class EmailIngestionController extends Controller {
 		);
 
 	}//end index()
+
+	/**
+	 * The state of a record as the status page shows it.
+	 *
+	 * @param array<string, mixed> $row An email document record.
+	 *
+	 * @return string failed, not-converted, filed or received.
+	 */
+	private static function stateOf(array $row): string {
+		$status = ($row['status'] ?? '');
+		if ($status === 'failed') {
+			return 'failed';
+		}
+
+		if ($status !== 'filed') {
+			return 'received';
+		}
+
+		if (empty($row['pdfFileRef']) === true) {
+			return 'not-converted';
+		}
+
+		return 'filed';
+	}//end stateOf()
 
 	/**
 	 * Scan the inboxes now, with the job's budget.

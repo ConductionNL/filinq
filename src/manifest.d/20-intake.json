@@ -140,10 +140,89 @@
 		{
 			"id": "EmailIngestion",
 			"route": "/email-ingestion",
-			"type": "custom",
+			"type": "index",
 			"title": "Email ingestion",
-			"component": "EmailIngestion",
-			"_note": "The emails filed from watched inbox folders into their dossiers, and the files that could not be filed, with the reason (email-ingestion). type:custom because it reads GET api/email-ingestion, which serves admins only, and its re-scan and convert-again actions are filinq endpoints, not object operations."
+			"config": {
+				"showTitle": true,
+				"description": "Emails saved as .eml in a watched inbox folder are filed into the dossier of that inbox, with a PDF copy beside them. A file that could not be filed stays in the inbox and shows here with the reason.",
+				"actionToggles": {"showAdd": false},
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/email-ingestion",
+					"rowsPath": "results"
+				},
+				"rowKey": "uuid",
+				"emptyText": "No emails yet. Map an inbox folder to a dossier in the filinq admin settings, then put .eml files in it.",
+				"filterSelects": [
+					{
+						"field": "state",
+						"label": "Status",
+						"options": [
+							{"value": "filed", "label": "Filed"},
+							{"value": "not-converted", "label": "Filed, not converted"},
+							{"value": "failed", "label": "Failed"}
+						]
+					}
+				],
+				"columns": [
+					{"key": "subject", "label": "Subject"},
+					{"key": "fromAddress", "label": "From"},
+					{"key": "sentAt", "label": "Sent at", "formatter": "datetime"},
+					{"key": "dossierRef", "label": "Dossier"},
+					{
+						"key": "state",
+						"label": "Status",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"filed": "Filed",
+								"not-converted": "Filed, not converted",
+								"failed": "Failed",
+								"received": "Received"
+							}
+						}
+					},
+					{
+						"key": "failureReason",
+						"label": "Reason",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"unsupported-format": "Outlook .msg files cannot be read. Save the email as .eml and put it in the inbox again.",
+								"unparseable": "This file could not be read as an email. Export it again as .eml.",
+								"dossier-folder-unavailable": "The dossier of this inbox has no folder that can be reached. Check the inbox mapping.",
+								"filing-failed": "The email could not be moved into the dossier folder."
+							}
+						}
+					}
+				],
+				"headerActions": [
+					{
+						"id": "scan-inboxes",
+						"label": "Scan inboxes now",
+						"icon": "EmailSyncOutline",
+						"type": "api-call",
+						"url": "/apps/filinq/api/email-ingestion/scan",
+						"method": "POST",
+						"successMessage": "The inboxes were scanned.",
+						"errorMessage": "The inboxes could not be scanned."
+					}
+				],
+				"actions": [
+					{
+						"id": "convert-again",
+						"label": "Convert again",
+						"icon": "FilePdfBox",
+						"type": "api-call",
+						"url": "/apps/filinq/api/email-ingestion/{uuid}/convert",
+						"method": "POST",
+						"successMessage": "The PDF copy is ready.",
+						"errorMessage": "The email is still not converted. Try again later.",
+						"visibleWhen": {"field": "state", "value": "not-converted"}
+					}
+				]
+			},
+			"_note": "The emails filed from watched inbox folders into their dossiers, and the files that could not be filed, with the reason (email-ingestion), as an index over the endpoint source: GET api/email-ingestion serves admins only and gives every row its `state`. Scan inboxes now is a header api-call on the scan route; Convert again is a row api-call on the convert route, offered only on a filed email without its PDF copy."
 		},
 		{
 			"id": "Intake",
