@@ -73,6 +73,8 @@ IDORs** once the gate stopped accepting a `401` as a guard.
 
 #### Scenario: A 401 does not satisfy the requirement
 
+<!-- @e2e exclude covered by tests/unit/Settings/SchemaAuthorizationCoverageTest.php::testEverySchemaDeclaresACascade (phpunit) — a ratchet over the register file: a schema whose only protection is a signed-in user has no cascade and the test fails naming it; there is no rendered surface -->
+
 - **GIVEN** an endpoint whose only check is that a session user exists
 - **WHEN** the authorisation test for that endpoint runs
 - **THEN** it MUST fail, because every authenticated user in the organisation passes that check
@@ -89,6 +91,8 @@ because they believed the data layer covered it. An unjustified guard is the sam
 control with the reasoning missing, and it will be deleted the same way.
 
 #### Scenario: A guard records what it excludes
+
+<!-- @e2e exclude covered by tests/unit/Settings/SchemaAuthorizationCoverageTest.php::testEverySchemaHasARecordedJustification + ::testRbacBypassesAreRecorded (phpunit) — the tests fail naming any cascade or _rbac bypass that has no reasoned entry in docs/authorization-decisions.md; it is a review rule with no rendered surface -->
 
 - **GIVEN** a controller guard added under this change
 - **WHEN** the code is reviewed
