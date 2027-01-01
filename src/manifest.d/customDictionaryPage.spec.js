@@ -58,6 +58,8 @@ describe('CustomDictionaryDetail page', () => {
 			'/apps/filinq/api/custom-dictionaries/{id}',
 		)
 		expect(detail.config.indexRoute).toBe('CustomDictionary')
+		// The header names the dictionary by its label, as the old view's heading did.
+		expect(detail.config.titleField).toBe('label')
 	})
 
 	it('mounts the term management as a registered section with the route id', () => {

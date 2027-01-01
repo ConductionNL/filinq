@@ -95,6 +95,7 @@
 					"url": "/apps/filinq/api/custom-dictionaries/{id}"
 				},
 				"indexRoute": "CustomDictionary",
+				"titleField": "label",
 				"bodyWidgets": [
 					{
 						"id": "custom-dictionary-terms",
