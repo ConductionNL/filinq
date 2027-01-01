@@ -753,6 +753,7 @@ Filinq MUST surface a non-blocking admin warning when entity recognition is oper
 - **AND** the admin loads a Filinq admin page
 - **THEN** the warning banner is NOT shown
 - **AND** dismissal state remains intact (re-shown if backend later disappears)
+- @e2e exclude covered by src/components/AnonymiserBackendWarning.spec.js (jest): the banner shows for a regex-only backend, leaves when the state becomes a non-regex method, and shows again when the backend disappears; the server derives the state, so no screen of its own
 
 #### Scenario: AppAPI is not installed
 - **GIVEN** OpenRegister reports backend state `method = 'regex'`
