@@ -904,6 +904,7 @@ This delta MUST NOT modify the anonymise endpoint's request payload or its succe
 - **WHEN** any other anonymise error condition arises (file not found, permission denied, OR rejection, etc.)
 - **THEN** the response code and shape remain whatever the pre-change behaviour produced
 - **AND** the new 422 path applies ONLY to the blocking-consent case described above
+- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeReturns404WhenFileNotOwnedByUser, ::testAnonymizeReturns401WithoutASession and ::testAnonymizeReturns500OnAnUnexpectedFailure (the other failures keep their status and shape) and tests/unit/Controller/AnonymizationControllerSkipConsentTest.php::testAPendingConsentInsideItsWindowIsRefusedBeforeAnythingChanges (the blocking-consent case is the 422) (phpunit); no screen of its own
 
 ### Requirement: The anonymise endpoint MUST accept `outputFormat: "pdf-only"` and default to it
 
