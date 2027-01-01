@@ -184,6 +184,7 @@ build instead of the feature.
 
 #### Scenario: Office chart is native and survives the cascade
 
+@e2e tests/e2e/spec-coverage/template-charts.spec.ts
 - GIVEN the fixture office template with `${chart:bezwaren}` and a valid chart context
 - WHEN DOCX and PDF outputs are generated
 - THEN the DOCX contains a native chart part, editable in Word and LibreOffice
@@ -208,6 +209,7 @@ marker text and a generation warning at the placeholder.
 
 #### Scenario: Readable image lands in the DOCX
 
+@e2e tests/e2e/spec-coverage/template-charts.spec.ts
 - GIVEN an office template with `${image:logo}` and a PNG the generating user can read
 - WHEN DOCX output is generated
 - THEN the DOCX carries the image at the placeholder position

@@ -181,6 +181,7 @@ controllers or a parallel approval path.
 
 #### Scenario: Archivist reviews and partially approves a vernietigingslijst
 
+@e2e tests/e2e/workflows/archiefwet-retention.spec.ts
 - GIVEN a destruction list with status `in_review` containing eligible records
 - WHEN the archivist excludes one object with a reason and approves the remainder from the Archiefbeheer UI
 - THEN OR's approve endpoint is called with `approve_partial`, the excluded UUID and its reason
@@ -189,6 +190,7 @@ controllers or a parallel approval path.
 
 #### Scenario: Rejection requires a reason
 
+@e2e tests/e2e/workflows/archiefwet-retention.spec.ts
 - GIVEN a destruction list with status `in_review`
 - WHEN the archivist chooses reject without entering a reason
 - THEN the UI blocks the submission until a reason is provided
@@ -229,6 +231,7 @@ themselves.
 
 #### Scenario: Certificate appears after execution
 
+@e2e tests/e2e/workflows/archiefwet-retention.spec.ts
 - GIVEN an approved destruction list that OR has executed
 - WHEN the archivist opens the certificates view
 - THEN the verklaring van vernietiging is listed with its destruction date, approvers and object counts
@@ -253,6 +256,7 @@ record read-only with a transfer indicator.
 
 #### Scenario: Bewaren record past its actiedatum awaits overbrenging
 
+@e2e tests/e2e/workflows/archiefwet-retention.spec.ts
 - GIVEN a record with nominatie `bewaren` and an `archiefactiedatum` in the past
 - WHEN the archivist opens the overbrenging view
 - THEN the record is listed as awaiting transfer, never on a vernietigingslijst

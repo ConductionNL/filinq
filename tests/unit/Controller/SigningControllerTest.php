@@ -384,6 +384,30 @@ class SigningControllerTest extends TestCase {
 	}//end testAMissingRecordAnswers404FromEveryAction()
 
 	/**
+	 * The request answer names each recipient's role in words, so the detail page can show it.
+	 *
+	 * @return void
+	 */
+	public function testShowRequestGivesEveryRecipientAReadableRole(): void {
+		$this->signingService->method('getRequest')->willReturn(['id' => 'r1', 'signerIds' => ['s1', 's2']]);
+		$this->signingService->method('recipientsOf')->willReturn(
+			[
+				['id' => 's1', 'name' => 'Alice', 'role' => 'sign'],
+				['id' => 's2', 'name' => 'Bob', 'role' => 'accept'],
+			]
+		);
+
+		$response = $this->controller->showRequest(id: 'r1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$recipients = $response->getData()['recipients'];
+		$this->assertSame('Sign', $recipients[0]['roleLabel']);
+		$this->assertSame('Accept only', $recipients[1]['roleLabel']);
+		$this->assertSame('accept', $recipients[1]['role']);
+
+	}//end testShowRequestGivesEveryRecipientAReadableRole()
+
+	/**
 	 * Verifying a file that does not exist answers 404.
 	 *
 	 * @return void

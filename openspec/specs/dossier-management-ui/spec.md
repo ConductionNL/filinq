@@ -53,6 +53,7 @@ access, as the scenarios below state.
 
 #### Scenario: Document switch has no page reload
 
+@e2e tests/e2e/spec-coverage/dossier-management.spec.ts
 - GIVEN the dossier detail with two documents
 - WHEN the operator clicks the second document
 - THEN the viewer swaps to it without a route navigation or page reload
@@ -103,6 +104,7 @@ only unlinked.
 
 #### Scenario: Added document appears immediately
 
+@e2e tests/e2e/workflows/dossier-detail-actions.spec.ts
 - GIVEN an open dossier detail
 - WHEN the operator uses "Add document"
 - THEN Folder Analysis opens, where the upload happens
@@ -111,6 +113,7 @@ only unlinked.
 
 #### Scenario: Removal is confirmed and recoverable
 
+@e2e tests/e2e/workflows/dossier-detail-actions.spec.ts
 - GIVEN a dossier with a document
 - WHEN the operator chooses remove and confirms
 - THEN the file is moved to the trashbin and disappears from the list
@@ -168,6 +171,7 @@ when its capability is absent. The change MUST declare its dependency on
 
 #### Scenario: Each action reuses its existing flow
 
+@e2e tests/e2e/workflows/dossier-detail-actions.spec.ts
 - GIVEN the dossier detail header
 - WHEN the operator uses an action
 - THEN **batch anonymize** starts or links the existing folder-batch flow for the bound folder, deep-linking to the redaction-at-scale progress view when installed
@@ -176,6 +180,7 @@ when its capability is absent. The change MUST declare its dependency on
 
 #### Scenario: Publish action is presence-gated
 
+@e2e tests/e2e/workflows/dossier-detail-actions.spec.ts
 - GIVEN an instance without the woo-publicatie-pipeline
 - WHEN the dossier detail renders
 - THEN no publish action is offered and the publication section explains the capability is not installed
@@ -205,6 +210,7 @@ surface a rejection as a readable error, never silently.
 
 #### Scenario: The offered transitions are the declared ones
 
+@e2e tests/e2e/workflows/dossier-detail-actions.spec.ts
 - GIVEN the declarative lifecycle
 - WHEN the detail lists the targets for each status
 - THEN they are exactly `open → in-review`, `in-review → processed`, `in-review → open`, `processed → published`, `processed → closed` and `published → closed`
@@ -220,6 +226,7 @@ writes are full-payload saves and MUST NOT null the dossier's other fields.
 
 #### Scenario: One document is a member of two dossiers
 
+@e2e tests/e2e/workflows/dossier-management.spec.ts
 - GIVEN dossier A whose home folder holds a document, and dossier B
 - WHEN that document is added to dossier B by reference (`POST api/dossiers/{id}/documents`, pick from elsewhere)
 - THEN B's `documents[]` gains the file's node reference, the file is not moved out of A's home folder, and both A and B list the document in their detail
@@ -227,6 +234,7 @@ writes are full-payload saves and MUST NOT null the dossier's other fields.
 
 #### Scenario: Unlinking a referenced member keeps the file
 
+@e2e tests/e2e/workflows/dossier-management.spec.ts
 - GIVEN a document that is a member of dossier A (its home folder) and dossier B (by reference)
 - WHEN the operator removes the document from dossier B and confirms
 - THEN only B's membership reference is dropped, the underlying file is untouched, and the document still lists in dossier A
@@ -242,6 +250,7 @@ writes are full-payload saves and MUST NOT null the dossier's other fields.
 
 #### Scenario: A reference to a missing or unreadable file stays visible
 
+@e2e tests/e2e/workflows/dossier-detail-actions.spec.ts
 - GIVEN a `documents[]` entry whose file no longer exists or the caller cannot read
 - WHEN the index and the detail render
 - THEN the entry shows as a visible "missing/inaccessible" marker, never silently dropped
@@ -258,6 +267,7 @@ folders. Only the dossier's own home folder is ever renamed.
 
 #### Scenario: Inline rename renames the bound folder
 
+@e2e tests/e2e/workflows/dossier-detail-actions.spec.ts
 - GIVEN a dossier named "Handhaving 2024" bound to a writable home folder of the same name
 - WHEN the operator renames the dossier inline to "Handhaving 2025"
 - THEN the dossier object and its bound home folder are both named "Handhaving 2025"
@@ -265,6 +275,7 @@ folders. Only the dossier's own home folder is ever renamed.
 
 #### Scenario: Folder rename collision keeps the object rename and warns
 
+@e2e tests/e2e/workflows/dossier-detail-actions.spec.ts
 - GIVEN a dossier whose parent already contains a sibling folder with the target name
 - WHEN the operator renames the dossier to that name
 - THEN the dossier object is renamed, the bound folder is left unchanged, and the UI shows a readable warning that the folder could not be renamed

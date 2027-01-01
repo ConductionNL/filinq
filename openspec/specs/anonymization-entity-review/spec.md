@@ -303,6 +303,7 @@ proceed and include the `checkedGate` verdict in the response.
 
 #### Scenario: Fully checked batch proceeds
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN gate mode `enforced` and a review-status batch whose files are all checked
 - WHEN the batch anonymize endpoint is called
 - THEN anonymization proceeds exactly as before this change

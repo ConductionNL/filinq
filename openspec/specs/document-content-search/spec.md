@@ -21,6 +21,7 @@ Rows: `wk-fulltext` (filinq matrix)
 
 #### Scenario: A Woo coordinator finds a letter by a street name
 
+@e2e tests/e2e/document-content-search.spec.ts
 - GIVEN a Woo coordinator on `/my-documents` whose folder holds a letter that mentions "Lindenlaan" in its text but not in its name
 - WHEN she switches the search to "Name and content" and types "Lindenlaan"
 - THEN the letter is listed with a snippet in which "Lindenlaan" is marked
@@ -28,6 +29,7 @@ Rows: `wk-fulltext` (filinq matrix)
 
 #### Scenario: A clerk searches the documents of a record
 
+@e2e tests/e2e/document-content-search.spec.ts
 - GIVEN a clerk on a record detail page whose documents widget lists five documents
 - WHEN the clerk types a word that occurs in one of them only
 - THEN the widget shows that one document with its snippet
@@ -43,6 +45,7 @@ Rows: `wk-fulltext` (filinq matrix)
 
 #### Scenario: Unread documents are named, not hidden
 
+@e2e tests/e2e/document-content-search.spec.ts
 - GIVEN a list of eight documents of which three were never extracted
 - WHEN a clerk runs a content search
 - THEN the list says "3 documents have not been read yet and cannot be found by content" and offers "Read them now"
@@ -60,6 +63,7 @@ Rows: `wk-fulltext` (filinq matrix)
 
 #### Scenario: A colleague's private document stays out
 
+@e2e tests/e2e/document-content-search.spec.ts
 - GIVEN an employee's private document that contains "Lindenlaan" and is not shared with the Woo coordinator
 - WHEN the Woo coordinator searches for "Lindenlaan" by content
 - THEN that document, its snippet and its name appear nowhere in her results
@@ -90,6 +94,7 @@ Rows: `wk-fulltext` (filinq matrix)
 
 #### Scenario: A document link opens the viewer
 
+@e2e tests/e2e/document-content-search.spec.ts
 - GIVEN a document in the employee's own files
 - WHEN the employee opens `/apps/filinq/my-documents?file=<its file id>`
 - THEN My documents shows that document in the viewer
