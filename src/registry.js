@@ -108,9 +108,6 @@ const DestructionListReview = lazy(
 )
 const DossierWorkspace = lazy(() => import('./views/dossier/DossierWorkspace.vue'))
 const DraftEditor = lazy(() => import('./views/drafts/DraftEditor.vue'))
-const EmailIngestion = lazy(
-	() => import('./views/emailIngestion/EmailIngestion.vue'),
-)
 const EntitySearch = lazy(() => import('./views/entitySearch/EntitySearch.vue'))
 const FlowDetailSidebar = lazy(() => import('./views/flows/FlowDetailSidebar.vue'))
 const IntakeIndex = lazy(() => import('./views/intake/IntakeIndex.vue'))
@@ -194,7 +191,6 @@ export default {
 	DestructionListReview: { kind: 'section', component: DestructionListReview },
 	ContractPipeline: { kind: 'page', component: ContractPipeline },
 	SubjectErasures: { kind: 'page', component: SubjectErasures },
-	EmailIngestion: { kind: 'page', component: EmailIngestion },
 	// The body of the OrganisationSettings `type: "settings"` page. It is
 	// `kind: "page"` because CnSettingsPage resolves a section component
 	// against `customComponents`, which src/main.js builds from those entries.
