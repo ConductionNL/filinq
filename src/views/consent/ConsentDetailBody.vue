@@ -393,6 +393,7 @@ export default {
 	 * The template's translate function and the consent store.
 	 *
 	 * @return {{t: (app: string, text: string, vars?: object) => string, consentStore: object}}
+	 * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
 	 */
 	setup() {
 		return { t, consentStore }
