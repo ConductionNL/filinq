@@ -111,7 +111,7 @@
 						"key": "checkedOn",
 						"label": "Last reviewed",
 						"formatter": "date",
-						"emptyValue": "Not reviewed"
+						"emptyLabel": "Not reviewed"
 					}
 				]
 			},
