@@ -1,7 +1,13 @@
 {
     "translations": {
+        "Say why this document does not belong here. The reason stays with the document.": "Say why this document does not belong here. The reason stays with the document.",
+        "Only a PDF that is still locked can have its password removed.": "Only a PDF that is still locked can have its password removed.",
+        "Nobody is in the group that is told when a document cannot be read, so no one will be told. Add at least one person to that group in the intake settings.": "Nobody is in the group that is told when a document cannot be read, so no one will be told. Add at least one person to that group in the intake settings.",
+        "Converted": "Converted",
         "In total": "In total",
+        "Not converted": "Not converted",
         "Status changed": "Status changed",
+        "The inboxes are scanned.": "The inboxes are scanned.",
         "You may not read print jobs.": "You may not read print jobs.",
         "Anonymisation decisions": "Anonymisation decisions",
         "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.",

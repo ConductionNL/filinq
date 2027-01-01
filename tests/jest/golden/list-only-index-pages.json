@@ -60,49 +60,5 @@
 		"showTitle": true,
 		"showViewToggle": false,
 		"title": "Consent Workflow"
-	},
-	"EmailIngestion": {
-		"columns": [
-			{
-				"key": "subject",
-				"label": "Subject"
-			},
-			{
-				"key": "fromAddress",
-				"label": "From"
-			},
-			{
-				"key": "sentAt",
-				"label": "Sent at"
-			},
-			{
-				"key": "dossierRef",
-				"label": "Dossier"
-			},
-			{
-				"key": "state",
-				"label": "Status"
-			}
-		],
-		"data-testid": "email-ingestion-index",
-		"description": "Emails saved as .eml in a watched inbox folder are filed into the dossier of that inbox, with a PDF copy beside them. A file that could not be filed stays in the inbox and shows here with the reason.",
-		"emptyText": "No emails yet. Map an inbox folder to a dossier in the filinq admin settings, then put .eml files in it.",
-		"loading": true,
-		"objects": [],
-		"onRefresh": "(function)",
-		"refreshing": false,
-		"rowKey": "uuid",
-		"selectable": false,
-		"showAdd": false,
-		"showCopyAction": false,
-		"showDeleteAction": false,
-		"showEditAction": false,
-		"showMassCopy": false,
-		"showMassDelete": false,
-		"showMassExport": false,
-		"showMassImport": false,
-		"showTitle": true,
-		"showViewToggle": false,
-		"title": "Email ingestion"
 	}
 }

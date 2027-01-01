@@ -70,9 +70,18 @@ describe('fetchWaitingInbox', () => {
 })
 
 describe('the inbox view', () => {
-	it('loads the reach and shows its warning', () => {
-		const source = readFileSync('src/views/intake/IntakeIndex.vue', 'utf8')
-		expect(source).toContain('fetchWaitingInbox')
-		expect(source).toContain('data-testid="intake-reach-warning"')
+	it('shows a warning while nobody is told about unreadable documents', () => {
+		const page = JSON.parse(readFileSync('src/manifest.d/20-intake.json', 'utf8')).pages.find((candidate) => candidate.id === 'Intake')
+		expect(page.config.notices).toEqual([
+			expect.objectContaining({
+				variant: 'warning',
+				visibleWhen: {
+					endpoint: '/apps/filinq/api/intake/documents',
+					field: 'notificationReach.staffed',
+					op: 'eq',
+					value: false,
+				},
+			}),
+		])
 	})
 })

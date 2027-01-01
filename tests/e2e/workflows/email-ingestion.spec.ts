@@ -63,13 +63,19 @@ test.describe('email ingestion', () => {
 		await waitForAppReady(page)
 		await dismissOverlays(page)
 
-		await expect(page.getByTestId('email-ingestion-index')).toBeVisible()
-		await page.getByTestId('email-ingestion-rescan').click()
+		// A header action is a button, or an item of the page's Actions menu.
+		const scan = page.getByRole('button', { name: 'Scan inboxes now' })
+		if ((await scan.count()) === 0) {
+			await page.getByRole('button', { name: /actions/i }).first().click()
+			await page.getByRole('menuitem', { name: 'Scan inboxes now' }).click()
+		} else {
+			await scan.first().click()
+		}
 
 		await expect.poll(() => scanned).toBe(true)
 		await expect(page.getByText(FILED.subject)).toBeVisible()
-		await expect(page.getByTestId('email-state-filed')).toBeVisible()
 		// A filed email with its PDF copy offers no conversion retry.
-		await expect(page.getByTestId('email-ingestion-retry')).toHaveCount(0)
+		await expect(page.getByRole('button', { name: 'Convert again' })).toHaveCount(0)
+		await expect(page.getByRole('main')).not.toContainText('Not converted')
 	})
 })

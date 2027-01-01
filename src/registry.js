@@ -108,12 +108,15 @@ const DestructionListReview = lazy(
 )
 const DossierWorkspace = lazy(() => import('./views/dossier/DossierWorkspace.vue'))
 const DraftEditor = lazy(() => import('./views/drafts/DraftEditor.vue'))
-const EmailIngestion = lazy(
-	() => import('./views/emailIngestion/EmailIngestion.vue'),
-)
 const EntitySearch = lazy(() => import('./views/entitySearch/EntitySearch.vue'))
 const FlowDetailSidebar = lazy(() => import('./views/flows/FlowDetailSidebar.vue'))
-const IntakeIndex = lazy(() => import('./views/intake/IntakeIndex.vue'))
+const IntakeAssignRowDialog = lazy(() => import('./dialogs/intake/IntakeAssignRowDialog.vue'))
+const IntakeDeadlineRowDialog = lazy(() => import('./dialogs/intake/IntakeDeadlineRowDialog.vue'))
+const IntakeFieldFillRowDialog = lazy(() => import('./dialogs/intake/IntakeFieldFillRowDialog.vue'))
+const IntakeNotesRowDialog = lazy(() => import('./dialogs/intake/IntakeNotesRowDialog.vue'))
+const IntakeRoutingDialog = lazy(() => import('./dialogs/intake/IntakeRoutingDialog.vue'))
+const IntakeUnlockRowDialog = lazy(() => import('./dialogs/intake/IntakeUnlockRowDialog.vue'))
+const SeparatorSheetsDialog = lazy(() => import('./dialogs/SeparatorSheetsDialog.vue'))
 const ScanProfileModal = lazy(() => import('./dialogs/ScanProfileModal.vue'))
 const LegalHolds = lazy(() => import('./views/legalHolds/LegalHolds.vue'))
 const MailArchiveImport = lazy(
@@ -150,8 +153,8 @@ const SignatureVerification = lazy(
 	() => import('./views/signing/SignatureVerification.vue'),
 )
 const SigningFolder = lazy(() => import('./views/signing/SigningFolder.vue'))
-const SigningRequestDetail = lazy(
-	() => import('./views/signing/SigningRequestDetail.vue'),
+const SigningRequestActions = lazy(
+	() => import('./views/signing/SigningRequestActions.vue'),
 )
 const SigningRequestForm = lazy(
 	() => import('./views/signing/SigningRequestForm.vue'),
@@ -188,7 +191,7 @@ export default {
 	TemplateImport: { kind: 'page', component: TemplateImport },
 	WizardRunner: { kind: 'page', component: WizardRunner },
 	SigningFolder: { kind: 'page', component: SigningFolder },
-	SigningRequestDetail: { kind: 'page', component: SigningRequestDetail },
+	SigningRequestActions: { kind: 'section', component: SigningRequestActions },
 	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
@@ -198,7 +201,6 @@ export default {
 	DestructionListReview: { kind: 'section', component: DestructionListReview },
 	ContractPipeline: { kind: 'page', component: ContractPipeline },
 	SubjectErasures: { kind: 'page', component: SubjectErasures },
-	EmailIngestion: { kind: 'page', component: EmailIngestion },
 	// The body of the OrganisationSettings `type: "settings"` page. It is
 	// `kind: "page"` because CnSettingsPage resolves a section component
 	// against `customComponents`, which src/main.js builds from those entries.
@@ -225,6 +227,12 @@ export default {
 	},
 	DossierWorkspace: { kind: 'section', component: DossierWorkspace },
 	DossierFormModal: { kind: 'modal', component: DossierFormModal },
-	IntakeIndex: { kind: 'page', component: IntakeIndex },
+	IntakeAssignRowDialog: { kind: 'modal', component: IntakeAssignRowDialog },
+	IntakeDeadlineRowDialog: { kind: 'modal', component: IntakeDeadlineRowDialog },
+	IntakeFieldFillRowDialog: { kind: 'modal', component: IntakeFieldFillRowDialog },
+	IntakeNotesRowDialog: { kind: 'modal', component: IntakeNotesRowDialog },
+	IntakeRoutingDialog: { kind: 'modal', component: IntakeRoutingDialog },
+	IntakeUnlockRowDialog: { kind: 'modal', component: IntakeUnlockRowDialog },
+	SeparatorSheetsDialog: { kind: 'modal', component: SeparatorSheetsDialog },
 	CustomDictionaryTerms: { kind: 'section', component: CustomDictionaryTerms },
 }

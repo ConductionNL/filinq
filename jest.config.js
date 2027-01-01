@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2025 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 module.exports = {
 	transform: {
 		'^.+\\.vue$': '@vue/vue3-jest',
@@ -59,6 +60,8 @@ module.exports = {
 		// `@nextcloud/dialogs`.
 		'^@nextcloud/vue$': '<rootDir>/tests/__mocks__/nextcloud-vue.js',
 		'^@nextcloud/dialogs$': '<rootDir>/tests/__mocks__/nextcloud-dialogs.js',
+		// `@nextcloud/l10n` 4 is pure ESM with an `import` export condition only.
+		'^@nextcloud/l10n$': '<rootDir>/tests/__mocks__/nextcloud-l10n.js',
 	},
 	coveragePathIgnorePatterns: ['index.js', 'index.ts'],
 	coverageDirectory: '<rootDir>/coverage-frontend/',

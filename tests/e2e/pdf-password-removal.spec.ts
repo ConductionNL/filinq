@@ -467,6 +467,6 @@ test.describe('Removing the password of a locked PDF', () => {
 		// file as lockedOriginal, and no longer offers to remove a password.
 		await expect(dialog).toBeHidden({ timeout: 15000 })
 		await row.getByRole('button').last().click()
-		await expect(page.getByTestId('intake-remove-password')).toHaveCount(0)
+		await expect(page.getByRole('menuitem', { name: 'Remove password' })).toHaveCount(0)
 	})
 })
