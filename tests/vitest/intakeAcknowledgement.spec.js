@@ -80,10 +80,15 @@ describe('stampedCopyUrl', () => {
 
 describe('the inbox', () => {
 	it('has an acknowledged column and opens the stamped copy', () => {
-		const source = readFileSync('src/views/intake/IntakeIndex.vue', 'utf8')
-		expect(source).toContain("key: 'acknowledgement'")
-		expect(source).toContain('#column-acknowledgement')
-		expect(source).toContain("t('filinq', 'Open stamped copy')")
+		const page = JSON.parse(readFileSync('src/manifest.d/20-intake.json', 'utf8')).pages.find((candidate) => candidate.id === 'Intake')
+		expect(page.config.columns.map((column) => column.key)).toContain('acknowledgement.status')
+		expect(page.config.actions).toContainEqual(
+			expect.objectContaining({
+				id: 'open-stamped-copy',
+				target: '/index.php/f/{stampedRendition}',
+				visibleWhen: { field: 'stampedRendition', op: 'notEmpty' },
+			}),
+		)
 	})
 
 	it('lists the intake rules with both fields', () => {

@@ -1,5 +1,8 @@
 {
     "translations": {
+        "Say why this document does not belong here. The reason stays with the document.": "Zeg waarom dit document hier niet hoort. De reden blijft bij het document.",
+        "Only a PDF that is still locked can have its password removed.": "Alleen van een pdf die nog op slot zit kun je het wachtwoord verwijderen.",
+        "Nobody is in the group that is told when a document cannot be read, so no one will be told. Add at least one person to that group in the intake settings.": "Er zit niemand in de groep die een bericht krijgt als een document niet gelezen kan worden, dus niemand hoort het. Voeg in de instellingen van de intake minstens één persoon aan die groep toe.",
         "In total": "Totaal",
         "Status changed": "Status gewijzigd",
         "You may not read print jobs.": "Je mag de afdrukopdrachten niet lezen.",

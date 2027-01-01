@@ -148,10 +148,254 @@
 		{
 			"id": "Intake",
 			"route": "/intake",
-			"type": "custom",
+			"type": "index",
 			"title": "Intake",
-			"component": "IntakeIndex",
-			"_note": "The inbox between a channel and a record. type:custom rather than type:index because the two verbs on a waiting document, assign and reject, both write through filinq's own endpoints: assigning checks write rights on BOTH the intake schema and the record the clerk aims at, which a declarative object-op cannot express."
+			"config": {
+				"showTitle": true,
+				"description": "Documents that arrived before anyone knew which record they belong to. Assign one to a record, or reject it with a reason.",
+				"actionToggles": {
+					"showAdd": false
+				},
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/intake/documents",
+					"rowsPath": "results"
+				},
+				"rowKey": "uuid",
+				"emptyText": "Nothing is waiting. Every document that arrived has a record.",
+				"notices": [
+					{
+						"variant": "warning",
+						"text": "Nobody is in the group that is told when a document cannot be read, so no one will be told. Add at least one person to that group in the intake settings.",
+						"visibleWhen": {
+							"endpoint": "/apps/filinq/api/intake/documents",
+							"field": "notificationReach.staffed",
+							"op": "eq",
+							"value": false
+						}
+					}
+				],
+				"quickFilterStyle": "tabs",
+				"quickFilters": [
+					{
+						"label": "Waiting",
+						"filter": {},
+						"default": true,
+						"showCount": true
+					},
+					{
+						"label": "Taken off a record",
+						"filter": {
+							"mode": "detached"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Overdue",
+						"filter": {
+							"mode": "overdue"
+						},
+						"showCount": true
+					}
+				],
+				"columns": [
+					{
+						"key": "channel",
+						"label": "Channel",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"scan": "Scan",
+								"mail": "Mail",
+								"digitalPost": "Digital post"
+							}
+						}
+					},
+					{
+						"key": "sender",
+						"label": "Sender"
+					},
+					{
+						"key": "subject",
+						"label": "Subject"
+					},
+					{
+						"key": "receivedAt",
+						"label": "Received",
+						"formatter": "datetime"
+					},
+					{
+						"key": "handlingDeadline",
+						"label": "Deadline",
+						"formatter": "date"
+					},
+					{
+						"key": "readingState",
+						"label": "Text",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"queued": "Waiting to be read",
+								"reading": "Reading",
+								"read": "Text recognised",
+								"failed": "Text could not be read"
+							}
+						}
+					},
+					{
+						"key": "acknowledgement.status",
+						"label": "Acknowledged",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"sent": "Sent",
+								"queued-as-letter": "Queued as letter",
+								"refused": "Refused",
+								"failed": "Failed"
+							}
+						}
+					},
+					{
+						"key": "detachReason",
+						"label": "Reason"
+					},
+					{
+						"key": "detachedBy",
+						"label": "Taken off by"
+					}
+				],
+				"actions": [
+					{
+						"id": "assign",
+						"label": "Assign",
+						"icon": "FolderOutline",
+						"type": "open-modal",
+						"target": "IntakeAssignRowDialog"
+					},
+					{
+						"id": "fill-fields",
+						"label": "Fill fields from document",
+						"icon": "FormTextbox",
+						"type": "open-modal",
+						"target": "IntakeFieldFillRowDialog",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "file",
+									"op": "notEmpty"
+								},
+								{
+									"field": "assignedTo.id",
+									"op": "notEmpty"
+								}
+							]
+						}
+					},
+					{
+						"id": "notes",
+						"label": "Notes",
+						"icon": "CommentTextOutline",
+						"type": "open-modal",
+						"target": "IntakeNotesRowDialog",
+						"visibleWhen": {
+							"field": "file",
+							"op": "notEmpty"
+						}
+					},
+					{
+						"id": "remove-password",
+						"label": "Remove password",
+						"icon": "LockOpenVariant",
+						"type": "open-modal",
+						"target": "IntakeUnlockRowDialog",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "file",
+									"op": "notEmpty"
+								},
+								{
+									"field": "lockedOriginal",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "reject",
+						"label": "Reject",
+						"icon": "Delete",
+						"type": "api-call",
+						"url": "/apps/filinq/api/intake/documents/{uuid}/reject",
+						"confirm": true,
+						"confirmTitle": "Reject this document",
+						"confirmLabel": "Reject",
+						"confirmMessage": "Say why this document does not belong here. The reason stays with the document.",
+						"reason": {
+							"label": "Reason",
+							"required": true,
+							"placeholder": "Not ours, no case here"
+						},
+						"errorMessage": "The rejection was refused."
+					},
+					{
+						"id": "reject-duplicate",
+						"label": "Reject as duplicate",
+						"icon": "ContentDuplicate",
+						"type": "api-call",
+						"url": "/apps/filinq/api/intake/documents/{uuid}/reject",
+						"confirm": true,
+						"confirmTitle": "Reject this document",
+						"confirmLabel": "Reject",
+						"confirmMessage": "Say why this document does not belong here. The reason stays with the document.",
+						"reason": {
+							"label": "Reason",
+							"required": true,
+							"placeholder": "Possible duplicate"
+						},
+						"errorMessage": "The rejection was refused.",
+						"visibleWhen": {
+							"field": "duplicateOf",
+							"op": "notEmpty"
+						}
+					},
+					{
+						"id": "change-deadline",
+						"label": "Change deadline",
+						"icon": "CalendarClock",
+						"type": "open-modal",
+						"target": "IntakeDeadlineRowDialog"
+					},
+					{
+						"id": "open-stamped-copy",
+						"label": "Open stamped copy",
+						"icon": "FileDocumentOutline",
+						"type": "navigate",
+						"target": "/index.php/f/{stampedRendition}",
+						"visibleWhen": {
+							"field": "stampedRendition",
+							"op": "notEmpty"
+						}
+					}
+				],
+				"headerActions": [
+					{
+						"id": "print-separators",
+						"label": "Print separator sheets",
+						"icon": "Printer",
+						"type": "open-modal",
+						"target": "SeparatorSheetsDialog"
+					},
+					{
+						"id": "routing",
+						"label": "Routing per record type",
+						"icon": "CallSplit",
+						"type": "open-modal",
+						"target": "IntakeRoutingDialog"
+					}
+				]
+			},
+			"_note": "The inbox between a channel and a record (document-intake-inbox), as an index over filinq's own GET api/intake/documents. Waiting, Taken off a record and Overdue are tabs of the one page, each the same route with its mode. Assign, Change deadline, Notes, Remove password and Fill fields from document open registered dialogs that call filinq's own routes: assigning checks write rights on BOTH the intake schema and the record the clerk aims at, which is why it stays a filinq endpoint. Reject and Reject as duplicate are api-call row actions that ask for the reason. Print separator sheets and Routing per record type are header actions."
 		},
 		{
 			"id": "ClassificationPending",

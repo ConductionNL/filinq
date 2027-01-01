@@ -118,27 +118,16 @@ describe('the model filling calls', () => {
 })
 
 describe('the intake worklist', () => {
-	const page = readFileSync('src/views/intake/IntakeIndex.vue', 'utf8')
+	const page = JSON.parse(readFileSync('src/manifest.d/20-intake.json', 'utf8')).pages.find((candidate) => candidate.id === 'Intake')
 
-	it('offers the action only when available and on a record', () => {
-		expect(page).toMatch(/v-if="canFill\(row\)"/)
-		expect(page).toMatch(
-			/this\.fieldFillAvailable\s+&& this\.mode === 'waiting'\s+&& Boolean\(row\?\.file\)\s+&& onRecord\(row\?\.assignedTo\)/,
-		)
-		expect(page).toMatch(
-			/return Boolean\(target\?\.register && target\?\.schema && target\?\.id\)/,
-		)
-		expect(page).toMatch(/t\('filinq', 'Fill fields from document'\)/)
-	})
-
-	it('offers the fields after an assign, quietly when the schema has no profile', () => {
-		expect(page).toMatch(/await this\.offerFields\(document, target\)/)
-		expect(page).toMatch(
-			/if \(this\.fieldFillAvailable && document\?\.file\) \{\s*await this\.fill\(document, target, true\)/,
-		)
-		expect(page).toMatch(
-			/offered && \[409, 503\]\.includes\(error\?\.response\?\.status\)/,
-		)
-		expect(page).toMatch(/<FieldSuggestionDialog/)
+	it('offers the action only on a row with a file that is on a record', () => {
+		const fill = page.config.actions.find((action) => action.id === 'fill-fields')
+		expect(fill).toMatchObject({ type: 'open-modal', target: 'IntakeFieldFillRowDialog' })
+		expect(fill.visibleWhen).toEqual({
+			all: [
+				{ field: 'file', op: 'notEmpty' },
+				{ field: 'assignedTo.id', op: 'notEmpty' },
+			],
+		})
 	})
 })
