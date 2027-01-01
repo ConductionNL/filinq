@@ -8375,6 +8375,7 @@ OC.L10N.register(
         "Intake channels": "Invoerkanalen",
         "Name the folder the scanner writes to.": "Noem de map waarin de scanner schrijft.",
         "No scanner profiles yet. Add one below.": "Nog geen scanprofielen. Voeg er hieronder een toe.",
+        "No scanner profiles yet.": "Nog geen scanprofielen.",
         "None: one document per batch": "Geen: één document per batch",
         "Resolution": "Resolutie",
         "Resolution (dpi)": "Resolutie (dpi)",

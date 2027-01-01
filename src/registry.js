@@ -114,9 +114,7 @@ const EmailIngestion = lazy(
 const EntitySearch = lazy(() => import('./views/entitySearch/EntitySearch.vue'))
 const FlowDetailSidebar = lazy(() => import('./views/flows/FlowDetailSidebar.vue'))
 const IntakeIndex = lazy(() => import('./views/intake/IntakeIndex.vue'))
-const IntakeChannels = lazy(
-	() => import('./views/intakeChannels/IntakeChannels.vue'),
-)
+const ScanProfileModal = lazy(() => import('./dialogs/ScanProfileModal.vue'))
 const LegalHolds = lazy(() => import('./views/legalHolds/LegalHolds.vue'))
 const MailArchiveImport = lazy(
 	() => import('./views/mailArchiveImport/MailArchiveImport.vue'),
@@ -210,7 +208,7 @@ export default {
 		kind: 'page',
 		component: OrganisationSettingsSection,
 	},
-	IntakeChannels: { kind: 'page', component: IntakeChannels },
+	ScanProfileModal: { kind: 'modal', component: ScanProfileModal },
 	MailArchiveImport: { kind: 'page', component: MailArchiveImport },
 	ClassificationPending: { kind: 'page', component: ClassificationPending },
 	EntitySearch: { kind: 'page', component: EntitySearch },

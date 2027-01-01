@@ -360,14 +360,17 @@ test.describe('scan intake with separator sheets', () => {
 		const folder = `Scans/Post/${STAMP}`
 
 		await go(page, 'intake-channels')
-		await expect(page.getByTestId('intake-channels-index')).toBeVisible({
-			timeout: 15_000,
-		})
 		await expect(
-			page.getByText(/^(Scanner profiles|Scanprofielen)$/),
-		).toBeVisible()
+			page.getByRole('heading', { name: /^(Intake channels|Invoerkanalen)$/ }),
+		).toBeVisible({ timeout: 15_000 })
 
+		// The page is a manifest index page; Add opens the profile dialog.
+		await page
+			.getByRole('button', { name: /Add scanner profile|Scanprofiel toevoegen/ })
+			.first()
+			.click()
 		const form = page.getByTestId('scan-profile-form')
+		await expect(form).toBeVisible()
 		await form.getByLabel(/^(Name|Naam)$/).fill(label)
 		await form.getByLabel(/^(Watched folder|Bewaakte map)$/).fill(folder)
 		await form.getByLabel(/^(Resolution \(dpi\)|Resolutie \(dpi\))$/).fill('300')
