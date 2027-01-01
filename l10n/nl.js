@@ -4335,6 +4335,7 @@ OC.L10N.register(
         "Not filed": "Niet gearchiveerd",
         "Recorded for {dossier}; the file was not moved because you cannot open its folder": "Vastgelegd voor {dossier}; het bestand is niet verplaatst omdat je de map niet kunt openen",
         "Rejected. The document stays as it is.": "Afgewezen. Het document blijft zoals het is.",
+        "Rename dossier": "Dossier hernoemen",
         "Replaced": "Vervangen",
         "Sender not known yet": "Afzender nog niet bekend",
         "Someone already decided this suggestion.": "Iemand heeft al over deze suggestie beslist.",

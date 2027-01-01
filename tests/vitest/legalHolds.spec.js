@@ -115,7 +115,7 @@ describe('the hold register surfaces', () => {
 	})
 
 	it('switches off removal on a held dossier', () => {
-		const dossier = read('../../src/views/dossier/DossierDetail.vue')
+		const dossier = read('../../src/views/dossier/DossierWorkspace.vue')
 		expect(dossier).toContain('@held="underLegalHold = $event"')
 		expect(dossier).toContain(':disabled="underLegalHold || transferred"')
 	})

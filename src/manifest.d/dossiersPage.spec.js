@@ -54,3 +54,42 @@ describe('Dossiers page', () => {
 		)
 	})
 })
+
+describe('DossierDetail page', () => {
+	const detail = fragment.pages.find((entry) => entry.id === 'DossierDetail')
+	const registry = require('fs').readFileSync(
+		require('path').join(__dirname, '../registry.js'),
+		'utf8',
+	)
+
+	it('is a detail page over the dossier endpoint, not a custom page', () => {
+		expect(detail.type).toBe('detail')
+		expect(detail.component).toBeUndefined()
+		expect(detail.route).toBe('/dossiers/:id')
+		expect(detail.config.entitySource).toBe('endpoint')
+		expect(detail.config.sourceConfig.url).toBe('/apps/filinq/api/dossiers/{id}')
+		expect(detail.config.indexRoute).toBe('Dossiers')
+	})
+
+	it('names the lifecycle status in a pill with a label and a colour per status', () => {
+		const { field, labels, colorMap } = detail.config.statusPill
+		expect(field).toBe('status')
+		const statuses = ['open', 'in-review', 'processed', 'published', 'closed']
+		expect(Object.keys(labels)).toEqual(statuses)
+		expect(Object.keys(colorMap)).toEqual(statuses)
+	})
+
+	it('mounts the dossier workspace section in the body, given the record id', () => {
+		expect(detail.config.bodyWidgets).toEqual([
+			{
+				id: 'dossier-workspace',
+				component: 'DossierWorkspace',
+				placement: 'before-body',
+				props: { objectId: '@objectId' },
+			},
+		])
+		expect(registry).toContain(
+			"DossierWorkspace: { kind: 'section', component: DossierWorkspace }",
+		)
+	})
+})

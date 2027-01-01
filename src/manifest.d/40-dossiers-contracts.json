@@ -119,10 +119,43 @@
 		{
 			"id": "DossierDetail",
 			"route": "/dossiers/:id",
-			"type": "custom",
+			"type": "detail",
 			"title": "Dossier",
-			"component": "DossierDetail",
-			"_note": "Aggregates documents, legal bases, anonymisation runs and publication state. Selecting a document swaps the inline viewer through store state, never a route push, so switching causes no reload. Every dossier-level action calls the endpoint that already owns it — nothing here reimplements batch, report or publication logic."
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/dossiers/{id}"
+				},
+				"indexRoute": "Dossiers",
+				"statusPill": {
+					"field": "status",
+					"labels": {
+						"open": "Open",
+						"in-review": "In review",
+						"processed": "Processed",
+						"published": "Published",
+						"closed": "Closed"
+					},
+					"colorMap": {
+						"open": "default",
+						"in-review": "warning",
+						"processed": "primary",
+						"published": "success",
+						"closed": "default"
+					}
+				},
+				"bodyWidgets": [
+					{
+						"id": "dossier-workspace",
+						"component": "DossierWorkspace",
+						"placement": "before-body",
+						"props": {
+							"objectId": "@objectId"
+						}
+					}
+				]
+			},
+			"_note": "One dossier as a type:detail page over GET api/dossiers/{id}, which aggregates what the register cannot: the documents (home folder plus explicit references), legal bases, anonymisation runs and publication state. The page draws the header, the status pill and the not-found state. The body is the DossierWorkspace section: rename, the lifecycle transitions the declared lifecycle allows, the legal-bases PDF, legal hold, the e-depot transfer panel, the document viewer with its notes, and the anonymise action. Selecting a document swaps the inline viewer through store state, never a route push, so switching causes no reload. Every dossier-level action calls the endpoint that already owns it."
 		},
 		{
 			"id": "Contracts",

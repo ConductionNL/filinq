@@ -4,22 +4,10 @@
 -->
 <template>
 	<div class="dossier-detail">
-		<NcEmptyContent
-			v-if="!dossierStore.dossier && !dossierStore.loading"
-			:name="t('filinq', 'Dossier not found')"
-			:description="
-				dossierStore.error
-				|| t('filinq', 'This dossier does not exist, or you cannot open it.')
-			">
-			<template #icon>
-				<FolderAccount :size="64" />
-			</template>
-		</NcEmptyContent>
-
-		<template v-else-if="dossierStore.dossier">
+		<template v-if="dossierStore.dossier">
 			<header class="dossier-header">
 				<!--
-					Inline rename. The field is the title: clicking it edits in
+					Rename. The page header names the dossier; this edits it in
 					place, blur saves. The save is a FULL-payload update
 					server-side, so renaming cannot null the bases or the
 					review date the way a name-only PUT would.
@@ -34,17 +22,13 @@
 						@blur="commitRename"
 						@keyup.enter="commitRename"
 						@keyup.esc="cancelRename" />
-					<h2
+					<NcButton
 						v-else
-						tabindex="0"
-						@click="startRename"
-						@keyup.enter="startRename">
-						{{ dossierStore.dossier.name }}
-					</h2>
-
-					<CnStatusBadge
-						:label="statusLabel(dossierStore.dossier.status)"
-						:colorMap="statusColorMap" />
+						variant="tertiary"
+						:disabled="transferred"
+						@click="startRename">
+						{{ t('filinq', 'Rename dossier') }}
+					</NcButton>
 				</div>
 
 				<p
@@ -298,14 +282,12 @@ import {
 	NcActionButton,
 	NcActions,
 	NcButton,
-	NcEmptyContent,
 	NcNoteCard,
 } from '@nextcloud/vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import DotsHorizontal from 'vue-material-design-icons/DotsHorizontal.vue'
 import EyeOffOutline from 'vue-material-design-icons/EyeOffOutline.vue'
 import FilePdfBox from 'vue-material-design-icons/FilePdfBox.vue'
-import FolderAccount from 'vue-material-design-icons/FolderAccount.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import LegalHoldBadge from '../../components/LegalHoldBadge.vue'
 import MdtoPanel from '../../components/MdtoPanel.vue'
@@ -313,12 +295,13 @@ import WizardEntryActions from '../../components/WizardEntryActions.vue'
 import { recordLeafSidebarMixin } from '../../sidebars/recordSidebar.js'
 import { dossierStore } from '../../store/store.js'
 import { pointCompanionAt, releaseCompanion } from '../../utils/companionContext.js'
-import { dossierStatusColors, dossierStatusLabel } from './dossierStatus.js'
 
 /**
- * Dossier detail.
+ * Dossier workspace: the body of the Dossier detail page.
  *
- * Aggregates what the server already knows about one dossier — its documents
+ * The page (manifest `DossierDetail`, a detail page over
+ * `GET api/dossiers/{id}`) draws the header, the status pill and the
+ * not-found state; this section mounts in its body. It aggregates what the server already knows about one dossier — its documents
  * (home folder ∪ explicit references), legal bases, anonymisation runs and
  * publication state — and wires the dossier-level actions to the capabilities
  * that already exist. Nothing here reimplements batch, report or publication
@@ -334,13 +317,11 @@ export default {
 		DotsHorizontal,
 		EyeOffOutline,
 		FilePdfBox,
-		FolderAccount,
 		LegalHoldBadge,
 		MdtoPanel,
 		NcActionButton,
 		NcActions,
 		NcButton,
-		NcEmptyContent,
 		NcNoteCard,
 		Plus,
 		WizardEntryActions,
@@ -357,6 +338,15 @@ export default {
 
 	inject: {
 		cnAiContext: { from: 'cnAiContext', default: null },
+		cnSectionContext: { from: 'cnSectionContext', default: null },
+	},
+
+	props: {
+		/** The dossier the page shows: the route's id, passed in by the page (`@objectId`). */
+		objectId: {
+			type: String,
+			default: '',
+		},
 	},
 
 	data() {
@@ -375,13 +365,12 @@ export default {
 			// transferred to the e-depot is read only, and OpenRegister
 			// refuses every write to it with 409 OBJECT_TRANSFERRED.
 			transferred: false,
-			statusColorMap: dossierStatusColors(),
 		}
 	},
 
 	computed: {
 		dossierId() {
-			return this.$route.params.id
+			return this.objectId || this.$route.params.id
 		},
 
 		hasUnknownBase() {
@@ -487,6 +476,19 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Show the refreshed dossier in the page header (name, status pill)
+		 * after a rename, a transition or a re-read, without a second fetch.
+		 *
+		 * @param {object|null} dossier The dossier the store now holds.
+		 * @return {void}
+		 */
+		'dossierStore.dossier': function(dossier) {
+			if (dossier) {
+				this.cnSectionContext?.setObject?.(dossier)
+			}
+		},
+
 		companionFolderId: {
 			immediate: true,
 			/**
@@ -514,9 +516,6 @@ export default {
 		t,
 		n,
 
-		statusLabel(status) {
-			return dossierStatusLabel(status)
-		},
 
 		transitionLabel(target) {
 			const labels = {

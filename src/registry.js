@@ -104,7 +104,7 @@ const DashboardAnonymizationWidget = lazy(
 const DestructionListReview = lazy(
 	() => import('./views/destructionLists/DestructionListReview.vue'),
 )
-const DossierDetail = lazy(() => import('./views/dossier/DossierDetail.vue'))
+const DossierWorkspace = lazy(() => import('./views/dossier/DossierWorkspace.vue'))
 const DraftEditor = lazy(() => import('./views/drafts/DraftEditor.vue'))
 const EmailIngestion = lazy(
 	() => import('./views/emailIngestion/EmailIngestion.vue'),
@@ -202,7 +202,7 @@ export default {
 	DraftEditor: { kind: 'page', component: DraftEditor },
 	ProhibitionIndex: { kind: 'page', component: PolicyRuleIndex },
 	StandingConsentIndex: { kind: 'page', component: PolicyRuleIndex },
-	DossierDetail: { kind: 'page', component: DossierDetail },
+	DossierWorkspace: { kind: 'section', component: DossierWorkspace },
 	DossierFormModal: { kind: 'modal', component: DossierFormModal },
 	IntakeIndex: { kind: 'page', component: IntakeIndex },
 	CustomDictionaryDetail: { kind: 'page', component: CustomDictionaryDetail },
