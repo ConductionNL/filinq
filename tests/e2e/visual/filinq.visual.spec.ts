@@ -21,8 +21,8 @@ test.describe('Filinq — visual baselines', () => {
 		await shootSurface(page, `${APP}/#/`, 'dashboard.png')
 	})
 
+	/*
 	 * The Intake inbox, the manifest index page on /intake.
-	 * The Intake inbox, rendered by src/views/intake/IntakeIndex.vue.
 	 *
 	 * This is a list surface whose whole job is layout: channel, sender,
 	 * subject and received date side by side, with the assign and reject
