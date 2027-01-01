@@ -566,6 +566,7 @@ The flag MUST be honoured for both the per-document anonymise endpoint and the b
 - **WHEN** the request completes successfully
 - **THEN** the resulting file's last page is the rendered summary
 - **AND** the file is PDF/A-3b
+- @e2e exclude covered in part by tests/unit/Service/GrondslagenPdfWriterTest.php::testAppendToPdfMergesAllPagesAndWritesInPlace and ::testRenderPerDocumentPdfUsesThePerDocTemplate (phpunit): the summary is rendered with the PDF/A option and its pages are merged into the anonymised PDF in place; that the summary page is the last page of the merged file and that the merged file stays PDF/A-3b are not asserted
 
 #### Scenario: appendBasisSummary true with preserve mode produces a separate PDF
 
@@ -649,6 +650,7 @@ Filinq MUST NOT persist bases locally. Single source of truth: the `EntityRelati
 - **WHEN** the call processes
 - **THEN** R's `bases` value MUST remain `["uuid-a"]` (set via OR's PATCH; not overwritten by the anonymise call)
 - **AND** R MUST be redacted (no `skipAnonymization=true`)
+- @e2e exclude covered in part by tests/unit/Service/AnonymizeRequestExecuteTest.php::testARunWithoutABasesFieldLeavesBasesAloneAndRedactsEveryEntity (phpunit): an anonymise call without a bases field hands the engine every entity unchanged and writes no bases; that OpenRegister keeps the PATCHed value is OpenRegister's behaviour and needs a live stack
 
 ### Requirement: The extract endpoint response MUST include a `prohibitionMatch` field per detected entity
 
@@ -753,6 +755,7 @@ Filinq MUST surface a non-blocking admin warning when entity recognition is oper
 - **AND** the admin loads a Filinq admin page
 - **THEN** the warning banner is NOT shown
 - **AND** dismissal state remains intact (re-shown if backend later disappears)
+- @e2e exclude covered by src/components/AnonymiserBackendWarning.spec.js (jest): the banner shows for a regex-only backend, leaves when the state becomes a non-regex method, and shows again when the backend disappears; the server derives the state, so no screen of its own
 
 #### Scenario: AppAPI is not installed
 - **GIVEN** OpenRegister reports backend state `method = 'regex'`
@@ -897,12 +900,14 @@ This delta MUST NOT modify the anonymise endpoint's request payload or its succe
 - **GIVEN** a pre-change client that sends an anonymise request with the existing payload (no `skipAnonymization: true` relations on the target file)
 - **WHEN** the request succeeds
 - **THEN** the response body matches the pre-change shape exactly (no new fields)
+- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerSkipConsentTest.php::testAFileWithNoSkippedRelationIsAnsweredWithTheServiceResultAsItIs (phpunit); a file with no skip-marked relation is answered with the service's result as it is, without a `blockingConsents` field
 
 #### Scenario: HTTP 422 is the only new failure response
 
 - **WHEN** any other anonymise error condition arises (file not found, permission denied, OR rejection, etc.)
 - **THEN** the response code and shape remain whatever the pre-change behaviour produced
 - **AND** the new 422 path applies ONLY to the blocking-consent case described above
+- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAnonymizeReturns404WhenFileNotOwnedByUser, ::testAnonymizeReturns401WithoutASession and ::testAnonymizeReturns500OnAnUnexpectedFailure (the other failures keep their status and shape) and tests/unit/Controller/AnonymizationControllerSkipConsentTest.php::testAPendingConsentInsideItsWindowIsRefusedBeforeAnythingChanges (the blocking-consent case is the 422) (phpunit); no screen of its own
 
 ### Requirement: The anonymise endpoint MUST accept `outputFormat: "pdf-only"` and default to it
 
@@ -1129,6 +1134,7 @@ The widget MUST accept Word (.docx), ODT, PDF, plain text and email (.eml) files
 - **GIVEN** the widget on the Nextcloud dashboard
 - **WHEN** the user drops `brief.odt` and `melding.eml`
 - **THEN** both files are accepted and the upload dialog opens for them
+- @e2e exclude covered by tests/vitest/anonymizationWidgetMerged.spec.js::accepts an ODT and an email dropped on the Nextcloud dashboard and opens the upload dialog for both (vitest); the dashboard tile is the same widget without the app's router, and the drop handler is driven directly
 
 #### Scenario: An unsupported file is skipped with a message
 
@@ -1370,6 +1376,7 @@ The guard consults `publicationProhibition` (and, at analysis, `standingPublicat
 - **WHEN** it completes
 - **THEN** zero `publicationConsent` records are created or modified
 - **AND** `publicationProhibition` records are not modified
+- @e2e exclude covered in part by tests/unit/Controller/AnonymizationControllerSkipConsentTest.php::testNeitherARefusedNorAnAllowedCallWritesTheConsentRegister (phpunit); a refused and an allowed anonymise call never create or update a consent through the consent services; the skip decision itself and the prohibition records are not asserted here
 
 <!-- Added by document-sanitization (archived 2026-11-21-document-sanitization). -->
 

@@ -273,6 +273,7 @@ would be convenient for grant resolution.
 - **WHEN** the per-agent tool catalogue is requested
 - **THEN** both tool ids MUST appear with their write classification
 - **AND** an operator MUST be able to grant or withhold each one individually
+- @e2e exclude the catalogue and the grant screen belong to the agent platform; filinq's part is two separately named tools with honest write hints, covered by PHPUnit `tests/unit/Mcp/McpCuratedSurfaceTest.php::testTheExtendedCuratedSurfaceIsEnumerated` and `::testBothDocumentToolsDeclareHonestWriteHints`
 
 ### Requirement: Signing and batch mail-merge remain unexposed
 This change MUST NOT add an `#[McpTool]` attribute to any signing service, and
