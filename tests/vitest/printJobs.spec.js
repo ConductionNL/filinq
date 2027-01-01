@@ -101,7 +101,7 @@ describe('the print jobs page', () => {
 		expect(download).toMatchObject({
 			type: 'api-call',
 			method: 'GET',
-			url: '/apps/filinq/api/print/jobs/{uuid}/download',
+			url: '/apps/filinq/api/print/jobs/{objectId}/download',
 			download: true,
 			visibleWhen: { field: 'rendered', op: 'gt', value: 0 },
 		})

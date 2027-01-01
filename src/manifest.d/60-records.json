@@ -112,9 +112,9 @@
 						"icon": "Download",
 						"type": "api-call",
 						"method": "GET",
-						"url": "/apps/filinq/api/print/jobs/{uuid}/download",
+						"url": "/apps/filinq/api/print/jobs/{objectId}/download",
 						"download": true,
-						"filename": "{filename}",
+						"filename": "@object.filename",
 						"visibleWhen": {"field": "rendered", "op": "gt", "value": 0}
 					}
 				]
