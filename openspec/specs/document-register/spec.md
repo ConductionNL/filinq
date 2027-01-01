@@ -724,6 +724,7 @@ generation, rendering, or any send.
 - WHEN a related NC Mail message is linked to it from the Mail sidebar
 - THEN the message SHALL appear on the record's leaf surface
 - AND `status`, `templateId`, `generatedAt`, and `generatedBy` SHALL be unchanged
+- @e2e exclude the leaves are configuration only and the linking itself is OpenRegister's Mail sidebar: covered by PHPUnit (tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testTheLeavesTouchNoAuditOrReviewField asserts a correspondence hosts the mail leaf and no create-from-email template maps a value onto status, templateId, generatedAt or generatedBy)
 
 ### Requirement: Pipeline File Outputs Surface Through The Files Leaf
 
@@ -761,6 +762,7 @@ instead of an app-local task system. Card state SHALL NOT drive any dossier fiel
 - WHEN a review card is created via the deck leaf
 - THEN the card SHALL be linked to the dossier and visible on its leaf surface
 - AND `bases` and `checkedOn` SHALL be unchanged until a human edits them in-app
+- @e2e exclude the leaves are configuration only and the card is created by OpenRegister's deck leaf: covered by PHPUnit (tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testTheLeavesTouchNoAuditOrReviewField asserts a dossier hosts the deck leaf and nothing writes bases or checkedOn)
 
 ### Requirement: Leaf Declarations Are Configuration-Only And Import Cleanly
 
@@ -907,6 +909,7 @@ without a bespoke Filinq endpoint.
 - **WHEN** the document's `relatedCases` includes the case slug/UUID
 - **THEN** a consumer can query documents by related case and resolve the
   reference at read time.
+- @e2e exclude the document carries the reference and OpenRegister resolves it at read time: covered by PHPUnit (tests/unit/Settings/DocumentRegisterSchemaTest.php::testTheDocumentFieldsFollowTheInformationObject asserts managedDocument has relatedCases as a list of references into the procest register)
 
 ### Requirement: Document-register record schemas carry Archiefwet archive configuration (REQ-DDARE-020)
 
