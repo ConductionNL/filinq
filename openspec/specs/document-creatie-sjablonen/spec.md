@@ -186,6 +186,8 @@ Templates MUST be able to reference a corporate identity (huisstijl) configurati
 The system MUST generate documents for multiple objects in a single request, with async processing for large batches and partial failure handling.
 
 #### Scenario: Bulk generate citizen letters
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGenerateBulkAsyncForLargeBatch (a batch above the synchronous size queues a job and returns its id), tests/unit/Service/BulkGenerationAndRunsTest.php::testBulkRunCountsSuccessesAndFailures (each object is rendered on its own data) and tests/unit/Controller/DocumentControllerTest.php::testJobStatusReturns200ForOwnJob (the job status route returns progress) (phpunit) — no rendered surface; each Then is asserted on the service or route result -->
 - GIVEN a template "Kennisgeving Bestemmingsplan" exists
 - AND 150 persoon objects are selected
 - WHEN POST /api/documents/generate/bulk is called
