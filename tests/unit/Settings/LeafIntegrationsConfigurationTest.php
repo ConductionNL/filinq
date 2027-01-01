@@ -307,6 +307,47 @@ class LeafIntegrationsConfigurationTest extends TestCase {
 	}//end testTheLeavesDoNotWidenTheAgentSurface()
 
 	/**
+	 * The mail leaf is link-only on a signing request: no create-from-email template writes its state.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-provider-email-is-linked-to-its-signing-request
+	 */
+	public function testLinkingAMailLeavesASigningRequestsStateAlone(): void {
+		$signingRequest = $this->schemas()['signingRequest'];
+
+		$this->assertContains('mail', $signingRequest['configuration']['linkedTypes']);
+		$this->assertArrayNotHasKey('mailObjectTemplate', $signingRequest['configuration'], 'a mail template would create or change a request from a message');
+		foreach (['status', 'signerIds', 'deadline'] as $field) {
+			$this->assertArrayHasKey($field, $signingRequest['properties'], 'signingRequest.' . $field . ' is no longer a property');
+		}
+
+	}//end testLinkingAMailLeavesASigningRequestsStateAlone()
+
+	/**
+	 * A signer record can be linked to a contact, and no mail template reads fields out of it.
+	 *
+	 * The signer record carries the identity fields a contact is matched on, and the contacts leaf
+	 * stays off the agent surface.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md#scenario-a-signer-is-linked-to-a-contact
+	 */
+	public function testASignerRecordIsLinkableToAContactWithItsIdentityFields(): void {
+		$signerRecord = $this->schemas()['signerRecord'];
+
+		$this->assertContains('contacts', $signerRecord['configuration']['linkedTypes']);
+		foreach (['displayName', 'email'] as $identity) {
+			$this->assertArrayHasKey($identity, $signerRecord['properties'], 'signerRecord.' . $identity . ' is no longer a property');
+		}
+
+		$this->assertArrayNotHasKey('mailObjectTemplate', $signerRecord['configuration'], 'a mail template would copy signer fields out of the record');
+		$this->assertArrayNotHasKey('x-openregister-mcp', $signerRecord['configuration']);
+
+	}//end testASignerRecordIsLinkableToAContactWithItsIdentityFields()
+
+	/**
 	 * The change reaches an existing install, or it is inert everywhere.
 	 *
 	 * `SettingsInitializer` gates the import on `info.version` against the
