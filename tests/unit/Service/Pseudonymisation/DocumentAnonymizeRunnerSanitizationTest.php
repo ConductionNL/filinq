@@ -67,7 +67,7 @@ class DocumentAnonymizeRunnerSanitizationTest extends TestCase {
 	/** @var object The fake OpenRegister FileService of the last runner. */
 	private object $fileService;
 
-	private function runner(?array $report, string $preserveDefault = 'true', ?FinalArtifactSanitizer $final = null, ?GrondslagenSummaryAttacher $summary = null): DocumentAnonymizeRunner {
+	private function runner(?array $report, string $preserveDefault = 'true', ?FinalArtifactSanitizer $final = null, ?GrondslagenSummaryAttacher $summary = null, ?AnonymisedPdfOutputService $converter = null): DocumentAnonymizeRunner {
 		$source = $this->createMock(File::class);
 		$source->method('getId')->willReturn(812200);
 		$source->method('getName')->willReturn('besluit.txt');
@@ -171,8 +171,10 @@ class DocumentAnonymizeRunnerSanitizationTest extends TestCase {
 		$logger = new NullLogger();
 		$locator = new OpenRegisterServiceLocator($this->apps(), $container);
 		$persistence = new AnonymizationPersistenceService($logger, $locator, $this->createMock(ConsentCrudService::class), $this->createMock(ConsentService::class));
-		$pdf = $this->createMock(AnonymisedPdfOutputService::class);
-		$pdf->method('convertResultToPdf')->willReturnArgument(0);
+		$pdf = $converter ?? $this->createMock(AnonymisedPdfOutputService::class);
+		if ($converter === null) {
+			$pdf->method('convertResultToPdf')->willReturnArgument(0);
+		}
 		$eml = $this->createMock(EmlAnonymizationService::class);
 		$eml->method('isEmlInput')->willReturn(false);
 		$verdicts = $this->createMock(RedactionVerdictRecorder::class);
@@ -331,6 +333,49 @@ class DocumentAnonymizeRunnerSanitizationTest extends TestCase {
 		$this->assertSame(812201, $result['anonymizedFileId']);
 
 	}//end testTheSanitizeFlagCleansTheDeliveredCopyAfterTheSummary()
+
+	/**
+	 * With a PDF output and `sanitize`, the pass runs on the converted PDF, after the conversion, and is recorded against it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-sanitize-true-cleans-the-converted-output
+	 */
+	public function testTheSanitizeFlagCleansTheConvertedPdfAfterTheConversion(): void {
+		$order = [];
+		$pdfFile = $this->createMock(File::class);
+		$pdfFile->method('getId')->willReturn(812301);
+		$pdfFile->method('getName')->willReturn('besluit_anonymized.pdf');
+		$pdfFile->method('getMimeType')->willReturn('application/pdf');
+		$pdfFile->method('getPath')->willReturn('/alice/files/besluit_anonymized.pdf');
+		$converter = $this->createMock(AnonymisedPdfOutputService::class);
+		$converter->method('convertResultToPdf')->willReturnCallback(
+			static function (mixed $result, string $outputFormat, int $fileId) use (&$order, $pdfFile): mixed {
+				$order[] = 'convert:' . $outputFormat;
+				return $pdfFile;
+			}
+		);
+		$service = $this->createMock(DocumentSanitizationServiceInterface::class);
+		$service->expects($this->once())->method('sanitize')
+			->with(812301, 'alice', 'anonymisation')
+			->willReturnCallback(
+				static function () use (&$order): array {
+					$order[] = 'sanitize';
+					return ['sanitized' => true, 'sanitizedFileId' => 812302, 'sanitizedFileName' => 'besluit_anonymized_sanitized.pdf', 'report' => ['metadataFieldsScrubbed' => 4], 'recordId' => 'san-3'];
+				}
+			);
+
+		$this->entityRows = ['Jan Jansen' => ['id' => 41, 'type' => 'PERSON']];
+		$options = ['outputFormat' => 'pdf', 'sanitize' => true] + $this->options();
+		$result = $this->runner(report: null, final: new FinalArtifactSanitizer(sanitizer: $service, logger: new NullLogger()), converter: $converter)
+			->run(fileId: 812200, entities: [['value' => 'Jan Jansen', 'type' => 'PERSON']], options: $options);
+
+		$this->assertSame(['convert:pdf', 'sanitize'], $order);
+		$this->assertSame(812301, $result['anonymizedFileId']);
+		$this->assertSame(812302, $result['sanitization']['sanitizedFileId']);
+		$this->assertSame('san-3', $result['sanitization']['recordId']);
+
+	}//end testTheSanitizeFlagCleansTheConvertedPdfAfterTheConversion()
 
 	/**
 	 * Without the flag the pass never runs and the result carries nothing new.

@@ -330,7 +330,7 @@ test.describe('Deadlines and duplicates on the intake worklist', () => {
 		)
 
 		await go(page, 'intake')
-		await page.getByTestId('intake-mode-overdue').click()
+		await page.getByRole('tab', { name: /Overdue/ }).click()
 		const row = rowOf(page, late)
 		await expect(row).toBeVisible({ timeout: 15000 })
 		await expect(row.getByTestId('intake-countdown')).toHaveText(

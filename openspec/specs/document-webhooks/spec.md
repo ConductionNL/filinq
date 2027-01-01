@@ -27,7 +27,7 @@ Rows: `con-webhook` (filinq matrix)
 - GIVEN an admin has set up a receiver for "Document signed"
 - WHEN the last external signer signs a contract and the request completes
 - THEN the receiver gets one `document.signed` delivery naming the signed file and the signing request
-- @e2e tests/e2e/workflows/document-webhooks.spec.ts
+- @e2e exclude covered by tests/unit/EventListener/DocumentEventTranslatorTest.php::testCompleteTransitionRaisesOneSignedEvent + ::testOtherTransitionRaisesNothing and tests/unit/Event/Webhook/DocumentWebhookEventsTest.php and tests/unit/EventListener/ObjectEventRegistrarTest.php::testBootDeclaresTheFourDocumentEventsForWebhooks (phpunit) — a completed signing request raises exactly one `document.signed` event whose payload names the signed file reference, the document and the signing request id, and any other transition raises none; delivering that event to the receiver is OpenRegister's webhook service, and a browser run would need a signing provider and a reachable receiver
 
 #### Scenario: A write through the API raises the same event
 

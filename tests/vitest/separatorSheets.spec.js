@@ -74,9 +74,10 @@ describe('renderSeparatorSheets', () => {
 
 describe('the intake page', () => {
 	it('offers the print action and its dialog', () => {
-		const page = readFileSync('src/views/intake/IntakeIndex.vue', 'utf8')
-		expect(page).toContain('SeparatorSheetsDialog')
-		expect(page).toContain('data-testid="intake-print-separators"')
+		const page = JSON.parse(readFileSync('src/manifest.d/20-intake.json', 'utf8')).pages.find((candidate) => candidate.id === 'Intake')
+		expect(page.config.headerActions).toContainEqual(
+			expect.objectContaining({ type: 'open-modal', target: 'SeparatorSheetsDialog' }),
+		)
 		const dialog = readFileSync('src/dialogs/SeparatorSheetsDialog.vue', 'utf8')
 		expect(dialog).toContain('renderSeparatorSheets')
 		expect(dialog).toContain('inputLabel')

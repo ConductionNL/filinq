@@ -1,5 +1,8 @@
 {
     "translations": {
+        "Say why this document does not belong here. The reason stays with the document.": "Say why this document does not belong here. The reason stays with the document.",
+        "Only a PDF that is still locked can have its password removed.": "Only a PDF that is still locked can have its password removed.",
+        "Nobody is in the group that is told when a document cannot be read, so no one will be told. Add at least one person to that group in the intake settings.": "Nobody is in the group that is told when a document cannot be read, so no one will be told. Add at least one person to that group in the intake settings.",
         "Converted": "Converted",
         "In total": "In total",
         "Not converted": "Not converted",

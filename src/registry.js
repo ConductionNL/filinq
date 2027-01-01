@@ -90,7 +90,9 @@ const ClassificationCorrectDialog = lazy(
 	() => import('./dialogs/ClassificationCorrectDialog.vue'),
 )
 const ComparisonView = lazy(() => import('./views/comparison/ComparisonView.vue'))
-const ConsentDetail = lazy(() => import('./views/consent/ConsentDetail.vue'))
+const ConsentDetailBody = lazy(
+	() => import('./views/consent/ConsentDetailBody.vue'),
+)
 const ConsentIndex = lazy(() => import('./views/consent/ConsentIndex.vue'))
 const ContractWorkspace = lazy(() => import('./views/contracts/ContractWorkspace.vue'))
 const ContractPipeline = lazy(() => import('./views/contracts/ContractPipeline.vue'))
@@ -110,7 +112,13 @@ const DossierWorkspace = lazy(() => import('./views/dossier/DossierWorkspace.vue
 const DraftEditor = lazy(() => import('./views/drafts/DraftEditor.vue'))
 const EntitySearch = lazy(() => import('./views/entitySearch/EntitySearch.vue'))
 const FlowDetailSidebar = lazy(() => import('./views/flows/FlowDetailSidebar.vue'))
-const IntakeIndex = lazy(() => import('./views/intake/IntakeIndex.vue'))
+const IntakeAssignRowDialog = lazy(() => import('./dialogs/intake/IntakeAssignRowDialog.vue'))
+const IntakeDeadlineRowDialog = lazy(() => import('./dialogs/intake/IntakeDeadlineRowDialog.vue'))
+const IntakeFieldFillRowDialog = lazy(() => import('./dialogs/intake/IntakeFieldFillRowDialog.vue'))
+const IntakeNotesRowDialog = lazy(() => import('./dialogs/intake/IntakeNotesRowDialog.vue'))
+const IntakeRoutingDialog = lazy(() => import('./dialogs/intake/IntakeRoutingDialog.vue'))
+const IntakeUnlockRowDialog = lazy(() => import('./dialogs/intake/IntakeUnlockRowDialog.vue'))
+const SeparatorSheetsDialog = lazy(() => import('./dialogs/SeparatorSheetsDialog.vue'))
 const ScanProfileModal = lazy(() => import('./dialogs/ScanProfileModal.vue'))
 const LegalHolds = lazy(() => import('./views/legalHolds/LegalHolds.vue'))
 const MailArchiveImport = lazy(
@@ -171,7 +179,6 @@ export default {
 		component: DashboardAnonymizationWidget,
 	},
 	ConsentIndex: { kind: 'page', component: ConsentIndex },
-	ConsentDetail: { kind: 'page', component: ConsentDetail },
 	AnonymizationRecentWidget: {
 		kind: 'page',
 		component: AnonymizationRecentWidget,
@@ -217,6 +224,13 @@ export default {
 	},
 	DossierWorkspace: { kind: 'section', component: DossierWorkspace },
 	DossierFormModal: { kind: 'modal', component: DossierFormModal },
-	IntakeIndex: { kind: 'page', component: IntakeIndex },
+	IntakeAssignRowDialog: { kind: 'modal', component: IntakeAssignRowDialog },
+	IntakeDeadlineRowDialog: { kind: 'modal', component: IntakeDeadlineRowDialog },
+	IntakeFieldFillRowDialog: { kind: 'modal', component: IntakeFieldFillRowDialog },
+	IntakeNotesRowDialog: { kind: 'modal', component: IntakeNotesRowDialog },
+	IntakeRoutingDialog: { kind: 'modal', component: IntakeRoutingDialog },
+	IntakeUnlockRowDialog: { kind: 'modal', component: IntakeUnlockRowDialog },
+	SeparatorSheetsDialog: { kind: 'modal', component: SeparatorSheetsDialog },
+	ConsentDetailBody: { kind: 'section', component: ConsentDetailBody },
 	CustomDictionaryTerms: { kind: 'section', component: CustomDictionaryTerms },
 }

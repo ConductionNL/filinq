@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Document creation output: the PDF default and the huisstijl that is applied
- * without the template author hardcoding it (document-creatie-sjablonen
- * REQ-DCS-03, REQ-DCS-04).
+ * Document creation output: a beschikking merged from a zaak's data, the PDF
+ * default and the huisstijl that is applied without the template author
+ * hardcoding it (document-creatie-sjablonen REQ-DCS-02, REQ-DCS-03, REQ-DCS-04).
  *
  * @category Test
  * @package  OCA\Filinq\Tests\Unit\Service
@@ -150,4 +150,33 @@ class DocumentCreatieOutputAndHuisstijlTest extends TestCase {
 		$this->assertStringContainsString('%%EOF', $pdf);
 		$this->assertSame(1, $pipeline->describeOutput(content: $pdf, format: 'pdf')['pageCount']);
 	}//end testWithoutAHuisstijlDefaultStylingStillGivesAValidReadablePdf()
+
+	/**
+	 * A beschikking template merges the zaak's aanvrager, loops its activiteiten and
+	 * shows only the section for the zaak's type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-creatie-sjablonen/spec.md#scenario-generate-a-beschikking-from-a-zaak
+	 */
+	public function testABeschikkingIsMergedFromTheZaaksData(): void {
+		$template = '<h1>Beschikking</h1><p>Aan {{ zaak.aanvrager.naam }}</p>'
+			. '<ul>{% for activiteit in zaak.activiteiten %}<li>{{ activiteit.omschrijving }}</li>{% endfor %}</ul>'
+			. '{% if zaak.zaaktype == \'omgevingsvergunning\' %}<p>Besluit: {{ zaak.besluit.uitkomst }}</p>{% endif %}'
+			. '{% if zaak.zaaktype == \'subsidie\' %}<p>Subsidiebedrag</p>{% endif %}';
+		$zaak = [
+			'zaaktype' => 'omgevingsvergunning',
+			'aanvrager' => ['naam' => 'Jan Jansen'],
+			'activiteiten' => [['omschrijving' => 'Bouwen'], ['omschrijving' => 'Kappen']],
+			'besluit' => ['uitkomst' => 'verleend'],
+		];
+
+		$rendered = $this->pipeline()->renderWithHuisstijl(templateContent: $template, data: ['zaak' => $zaak], huisstijl: null);
+
+		$this->assertSame(
+			'<h1>Beschikking</h1><p>Aan Jan Jansen</p><ul><li>Bouwen</li><li>Kappen</li></ul><p>Besluit: verleend</p>',
+			$rendered['html']
+		);
+		$this->assertSame([], $rendered['warnings']);
+	}//end testABeschikkingIsMergedFromTheZaaksData()
 }//end class

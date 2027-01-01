@@ -32,6 +32,31 @@ The ClassificationPending page SHALL be a manifest index page over `GET api/clas
 - **WHEN** the page's actions are read
 - **THEN** Confirm, Correct, Reject and Confirm selected are declared with the same routes as before
 
+### Requirement: The intake page is manifest config
+
+The Intake page SHALL be a manifest index page over `GET api/intake/documents` and SHALL NOT be a routed custom page. Waiting, Taken off a record and Overdue SHALL be tabs of one page, each asking that route with its own `mode` (none, `detached`, `overdue`). Assign, Change deadline, Notes, Remove password and Fill fields from document SHALL open registered dialogs that call filinq's own routes, so assigning keeps its check on both the intake schema and the target record. Reject and Reject as duplicate SHALL call the reject route and SHALL ask for a reason first. Print separator sheets and Routing per record type SHALL be header actions. While nobody is in the group told about unreadable documents, the page SHALL show a warning.
+
+#### Scenario: The three lists are tabs of one route
+@e2e exclude covered by vitest `tests/vitest/intakePage.spec.js` and phpunit `IntakeControllerSignalsTest::testTheDetachedModeListsTheDocumentsTakenOffARecord`
+
+- **GIVEN** documents waiting, taken off a record and overdue
+- **WHEN** the clerk opens Intake and switches tabs
+- **THEN** each tab asks `api/intake/documents` with its mode, and `mode=detached` answers the documents taken off a record
+
+#### Scenario: Assigning offers to fill the record's fields
+@e2e exclude covered by jest `src/dialogs/intake/IntakeRowDialogs.spec.js`
+
+- **GIVEN** a waiting document and a record the clerk may write
+- **WHEN** the clerk assigns it
+- **THEN** the assign route is called, the list refreshes, and when field filling is available its suggestions open
+
+#### Scenario: Rejecting asks for the reason
+@e2e openspec/specs/document-intake-inbox/spec.md
+
+- **GIVEN** a waiting document
+- **WHEN** the clerk chooses Reject and gives no reason
+- **THEN** Confirm stays disabled, and with a reason the reject route is called with it
+
 ### Requirement: The email ingestion page is manifest config
 
 The EmailIngestion page SHALL be a manifest index page over `GET api/email-ingestion` and SHALL NOT be a routed custom page. It SHALL show the filed emails, the files that could not be filed and the emails still being received as tabs of one page, Filed, Not filed and Received, each asking the endpoint for its own status. The list SHALL carry a `conversion` field on every filed email (`converted` or `not-converted`) so the page can say Not converted. It SHALL offer no create, edit, copy or delete. A filed email without its PDF copy SHALL offer Convert again, which calls the convert route for that email; no other row SHALL offer it. A conversion that again makes no PDF copy SHALL answer 409, so the page says the email is still not converted instead of reporting success. Scan inboxes now SHALL call the scan route and reload the list. Both routes keep their admin check.
