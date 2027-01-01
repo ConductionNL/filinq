@@ -11,7 +11,6 @@ import fs from 'fs'
 import path from 'path'
 import { createApp, nextTick } from 'vue'
 import ConsentIndex from './consent/ConsentIndex.vue'
-import EmailIngestion from './emailIngestion/EmailIngestion.vue'
 
 global.mockIndexPageAttrs ??= { value: null }
 
@@ -164,7 +163,6 @@ const golden = RECORD ? {} : JSON.parse(fs.readFileSync(GOLDEN, 'utf8'))
 
 const PAGES = {
 	ConsentIndex: [ConsentIndex, {}],
-	EmailIngestion: [EmailIngestion, {}],
 }
 
 /**

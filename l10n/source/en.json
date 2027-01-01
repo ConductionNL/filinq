@@ -1,7 +1,9 @@
 {
     "translations": {
         "In total": "In total",
+        "Not converted": "Not converted",
         "Status changed": "Status changed",
+        "The inboxes are scanned.": "The inboxes are scanned.",
         "You may not read print jobs.": "You may not read print jobs.",
         "Anonymisation decisions": "Anonymisation decisions",
         "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.",

@@ -1,7 +1,9 @@
 {
     "translations": {
         "In total": "Totaal",
+        "Not converted": "Niet omgezet",
         "Status changed": "Status gewijzigd",
+        "The inboxes are scanned.": "De inboxen zijn gescand.",
         "You may not read print jobs.": "Je mag de afdrukopdrachten niet lezen.",
         "Anonymisation decisions": "Anonimiseringsbesluiten",
         "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "Het verzoek om toestemming voor publicatie kon niet worden aangemaakt. Je besluit om deze entiteit niet te anonimiseren blijft staan: zet het uit en weer aan om het opnieuw te proberen.",
