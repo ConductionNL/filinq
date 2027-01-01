@@ -276,7 +276,7 @@ class DocumentVersionServiceTest extends TestCase {
 	 */
 	public function testListVersionsRowsCarryTheirActionFacts(): void {
 		$this->appManager->method('isEnabledForUser')->willReturn(true);
-		$this->wireFolder([$this->mockFile(Constants::PERMISSION_READ)]);
+		$this->wireFolder([$this->mockFile(Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE)]);
 		$this->container->method('get')->willReturn($this->twoPriorVersions());
 		$this->finalDocuments->method('refusalFor')->with(42)->willReturn(null);
 
@@ -291,6 +291,27 @@ class DocumentVersionServiceTest extends TestCase {
 		$this->assertTrue($result[1]['comparable']);
 
 	}//end testListVersionsRowsCarryTheirActionFacts()
+
+	/**
+	 * A reader who may only read the file is not offered Restore, because the
+	 * restore route resolves the file for writing and would refuse it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap/specs/document-versions/spec.md
+	 */
+	public function testListVersionsOffersNoRestoreToAReadOnlyReader(): void {
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->wireFolder([$this->mockFile(Constants::PERMISSION_READ)]);
+		$this->container->method('get')->willReturn($this->twoPriorVersions());
+		$this->finalDocuments->method('refusalFor')->with(42)->willReturn(null);
+
+		$result = $this->buildService()->listVersions(fileId: 42);
+
+		$this->assertFalse($result[1]['restorable'], 'A read-only reader cannot restore.');
+		$this->assertTrue($result[1]['comparable'], 'Comparing only reads, so it stays offered.');
+
+	}//end testListVersionsOffersNoRestoreToAReadOnlyReader()
 
 	/**
 	 * Each row says when it was written as an ISO date and its size in words,

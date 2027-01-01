@@ -32,7 +32,6 @@ use OCA\Filinq\Service\Audit\DocumentActionAudit;
 use OCA\Filinq\Exception\ComparisonException;
 use OCA\Filinq\Kernel\Contracts\DocumentVersionServiceInterface;
 use OCP\App\IAppManager;
-use OCP\Constants;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
@@ -53,6 +52,13 @@ use Throwable;
  */
 class DocumentVersionService implements DocumentVersionServiceInterface {
 	use ReadsVersionContent;
+
+	/**
+	 * Builds the rows of the version list.
+	 *
+	 * @var VersionRows
+	 */
+	private readonly VersionRows $rows;
 
 	/**
 	 * Fully-qualified IVersionManager class (resolved lazily so the app
@@ -84,6 +90,7 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 		private readonly FinalDocumentService $finalDocuments,
 		private readonly ?DocumentActionAudit $audit = null,
 	) {
+		$this->rows = new VersionRows(logger: $logger);
 
 	}//end __construct()
 
@@ -106,12 +113,12 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 		$user = $this->requireUser();
 
 		// The current file content is itself the newest version.
-		$entries = [$this->currentEntry(file: $file)];
+		$entries = [$this->rows->currentEntry(file: $file)];
 
 		try {
 			$versions = $versionManager->getVersionsForFile($user, $file);
 			foreach ($versions as $version) {
-				$entries[] = $this->versionEntry(version: $version, fallback: $entries[0]['author']);
+				$entries[] = $this->rows->versionEntry(version: $version, fallback: $entries[0]['author']);
 			}
 		} catch (Throwable $e) {
 			$this->logger->debug('Version listing failed', ['fileId' => $fileId, 'exception' => $e->getMessage()]);
@@ -121,105 +128,16 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 		// Newest first.
 		usort($entries, static fn (array $a, array $b): int => ($b['timestamp'] <=> $a['timestamp']));
 
-		$final = $this->finalDocuments->refusalFor(fileId: $fileId) !== null;
+		// Restore is offered only where it can succeed: not on a final document, and
+		// only to a reader who may write the file (restore resolves it for writing).
+		$restoreAllowed = ($this->finalDocuments->refusalFor(fileId: $fileId) === null)
+			&& $this->rows->grants(file: $file, requireWrite: true);
 
 		return array_map(
-			fn (array $entry): array => $this->withRowFacts(entry: $entry, fileId: $fileId, final: $final),
+			fn (array $entry): array => $this->rows->withRowFacts(entry: $entry, fileId: $fileId, restoreAllowed: $restoreAllowed),
 			array_slice($entries, $offset, $limit)
 		);
 	}//end listVersions()
-
-	/**
-	 * Add what a version list row needs to offer its actions: the file id, the
-	 * timestamp the download route takes (0 for the current content), and
-	 * whether restore and compare apply to it. Restore is never offered on the
-	 * current content or on a final document; the restore route still refuses
-	 * a final document on its own.
-	 *
-	 * @param array<string, mixed> $entry  The version entry.
-	 * @param int                  $fileId The Nextcloud file id.
-	 * @param bool                 $final  Whether the document is final.
-	 *
-	 * @return array<string, mixed> The entry with its row facts.
-	 *
-	 * @spec openspec/changes/declarative-pages-own-gap/specs/document-versions/spec.md
-	 */
-	private function withRowFacts(array $entry, int $fileId, bool $final): array {
-		$current = ($entry['isCurrent'] === true);
-
-		$entry['fileId']            = $fileId;
-		$entry['downloadTimestamp'] = 0;
-		if ($current === false) {
-			$entry['downloadTimestamp'] = $entry['timestamp'];
-		}
-
-		$entry['restorable']        = ($current === false && $final === false);
-		$entry['comparable']        = ($current === false);
-		$entry['modifiedAt']        = gmdate(format: 'c', timestamp: (int)$entry['timestamp']);
-		$entry['sizeLabel']         = $this->sizeLabel(bytes: (int)$entry['size']);
-
-		return $entry;
-
-	}//end withRowFacts()
-
-	/**
-	 * A file size in bytes, KB or MB with one decimal, as the version list shows it.
-	 *
-	 * @param int $bytes The size in bytes.
-	 *
-	 * @return string The size for a reader.
-	 *
-	 * @spec openspec/changes/declarative-pages-own-gap/specs/document-versions/spec.md
-	 */
-	private function sizeLabel(int $bytes): string {
-		if ($bytes < 1024) {
-			return $bytes.' B';
-		}
-
-		if ($bytes < 1048576) {
-			return number_format(num: ($bytes / 1024), decimals: 1, decimal_separator: '.', thousands_separator: '').' KB';
-		}
-
-		return number_format(num: ($bytes / 1048576), decimals: 1, decimal_separator: '.', thousands_separator: '').' MB';
-
-	}//end sizeLabel()
-
-	/**
-	 * The list entry of the file's current content.
-	 *
-	 * @param File $file The file.
-	 *
-	 * @return array<string, mixed> The entry.
-	 */
-	private function currentEntry(File $file): array {
-		return [
-			'timestamp' => $file->getMTime(),
-			'author' => $this->fileAuthor(file: $file),
-			'size' => $file->getSize(),
-			'label' => '',
-			'isCurrent' => true,
-		];
-
-	}//end currentEntry()
-
-	/**
-	 * The list entry of one stored version.
-	 *
-	 * @param mixed  $version  The stored version.
-	 * @param string $fallback The author to use when the version names none.
-	 *
-	 * @return array<string, mixed> The entry.
-	 */
-	private function versionEntry(mixed $version, string $fallback): array {
-		return [
-			'timestamp' => (int)$version->getTimestamp(),
-			'author' => $this->versionAuthor(version: $version, fallback: $fallback),
-			'size' => $this->versionSize(version: $version),
-			'label' => $this->versionLabel(version: $version),
-			'isCurrent' => false,
-		];
-
-	}//end versionEntry()
 
 	/**
 	 * Read the bytes of a specific version (for open/download).
@@ -330,7 +248,7 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 	 */
 	private function resolveFile(int $fileId, bool $requireWrite): File {
 		$node = $this->visibleFile(fileId: $fileId);
-		if ($this->grants(file: $node, requireWrite: $requireWrite) === false) {
+		if ($this->rows->grants(file: $node, requireWrite: $requireWrite) === false) {
 			// No write (or read) access — 404, no existence disclosure.
 			throw new ComparisonException(statusCode: 404, reason: 'not-found', message: 'Document not found.');
 		}
@@ -381,23 +299,6 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 
 	}//end userNodesById()
 
-	/**
-	 * Whether the file's permissions include read, or update when writing.
-	 *
-	 * @param File $file         The file.
-	 * @param bool $requireWrite Whether write (update) permission is required.
-	 *
-	 * @return bool True when every needed permission bit is set.
-	 */
-	private function grants(File $file, bool $requireWrite): bool {
-		$needed = Constants::PERMISSION_READ;
-		if ($requireWrite === true) {
-			$needed = Constants::PERMISSION_UPDATE;
-		}
-
-		return ($file->getPermissions() & $needed) === $needed;
-
-	}//end grants()
 
 	/**
 	 * Resolve the IVersionManager, degrading gracefully when files_versions is off.
@@ -435,107 +336,4 @@ class DocumentVersionService implements DocumentVersionServiceInterface {
 		return $user;
 	}//end requireUser()
 
-	/**
-	 * Best-effort author (owner UID) of the current file.
-	 *
-	 * @param File $file The file.
-	 *
-	 * @return string The owner UID or ''.
-	 */
-	private function fileAuthor(File $file): string {
-		try {
-			$owner = $file->getOwner();
-			if ($owner !== null) {
-				return $owner->getUID();
-			}
-		} catch (Throwable $e) {
-			$this->logger->debug('File owner lookup failed', ['exception' => $e->getMessage()]);
-		}
-
-		return '';
-	}//end fileAuthor()
-
-	/**
-	 * Best-effort author of a version, tolerating NC API variations.
-	 *
-	 * @param mixed $version The IVersion object.
-	 * @param string $fallback Fallback author when the version exposes none.
-	 *
-	 * @return string The author label.
-	 */
-	private function versionAuthor(mixed $version, string $fallback): string {
-		return $this->declaredAuthor(version: $version) ?? $this->versionUserId(version: $version) ?? $fallback;
-	}//end versionAuthor()
-
-	/**
-	 * The author a version names itself, when it names a non-empty one.
-	 *
-	 * @param mixed $version The IVersion object.
-	 *
-	 * @return string|null The author, or null.
-	 */
-	private function declaredAuthor(mixed $version): ?string {
-		if (method_exists($version, 'getAuthor') === false) {
-			return null;
-		}
-
-		$author = $version->getAuthor();
-		if (is_string($author) === true && $author !== '') {
-			return $author;
-		}
-
-		return null;
-
-	}//end declaredAuthor()
-
-	/**
-	 * The id of the user a version belongs to, when the version exposes one.
-	 *
-	 * @param mixed $version The IVersion object.
-	 *
-	 * @return string|null The user id, or null.
-	 */
-	private function versionUserId(mixed $version): ?string {
-		if (method_exists($version, 'getUser') === false) {
-			return null;
-		}
-
-		$userObj = $version->getUser();
-		if ($userObj === null || method_exists($userObj, 'getUID') === false) {
-			return null;
-		}
-
-		return (string)$userObj->getUID();
-
-	}//end versionUserId()
-
-	/**
-	 * Best-effort size of a version.
-	 *
-	 * @param mixed $version The IVersion object.
-	 *
-	 * @return int The size in bytes.
-	 */
-	private function versionSize(mixed $version): int {
-		if (method_exists($version, 'getSize') === true) {
-			return (int)$version->getSize();
-		}
-
-		return 0;
-	}//end versionSize()
-
-	/**
-	 * Best-effort human label of a version.
-	 *
-	 * @param mixed $version The IVersion object.
-	 *
-	 * @return string The label, or ''.
-	 */
-	private function versionLabel(mixed $version): string {
-		if (method_exists($version, 'getLabel') === true) {
-			return (string)$version->getLabel();
-		}
-
-		return '';
-	}//end versionLabel()
 }//end class
