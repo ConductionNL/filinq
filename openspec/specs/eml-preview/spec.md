@@ -65,8 +65,6 @@ The in-app file viewer MUST render a `message/rfc822` / `.eml` file by loading t
 
 #### Scenario: Toggle switches between original preview and anonymised PDF
 
-<!-- @e2e exclude covered by tests/vitest/emlPreviewToggle.spec.js::shows the preview endpoint for the original and the WebDAV path for the anonymised PDF (vitest) — no browser needed; the test drives the file viewer store's toggle and asserts the page's viewer routing gives the original the EML preview endpoint and the anonymised side its WebDAV path -->
-
 - **GIVEN** an `.eml` whose anonymised PDF variant has been produced
 - **WHEN** the user toggles between original and anonymised
 - **THEN** the original side shows the EML preview endpoint's PDF

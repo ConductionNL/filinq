@@ -57,8 +57,6 @@ an editor session holds the document.
 
 #### Scenario: The lock is never taken from the editor
 
-<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testTheEditorsLockIsNeverTakenByTheAgent (phpunit) — no rendered surface here; the test asserts that with an editor attached none of the EditSessionService writes, which own the file lock, is called -->
-
 - **GIVEN** a document locked by an open editor
 - **WHEN** an agent edit is applied
 - **THEN** the editor's lock MUST NOT be broken, replaced or extended by the agent
