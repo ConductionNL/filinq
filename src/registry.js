@@ -201,11 +201,12 @@ export default {
 	SigningRequestActions: { kind: 'section', component: SigningRequestActions },
 	// The New Signing Request form page (type:form): its submit handler and
 	// the three widget fields that read the live answers.
-	createSigningRequest: async (answers, route, router) => {
+	// Called by the form page as (payload, route, router), passed on as they come.
+	createSigningRequest: async (...submission) => {
 		const { createSigningRequest } = await import(
 			'./views/signing/createSigningRequest.js'
 		)
-		return createSigningRequest(answers, route, router)
+		return createSigningRequest(...submission)
 	},
 	SigningAssuranceField: { kind: 'section', component: SigningAssuranceField },
 	SigningFieldPlacementField: {

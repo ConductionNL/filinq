@@ -59,14 +59,35 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The signer rows as they stand, always a list.
+		 *
+		 * @return {Array<object>}
+		 *
+		 * @spec openspec/specs/bulk-signing-field-builder/spec.md#requirement-envelopes-group-documents-into-one-ceremony-with-per-document-records-req-ddbsf-004
+		 */
 		signerRows() {
 			return Array.isArray(this.answers.signers) ? this.answers.signers : []
 		},
 
+		/**
+		 * The send-to-many dialog's settings, taken from the form's answers.
+		 *
+		 * @return {object}
+		 *
+		 * @spec openspec/specs/bulk-signing-field-builder/spec.md#requirement-envelopes-group-documents-into-one-ceremony-with-per-document-records-req-ddbsf-004
+		 */
 		bulk() {
 			return bulkSettings(this.answers)
 		},
 
+		/**
+		 * The envelope dialog's settings, taken from the form's answers.
+		 *
+		 * @return {object}
+		 *
+		 * @spec openspec/specs/bulk-signing-field-builder/spec.md#requirement-envelopes-group-documents-into-one-ceremony-with-per-document-records-req-ddbsf-004
+		 */
 		envelope() {
 			return envelopeSettings(this.answers)
 		},

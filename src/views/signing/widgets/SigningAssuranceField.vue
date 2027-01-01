@@ -48,14 +48,35 @@ export default {
 
 	emits: ['update:modelValue'],
 	computed: {
+		/**
+		 * The chosen signature level, SES when none is chosen yet.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
+		 */
 		level() {
 			return this.answers.signatureLevel || 'SES'
 		},
 
+		/**
+		 * The identity levels this signature level allows, lowest first.
+		 *
+		 * @return {string[]}
+		 *
+		 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
+		 */
 		allowed() {
 			return assuranceLevelsFrom(this.level)
 		},
 
+		/**
+		 * The allowed identity levels as select options with their labels.
+		 *
+		 * @return {Array<{id: string, label: string}>}
+		 *
+		 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
+		 */
 		options() {
 			const labels = {
 				low: t('filinq', 'Low: a Nextcloud login is enough'),
@@ -69,6 +90,13 @@ export default {
 			return this.allowed.map((id) => ({ id, label: labels[id] }))
 		},
 
+		/**
+		 * The line under the select naming the floor this signature level needs.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
+		 */
 		hint() {
 			return t(
 				'filinq',
@@ -81,6 +109,13 @@ export default {
 	watch: {
 		allowed: {
 			immediate: true,
+			/**
+			 * Move the choice to the lowest allowed level when the current one no longer is.
+			 *
+			 * @param {string[]} allowed The levels now allowed.
+			 *
+			 * @spec openspec/changes/archive/2026-11-24-signer-identity-rails/specs/signer-identity-rails/spec.md
+			 */
 			handler(allowed) {
 				if (!allowed.includes(this.value)) {
 					this.$emit('update:modelValue', allowed[0])

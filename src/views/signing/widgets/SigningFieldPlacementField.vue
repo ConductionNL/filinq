@@ -52,14 +52,35 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The chosen document's file id, or empty.
+		 *
+		 * @return {string|number}
+		 *
+		 * @spec openspec/changes/archive/2026-09-30-bulk-signing-field-builder/tasks.md#task-3.3
+		 */
 		fileId() {
 			return this.answers.documentFileId || ''
 		},
 
+		/**
+		 * The placements so far, always a list.
+		 *
+		 * @return {Array<object>}
+		 *
+		 * @spec openspec/changes/archive/2026-09-30-bulk-signing-field-builder/tasks.md#task-3.3
+		 */
 		placements() {
 			return Array.isArray(this.value) ? this.value : []
 		},
 
+		/**
+		 * A label per signer row, for the placement editor.
+		 *
+		 * @return {string[]}
+		 *
+		 * @spec openspec/changes/archive/2026-09-30-bulk-signing-field-builder/tasks.md#task-3.3
+		 */
 		signerLabels() {
 			return signerLabels(this.answers.signers)
 		},
@@ -83,6 +104,7 @@ export default {
 		 * Switch placing on or off; off sends no placements.
 		 *
 		 * @param {boolean} on Whether to place fields.
+		 * @spec openspec/changes/archive/2026-09-30-bulk-signing-field-builder/tasks.md#task-3.3
 		 */
 		togglePlacing(on) {
 			this.placing = on
