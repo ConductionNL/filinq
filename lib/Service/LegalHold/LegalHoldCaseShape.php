@@ -212,7 +212,7 @@ class LegalHoldCaseShape {
 	 * @spec openspec/changes/archive/2026-09-29-e-discovery-legal-hold/tasks.md#task-2.2
 	 */
 	public function refs(mixed $value): array {
-		$value = $this->splitText($value);
+		$value = $this->splitText(value: $value);
 
 		if (is_array($value) === false) {
 			return [];
