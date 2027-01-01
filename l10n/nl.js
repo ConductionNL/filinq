@@ -5990,7 +5990,6 @@ OC.L10N.register(
         "Add a term above, or import a CSV / newline list.": "Voeg hierboven een term toe, of importeer een CSV- of regel-lijst.",
         "Add custom dictionary": "Aangepaste woordenlijst toevoegen",
         "Add term": "Term toevoegen",
-        "Back to custom dictionaries": "Terug naar aangepaste woordenlijsten",
         "CSV file": "CSV-bestand",
         "Case-insensitive": "Hoofdletterongevoelig",
         "Colour": "Kleur",

@@ -118,7 +118,9 @@ The "Custom dictionaries" page is registered in the Manifest-V2 shell
   accessible dictionary with its label, live term count, match mode and
   active state. "Add" opens `CustomDictionaryFormDialog.vue` and navigates
   to the new dictionary's detail page.
-- **Detail** (`CustomDictionaryDetail.vue`): dictionary metadata (editable
+- **Detail** (manifest page `CustomDictionaryDetail`, a `type: "detail"` page
+  over `GET api/custom-dictionaries/{id}` that mounts the
+  `CustomDictionaryTerms.vue` section): dictionary metadata (editable
   via the same form dialog), a term table with add/remove, and an
   **Import…** button opening `CustomDictionaryImportDialog.vue` for
   CSV/newline bulk loading.

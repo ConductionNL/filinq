@@ -87,10 +87,26 @@
 		{
 			"id": "CustomDictionaryDetail",
 			"route": "/custom-dictionaries/:id",
-			"type": "custom",
-			"title": "Custom Dictionary Detail",
-			"component": "CustomDictionaryDetail",
-			"_note": "Term management (add/remove/import) + metadata edit for one dictionary, fetched via customDictionaryStore. type:custom preserves the filinq-controller data path."
+			"type": "detail",
+			"title": "Custom dictionary",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/custom-dictionaries/{id}"
+				},
+				"indexRoute": "CustomDictionary",
+				"bodyWidgets": [
+					{
+						"id": "custom-dictionary-terms",
+						"component": "CustomDictionaryTerms",
+						"placement": "before-body",
+						"props": {
+							"objectId": "@objectId"
+						}
+					}
+				]
+			},
+			"_note": "One custom dictionary as a type:detail page over filinq's own GET api/custom-dictionaries/{id} (organisation-gated). The page draws the header, the back link to the list and the not-found state. The body is the CustomDictionaryTerms section: the metadata with its Edit dialog, the term table with add and remove (behind the shared confirm dialog) and the CSV or newline import, each through the same organisation-gated controller. The maintain right comes from api/custom-dictionaries/capabilities, as before."
 		},
 		{
 			"id": "Anonymization",
