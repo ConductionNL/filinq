@@ -72,7 +72,8 @@ class DocumentShareLister {
 
 		$rows = [];
 		foreach ($this->store->listAll(sharedBy: $sharedBy) as $record) {
-			$rows[] = $this->row(record: $record, uid: $uid, isAdmin: $isAdmin);
+			$mayAct = $isAdmin === true || (string) ($record['sharedBy'] ?? '') === $uid;
+			$rows[] = $this->row(record: $record, mayAct: $mayAct);
 		}
 
 		return ['results' => $rows];
@@ -101,17 +102,15 @@ class DocumentShareLister {
 	/**
 	 * One record as a row.
 	 *
-	 * @param array<string, mixed> $record  The share record.
-	 * @param string               $uid     The listing user.
-	 * @param bool                 $isAdmin Whether the user is an admin.
+	 * @param array<string, mixed> $record The share record.
+	 * @param bool                 $mayAct Whether the listing user made the link or is an admin.
 	 *
 	 * @return array<string, mixed> The record with its `id`, `what` and `mayTakeBack`.
 	 *
 	 * @spec openspec/changes/declarative-pages-g1-2/specs/document-share-links/spec.md
 	 */
-	private function row(array $record, string $uid, bool $isAdmin): array {
+	private function row(array $record, bool $mayAct): array {
 		$isActive = ($record['status'] ?? '') === 'active';
-		$mayAct   = $isAdmin === true || (string) ($record['sharedBy'] ?? '') === $uid;
 
 		return $record + [
 			'id'          => (string) ($record['uuid'] ?? ''),
