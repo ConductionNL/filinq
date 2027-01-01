@@ -285,6 +285,44 @@ class CorrespondenceServiceTest extends TestCase {
 	}//end testGeneratePdf()
 
 	/**
+	 * A single letter is composed from the fetched template and the resolved case data.
+	 *
+	 * The template is fetched by its id, the data references go to the data
+	 * resolver, the template is rendered with the merged data, and the
+	 * rendered letter is what becomes the PDF.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/letter-correspondence-generation/spec.md
+	 */
+	public function testASingleLetterIsComposedFromTheTemplateAndTheResolvedData(): void {
+		$refs     = [['register' => 'brp', 'schema' => 'ingeschreven-persoon', 'id' => 'abc']];
+		$merged   = ['persoon' => ['naam' => 'Jan', 'adres' => ['straat' => 'Kade 1']]];
+		$template = ['id' => 'tmpl-1', 'name' => 'Brief', 'content' => '<p>{{ persoon.naam }} {{ persoon.adres.straat }}</p>', 'format' => 'A4'];
+
+		$this->templateSvc->expects($this->once())->method('getTemplate')->with('tmpl-1')->willReturn($template);
+		$this->dataResolver->expects($this->once())->method('resolve')
+			->with($refs, [], [])
+			->willReturn(['data' => $merged, 'errors' => [], 'warnings' => []]);
+		$this->renderer->expects($this->once())->method('renderTemplate')
+			->with($template['content'], $merged)
+			->willReturn('<p>Jan Kade 1</p>');
+		$this->pdfService->expects($this->once())->method('renderPdf')
+			->with('<p>Jan Kade 1</p>')
+			->willReturn('%PDF-letter%');
+
+		$logEntity = $this->createMock(ObjectEntity::class);
+		$logEntity->method('jsonSerialize')->willReturn(['id' => 'log-1']);
+		$this->objectSvc->method('saveObject')->willReturn($logEntity);
+
+		$result = $this->service->generate(templateId: 'tmpl-1', dataRefs: $refs, options: []);
+
+		$this->assertSame('pdf', $result['format']);
+		$this->assertSame('%PDF-letter%', $result['content']);
+
+	}//end testASingleLetterIsComposedFromTheTemplateAndTheResolvedData()
+
+	/**
 	 * Test HTML output format
 	 *
 	 * @return void
