@@ -66,7 +66,7 @@ describe('SignatureVerification page', () => {
 
 	it('is opened from the signing request with the file id as the id param', () => {
 		const detail = readFileSync(
-			'src/views/signing/SigningRequestDetail.vue',
+			'src/views/signing/SigningRequestActions.vue',
 			'utf8',
 		)
 		expect(detail).toContain("name: 'SignatureVerification'")
