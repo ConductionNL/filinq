@@ -29,7 +29,6 @@ use OCA\Filinq\Service\ConsentOverview;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -44,23 +43,16 @@ class ConsentOverviewController extends Controller {
 	use AnswersNotAuthenticated;
 
 	/**
-	 * Who may read which consent record.
-	 *
-	 * @var ConsentAccess
-	 */
-	private readonly ConsentAccess $access;
-
-	/**
 	 * Constructor for ConsentOverviewController
 	 *
-	 * @param string $appName The application name
-	 * @param IRequest $request The request object
-	 * @param LoggerInterface $logger Logger for error reporting
-	 * @param ConsentCrudServiceInterface $crudService CRUD service for consent records
-	 * @param IL10N $l10n The localization service
-	 * @param IUserSession $userSession User session for authentication
-	 * @param IGroupManager $groupManager Group manager for admin checks
-	 * @param ConsentOverview $overview Shapes the rows and the key figures
+	 * @param string                      $appName     The application name
+	 * @param IRequest                    $request     The request object
+	 * @param LoggerInterface             $logger      Logs a failed read
+	 * @param ConsentCrudServiceInterface $crudService Reads the consent records
+	 * @param IL10N                       $l10n        Translates the refusals
+	 * @param IUserSession                $userSession Tells who is signed in
+	 * @param ConsentAccess               $access      Says which records the caller may read
+	 * @param ConsentOverview             $overview    Shapes the rows and the key figures
 	 *
 	 * @return void
 	 */
@@ -71,11 +63,10 @@ class ConsentOverviewController extends Controller {
 		private readonly ConsentCrudServiceInterface $crudService,
 		private readonly IL10N $l10n,
 		private readonly IUserSession $userSession,
-		IGroupManager $groupManager,
+		private readonly ConsentAccess $access,
 		private readonly ConsentOverview $overview,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->access = new ConsentAccess(userSession: $userSession, groupManager: $groupManager);
 
 	}//end __construct()
 

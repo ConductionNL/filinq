@@ -22,6 +22,7 @@ namespace OCA\Filinq\Tests\Unit\Controller;
 
 use Exception;
 use OCA\Filinq\Controller\ConsentOverviewController;
+use OCA\Filinq\Service\ConsentAccess;
 use OCA\Filinq\Service\ConsentCrudService;
 use OCA\Filinq\Service\ConsentOverview;
 use OCP\IGroupManager;
@@ -169,7 +170,7 @@ class ConsentOverviewControllerTest extends TestCase {
 			$this->crud,
 			$l10n,
 			$session,
-			$this->groups,
+			new ConsentAccess(userSession: $session, groupManager: $this->groups),
 			new ConsentOverview()
 		);
 
