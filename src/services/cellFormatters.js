@@ -194,8 +194,26 @@ function stepInto(found, segment) {
 }
 
 /** The app's cell formatters, by the id a manifest column names. */
+/**
+ * A policy rule's match rules as `type:value` pairs, or `-` when it has none.
+ *
+ * @param {unknown} value The match rules.
+ * @return {string} The line.
+ * @spec openspec/specs/entity-publication-policies/spec.md#requirement-three-separate-admin-surfaces-must-exist
+ */
+export function formatMatchRules(value) {
+	if (!Array.isArray(value) || value.length === 0) {
+		return '-'
+	}
+	return value
+		.filter(isPlainObject)
+		.map((rule) => `${textOf(rule.type)}:${textOf(rule.value)}`)
+		.join(', ')
+}
+
 export const CELL_FORMATTERS = Object.freeze({
 	joinedList: formatJoinedList,
 	groupCounts: formatGroupCounts,
 	rowField: formatRowField,
+	matchRules: formatMatchRules,
 })

@@ -66,6 +66,7 @@ import Magnify from 'vue-material-design-icons/Magnify.vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
 import OfficeBuildingCog from 'vue-material-design-icons/OfficeBuildingCog.vue'
 import Palette from 'vue-material-design-icons/Palette.vue'
+import PencilOutline from 'vue-material-design-icons/PencilOutline.vue'
 import PlayCircleOutline from 'vue-material-design-icons/PlayCircleOutline.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import Printer from 'vue-material-design-icons/Printer.vue'
@@ -153,6 +154,7 @@ export default {
 	MapMarkerPath,
 	OfficeBuildingCog,
 	Palette,
+	PencilOutline,
 	PlayCircleOutline,
 	Plus,
 	Printer,
