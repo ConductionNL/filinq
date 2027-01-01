@@ -48,7 +48,7 @@ const PAGES_BEFORE = [
 	['SignatureVerification', '/signing/verify/:fileId'],
 	['MyDocuments', '/my-documents'],
 	['SharedLinks', '/my-documents/shared-links'],
-	['Publications', '/publications/:id?'],
+	['Publications', '/publications'],
 	['PrintJobs', '/print-jobs'],
 	['LegalHolds', '/legal-holds'],
 	['SubjectErasures', '/subject-erasures'],
@@ -92,6 +92,8 @@ const PAGES_BEFORE = [
  * record above stays as it was recorded.
  */
 const PAGES_ADDED = [
+	// publications-split (filinq#3434): one publication is its own page
+	['PublicationDetail', '/publications/:id'],
 	// generate-draft-and-attended-edit
 	['Drafts', '/drafts'],
 	['DraftEditor', '/drafts/:id'],
