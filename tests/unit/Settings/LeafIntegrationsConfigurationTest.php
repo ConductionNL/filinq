@@ -282,6 +282,33 @@ class LeafIntegrationsConfigurationTest extends TestCase {
 	}//end testAConsentWithoutADeadlineIsValidAndTheLeavesHoldNoCopyOfIt()
 
 	/**
+	 * A signing request shows its deadline on the calendar leaf, and a request without one is still valid.
+	 *
+	 * The deadline stays the signing request's own property, so the calendar
+	 * leaf reads it and the record stays its one store; it is not required,
+	 * so a request without a deadline is valid and the leaf has no entry to
+	 * show; and no property is a second copy of it for the leaf to write.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-signing/spec.md
+	 */
+	public function testASigningRequestShowsItsDeadlineOnTheCalendarLeafAndNeedsNone(): void {
+		$request = $this->schemas()['signingRequest'];
+
+		$this->assertContains('calendar', $request['configuration']['linkedTypes']);
+		$this->assertArrayHasKey('deadline', $request['properties']);
+		$this->assertNotContains('deadline', ($request['required'] ?? []), 'a request without a deadline must be valid');
+
+		$copies = array_filter(
+			array_keys($request['properties']),
+			static fn (string $property): bool => preg_match('/calendar|expir/i', $property) === 1
+		);
+		$this->assertSame([], array_values($copies), 'the calendar leaf must not get a second copy of the deadline');
+
+	}//end testASigningRequestShowsItsDeadlineOnTheCalendarLeafAndNeedsNone()
+
+	/**
 	 * The agent-facing surface is untouched by this change.
 	 *
 	 * `signerRecord` and `publicationConsent` are excluded from the MCP surface
