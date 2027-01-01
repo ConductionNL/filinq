@@ -169,7 +169,7 @@ when its capability is absent. The change MUST declare its dependency on
 - GIVEN a dossier with bases set and the route fix applied
 - WHEN the operator clicks "Generate grondslagen PDF"
 - THEN the existing endpoint is called and the produced PDF is offered
-- @e2e tests/e2e/workflows/dossier-management.spec.ts
+- @e2e exclude covered by tests/vitest/dossierGrondslagenPdf.spec.js (vitest) and tests/unit/Controller/DossierControllerSummaryTraceTest.php::testAuthorisedDossierIsRenderedForTheRouteIdOnly (phpunit) — the page's button calls the registered grondslagen-pdf route for this dossier and reads the dossier again so the new PDF shows among its documents, and frees the button on a refusal; the controller test asserts the endpoint renders the PDF for the route's dossier and answers its file id, name, path and size. The e2e file this pointed at has no test for it
 
 #### Scenario: Each action reuses its existing flow
 
