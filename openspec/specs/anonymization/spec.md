@@ -780,6 +780,7 @@ Filinq MUST NOT query AppAPI, `IAppManager`, or HTTP health endpoints directly t
 - **THEN** it calls `OCA\OpenRegister\Service\AnonymisationBackendService::getState()`
 - **AND** it does not directly call `IAppManager::isEnabledForUser('openanonymiser_light')` or any AppAPI service
 - **AND** if OpenRegister is not installed, Filinq treats this as a fatal install-time error consistent with its existing OpenRegister dependency
+- @e2e exclude covered by tests/unit/Architecture/AnonymisationSourcesBoundaryTest.php::testTheBackendStateIsOnlyReadFromOpenRegister + tests/unit/Service/AnonymiserBackendStateClientTest.php::testReadsTheStateOpenRegisterHolds (phpunit); the client reads the state through OpenRegister's AnonymisationBackendService and is not given the app manager; the install-time dependency is info.xml's, not this scenario's
 
 ### Requirement: The anonymise endpoint MUST reject calls when any skip-marked relation has a blocking consent record
 
@@ -821,6 +822,7 @@ The 422 body shape MUST be:
 - **WHEN** the anonymise endpoint is called
 - **THEN** the check passes
 - **AND** anonymisation proceeds as before
+- @e2e exclude covered by tests/unit/Service/SkipRelationConsentGateTest.php::testNothingSkippedOrNoRegisterMeansNoBlock (phpunit); a file whose relations are all unskipped has no blocking consent
 
 #### Scenario: Skip-marked relation with an auto-resolved consent passes the check
 
@@ -1080,6 +1082,7 @@ The anonymisation grondslag pickers MUST fetch the `base` objects from OpenRegis
 
 - **WHEN** the picker components are inspected
 - **THEN** they contain no hardcoded `BASES_OPTIONS` grondslagen list (they consume the shared fetch)
+- @e2e exclude covered by tests/unit/Architecture/AnonymisationSourcesBoundaryTest.php::testNoPickerCarriesAHardcodedGrondslagenList (phpunit); no file under src declares `BASES_OPTIONS`
 
 ### Requirement: Publication-policy features are labelled "Publish always" / "Publish never"
 
