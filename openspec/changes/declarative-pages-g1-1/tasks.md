@@ -1,8 +1,8 @@
 - [x] Bump `@conduction/nextcloud-vue` to a release that carries the endpoint source CRUD.
 - [ ] `Consent`: declare as index page with entitySource endpoint + stats row + row-click to detail.
 - [ ] `ConsentDetail`: declare as detail page.
-- [ ] `Prohibitions`: declare as index page via entitySource endpoint with create/edit form modal.
-- [ ] `StandingConsents`: declare as index page via entitySource endpoint with create/edit form modal.
+- [x] `Prohibitions`: declare as index page via entitySource endpoint with create/edit form modal.
+- [x] `StandingConsents`: declare as index page via entitySource endpoint with create/edit form modal.
 - [ ] `IntakeChannels`: declare as index page, entitySource endpoint, create/edit modal form.
 - [x] `CustomDictionary`: declare as index page entitySource endpoint, row actions (delete) with confirm.
 - [ ] `CustomDictionaryDetail`: declare as detail page entitySource endpoint.
