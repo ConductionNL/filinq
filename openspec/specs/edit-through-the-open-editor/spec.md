@@ -25,6 +25,8 @@ for.
 
 #### Scenario: The document is open and the edit lands
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testAnOpenDocumentIsEditedThroughTheEditor (phpunit) — no rendered surface here; the test asserts the edit is delivered to the open editor as text replacements, nothing is written to the file and the document is never closed or reopened -->
+
 - **GIVEN** a document open in an office editor
 - **AND** an agent asked to replace a phrase in it
 - **WHEN** the edit is applied
