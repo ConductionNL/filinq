@@ -14068,6 +14068,53 @@
             }
         },
         "/shares": {
+            "get": {
+                "operationId": "document-share-index",
+                "summary": "List the links the session user made, or every link for an admin",
+                "description": "List the share records for the Shared links page, newest first: the session user's own, or everyone's for an admin. Each row carries what left and whether the user may take it back. A record never holds the link (share-document-links).",
+                "tags": [
+                    "document-share"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The rows under results.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            },
             "post": {
                 "operationId": "document-share-create",
                 "summary": "Share one document, or several as one archive, by a read-only link that runs out, as the session user",
