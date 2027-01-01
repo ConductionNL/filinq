@@ -145,7 +145,6 @@ function policyRuleModal(surface) {
 		},
 	}
 }
-const PrintJobs = lazy(() => import('./views/printJobs/PrintJobs.vue'))
 const PublicationsPage = lazy(
 	() => import('./views/publications/PublicationsPage.vue'),
 )
