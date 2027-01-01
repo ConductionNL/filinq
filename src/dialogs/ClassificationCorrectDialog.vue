@@ -29,6 +29,19 @@ import {
 	dossierOptions,
 } from '../services/classification.js'
 
+/**
+ * What a refused decision says.
+ *
+ * @param {number} status The HTTP status of the refusal.
+ * @return {string} The message.
+ * @spec openspec/changes/archive/2026-11-25-inbound-auto-classification/tasks.md#3-1
+ */
+function refusalText(status) {
+	return status === 409
+		? t('filinq', 'Someone already decided this suggestion.')
+		: t('filinq', 'The decision could not be saved. Try again.')
+}
+
 export default {
 	name: 'ClassificationCorrectDialog',
 	components: { ClassificationCorrectModal },
@@ -74,11 +87,7 @@ export default {
 			)
 			this.busy = false
 			if (!result.ok) {
-				showError(
-					result.status === 409
-						? t('filinq', 'Someone already decided this suggestion.')
-						: t('filinq', 'The decision could not be saved. Try again.'),
-				)
+				showError(refusalText(result.status))
 				return
 			}
 			showSuccess(t('filinq', 'Confirmed with your corrections'))
