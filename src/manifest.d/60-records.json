@@ -386,7 +386,8 @@
 							},
 							"presentation": "rows",
 							"title": "{ref}",
-							"meta": "{record} {recordError} {fileError}",
+							"meta": "{recordError}",
+							"pill": {"field": "record", "labels": {"held": "Frozen", "held_by_other": "Already frozen by another party", "failed": "Not frozen", "released": "Released", "kept_for_other_case": "Still frozen for another hold", "left_to_other_party": "Left to another party's hold"}, "colorMap": {"held": "success", "held_by_other": "success", "failed": "error", "released": "default", "kept_for_other_case": "warning", "left_to_other_party": "warning"}},
 							"emptyText": "No records are frozen by this hold yet."
 						}
 					}
