@@ -330,7 +330,7 @@ const SITES = {
 		open: { removeTarget: ROW },
 	},
 	dictionaryTermRemove: {
-		page: '../views/customDictionary/CustomDictionaryDetail.vue',
+		page: '../views/customDictionary/CustomDictionaryTerms.vue',
 		open: { removeTarget: ROW },
 	},
 	documentDelete: {
