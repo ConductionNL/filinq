@@ -40,10 +40,49 @@
 		{
 			"id": "CustomDictionary",
 			"route": "/custom-dictionaries",
-			"type": "custom",
+			"type": "index",
 			"title": "Custom dictionaries",
-			"component": "CustomDictionaryIndex",
-			"_note": "Dictionaries are fetched from filinq's own PHP controller (organisation-gated, term-count-enriched) not a plain OR index endpoint — same rationale as ConsentIndex; type:custom preserves that data path."
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/custom-dictionaries",
+					"deleteEndpoint": "/apps/filinq/api/custom-dictionaries/{id}"
+				},
+				"saveEndpoint": {
+					"create": "/apps/filinq/api/custom-dictionaries",
+					"update": "/apps/filinq/api/custom-dictionaries/{id}",
+					"updateMethod": "PUT"
+				},
+				"form": {
+					"fields": [
+						{"key": "label", "label": "Label", "required": true},
+						{"key": "description", "label": "Description"},
+						{"key": "matchMode", "label": "Match mode", "enum": ["exact", "caseInsensitive", "wordBoundary"], "default": "caseInsensitive"},
+						{"key": "active", "label": "Active", "type": "boolean", "default": true}
+					]
+				},
+				"rowRoute": "CustomDictionaryDetail",
+				"emptyText": "No custom dictionaries defined yet.",
+				"columns": [
+					{"key": "label", "label": "Label", "sortable": true},
+					{"key": "termCount", "label": "Terms", "sortable": true},
+					{
+						"key": "matchMode",
+						"label": "Match mode",
+						"sortable": true,
+						"formatter": "valueMap",
+						"formatterOptions": {"map": {"exact": "Exact (case-sensitive)", "caseInsensitive": "Case-insensitive", "wordBoundary": "Word boundary"}}
+					},
+					{
+						"key": "active",
+						"label": "Status",
+						"sortable": true,
+						"formatter": "valueMap",
+						"formatterOptions": {"map": {"true": "Active", "false": "Inactive"}}
+					}
+				]
+			},
+			"_note": "The organisation-managed term lists, as an ordinary index over the endpoint source: filinq's own GET api/custom-dictionaries (organisation-gated, term count added), a bare array of rows. Create and edit go through saveEndpoint to the same controller, which keeps the organisation and match-mode checks; delete is sourceConfig.deleteEndpoint behind the shared confirm dialog. rowRoute opens CustomDictionaryDetail for term management."
 		},
 		{
 			"id": "CustomDictionaryDetail",

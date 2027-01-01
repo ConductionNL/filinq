@@ -106,7 +106,7 @@ class DossierPlaceholderRanker {
 	 */
 	public function rank(Folder $folder): array {
 		$empty = ['ranks' => [], 'types' => []];
-		$mapper = $this->repository->entityRelationMapper();
+		$mapper = $this->repository->entityRelationReads();
 		if ($this->supportsRanking(mapper: $mapper) === false) {
 			return $empty;
 		}

@@ -98,9 +98,6 @@ const CorrespondenceIndex = lazy(
 const CustomDictionaryDetail = lazy(
 	() => import('./views/customDictionary/CustomDictionaryDetail.vue'),
 )
-const CustomDictionaryIndex = lazy(
-	() => import('./views/customDictionary/CustomDictionaryIndex.vue'),
-)
 const DashboardAnonymizationWidget = lazy(
 	() => import('./views/dashboard/DashboardAnonymizationWidget.vue'),
 )
@@ -206,7 +203,6 @@ export default {
 	DraftEditor: { kind: 'page', component: DraftEditor },
 	ProhibitionIndex: { kind: 'page', component: PolicyRuleIndex },
 	StandingConsentIndex: { kind: 'page', component: PolicyRuleIndex },
-	CustomDictionaryIndex: { kind: 'page', component: CustomDictionaryIndex },
 	DossierIndex: { kind: 'page', component: DossierIndex },
 	DossierDetail: { kind: 'page', component: DossierDetail },
 	DossierFormModal: { kind: 'modal', component: DossierFormModal },

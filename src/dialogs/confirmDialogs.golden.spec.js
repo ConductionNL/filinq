@@ -333,10 +333,6 @@ const SITES = {
 		page: '../views/customDictionary/CustomDictionaryDetail.vue',
 		open: { removeTarget: ROW },
 	},
-	dictionaryDelete: {
-		page: '../views/customDictionary/CustomDictionaryIndex.vue',
-		open: { deleteTarget: ROW },
-	},
 	documentDelete: {
 		page: '../views/myDocuments/MyDocumentsIndex.vue',
 		open: { deleteTarget: ROW },

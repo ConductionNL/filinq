@@ -5,6 +5,11 @@
         },
         {
             "ContainerInterface::get": {
+                "id": "OCA\\OpenRegister\\Files\\Db\\EntityRelationRedactionReadsInterface"
+            }
+        },
+        {
+            "ContainerInterface::get": {
                 "id": "OCA\\OpenRegister\\Db\\EntityRelationMapper"
             }
         },
@@ -137,6 +142,11 @@
         },
         {
             "ContainerInterface::get": {
+                "id": "OCA\\OpenRegister\\Files\\Db\\EntityRelationRedactionReadsInterface"
+            }
+        },
+        {
+            "ContainerInterface::get": {
                 "id": "OCA\\OpenRegister\\Db\\EntityRelationMapper"
             }
         },
@@ -217,6 +227,11 @@
     "beside file without a session user": [
         {
             "IAppManager::getInstalledApps": []
+        },
+        {
+            "ContainerInterface::get": {
+                "id": "OCA\\OpenRegister\\Files\\Db\\EntityRelationRedactionReadsInterface"
+            }
         },
         {
             "ContainerInterface::get": {
@@ -375,6 +390,11 @@
         },
         {
             "IAppManager::getInstalledApps": []
+        },
+        {
+            "ContainerInterface::get": {
+                "id": "OCA\\OpenRegister\\Files\\Db\\EntityRelationRedactionReadsInterface"
+            }
         },
         {
             "ContainerInterface::get": {
