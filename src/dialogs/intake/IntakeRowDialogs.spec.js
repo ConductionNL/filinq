@@ -161,10 +161,18 @@ describe('IntakeFieldFillRowDialog', () => {
 		expect(rendered.onClose).toHaveBeenCalledTimes(1)
 	})
 
-	it('closes without asking when field filling is not available', async () => {
+	it('says so and closes when field filling is not available', async () => {
 		fetchFieldFillStatus.mockResolvedValue({ available: false })
 		const rendered = await mount(IntakeFieldFillRowDialog, { target: RECORD })
 		expect(suggestFields).not.toHaveBeenCalled()
+		expect(showError).toHaveBeenCalledWith('The fields could not be filled from the document.')
+		expect(rendered.onClose).toHaveBeenCalledTimes(1)
+	})
+
+	it('closes quietly when an offer finds field filling not available', async () => {
+		fetchFieldFillStatus.mockResolvedValue({ available: false })
+		const rendered = await mount(IntakeFieldFillRowDialog, { target: RECORD, offered: true })
+		expect(showError).not.toHaveBeenCalled()
 		expect(rendered.onClose).toHaveBeenCalledTimes(1)
 	})
 

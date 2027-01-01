@@ -179,10 +179,10 @@ test.describe('Inbound documents and the worklist', () => {
 		expect(stored.detachReason).toBe('verkeerde zaak')
 
 		await page.goto('/index.php/apps/filinq/intake')
-		await expect(page.getByTestId('intake-index')).toBeVisible({
+		await expect(page.getByRole('main')).toBeVisible({
 			timeout: 15000,
 		})
-		await page.getByTestId('intake-mode-detached').click()
+		await page.getByRole('tab', { name: /Taken off a record/ }).click()
 		await expect(
 			page.getByRole('row', {
 				name: new RegExp(`${TEST_PREFIX}-verkeerde-zaak`),

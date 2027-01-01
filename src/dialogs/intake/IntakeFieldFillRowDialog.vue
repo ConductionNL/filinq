@@ -5,8 +5,9 @@ SPDX-License-Identifier: EUPL-1.2
 Fill fields from document, opened from an Intake row on a record, and
 offered again right after an assignment: filinq reads the document, suggests
 values for the record's fields, and saves what the clerk accepts. When field
-filling is not available nothing opens; an offer after an assignment that
-finds nothing to suggest closes without a message.
+filling is not available the clerk is told so and nothing opens (a row
+action cannot yet be hidden on an endpoint's answer); an offer after an
+assignment that finds nothing to suggest closes without a message.
 
 @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
 -->
@@ -73,6 +74,9 @@ export default {
 			const available = await fetchFieldFillStatus()
 				.then((status) => status?.available === true, () => false)
 			if (!available || !this.object.file) {
+				if (!this.offered) {
+					showError(t('filinq', 'The fields could not be filled from the document.'))
+				}
 				this.$emit('close')
 				return
 			}
