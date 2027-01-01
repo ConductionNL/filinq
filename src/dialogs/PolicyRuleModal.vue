@@ -102,15 +102,10 @@ export default {
 		 * @spec openspec/specs/entity-publication-policies/spec.md#requirement-rbac-must-govern-writes-to-both-policy-surfaces
 		 */
 		async onSubmit(formData) {
-			const save = SAVES[this.surface]
 			this.saving = true
 			this.formError = ''
 			try {
-				if (this.object) {
-					await save.store[save.update](recordId(this.object), formData)
-				} else {
-					await save.store[save.create](formData)
-				}
+				await this.save(formData)
 				emit('cn:page:refresh', {})
 				this.close()
 			} catch (err) {
@@ -118,6 +113,20 @@ export default {
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Update the row the dialog was opened for, or create a rule.
+		 *
+		 * @param {object} formData The submitted form.
+		 * @return {Promise<object>} The saved rule.
+		 * @spec openspec/specs/entity-publication-policies/spec.md#requirement-rbac-must-govern-writes-to-both-policy-surfaces
+		 */
+		save(formData) {
+			const save = SAVES[this.surface]
+			return this.object
+				? save.store[save.update](recordId(this.object), formData)
+				: save.store[save.create](formData)
 		},
 
 		/**
