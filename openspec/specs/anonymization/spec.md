@@ -709,6 +709,7 @@ Pre-change clients that don't send `bases` and don't read `prohibitionMatch` MUS
 - **WHEN** the client sends an extract request followed by an anonymise request
 - **THEN** both succeed with behaviour identical to before this change
 - **AND** the response shape is a strict superset of the pre-change shape (new fields added, none removed)
+- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAPreChangeClientGetsEveryFieldItAlwaysRead and ::testAnonymizeSucceedsWhenBasesAbsent (phpunit): a request without `bases` succeeds and every pre-change result field is returned unchanged
 
 ### Requirement: Admin Warning When No Anonymiser Backend Is Available
 
@@ -1399,7 +1400,7 @@ replacement) produce no office report and MUST NOT fabricate one.
 - WHEN the run completes
 - THEN a `sanitizationRecord` with `trigger: "anonymisation"` exists carrying OR's category counts for the run
 - AND the anonymisation result UI shows what the sanitiser removed
-- @e2e tests/e2e/spec-coverage/document-sanitization.spec.ts
+- @e2e exclude covered by tests/unit/Service/Pseudonymisation/DocumentAnonymizeRunnerSanitizationTest.php::testAnOfficeRunKeepsWhatTheSanitiserRemoved (phpunit: the record is saved with trigger `anonymisation` and the run result carries the report) and src/store/modules/anonymization.spec.js::copies every result field of the anonymise response onto the entry (jest: the report reaches the entry the sidebar renders); the sanitiser runs inside OpenRegister, so no screen of its own
 
 #### Scenario: Text-file run fabricates no report
 
