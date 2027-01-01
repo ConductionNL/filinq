@@ -64,6 +64,31 @@ describe('template store', () => {
 		})
 	})
 
+	it('keeps the chosen language when the next template is opened', async () => {
+		const store = useTemplateStore()
+		axios.get.mockResolvedValue({
+			data: { id: 't1' },
+			headers: { 'content-language': 'en' },
+		})
+
+		store.setLanguage('en')
+		await store.fetchTemplate('t1')
+		await store.fetchTemplate('t2')
+
+		expect(store.selectedLanguage).toBe('en')
+		expect(axios.get).toHaveBeenNthCalledWith(
+			1,
+			'/index.php/apps/filinq/api/templates/t1',
+			{ headers: { 'Accept-Language': 'en, nl;q=0.9' } },
+		)
+		expect(axios.get).toHaveBeenNthCalledWith(
+			2,
+			'/index.php/apps/filinq/api/templates/t2',
+			{ headers: { 'Accept-Language': 'en, nl;q=0.9' } },
+		)
+		expect(store.servedLanguage).toBe('en')
+	})
+
 	it('lists templates with only the filters that carry a value, and records the served language', async () => {
 		const store = useTemplateStore()
 		store.setLanguage('nl')

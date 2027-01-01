@@ -38,6 +38,7 @@ result; an unreadable snapshot SHALL throw.
 - GIVEN dossiq not installed
 - WHEN the picker loads
 - THEN it lists the snapshot's grounds, marked read-only with the snapshot version, and the admin page says to install dossiq to maintain the list
+- @e2e exclude covered by tests/unit/Service/Grounds/RefusalGroundsResolverTest.php::testWithoutDossiqTheSnapshotAnswers (phpunit) and src/views/settings/RefusalGroundsSource.spec.js::lists the snapshot grounds as read-only and says to install dossiq (jest): the resolver answers the snapshot with its version when dossiq is absent, and the admin section shows the grounds as a read-only list with that version and the note to install dossiq
 
 #### Scenario: dossiq cannot read its register
 - GIVEN dossiq installed and `list()` throwing `WooRefusalGroundsUnavailable`
