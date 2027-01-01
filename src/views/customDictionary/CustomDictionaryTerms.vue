@@ -2,32 +2,20 @@
 	SPDX-License-Identifier: EUPL-1.2
 	SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
-	Custom dictionary detail/edit view (custom-dictionary-recognition,
-	REQ-DDCDR-006): dictionary metadata (edited via the shared form dialog),
-	a term table with add/remove, and CSV/newline import.
+	Term management for one custom dictionary (custom-dictionary-recognition,
+	REQ-DDCDR-006), the section the CustomDictionaryDetail manifest page mounts:
+	dictionary metadata (edited via the shared form dialog), a term table with
+	add/remove, and CSV/newline import. The page draws the header, the back
+	link and the not-found state.
 -->
 <template>
-	<div class="custom-dictionary-detail">
-		<div class="custom-dictionary-detail__header">
-			<NcButton variant="tertiary" @click="handleBack">
-				{{ t('filinq', 'Back to custom dictionaries') }}
+	<div class="custom-dictionary-terms">
+		<div
+			v-if="customDictionaryStore.canMaintain"
+			class="custom-dictionary-terms__header-actions">
+			<NcButton variant="secondary" @click="openEditDialog">
+				{{ t('filinq', 'Edit') }}
 			</NcButton>
-			<h2 class="custom-dictionary-detail__title">
-				<span
-					class="custom-dictionary-detail__swatch"
-					:style="{ backgroundColor: dictionary.colour || '#0082C9' }" />
-				{{
-					displayValue(dictionary.label, t('filinq', 'Custom dictionary'))
-				}}
-			</h2>
-			<div class="custom-dictionary-detail__header-actions">
-				<NcButton
-					v-if="customDictionaryStore.canMaintain"
-					variant="secondary"
-					@click="openEditDialog">
-					{{ t('filinq', 'Edit') }}
-				</NcButton>
-			</div>
 		</div>
 
 		<NcLoadingIcon
@@ -35,20 +23,25 @@
 			:size="32" />
 
 		<template v-else>
-			<div class="custom-dictionary-detail__meta">
+			<div class="custom-dictionary-terms__meta">
 				<p
 					v-if="dictionary.description"
-					class="custom-dictionary-detail__description">
+					class="custom-dictionary-terms__description">
 					{{ displayValue(dictionary.description) }}
 				</p>
-				<div class="custom-dictionary-detail__badges">
+				<div class="custom-dictionary-terms__badges">
+					<span
+						class="custom-dictionary-terms__swatch"
+						:style="{
+							backgroundColor: dictionary.colour || '#0082C9',
+						}" />
 					<CnStatusBadge
 						:label="matchModeLabel(dictionary.matchMode)"
 						:colorMap="matchModeColorMap" />
 					<CnStatusBadge
 						:label="activeLabel(dictionary)"
 						:colorMap="activeColorMap" />
-					<span class="custom-dictionary-detail__term-count">
+					<span class="custom-dictionary-terms__term-count">
 						{{
 							n(
 								'filinq',
@@ -62,12 +55,12 @@
 				</div>
 			</div>
 
-			<div class="custom-dictionary-detail__terms-panel">
-				<div class="custom-dictionary-detail__terms-header">
+			<div class="custom-dictionary-terms__terms-panel">
+				<div class="custom-dictionary-terms__terms-header">
 					<h3>{{ t('filinq', 'Terms') }}</h3>
 					<div
 						v-if="customDictionaryStore.canMaintain"
-						class="custom-dictionary-detail__terms-actions">
+						class="custom-dictionary-terms__terms-actions">
 						<NcButton
 							variant="secondary"
 							@click="importDialogOpen = true">
@@ -78,7 +71,7 @@
 
 				<div
 					v-if="customDictionaryStore.canMaintain"
-					class="custom-dictionary-detail__add-term">
+					class="custom-dictionary-terms__add-term">
 					<NcTextField
 						v-model="newTermValue"
 						:label="t('filinq', 'New term value')"
@@ -107,7 +100,7 @@
 							'Add a term above, or import a CSV / newline list.',
 						)
 					" />
-				<table v-else class="custom-dictionary-detail__terms-table">
+				<table v-else class="custom-dictionary-terms__terms-table">
 					<thead>
 						<tr>
 							<th scope="col">{{ t('filinq', 'Value') }}</th>
@@ -184,7 +177,7 @@ import { customDictionaryStore } from '../../store/store.js'
 import { resolveI18nValue } from '../../utils/registerI18n.js'
 
 export default {
-	name: 'CustomDictionaryDetail',
+	name: 'CustomDictionaryTerms',
 	components: {
 		NcButton,
 		NcEmptyContent,
@@ -198,6 +191,14 @@ export default {
 	},
 
 	mixins: [customDictionaryBadges],
+
+	props: {
+		/** The dictionary the page shows: the route's id, passed in by the page (`@objectId`). */
+		objectId: {
+			type: String,
+			default: '',
+		},
+	},
 
 	data() {
 		return {
@@ -216,8 +217,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The dictionary this section manages: the page's `@objectId`, else the route's id.
+		 *
+		 * @return {string} The dictionary id.
+		 * @spec openspec/changes/declarative-pages-g1-1/specs/custom-dictionary-recognition/spec.md
+		 */
 		dictionaryId() {
-			return this.$route.params.id
+			return this.objectId || this.$route.params.id
 		},
 
 		dictionary() {
@@ -267,10 +274,6 @@ export default {
 		 */
 		displayValue(value, fallback = '') {
 			return resolveI18nValue(value, fallback)
-		},
-
-		handleBack() {
-			this.$router.push({ name: 'CustomDictionary' })
 		},
 
 		openEditDialog() {
@@ -402,27 +405,18 @@ export default {
 </script>
 
 <style scoped>
-.custom-dictionary-detail {
+.custom-dictionary-terms {
 	padding: 16px;
 }
 
-.custom-dictionary-detail__header {
+.custom-dictionary-terms__header-actions {
 	display: flex;
-	align-items: center;
-	gap: 16px;
-	margin-bottom: 16px;
-	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-bottom: 8px;
 }
 
-.custom-dictionary-detail__title {
-	display: inline-flex;
-	align-items: center;
-	gap: 10px;
-	margin: 0;
-	flex: 1;
-}
-
-.custom-dictionary-detail__swatch {
+.custom-dictionary-terms__swatch {
 	display: inline-block;
 	width: 16px;
 	height: 16px;
@@ -430,40 +424,35 @@ export default {
 	border: 1px solid var(--color-border);
 }
 
-.custom-dictionary-detail__header-actions {
-	display: flex;
-	gap: 8px;
-}
-
-.custom-dictionary-detail__meta {
+.custom-dictionary-terms__meta {
 	margin-bottom: 24px;
 }
 
-.custom-dictionary-detail__description {
+.custom-dictionary-terms__description {
 	color: var(--color-text-maxcontrast);
 	margin: 0 0 8px 0;
 }
 
-.custom-dictionary-detail__badges {
+.custom-dictionary-terms__badges {
 	display: flex;
 	align-items: center;
 	gap: 12px;
 	flex-wrap: wrap;
 }
 
-.custom-dictionary-detail__term-count {
+.custom-dictionary-terms__term-count {
 	color: var(--color-text-maxcontrast);
 	font-size: 13px;
 }
 
-.custom-dictionary-detail__terms-header {
+.custom-dictionary-terms__terms-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	margin-bottom: 12px;
 }
 
-.custom-dictionary-detail__add-term {
+.custom-dictionary-terms__add-term {
 	display: flex;
 	align-items: flex-end;
 	gap: 8px;
@@ -471,13 +460,13 @@ export default {
 	flex-wrap: wrap;
 }
 
-.custom-dictionary-detail__terms-table {
+.custom-dictionary-terms__terms-table {
 	width: 100%;
 	border-collapse: collapse;
 }
 
-.custom-dictionary-detail__terms-table th,
-.custom-dictionary-detail__terms-table td {
+.custom-dictionary-terms__terms-table th,
+.custom-dictionary-terms__terms-table td {
 	text-align: start;
 	padding: 8px 12px;
 	border-bottom: 1px solid var(--color-border);

@@ -70,7 +70,6 @@
 				]
 			},
 			"calls": [
-				["registerI18n.js", "resolveI18nValue", null, "Custom dictionary"],
 				["customDictionaryStore", "deleteTerm", "row-1", "row-1"]
 			]
 		},
