@@ -2,7 +2,7 @@
 
 - [x] Bump `@conduction/nextcloud-vue` to a release that carries the endpoint index and the api-call row action.
 - [x] `SharedLinks`: declare as index page entitySource endpoint (documentShare records) with revoke action.
-- [ ] `Dossiers`: declare as index page entitySource endpoint with create.
+- [x] `Dossiers`: declare as index page entitySource endpoint with create.
 - [ ] `DossierDetail`: declare as detail page: CnDetailPage with tabs (Legal bases, Documents, Anonymisation runs, Publication) + CnNotesCard.
 - [ ] `ContractDetail`: declare as detail page entitySource endpoint with sections as tab widgets (Terms, Parties, Documents, Signing, Suggested terms).
 - [ ] `Publications`: declare as index page + detail page (list and :id) with checks as tab widgets.

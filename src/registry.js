@@ -105,7 +105,6 @@ const DestructionListReview = lazy(
 	() => import('./views/destructionLists/DestructionListReview.vue'),
 )
 const DossierDetail = lazy(() => import('./views/dossier/DossierDetail.vue'))
-const DossierIndex = lazy(() => import('./views/dossier/DossierIndex.vue'))
 const DraftEditor = lazy(() => import('./views/drafts/DraftEditor.vue'))
 const EmailIngestion = lazy(
 	() => import('./views/emailIngestion/EmailIngestion.vue'),
@@ -203,7 +202,6 @@ export default {
 	DraftEditor: { kind: 'page', component: DraftEditor },
 	ProhibitionIndex: { kind: 'page', component: PolicyRuleIndex },
 	StandingConsentIndex: { kind: 'page', component: PolicyRuleIndex },
-	DossierIndex: { kind: 'page', component: DossierIndex },
 	DossierDetail: { kind: 'page', component: DossierDetail },
 	DossierFormModal: { kind: 'modal', component: DossierFormModal },
 	IntakeIndex: { kind: 'page', component: IntakeIndex },

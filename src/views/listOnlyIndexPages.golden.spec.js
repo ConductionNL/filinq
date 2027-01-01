@@ -12,7 +12,6 @@ import path from 'path'
 import { createApp, nextTick } from 'vue'
 import ClassificationPending from './classification/ClassificationPending.vue'
 import ConsentIndex from './consent/ConsentIndex.vue'
-import DossierIndex from './dossier/DossierIndex.vue'
 import EmailIngestion from './emailIngestion/EmailIngestion.vue'
 import PolicyRuleIndex from './policy/PolicyRuleIndex.vue'
 
@@ -182,7 +181,6 @@ const golden = RECORD ? {} : JSON.parse(fs.readFileSync(GOLDEN, 'utf8'))
 const PAGES = {
 	ClassificationPending: [ClassificationPending, {}],
 	ConsentIndex: [ConsentIndex, {}],
-	DossierIndex: [DossierIndex, {}],
 	EmailIngestion: [EmailIngestion, {}],
 	'PolicyRuleIndex prohibition': [PolicyRuleIndex, { surface: 'prohibition' }],
 	'PolicyRuleIndex standingConsent': [
