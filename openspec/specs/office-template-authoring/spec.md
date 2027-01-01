@@ -23,6 +23,7 @@ Twig/HTML templates MUST be unaffected: absent `templateType` reads `twig`.
 
 #### Scenario: Communications officer uploads a DOCX house-style template
 
+@e2e tests/e2e/spec-coverage/office-template-authoring.spec.ts
 - GIVEN an authenticated user with a DOCX containing `${aanvrager.naam}` and `${besluit.datum}`
 - WHEN the file is uploaded to `POST /api/templates/office` with `name` and `namespace`
 - THEN a template object is created with `templateType: office`, a `sourceFileId`, a `contentHash`, and `mergeFields` containing both tags
@@ -117,6 +118,7 @@ generation MUST log a `generatedDocument` with the template type.
 
 #### Scenario: Office template generates a PDF via the cascade
 
+@e2e tests/e2e/spec-coverage/office-template-authoring.spec.ts
 - GIVEN an office template with tags `${aanvrager.naam}` and `${besluit.datum}` and a dataRef resolving both
 - WHEN `POST /api/documents/generate` is called with `format: "pdf"`
 - THEN the filled DOCX is converted by the conversion cascade and a PDF is returned
@@ -149,6 +151,7 @@ sandbox whitelist MUST NOT be extended for fragment support.
 
 #### Scenario: Fragment content is rendered into a generated document
 
+@e2e tests/e2e/spec-coverage/office-template-authoring.spec.ts
 - GIVEN a fragment `ondertekening-burgemeester` and an office template referencing `${fragment:ondertekening-burgemeester}`
 - WHEN a document is generated
 - THEN the fragment's content appears at the reference position
@@ -181,6 +184,7 @@ time. The flow MUST handle estates of hundreds of files.
 
 #### Scenario: ZIP of house-style templates imports with a report
 
+@e2e tests/e2e/spec-coverage/office-template-authoring.spec.ts
 - GIVEN a ZIP containing three DOCX templates and a `fragments/` folder with two text fragments
 - WHEN it is posted to `POST /api/templates/import`
 - THEN a `templateImportJob` is created and progresses to `completed`

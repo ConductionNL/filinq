@@ -84,6 +84,7 @@ batches of the current user (admins see all batches).
 
 #### Scenario: Operator watches batch progress
 
+@e2e tests/e2e/spec-coverage/redaction-at-scale.spec.ts
 - GIVEN a running background batch
 - WHEN the operator opens the batch operations view
 - THEN the batch row shows phase, progress percentage, throughput and any throttled indicator
@@ -109,6 +110,7 @@ batch owner or an admin MAY cancel.
 
 #### Scenario: Cancel takes effect between files
 
+@e2e tests/e2e/spec-coverage/redaction-at-scale.spec.ts
 - GIVEN a background batch processing file 12 of 60
 - WHEN the owner calls the cancel endpoint
 - THEN file 12 finishes normally and no further file is started
@@ -134,6 +136,7 @@ of a completed batch without failed files, MUST return HTTP 409.
 
 #### Scenario: Resume after a mid-batch failure
 
+@e2e tests/e2e/spec-coverage/redaction-at-scale.spec.ts
 - GIVEN a batch that errored, or completed, with 40 of 60 files succeeded and 20 in `error` (per-file failures do not set the batch to `error`)
 - WHEN the owner calls the resume endpoint
 - THEN only the 20 non-succeeded files are re-queued, and the 40 succeeded files keep their outcome
@@ -191,6 +194,7 @@ MUST record each sample's outcome. Sampling MUST NOT block batch completion.
 
 #### Scenario: Five percent of a batch is sampled
 
+@e2e tests/e2e/spec-coverage/redaction-at-scale.spec.ts
 - GIVEN a completed background batch with 200 succeeded files and a 5% sample rate
 - WHEN sampling runs
 - THEN 10 files are marked `qaSampled: true` and appear in the review queue
@@ -238,6 +242,7 @@ two caps MUST go to the background path, not be rejected.
 
 #### Scenario: Oversized batch routes to background instead of 400
 
+@e2e tests/e2e/spec-coverage/redaction-at-scale.spec.ts
 - GIVEN a folder batch of 480 files, a sync cap of 100 and a background cap of 1000
 - WHEN the batch is created
 - THEN it is accepted and marked for background processing

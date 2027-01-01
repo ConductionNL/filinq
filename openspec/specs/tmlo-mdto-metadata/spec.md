@@ -28,6 +28,7 @@ schema. The archiefvormer MUST default to OpenRegister's
 
 #### Scenario: Core fields render from retention, read-only
 
+@e2e tests/e2e/workflows/tmlo-mdto-metadata.spec.ts
 - GIVEN a record whose `retention` block carries nominatie, termijn, actiedatum and classificatie
 - WHEN the MDTO panel on the document detail page renders
 - THEN the core attributes display the retention values read-only
@@ -87,6 +88,7 @@ confirms it; the export MUST use only confirmed values.
 
 #### Scenario: Objection state proposes an AVG use restriction
 
+@e2e tests/e2e/workflows/tmlo-mdto-metadata.spec.ts
 - GIVEN a document with a consent record in `objection_received`
 - WHEN the MDTO panel loads its supplement
 - THEN a proposed `beperkingGebruik` entry of type `avg-persoonsgegevens` with the consent grondslag is shown as a proposal chip
@@ -138,6 +140,7 @@ archiefstukken, read without changing dossier-register schemas.
 
 #### Scenario: Document sidecar carries core, supplement and bestand
 
+@e2e tests/e2e/workflows/tmlo-mdto-metadata.spec.ts
 - GIVEN a complete document record with a confirmed supplement
 - WHEN the operator exports the MDTO sidecar
 - THEN the XML is one `mdto:informatieobject` in the mdto namespace with identificatie, naam, waardering, classificatie, archiefvormer, aggregatieniveau, dekkingInTijd, confirmed beperkingGebruik and a bestand section with the file's sha256 checksum

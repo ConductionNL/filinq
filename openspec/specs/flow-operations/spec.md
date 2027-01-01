@@ -60,6 +60,7 @@ delegated service's own checks unchanged.
 
 #### Scenario: Upload returns before processing runs
 
+@e2e tests/e2e/spec-coverage/flow-operations.spec.ts
 - GIVEN a rule "File created in /Inkomend → Run OCR" and a scanned PDF uploaded there
 - WHEN the upload request completes
 - THEN a `flowOperationRun` exists in status `queued` for the file
@@ -116,6 +117,7 @@ detected values.
 
 #### Scenario: Tagged document enters review, not export
 
+@e2e tests/e2e/spec-coverage/flow-operations.spec.ts
 - GIVEN a rule "Tag assigned `woo-verzoek` → Anonymise document" and a document containing a name and a BSN
 - WHEN the tag is assigned and the job runs
 - THEN detection completes and the document appears in the anonymisation review queue with its detected entities
@@ -158,6 +160,7 @@ never the recovered text.
 
 #### Scenario: Scan dropped in a watched folder is OCR'd
 
+@e2e tests/e2e/spec-coverage/flow-operations.spec.ts
 - GIVEN OCR enabled, Tesseract installed, and a rule "File created in /Inkomend → Run OCR"
 - WHEN a scanned PDF lands in /Inkomend and cron runs
 - THEN the run succeeds, the file's `ocrResult` records `triggeredBy: "flow"` with a confidence score
@@ -232,6 +235,7 @@ leave the run `succeeded` with the findings attached.
 
 #### Scenario: Upload with a disallowed format is flagged
 
+@e2e tests/e2e/spec-coverage/flow-operations.spec.ts
 - GIVEN a rule "File created in /Besluiten → Run validation checks (documentType: besluit)"
 - WHEN a file whose format the `besluit` profile disallows is uploaded
 - THEN the run ends `failed` with the format-not-allowed finding in `resultSummary`
@@ -256,6 +260,7 @@ failure reason.
 
 #### Scenario: Failed run notifies the owner
 
+@e2e tests/e2e/spec-coverage/flow-operations.spec.ts
 - GIVEN a failed OCR run for a file owned by `w.devries`
 - WHEN notifications are delivered
 - THEN `w.devries` receives a Nextcloud notification naming the file, the operation and the failure reason

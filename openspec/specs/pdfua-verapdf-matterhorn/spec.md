@@ -37,6 +37,7 @@ as compliant.
 
 #### Scenario: Heuristically-tagged PDF fails real Matterhorn validation
 
+@e2e tests/e2e/spec-coverage/pdfua-verapdf-matterhorn.spec.ts
 - GIVEN an available veraPDF binary and a PDF that carries `/StructTreeRoot`, `/Lang`, a title and `pdfuaid:part` but contains untagged real content and a figure without an alternative description
 - WHEN PDF/UA validation runs
 - THEN the result is `compliant: false` for flavour `ua1` with the failed Matterhorn checkpoints listed by clause reference
@@ -74,6 +75,7 @@ surface it.
 
 #### Scenario: Accessibility conformance report is stored and shown
 
+@e2e tests/e2e/spec-coverage/pdfua-verapdf-matterhorn.spec.ts
 - GIVEN a readable PDF and an available validator
 - WHEN the user runs the accessibility conformance check from the document detail view
 - THEN an `accessibilityConformanceReport` exists for the file with verdict, flavour `ua1` and validator version
@@ -115,6 +117,7 @@ auto-remediate imported pages in v1.
 
 #### Scenario: Imported PDF failing Matterhorn gets honest guidance
 
+@e2e tests/e2e/spec-coverage/pdfua-verapdf-matterhorn.spec.ts
 - GIVEN a failed PDF/UA verdict on an uploaded PDF that Filinq did not generate
 - WHEN the report renders
 - THEN the guidance states Filinq does not retag imported pages and advises re-authoring from an accessible source
@@ -150,6 +153,7 @@ NOT be removed or regressed.
 
 #### Scenario: Validator fail overrides a heuristic pass in the surfaced state
 
+@e2e tests/e2e/spec-coverage/pdfua-verapdf-matterhorn.spec.ts
 - GIVEN a PDF whose heuristic accessibility checks all pass but whose veraPDF `ua1` verdict is non-compliant, with validator checks enabled
 - WHEN the operator views the document's accessibility conformance
 - THEN the surfaced conformance state is non-conformant (the validator verdict)
@@ -185,6 +189,7 @@ one of the PDF/UA system tags on the file, as the scenarios state.
 - AND the listener neither read the file nor ran veraPDF on the request that created it
 
 #### Scenario: a PDF attached to a publication in opencatalogi is checked
+@e2e tests/e2e/spec-coverage/pdfua-verapdf-matterhorn.spec.ts
 - GIVEN veraPDF available, and an officer who attaches `besluit.pdf` to a publication in opencatalogi
 - WHEN the background job has run
 - THEN filinq holds an accessibility conformance report for that file with trigger `attach`, and the publication's file list in opencatalogi shows the label `pdfua-conform` or `pdfua-niet-conform`
@@ -246,6 +251,7 @@ NOT be offered, and REQ-DDPUM-003's guidance applies unchanged (decision D5).
 - @e2e exclude needs the veraPDF binary; covered by PHPUnit `AccessibleRegenerationServiceTest::testACompliantCopyReplacesTheOriginal` and one live run recorded in the PR
 
 #### Scenario: an imported PDF is never converted
+@e2e tests/e2e/spec-coverage/pdfua-verapdf-matterhorn.spec.ts
 - GIVEN an uploaded PDF filinq did not generate, tagged `pdfua-niet-conform`
 - WHEN the officer opens its conformance card
 - THEN no regenerate action is offered, and the guidance says filinq does not retag imported pages

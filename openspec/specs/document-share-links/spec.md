@@ -70,6 +70,7 @@ Rows: `sh-link`, `sh-bundle` (filinq matrix)
 
 #### Scenario: The enforced maximum wins
 
+@e2e tests/e2e/workflows/share-document-links.spec.ts
 - GIVEN Nextcloud enforces link expiry at 7 days
 - WHEN a clerk picks an expiry 30 days ahead
 - THEN the dialog sets it to 7 days ahead and says why
@@ -121,6 +122,7 @@ Rows: `sh-bundle`, `sh-link`, `sh-revoke` (filinq matrix)
 
 #### Scenario: An archivist reads what left
 
+@e2e tests/e2e/workflows/share-document-links.spec.ts
 - GIVEN a document shared by link last month and taken back a week later
 - WHEN an archivist opens the Shared links page as admin
 - THEN the row names the file and its version, the sharer, the expiry and who took it back, and shows no link
@@ -136,6 +138,7 @@ Rows: `sh-link`, `sh-bundle` (filinq matrix)
 
 #### Scenario: A confidential file needs a confirmation
 
+@e2e tests/e2e/workflows/share-document-links.spec.ts
 - GIVEN a document labelled "Confidential"
 - WHEN a clerk opens "Share by link" on it
 - THEN the dialog says the document is labelled "Confidential" and the share button stays disabled until the clerk ticks the confirmation
