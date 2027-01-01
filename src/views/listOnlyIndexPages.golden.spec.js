@@ -10,12 +10,8 @@
 import fs from 'fs'
 import path from 'path'
 import { createApp, nextTick } from 'vue'
-import ClassificationPending from './classification/ClassificationPending.vue'
 import ConsentIndex from './consent/ConsentIndex.vue'
-import CustomDictionaryIndex from './customDictionary/CustomDictionaryIndex.vue'
-import DossierIndex from './dossier/DossierIndex.vue'
 import EmailIngestion from './emailIngestion/EmailIngestion.vue'
-import PolicyRuleIndex from './policy/PolicyRuleIndex.vue'
 
 global.mockIndexPageAttrs ??= { value: null }
 
@@ -90,31 +86,10 @@ jest.mock('vue', () => {
 	}
 	return vue
 })
-jest.mock('../dialogs/PolicyRuleFormModal.vue', () => ({
-	__esModule: true,
-	default: require('../../tests/jest/renderGolden.js').stubComponent(
-		'PolicyRuleFormModal',
-		[],
-	),
-}))
 jest.mock('../dialogs/DossierFormModal.vue', () => ({
 	__esModule: true,
 	default: require('../../tests/jest/renderGolden.js').stubComponent(
 		'DossierFormModal',
-		[],
-	),
-}))
-jest.mock('../dialogs/CustomDictionaryFormDialog.vue', () => ({
-	__esModule: true,
-	default: require('../../tests/jest/renderGolden.js').stubComponent(
-		'CustomDictionaryFormDialog',
-		[],
-	),
-}))
-jest.mock('../modals/ClassificationCorrectModal.vue', () => ({
-	__esModule: true,
-	default: require('../../tests/jest/renderGolden.js').stubComponent(
-		'ClassificationCorrectModal',
 		[],
 	),
 }))
@@ -188,16 +163,8 @@ const RECORD = process.env.RECORD_GOLDEN === '1'
 const golden = RECORD ? {} : JSON.parse(fs.readFileSync(GOLDEN, 'utf8'))
 
 const PAGES = {
-	ClassificationPending: [ClassificationPending, {}],
 	ConsentIndex: [ConsentIndex, {}],
-	CustomDictionaryIndex: [CustomDictionaryIndex, {}],
-	DossierIndex: [DossierIndex, {}],
 	EmailIngestion: [EmailIngestion, {}],
-	'PolicyRuleIndex prohibition': [PolicyRuleIndex, { surface: 'prohibition' }],
-	'PolicyRuleIndex standingConsent': [
-		PolicyRuleIndex,
-		{ surface: 'standingConsent' },
-	],
 }
 
 /**

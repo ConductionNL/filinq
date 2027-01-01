@@ -53,13 +53,15 @@
  * (backends live at HEAD) but never registered, so they 404'd through the
  * manifest router while their only wiring was the dead `src/router/index.js`
  * (also removed by this change). See
- * openspec/changes/orphaned-surface-restoration/design.md D3–D5. Both keys
- * now load PolicyRuleIndex, which mounts its own PolicyRuleFormModal.
+ * openspec/changes/orphaned-surface-restoration/design.md D3–D5. Both are
+ * manifest index pages over the policy endpoints since
+ * openspec/changes/declarative-pages-g1-1; their create and edit dialog is
+ * the `ProhibitionModal` / `StandingConsentModal` entry.
  *
  * @type {Record<string, { kind: string, component: object }>}
  */
 
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, h } from 'vue'
 
 /**
  * One registry component, loaded on first render (PERF-HANDOFF fleet lazy
@@ -84,13 +86,13 @@ const ReviewWorkbench = lazy(
 const BatchOperationDetail = lazy(
 	() => import('./views/batchOperations/BatchOperationDetail.vue'),
 )
-const ClassificationPending = lazy(
-	() => import('./views/classification/ClassificationPending.vue'),
+const ClassificationCorrectDialog = lazy(
+	() => import('./dialogs/ClassificationCorrectDialog.vue'),
 )
 const ComparisonView = lazy(() => import('./views/comparison/ComparisonView.vue'))
 const ConsentDetail = lazy(() => import('./views/consent/ConsentDetail.vue'))
 const ConsentIndex = lazy(() => import('./views/consent/ConsentIndex.vue'))
-const ContractDetail = lazy(() => import('./views/contracts/ContractDetail.vue'))
+const ContractWorkspace = lazy(() => import('./views/contracts/ContractWorkspace.vue'))
 const ContractPipeline = lazy(() => import('./views/contracts/ContractPipeline.vue'))
 const CorrespondenceIndex = lazy(
 	() => import('./views/correspondence/CorrespondenceIndex.vue'),
@@ -98,17 +100,13 @@ const CorrespondenceIndex = lazy(
 const CustomDictionaryDetail = lazy(
 	() => import('./views/customDictionary/CustomDictionaryDetail.vue'),
 )
-const CustomDictionaryIndex = lazy(
-	() => import('./views/customDictionary/CustomDictionaryIndex.vue'),
-)
 const DashboardAnonymizationWidget = lazy(
 	() => import('./views/dashboard/DashboardAnonymizationWidget.vue'),
 )
 const DestructionListReview = lazy(
 	() => import('./views/destructionLists/DestructionListReview.vue'),
 )
-const DossierDetail = lazy(() => import('./views/dossier/DossierDetail.vue'))
-const DossierIndex = lazy(() => import('./views/dossier/DossierIndex.vue'))
+const DossierWorkspace = lazy(() => import('./views/dossier/DossierWorkspace.vue'))
 const DraftEditor = lazy(() => import('./views/drafts/DraftEditor.vue'))
 const EmailIngestion = lazy(
 	() => import('./views/emailIngestion/EmailIngestion.vue'),
@@ -116,9 +114,7 @@ const EmailIngestion = lazy(
 const EntitySearch = lazy(() => import('./views/entitySearch/EntitySearch.vue'))
 const FlowDetailSidebar = lazy(() => import('./views/flows/FlowDetailSidebar.vue'))
 const IntakeIndex = lazy(() => import('./views/intake/IntakeIndex.vue'))
-const IntakeChannels = lazy(
-	() => import('./views/intakeChannels/IntakeChannels.vue'),
-)
+const ScanProfileModal = lazy(() => import('./dialogs/ScanProfileModal.vue'))
 const LegalHolds = lazy(() => import('./views/legalHolds/LegalHolds.vue'))
 const MailArchiveImport = lazy(
 	() => import('./views/mailArchiveImport/MailArchiveImport.vue'),
@@ -126,14 +122,27 @@ const MailArchiveImport = lazy(
 const MyDocumentsIndex = lazy(
 	() => import('./views/myDocuments/MyDocumentsIndex.vue'),
 )
-const SharedLinksIndex = lazy(
-	() => import('./views/myDocuments/SharedLinksIndex.vue'),
-)
 const OrganisationSettingsSection = lazy(
 	() => import('./views/organisation/OrganisationSettingsSection.vue'),
 )
-const PolicyRuleIndex = lazy(() => import('./views/policy/PolicyRuleIndex.vue'))
-const PrintJobs = lazy(() => import('./views/printJobs/PrintJobs.vue'))
+const PolicyRuleModal = lazy(() => import('./dialogs/PolicyRuleModal.vue'))
+
+/**
+ * The policy rule dialog fixed to one surface, so the manifest can open it by
+ * key alone (an index page's `createModal` passes no props).
+ *
+ * @param {string} surface `prohibition` or `standingConsent`.
+ * @return {object} The component.
+ */
+function policyRuleModal(surface) {
+	return {
+		name: 'PolicyRuleModal-' + surface,
+		inheritAttrs: false,
+		render() {
+			return h(PolicyRuleModal, { ...this.$attrs, surface })
+		},
+	}
+}
 const PublicationsPage = lazy(
 	() => import('./views/publications/PublicationsPage.vue'),
 )
@@ -183,10 +192,8 @@ export default {
 	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
-	SharedLinksIndex: { kind: 'page', component: SharedLinksIndex },
-	PrintJobs: { kind: 'page', component: PrintJobs },
 	LegalHolds: { kind: 'page', component: LegalHolds },
-	ContractDetail: { kind: 'page', component: ContractDetail },
+	ContractWorkspace: { kind: 'section', component: ContractWorkspace },
 	BatchOperationDetail: { kind: 'section', component: BatchOperationDetail },
 	DestructionListReview: { kind: 'section', component: DestructionListReview },
 	ContractPipeline: { kind: 'page', component: ContractPipeline },
@@ -199,20 +206,24 @@ export default {
 		kind: 'page',
 		component: OrganisationSettingsSection,
 	},
-	IntakeChannels: { kind: 'page', component: IntakeChannels },
+	ScanProfileModal: { kind: 'modal', component: ScanProfileModal },
 	MailArchiveImport: { kind: 'page', component: MailArchiveImport },
-	ClassificationPending: { kind: 'page', component: ClassificationPending },
+	ClassificationCorrectDialog: {
+		kind: 'modal',
+		component: ClassificationCorrectDialog,
+	},
 	EntitySearch: { kind: 'page', component: EntitySearch },
 	PublicationsPage: { kind: 'page', component: PublicationsPage },
 	ComparisonView: { kind: 'page', component: ComparisonView },
 	VersionsView: { kind: 'page', component: VersionsView },
 	CorrespondenceIndex: { kind: 'page', component: CorrespondenceIndex },
 	DraftEditor: { kind: 'page', component: DraftEditor },
-	ProhibitionIndex: { kind: 'page', component: PolicyRuleIndex },
-	StandingConsentIndex: { kind: 'page', component: PolicyRuleIndex },
-	CustomDictionaryIndex: { kind: 'page', component: CustomDictionaryIndex },
-	DossierIndex: { kind: 'page', component: DossierIndex },
-	DossierDetail: { kind: 'page', component: DossierDetail },
+	ProhibitionModal: { kind: 'modal', component: policyRuleModal('prohibition') },
+	StandingConsentModal: {
+		kind: 'modal',
+		component: policyRuleModal('standingConsent'),
+	},
+	DossierWorkspace: { kind: 'section', component: DossierWorkspace },
 	DossierFormModal: { kind: 'modal', component: DossierFormModal },
 	IntakeIndex: { kind: 'page', component: IntakeIndex },
 	CustomDictionaryDetail: { kind: 'page', component: CustomDictionaryDetail },

@@ -326,16 +326,12 @@ const ROW = {
 
 const SITES = {
 	dossierRemove: {
-		page: '../views/dossier/DossierDetail.vue',
+		page: '../views/dossier/DossierWorkspace.vue',
 		open: { removeTarget: ROW },
 	},
 	dictionaryTermRemove: {
 		page: '../views/customDictionary/CustomDictionaryDetail.vue',
 		open: { removeTarget: ROW },
-	},
-	dictionaryDelete: {
-		page: '../views/customDictionary/CustomDictionaryIndex.vue',
-		open: { deleteTarget: ROW },
 	},
 	documentDelete: {
 		page: '../views/myDocuments/MyDocumentsIndex.vue',
@@ -344,16 +340,6 @@ const SITES = {
 	documentBulkDelete: {
 		page: '../views/myDocuments/MyDocumentsIndex.vue',
 		open: { bulkDeleteNames: ['a.pdf', 'b.pdf'] },
-	},
-	prohibitionDelete: {
-		page: '../views/policy/PolicyRuleIndex.vue',
-		props: { surface: 'prohibition' },
-		open: { deleteTarget: ROW },
-	},
-	standingConsentDelete: {
-		page: '../views/policy/PolicyRuleIndex.vue',
-		props: { surface: 'standingConsent' },
-		open: { deleteTarget: ROW },
 	},
 	templateDelete: {
 		page: '../views/templates/TemplateIndex.vue',
@@ -545,7 +531,6 @@ describe('a failed confirm resets only its own dialog', () => {
 	for (const name of [
 		'dictionaryTermRemove',
 		'templateDelete',
-		'prohibitionDelete',
 	]) {
 		it(name, async () => {
 			const site = SITES[name]

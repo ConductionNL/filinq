@@ -19,6 +19,7 @@ import {
 	CELL_FORMATTERS,
 	formatGroupCounts,
 	formatJoinedList,
+	formatMatchRules,
 	formatRowField,
 } from '../../src/services/cellFormatters.js'
 import { resetTitleCache } from '../../src/services/titleCache.js'
@@ -26,6 +27,27 @@ import { effectiveManifest } from './support/effectiveManifest.js'
 
 describe('cell formatters', () => {
 	afterEach(() => resetTitleCache())
+
+	it('writes a policy rule\'s match rules as type:value pairs', () => {
+		expect(
+			formatMatchRules([
+				{ type: 'bsn', value: '123456782' },
+				{ type: 'exact', value: ' Jan ' },
+				'not a rule',
+			]),
+		).toBe('bsn:123456782, exact:Jan')
+		expect(formatMatchRules([])).toBe('-')
+		expect(formatMatchRules(null)).toBe('-')
+		expect(CELL_FORMATTERS.matchRules).toBe(formatMatchRules)
+	})
+
+	it('serves the match rules formatter both policy lists name', () => {
+		for (const id of ['Prohibitions', 'StandingConsents']) {
+			const page = effectiveManifest().pages.find((entry) => entry.id === id)
+			const column = page.config.columns.find((c) => c.key === 'matchRules')
+			expect(CELL_FORMATTERS[column.formatter]).toBe(formatMatchRules)
+		}
+	})
 
 	it('writes a list on one line and leaves out what is empty', () => {
 		expect(formatJoinedList(['admin', ' archivaris ', '', null, 7])).toBe(
@@ -152,6 +174,7 @@ describe('cell formatters', () => {
 			'joinedList',
 			'groupCounts',
 			'rowField',
+			'matchRules',
 		])
 		const app = readFileSync(
 			new URL('../../src/App.vue', import.meta.url),
