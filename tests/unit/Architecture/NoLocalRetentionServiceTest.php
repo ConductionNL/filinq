@@ -21,6 +21,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\Filinq\Tests\Unit\Architecture;
 
 use PHPUnit\Framework\TestCase;
