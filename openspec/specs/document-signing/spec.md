@@ -63,6 +63,7 @@ The system SHALL enforce a strict status machine for signing requests: DRAFT -> 
 - @e2e exclude covered in part by tests/unit/Service/SigningServiceTest.php::testDeclineHappyPathFromInProgress (phpunit); the request becomes DECLINED with the reason and a DECLINED audit entry carries the reason; the signer record, the initiator notification and the lock release are not asserted there
 
 #### Scenario: Signing request expires
+- @e2e exclude a background job with no screen of its own — covered by PHPUnit (tests/unit/BackgroundJob/SigningExpirationJobTest.php::testRunExpiresOverdueRequest for the request status, ::testAnExpiredRequestExpiresItsPendingSigners for the pending signers, ::testAnExpiredRequestReleasesTheDocumentLock for the file lock)
 - **WHEN** a signing request passes its deadline without all signatures
 - **THEN** the SigningRequest status changes to "EXPIRED"
 - **AND** all pending SignerRecords are marked "EXPIRED"
