@@ -254,7 +254,7 @@
 					{
 						"id": "scan-now",
 						"label": "Scan inboxes now",
-						"icon": "Refresh",
+						"icon": "InboxArrowDown",
 						"type": "api-call",
 						"variant": "primary",
 						"url": "/apps/filinq/api/email-ingestion/scan",
