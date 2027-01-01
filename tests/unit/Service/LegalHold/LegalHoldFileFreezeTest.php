@@ -240,6 +240,35 @@ class LegalHoldFileFreezeTest extends TestCase {
 	}//end testLockToleratesOurOwnExistingLockOnly()
 
 	/**
+	 * Activating a hold places one app-scoped lock of this app on the document's file node.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/e-discovery-legal-hold/spec.md
+	 */
+	public function testPlacingAHoldPutsAnAppScopedLockOnTheFileNode(): void {
+		$file = $this->file(5);
+		$this->nodes([5 => $file]);
+		$placed = [];
+		$this->lockManager->expects($this->once())->method('lock')->willReturnCallback(
+			static function (LockContext $context) use (&$placed): ILock {
+				$placed[] = $context;
+
+				return TestCase::createStub(ILock::class);
+			}
+		);
+
+		$result = $this->freeze()->lock($this->entity(5));
+
+		$this->assertSame(['file' => 'locked', 'fileIds' => [5]], $result);
+		$this->assertCount(1, $placed);
+		$this->assertSame($file, $placed[0]->getNode());
+		$this->assertSame(ILock::TYPE_APP, $placed[0]->getType());
+		$this->assertSame('filinq', $placed[0]->getOwner());
+
+	}//end testPlacingAHoldPutsAnAppScopedLockOnTheFileNode()
+
+	/**
 	 * Releasing skips files this app did not lock and unlocks the rest.
 	 *
 	 * @return void
