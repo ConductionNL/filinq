@@ -59,6 +59,8 @@ declare the `x-openregister-archival` auto-delete annotation
 
 #### Scenario: Correspondence destruction requires an approved vernietigingslijst
 
+<!-- @e2e exclude covered by tests/unit/Settings/RecordArchiveConfigurationTest.php::testCorrespondenceKeepsItsTermWithoutTheSweep (phpunit) — the destruction check and the vernietigingslijst run in OpenRegister, so Filinq can prove only its configuration: the test asserts correspondence carries the P5Y term with nominatie vernietigen and no `x-openregister-archival` sweep annotation, which is what sends its expired records to a list instead of deleting them -->
+
 - **GIVEN** correspondence records older than their retention term (`P5Y`, selectielijst 6.1)
 - **WHEN** OpenRegister's destruction check runs
 - **THEN** the expired records appear on a vernietigingslijst with status `in_review` instead of being deleted
@@ -351,6 +353,8 @@ correction MUST be written to the audit trail. A folder MUST be able to
 be pinned out of reconciliation with a recorded reason.
 
 #### Scenario: A new domain gets its folder
+
+<!-- @e2e exclude covered by tests/unit/Service/DomainFolderServiceTest.php::testAMissingFolderIsMade and ::testAGroupAddedToTheDomainGainsAccess, and tests/unit/Service/DomainFolderReconcilerTest.php::testTheFolderIsMadeBeforeItsAccessIsReconciled (phpunit) — folder creation and group access are service rules on the Nextcloud folder API with no rendered surface; the tests assert the missing folder is made at the domain's path, each declared group is granted, and the folder is made before its access is reconciled -->
 
 - GIVEN a new case domain with two groups
 - WHEN it is created
@@ -673,6 +677,8 @@ spec does not claim the sequence itself never skips: OpenRegister's
 generator is gap tolerant and never reuses a value after a rollback.
 
 #### Scenario: A failed registration leaves an explanation, not a hole
+
+<!-- @e2e exclude covered by tests/unit/Service/PostRegisterReaderTest.php::testTheSeriesIsOrderedAndCarriesEveryWithdrawal (phpunit) — the series read is a service rule with no rendered surface; the test asserts a withdrawn allocation stays in the series with its reason and moment, and ::testAHalfRecordedWithdrawalIsReportedIncomplete asserts a withdrawal missing either is reported incomplete -->
 
 - GIVEN a registration that takes a number and then fails on validation
 - WHEN the unit's series is read
