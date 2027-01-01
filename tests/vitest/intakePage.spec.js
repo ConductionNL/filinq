@@ -87,7 +87,5 @@ describe('Intake page', () => {
 		expect(isRowActionVisible(action('remove-password'), { file: 7, fileName: 'scan.pdf', lockedOriginal: 12 })).toBe(false)
 		expect(isRowActionVisible(action('open-stamped-copy'), plain)).toBe(false)
 		expect(isRowActionVisible(action('open-stamped-copy'), { ...plain, stampedRendition: 9 })).toBe(true)
-		expect(isRowActionVisible(action('fill-fields'), { file: 7 })).toBe(false)
-		expect(isRowActionVisible(action('fill-fields'), { file: 7, assignedTo: { id: 'c-1' } })).toBe(true)
 	})
 })

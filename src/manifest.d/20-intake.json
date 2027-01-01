@@ -227,7 +227,12 @@
 					{
 						"key": "handlingDeadline",
 						"label": "Deadline",
-						"formatter": "date"
+						"widget": "intakeDeadline"
+					},
+					{
+						"key": "duplicateOf",
+						"label": "Duplicate",
+						"widget": "intakeDuplicate"
 					},
 					{
 						"key": "readingState",
@@ -243,17 +248,9 @@
 						}
 					},
 					{
-						"key": "acknowledgement.status",
+						"key": "acknowledgement",
 						"label": "Acknowledged",
-						"formatter": "valueMap",
-						"formatterOptions": {
-							"map": {
-								"sent": "Sent",
-								"queued-as-letter": "Queued as letter",
-								"refused": "Refused",
-								"failed": "Failed"
-							}
-						}
+						"widget": "intakeAcknowledgement"
 					},
 					{
 						"key": "detachReason",
@@ -280,6 +277,12 @@
 						"target": "IntakeFieldFillRowDialog",
 						"visibleWhen": {
 							"all": [
+								{
+									"endpoint": "/apps/filinq/api/extraction/fields/status",
+									"field": "available",
+									"op": "eq",
+									"value": true
+								},
 								{
 									"field": "file",
 									"op": "notEmpty"

@@ -81,7 +81,7 @@ describe('stampedCopyUrl', () => {
 describe('the inbox', () => {
 	it('has an acknowledged column and opens the stamped copy', () => {
 		const page = JSON.parse(readFileSync('src/manifest.d/20-intake.json', 'utf8')).pages.find((candidate) => candidate.id === 'Intake')
-		expect(page.config.columns.map((column) => column.key)).toContain('acknowledgement.status')
+		expect(page.config.columns).toContainEqual({ key: 'acknowledgement', label: 'Acknowledged', widget: 'intakeAcknowledgement' })
 		expect(page.config.actions).toContainEqual(
 			expect.objectContaining({
 				id: 'open-stamped-copy',

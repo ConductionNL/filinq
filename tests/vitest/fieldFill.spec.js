@@ -125,6 +125,7 @@ describe('the intake worklist', () => {
 		expect(fill).toMatchObject({ type: 'open-modal', target: 'IntakeFieldFillRowDialog' })
 		expect(fill.visibleWhen).toEqual({
 			all: [
+				{ endpoint: '/apps/filinq/api/extraction/fields/status', field: 'available', op: 'eq', value: true },
 				{ field: 'file', op: 'notEmpty' },
 				{ field: 'assignedTo.id', op: 'notEmpty' },
 			],

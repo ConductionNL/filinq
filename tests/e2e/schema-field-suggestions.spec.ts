@@ -142,7 +142,7 @@ async function stubProvider(
  */
 async function openIntakeRow(page: Page) {
 	await page.goto(`${APP}/intake`)
-	await expect(page.getByTestId('intake-index')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByRole('main')).toBeVisible({ timeout: 30_000 })
 	const row = page.getByRole('row', { name: new RegExp(DOCUMENT.subject) })
 	await expect(row).toBeVisible({ timeout: 15_000 })
 
@@ -203,10 +203,10 @@ test.describe('fields filled from a document by a model', () => {
 
 		// The worklist offers no fill action without a model, on any row.
 		await page.goto(`${APP}/intake`)
-		await expect(page.getByTestId('intake-index')).toBeVisible({
+		await expect(page.getByRole('main')).toBeVisible({
 			timeout: 30_000,
 		})
-		await expect(page.getByTestId('intake-fill-fields')).toHaveCount(0)
+		await expect(page.getByRole('menuitem', { name: 'Fill fields from document' })).toHaveCount(0)
 	})
 
 	// @e2e schema-field-suggestions::an-admin-declares-the-fields-of-a-subsidy-application
