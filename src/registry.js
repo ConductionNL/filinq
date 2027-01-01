@@ -97,8 +97,8 @@ const ContractPipeline = lazy(() => import('./views/contracts/ContractPipeline.v
 const CorrespondenceIndex = lazy(
 	() => import('./views/correspondence/CorrespondenceIndex.vue'),
 )
-const CustomDictionaryDetail = lazy(
-	() => import('./views/customDictionary/CustomDictionaryDetail.vue'),
+const CustomDictionaryTerms = lazy(
+	() => import('./views/customDictionary/CustomDictionaryTerms.vue'),
 )
 const DashboardAnonymizationWidget = lazy(
 	() => import('./views/dashboard/DashboardAnonymizationWidget.vue'),
@@ -114,9 +114,7 @@ const EmailIngestion = lazy(
 const EntitySearch = lazy(() => import('./views/entitySearch/EntitySearch.vue'))
 const FlowDetailSidebar = lazy(() => import('./views/flows/FlowDetailSidebar.vue'))
 const IntakeIndex = lazy(() => import('./views/intake/IntakeIndex.vue'))
-const IntakeChannels = lazy(
-	() => import('./views/intakeChannels/IntakeChannels.vue'),
-)
+const ScanProfileModal = lazy(() => import('./dialogs/ScanProfileModal.vue'))
 const LegalHolds = lazy(() => import('./views/legalHolds/LegalHolds.vue'))
 const MailArchiveImport = lazy(
 	() => import('./views/mailArchiveImport/MailArchiveImport.vue'),
@@ -215,7 +213,7 @@ export default {
 		kind: 'page',
 		component: OrganisationSettingsSection,
 	},
-	IntakeChannels: { kind: 'page', component: IntakeChannels },
+	ScanProfileModal: { kind: 'modal', component: ScanProfileModal },
 	MailArchiveImport: { kind: 'page', component: MailArchiveImport },
 	ClassificationCorrectDialog: {
 		kind: 'modal',
@@ -235,5 +233,5 @@ export default {
 	DossierWorkspace: { kind: 'section', component: DossierWorkspace },
 	DossierFormModal: { kind: 'modal', component: DossierFormModal },
 	IntakeIndex: { kind: 'page', component: IntakeIndex },
-	CustomDictionaryDetail: { kind: 'page', component: CustomDictionaryDetail },
+	CustomDictionaryTerms: { kind: 'section', component: CustomDictionaryTerms },
 }
