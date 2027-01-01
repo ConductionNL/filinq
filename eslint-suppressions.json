@@ -155,9 +155,6 @@
     }
   },
   "src/views/consent/ConsentDetailBody.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 4
     },
