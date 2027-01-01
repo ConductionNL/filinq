@@ -1,7 +1,8 @@
 /*!
- * Golden: the script logic of the four admin index pages (publish always,
- * publish never, consent workflow, custom dictionaries), recorded on the
- * per-page implementations. The stores are recording fakes.
+ * Golden: the script logic of the consent workflow index page, recorded on
+ * its implementation. The stores are recording fakes. Publish always,
+ * publish never and the custom dictionaries list are manifest index pages
+ * now (openspec/changes/declarative-pages-g1-1).
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -172,13 +173,7 @@ async function run(ctx, step) {
 }
 
 const PAGES = {
-	standingConsent: [
-		'views/policy/PolicyRuleIndex.vue',
-		{ surface: 'standingConsent' },
-	],
-	prohibition: ['views/policy/PolicyRuleIndex.vue', { surface: 'prohibition' }],
 	consent: ['views/consent/ConsentIndex.vue'],
-	customDictionary: ['views/customDictionary/CustomDictionaryIndex.vue'],
 }
 
 const FORMATTERS = [

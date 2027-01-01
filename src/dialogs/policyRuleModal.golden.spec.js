@@ -2,11 +2,13 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Golden test for the policy rule form on both surfaces, publish never and
- * publish always: the index page renders with its own form dialog, the test
- * fills the form in through the dialog, clicks its submit button, and records
- * which store action the page called with what. Per surface it covers a
- * create, an update of an existing rule, and a submit the store refuses.
+ * Golden test for the policy rule dialog on both surfaces, publish never and
+ * publish always, as the manifest index pages open it (the registry modal
+ * PolicyRuleModal): the test fills the form in through the dialog, clicks its
+ * submit button, and records which store action the dialog called with what,
+ * whether it asked the page to refresh and whether it closed. Per surface it
+ * covers a create, an update of an existing rule, and a submit the store
+ * refuses.
  * RECORD_GOLDEN=1 rewrites the golden file.
  */
 
@@ -21,30 +23,27 @@ jest.mock('@nextcloud/l10n', () => ({
 		(count === 1 ? one : many) + ' #' + count,
 }))
 jest.mock('@nextcloud/vue', () => {
-	const module = require('../../../tests/jest/dialogGolden.js').ncVueModule()
-	const { stubComponent } = require('../../../tests/jest/renderGolden.js')
+	const module = require('../../tests/jest/dialogGolden.js').ncVueModule()
+	const { stubComponent } = require('../../tests/jest/renderGolden.js')
 	for (const name of ['NcActions', 'NcActionButton']) {
 		module[name] = stubComponent(name, (global.mockStubs ??= []))
 	}
 	return module
 })
-jest.mock('@conduction/nextcloud-vue', () => {
-	const module = require('../../../tests/jest/dialogGolden.js').cnVueModule()
-	// The table's row slots are out of scope here; the list renders as a marker.
-	const CnIndexPage = { name: 'CnIndexPage', render: () => null }
-	return new Proxy(module, {
-		get: (target, key) => (key === 'CnIndexPage' ? CnIndexPage : target[key]),
-	})
-})
-for (const icon of ['Delete', 'DotsHorizontal', 'Pencil']) {
-	jest.mock('vue-material-design-icons/' + icon + '.vue', () => ({
-		name: 'Icon',
-		render: () => null,
-	}))
-}
+jest.mock('@conduction/nextcloud-vue', () =>
+	require('../../tests/jest/dialogGolden.js').cnVueModule(),
+)
+jest.mock('vue-material-design-icons/Delete.vue', () => ({
+	name: 'Icon',
+	render: () => null,
+}))
 
 const mockCalls = []
 const mockRefuse = { value: false }
+
+jest.mock('@nextcloud/event-bus', () => ({
+	emit: (name, payload) => mockCalls.push(['eventBus', name, payload]),
+}))
 
 /**
  * A policy store: its list state as given, every other key an action that
@@ -72,7 +71,7 @@ function mockStore(name, state) {
 	})
 }
 
-jest.mock('../../store/store.js', () => ({
+jest.mock('../store/store.js', () => ({
 	prohibitionStore: mockStore('prohibitionStore', {
 		prohibitions: [],
 		prohibitionStats: {},
@@ -85,8 +84,8 @@ jest.mock('../../store/store.js', () => ({
 	}),
 }))
 
-const { renderStubbed } = require('../../../tests/jest/renderGolden.js')
-const PolicyRuleIndex = require('./PolicyRuleIndex.vue').default
+const { renderStubbed } = require('../../tests/jest/renderGolden.js')
+const PolicyRuleModal = require('./PolicyRuleModal.vue').default
 
 const RULE = { type: 'bsn', value: '123456782' }
 
@@ -146,7 +145,7 @@ const SURFACES = {
 
 const GOLDEN = path.join(
 	__dirname,
-	'../../../tests/jest/golden/policy-rule-form.json',
+	'../../tests/jest/golden/policy-rule-form.json',
 )
 const RECORD = process.env.RECORD_GOLDEN === '1'
 const golden = RECORD ? {} : JSON.parse(fs.readFileSync(GOLDEN, 'utf8'))
@@ -231,17 +230,41 @@ async function clickSubmit() {
 }
 
 /**
- * The page's dialog state after a submit.
+ * The dialog's state after a submit.
  *
- * @param {object} vm The page.
- * @return {object} Open flag, error and saving flag.
+ * @param {object} modal The mounted dialog, as `mountModal` returns it.
+ * @return {object} Open flag, error, saving flag and how often it closed.
  */
-function pageState(vm) {
+function modalState(modal) {
 	return {
-		dialogOpen: vm.dialogOpen,
-		formError: vm.formError,
-		saving: vm.saving,
+		open: modal.vm.open,
+		formError: modal.vm.formError,
+		saving: modal.vm.saving,
+		closed: modal.closed.count,
 	}
+}
+
+/**
+ * Mount the dialog for a surface, to create a rule or to edit a row.
+ *
+ * @param {string} surface The policy surface.
+ * @param {object|null} row The rule to edit, or null to create one.
+ * @return {Promise<object>} The dialog, its form and its close count.
+ */
+async function mountModal(surface, row) {
+	const closed = { count: 0 }
+	const page = await renderStubbed(PolicyRuleModal, {
+		props: {
+			surface,
+			object: row,
+			onClose: () => {
+				closed.count++
+			},
+		},
+		keep: ['NcButton', 'CnDialogActions', 'PolicyRuleFormModal'],
+	})
+	await flush()
+	return { ...page, closed, form: findForm(page.vm.$.subTree) }
 }
 
 afterAll(() => {
@@ -250,57 +273,42 @@ afterAll(() => {
 	}
 })
 
-describe('policy rule form golden', () => {
+describe('policy rule dialog golden', () => {
 	for (const [surface, site] of Object.entries(SURFACES)) {
 		it(surface, async () => {
 			const actual = {}
-			const page = await renderStubbed(PolicyRuleIndex, {
-				props: { surface },
-				keep: [
-					'CnIndexPage',
-					'NcButton',
-					'CnDialogActions',
-					'ProhibitionFormModal',
-					'StandingConsentFormModal',
-					'PolicyRuleFormModal',
-				],
-			})
-			await flush()
-			actual.mounted = { calls: mockCalls.splice(0), dialog: dialogView() }
 
-			page.vm.openCreateDialog()
-			await flush()
-			const form = findForm(page.vm.$.subTree)
+			const create = await mountModal(surface, null)
 			actual.createOpened = dialogView()
-			site.fill(form.form)
+			site.fill(create.form.form)
 			await flush()
 			actual.createFilled = dialogView()
 			await clickSubmit()
-			actual.created = { calls: mockCalls.splice(0), page: pageState(page.vm) }
+			actual.created = { calls: mockCalls.splice(0), modal: modalState(create) }
+			create.unmount()
 
-			page.vm.openEditDialog(site.row)
-			await flush()
+			const edit = await mountModal(surface, site.row)
 			actual.editOpened = {
 				view: dialogView(),
-				form: JSON.parse(JSON.stringify(findForm(page.vm.$.subTree).form)),
+				form: JSON.parse(JSON.stringify(edit.form.form)),
 			}
-			site.edit(findForm(page.vm.$.subTree).form)
+			site.edit(edit.form.form)
 			await flush()
 			actual.editChanged = dialogView()
 			await clickSubmit()
-			actual.updated = { calls: mockCalls.splice(0), page: pageState(page.vm) }
+			actual.updated = { calls: mockCalls.splice(0), modal: modalState(edit) }
+			edit.unmount()
 
-			page.vm.openCreateDialog()
-			await flush()
-			site.fill(findForm(page.vm.$.subTree).form)
+			const refused = await mountModal(surface, null)
+			site.fill(refused.form.form)
 			mockRefuse.value = true
 			await clickSubmit()
 			actual.refused = {
 				calls: mockCalls.splice(0),
-				page: pageState(page.vm),
+				modal: modalState(refused),
 				dialog: dialogView(),
 			}
-			page.unmount()
+			refused.unmount()
 
 			if (RECORD) {
 				golden[surface] = actual
@@ -316,43 +324,14 @@ describe('policy rule form golden', () => {
 	}
 })
 
-const KEEP_REAL = [
-	'CnIndexPage',
-	'NcButton',
-	'CnDialogActions',
-	'PolicyRuleFormModal',
-]
-
-/**
- * Mount the page for a surface and open its form, to create or to edit a row.
- *
- * @param {string} surface The policy surface.
- * @param {object|null} row The rule to edit, or null to create one.
- * @return {Promise<object>} The page and the form instance.
- */
-async function openForm(surface, row) {
-	const page = await renderStubbed(PolicyRuleIndex, {
-		props: { surface },
-		keep: KEEP_REAL,
-	})
-	await flush()
-	if (row) {
-		page.vm.openEditDialog(row)
-	} else {
-		page.vm.openCreateDialog()
-	}
-	await flush()
-	return { page, form: findForm(page.vm.$.subTree) }
-}
-
 const REQUIRED = {
 	prohibition: ['primaryName', 'reason'],
 	standingConsent: ['entityText', 'consentMethod'],
 }
 
-describe('policy rule form checks', () => {
+describe('policy rule dialog checks', () => {
 	it('edits a publish-never rule with a retired severity at the schema default', async () => {
-		const { page, form } = await openForm('prohibition', {
+		const { unmount, form } = await mountModal('prohibition', {
 			id: 'p-9',
 			primaryName: 'Piet',
 			reason: 'Threat',
@@ -361,11 +340,11 @@ describe('policy rule form checks', () => {
 		})
 		expect(form.form.severity).toBe('normal')
 		expect(form.severityOptions).toEqual(['critical', 'high', 'normal'])
-		page.unmount()
+		unmount()
 	})
 
 	it('edits a publish-never rule without a severity at the schema default', async () => {
-		const { page, form } = await openForm('prohibition', {
+		const { unmount, form } = await mountModal('prohibition', {
 			id: 'p-8',
 			primaryName: 'Piet',
 			reason: 'Threat',
@@ -382,14 +361,15 @@ describe('policy rule form checks', () => {
 				'p-8',
 				expect.objectContaining({ severity: 'normal' }),
 			],
+			['eventBus', 'cn:page:refresh', {}],
 		])
-		page.unmount()
+		unmount()
 	})
 
 	for (const [surface, fields] of Object.entries(REQUIRED)) {
 		for (const field of fields) {
 			it(`keeps ${surface} from saving without ${field}`, async () => {
-				const { page, form } = await openForm(surface, null)
+				const { unmount, form } = await mountModal(surface, null)
 				SURFACES[surface].fill(form.form)
 				await flush()
 				expect(dialogView().buttons[1].disabled).toBe(false)
@@ -399,7 +379,7 @@ describe('policy rule form checks', () => {
 						: '   '
 				await flush()
 				expect(dialogView().buttons[1].disabled).toBe(true)
-				page.unmount()
+				unmount()
 			})
 		}
 	}

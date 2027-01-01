@@ -50,10 +50,65 @@
 		{
 			"id": "IntakeChannels",
 			"route": "/intake-channels",
-			"type": "custom",
+			"type": "index",
 			"title": "Intake channels",
-			"component": "IntakeChannels",
-			"_note": "The scanner profiles: which folder a scanner writes to and how a batch that lands there is cut (scan-intake-with-separator-sheets REQ-SCI-05). type:custom because profiles are instance settings read and declared through api/scan/profiles, not OpenRegister objects."
+			"config": {
+				"showTitle": true,
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/scan/profiles"
+				},
+				"description": "A scanner profile names the folder a scanner writes to and how a batch that lands there is cut into documents.",
+				"createModal": "ScanProfileModal",
+				"addLabel": "Add scanner profile",
+				"emptyText": "No scanner profiles yet.",
+				"columns": [
+					{
+						"key": "label",
+						"label": "Name",
+						"sortable": true
+					},
+					{
+						"key": "watchedFolder",
+						"label": "Watched folder",
+						"sortable": true
+					},
+					{
+						"key": "resolution",
+						"label": "Resolution",
+						"sortable": true,
+						"formatter": "conditionalPhrase",
+						"formatterOptions": {
+							"positive": "{n} dpi"
+						}
+					},
+					{
+						"key": "colourMode",
+						"label": "Colour mode",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"colour": "Colour",
+								"greyscale": "Greyscale",
+								"blackAndWhite": "Black and white"
+							}
+						}
+					},
+					{
+						"key": "separatorMode",
+						"label": "Separator",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"qr": "Separator sheet with QR code",
+								"blankPage": "Blank page",
+								"none": "None: one document per batch"
+							}
+						}
+					}
+				]
+			},
+			"_note": "The scanner profiles: which folder a scanner writes to and how a batch that lands there is cut (scan-intake-with-separator-sheets REQ-SCI-05). Profiles are instance settings, not OpenRegister objects: an index over the endpoint source reads GET api/scan/profiles ({results}), and Add opens the ScanProfileModal registry dialog, which declares the whole list again through POST api/scan/profiles (administrators only; a refusal stays in the dialog)."
 		},
 		{
 			"id": "IntakeRules",
@@ -101,10 +156,84 @@
 		{
 			"id": "ClassificationPending",
 			"route": "/classification",
-			"type": "custom",
+			"type": "index",
 			"title": "Classification suggestions",
-			"component": "ClassificationPending",
-			"_note": "The document type, sender and dossier suggestions waiting for a person (inbound-auto-classification). type:custom because the list is filtered on the caller's own access to each file and confirm/reject are filinq endpoints that write the document and move the file, not object operations."
+			"config": {
+				"showTitle": true,
+				"description": "Filinq suggests a document type, a sender and a dossier for each document that comes in. Nothing changes until you confirm a suggestion.",
+				"actionToggles": {"showAdd": false},
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/classification/pending",
+					"rowsPath": "results"
+				},
+				"rowKey": "uuid",
+				"emptyText": "No suggestions are waiting. New documents in the intake get one as soon as their text is read.",
+				"columns": [
+					{"key": "fileName", "label": "Document"},
+					{
+						"key": "suggestedDocumentType",
+						"label": "Type",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"brief": "Letter",
+								"besluit": "Decision",
+								"factuur": "Invoice",
+								"rapport": "Report",
+								"contract": "Contract",
+								"formulier": "Form",
+								"overig": "Other"
+							}
+						}
+					},
+					{
+						"key": "suggestedCorrespondent",
+						"label": "Sender",
+						"formatter": "rowField",
+						"formatterOptions": {"path": "suggestedCorrespondent.name"}
+					},
+					{"key": "suggestedDossier", "label": "Dossier"}
+				],
+				"actions": [
+					{
+						"id": "confirm",
+						"label": "Confirm",
+						"icon": "CheckCircleOutline",
+						"type": "api-call",
+						"url": "/apps/filinq/api/classification/{fileId}/confirm",
+						"successMessage": "Confirmed",
+						"errorMessage": "The decision could not be saved. Try again."
+					},
+					{
+						"id": "correct",
+						"label": "Correct",
+						"icon": "PencilOutline",
+						"type": "open-modal",
+						"target": "ClassificationCorrectDialog"
+					},
+					{
+						"id": "reject",
+						"label": "Reject",
+						"icon": "CloseCircleOutline",
+						"type": "api-call",
+						"url": "/apps/filinq/api/classification/{fileId}/reject",
+						"successMessage": "Rejected. The document stays as it is.",
+						"errorMessage": "The decision could not be saved. Try again."
+					}
+				],
+				"bulkActions": [
+					{
+						"id": "confirm-selected",
+						"label": "Confirm selected",
+						"icon": "CheckCircleOutline",
+						"type": "api-call",
+						"url": "/apps/filinq/api/classification/{fileId}/confirm",
+						"confirm": true
+					}
+				]
+			},
+			"_note": "The document type, sender and dossier suggestions waiting for a person (inbound-auto-classification), as an index over the endpoint source: filinq's own GET api/classification/pending, which lists only the files the reader can open. Confirm and Reject are api-call row actions on the confirm and reject routes, which write the document and move the file and answer 409 when someone decided first. Correct opens ClassificationCorrectDialog, the correction pickers, which send only what the person changed. Confirm selected runs the confirm call once per selected row."
 		},
 		{
 			"id": "MailArchiveImport",
