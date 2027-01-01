@@ -20,6 +20,7 @@ import ArchiveArrowUpOutline from 'vue-material-design-icons/ArchiveArrowUpOutli
 import BookAlphabet from 'vue-material-design-icons/BookAlphabet.vue'
 import BookOpenVariant from 'vue-material-design-icons/BookOpenVariant.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
+import CalendarClock from 'vue-material-design-icons/CalendarClock.vue'
 import CalendarSync from 'vue-material-design-icons/CalendarSync.vue'
 import CallSplit from 'vue-material-design-icons/CallSplit.vue'
 import Cash from 'vue-material-design-icons/Cash.vue'
@@ -31,6 +32,9 @@ import CheckDecagram from 'vue-material-design-icons/CheckDecagram.vue'
 import ClipboardCheckOutline from 'vue-material-design-icons/ClipboardCheckOutline.vue'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import CloseCircleOutline from 'vue-material-design-icons/CloseCircleOutline.vue'
+import CommentTextOutline from 'vue-material-design-icons/CommentTextOutline.vue'
+import ContentDuplicate from 'vue-material-design-icons/ContentDuplicate.vue'
+import Delete from 'vue-material-design-icons/Delete.vue'
 import DeleteClock from 'vue-material-design-icons/DeleteClock.vue'
 import Domain from 'vue-material-design-icons/Domain.vue'
 import Download from 'vue-material-design-icons/Download.vue'
@@ -59,9 +63,11 @@ import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import FolderZip from 'vue-material-design-icons/FolderZip.vue'
 import FormatListBulleted from 'vue-material-design-icons/FormatListBulleted.vue'
 import FormatPageBreak from 'vue-material-design-icons/FormatPageBreak.vue'
+import FormTextbox from 'vue-material-design-icons/FormTextbox.vue'
 import Gavel from 'vue-material-design-icons/Gavel.vue'
 import History from 'vue-material-design-icons/History.vue'
 import InboxArrowDown from 'vue-material-design-icons/InboxArrowDown.vue'
+import LockOpenVariant from 'vue-material-design-icons/LockOpenVariant.vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
 import OfficeBuildingCog from 'vue-material-design-icons/OfficeBuildingCog.vue'
@@ -98,6 +104,12 @@ export default {
 	AccountRemove,
 	AlertCircleOutline,
 	BookAlphabet,
+	CalendarClock,
+	CommentTextOutline,
+	ContentDuplicate,
+	Delete,
+	FormTextbox,
+	LockOpenVariant,
 	// Used by the `product` schema's rate card in the register. Unregistered,
 	// it rendered as NOTHING — not a fallback glyph, just an empty cell where
 	// the icon should be (ADR-077 rule 3).

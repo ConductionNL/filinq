@@ -149,7 +149,7 @@ test.describe('The intake inbox', () => {
 
 		// And it is gone from the inbox, which is the thing a clerk notices.
 		await page.goto('/index.php/apps/filinq/intake')
-		await expect(page.getByTestId('intake-index')).toBeVisible({
+		await expect(page.getByRole('main')).toBeVisible({
 			timeout: 15000,
 		})
 		await expect(
@@ -171,11 +171,10 @@ test.describe('The intake inbox', () => {
 		await row.getByRole('button').last().click()
 		await page.getByRole('menuitem', { name: 'Reject' }).first().click()
 
-		await page
-			.getByTestId('final-reason-input')
-			.locator('xpath=descendant-or-self::input')
-			.fill('Hoort bij een andere gemeente')
-		await page.getByTestId('cn-dialog-actions-submit').click()
+		// The reject action's confirm dialog asks for the reason before it calls the route.
+		const dialog = page.getByRole('dialog')
+		await dialog.getByRole('textbox').first().fill('Hoort bij een andere gemeente')
+		await dialog.getByRole('button', { name: 'Reject' }).click()
 
 		await expect(row).toHaveCount(0, { timeout: 15000 })
 
