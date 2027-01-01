@@ -31,6 +31,7 @@ use Exception;
 use OCA\Filinq\Exception\PolicyRejectedException;
 use OCA\Filinq\Kernel\Contracts\ConsentCrudServiceInterface;
 use OCA\Filinq\Service\ConsentAccess;
+use OCA\Filinq\Service\ConsentOverview;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -218,6 +219,36 @@ class ConsentController extends Controller {
 		}//end try
 
 	}//end index()
+
+	/**
+	 * List the caller's per-document consent records with the key figures
+	 *
+	 * The Consent page reads this: `results` are the rows, `stats` the totals above them.
+	 *
+	 * @return JSONResponse JSON response with `results` and `stats`
+	 *
+	 * @NoAdminRequired
+	 * @NoCSRFRequired
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-1/specs/consent-management/spec.md
+	 */
+	public function overview(): JSONResponse {
+		try {
+			$request = $this->signedInConsentRequest();
+			if ($request instanceof JSONResponse) {
+				return $request;
+			}
+
+			$config = $request['config'];
+			$filter = $this->access->ownerFilter(uid: $request['user']->getUID());
+			$consents = $this->crudService->listConsents($config['register'], $config['schema'], $filter);
+
+			return new JSONResponse(ConsentOverview::build($consents));
+		} catch (Exception $e) {
+			return $this->errorResponse(message: 'Failed to list consents', exception: $e);
+		}//end try
+
+	}//end overview()
 
 	/**
 	 * Build the 403 response for a policy-prohibited consent request

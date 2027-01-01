@@ -91,7 +91,6 @@ const ClassificationCorrectDialog = lazy(
 )
 const ComparisonView = lazy(() => import('./views/comparison/ComparisonView.vue'))
 const ConsentDetail = lazy(() => import('./views/consent/ConsentDetail.vue'))
-const ConsentIndex = lazy(() => import('./views/consent/ConsentIndex.vue'))
 const ContractWorkspace = lazy(() => import('./views/contracts/ContractWorkspace.vue'))
 const ContractPipeline = lazy(() => import('./views/contracts/ContractPipeline.vue'))
 const CorrespondenceIndex = lazy(
@@ -179,7 +178,6 @@ export default {
 		kind: 'page',
 		component: DashboardAnonymizationWidget,
 	},
-	ConsentIndex: { kind: 'page', component: ConsentIndex },
 	ConsentDetail: { kind: 'page', component: ConsentDetail },
 	AnonymizationRecentWidget: {
 		kind: 'page',
