@@ -111,7 +111,9 @@ class SigningControllerScopeGoldenTest extends TestCase {
 
 		$data = $this->controller(['alice', false])->showRequest('r1')->getData();
 
-		$this->assertSame($recipients, $data['recipients']);
+		// Each recipient also carries its role in words for the detail page.
+		$expected = [array_merge($recipients[0], ['roleLabel' => 'Accept only'])];
+		$this->assertSame($expected, $data['recipients']);
 		$this->assertSame('r1', $data['id']);
 
 	}//end testTheRequestCarriesItsRecipients()

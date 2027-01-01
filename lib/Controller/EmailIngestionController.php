@@ -90,7 +90,7 @@ class EmailIngestionController extends Controller {
 				$rows = $this->repository->search(filters: $filters);
 				usort($rows, static fn (array $left, array $right): int => strcmp((string) ($right['ingestedAt'] ?? ''), (string) ($left['ingestedAt'] ?? '')));
 
-				return ['results' => $rows];
+				return ['results' => array_map(static fn (array $row): array => $row + ['conversion' => self::conversionOf(row: $row)], $rows)];
 			}
 		);
 
@@ -114,6 +114,9 @@ class EmailIngestionController extends Controller {
 	/**
 	 * Convert a filed email that was not converted.
 	 *
+	 * A conversion that again made no PDF copy answers 409, so the page says
+	 * the email is still not converted instead of reporting success.
+	 *
 	 * @param string $uuid The record.
 	 *
 	 * @return JSONResponse The record, 404 or 409.
@@ -122,7 +125,16 @@ class EmailIngestionController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: FilinqAdmin::class)]
 	public function retry(string $uuid): JSONResponse {
-		return $this->answer(action: fn (): array => $this->ingestion->retryConversion(uuid: $uuid));
+		return $this->answer(
+			action: function () use ($uuid): array {
+				$record = $this->ingestion->retryConversion(uuid: $uuid);
+				if ((string) ($record['pdfFileRef'] ?? '') === '') {
+					throw new InvalidArgumentException(message: 'The email is still not converted. Try again later.', code: Http::STATUS_CONFLICT);
+				}
+
+				return $record;
+			}
+		);
 
 	}//end retry()
 
@@ -154,6 +166,28 @@ class EmailIngestionController extends Controller {
 		return $this->answer(action: fn (): array => $this->settings->update(inboxes: $inboxes, filesPerTick: $filesPerTick));
 
 	}//end updateSettings()
+
+	/**
+	 * Whether a filed email has its PDF copy, as a word the status page shows.
+	 *
+	 * @param array<string, mixed> $row The email record.
+	 *
+	 * @return string `converted` or `not-converted` for a filed email; empty for any other status.
+	 *
+	 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-email-ingestion-page-is-manifest-config
+	 */
+	private static function conversionOf(array $row): string {
+		if (($row['status'] ?? '') !== 'filed') {
+			return '';
+		}
+
+		if ((string) ($row['pdfFileRef'] ?? '') === '') {
+			return 'not-converted';
+		}
+
+		return 'converted';
+
+	}//end conversionOf()
 
 	/**
 	 * Run an action; a refusal keeps its status, anything else is a 500 with a generic body.
