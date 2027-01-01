@@ -126,7 +126,6 @@ const OrganisationSettingsSection = lazy(
 	() => import('./views/organisation/OrganisationSettingsSection.vue'),
 )
 const PolicyRuleIndex = lazy(() => import('./views/policy/PolicyRuleIndex.vue'))
-const PrintJobs = lazy(() => import('./views/printJobs/PrintJobs.vue'))
 const PublicationsPage = lazy(
 	() => import('./views/publications/PublicationsPage.vue'),
 )
@@ -176,7 +175,6 @@ export default {
 	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
-	PrintJobs: { kind: 'page', component: PrintJobs },
 	LegalHolds: { kind: 'page', component: LegalHolds },
 	ContractWorkspace: { kind: 'section', component: ContractWorkspace },
 	BatchOperationDetail: { kind: 'section', component: BatchOperationDetail },
