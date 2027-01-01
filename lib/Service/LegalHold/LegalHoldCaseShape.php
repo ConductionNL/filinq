@@ -214,7 +214,11 @@ class LegalHoldCaseShape {
 	public function refs(mixed $value): array {
 		if (is_string($value) === true) {
 			// A form sends a text area, one id per line; split it like the list it stands for.
-			$value = (preg_split('/[\s,;]+/', $value, -1, PREG_SPLIT_NO_EMPTY) ?: []);
+			$parts = preg_split('/[\s,;]+/', $value, -1, PREG_SPLIT_NO_EMPTY);
+			$value = [];
+			if (is_array($parts) === true) {
+				$value = $parts;
+			}
 		}
 
 		if (is_array($value) === false) {
