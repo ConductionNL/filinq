@@ -212,6 +212,19 @@
 				},
 				"addLabel": "New legal hold",
 				"emptyText": "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.",
+				"filterSelects": [
+					{
+						"field": "holdType",
+						"label": "Matter type",
+						"allLabel": "All",
+						"options": [
+							{ "value": "litigation", "label": "Litigation" },
+							{ "value": "audit", "label": "Audit" },
+							{ "value": "woo-appeal", "label": "Woo appeal" },
+							{ "value": "other", "label": "Other" }
+						]
+					}
+				],
 				"quickFilterStyle": "tabs",
 				"quickFilters": [
 					{
@@ -273,7 +286,7 @@
 					}
 				]
 			},
-			"_note": "The hold register (e-discovery-legal-hold) as an index over the endpoint source: GET api/legal-holds serves hold authority only (admins plus legal_hold_authority_groups), and the legalHoldCase schema itself is admin-only in OpenRegister, so a plain OpenRegister index cannot list it. Active and Released are tabs that send the status parameter. New legal hold is saveEndpoint to POST api/legal-holds; the record and dossier lists are one id per line and the endpoint reads a text as a list. The matter-type and custodian filters of the old page are not carried over yet. One hold opens on LegalHoldDetail. Declared in declarative-pages-g1-3."
+			"_note": "The hold register (e-discovery-legal-hold) as an index over the endpoint source: GET api/legal-holds serves hold authority only (admins plus legal_hold_authority_groups), and the legalHoldCase schema itself is admin-only in OpenRegister, so a plain OpenRegister index cannot list it. Active and Released are tabs that send the status parameter. New legal hold is saveEndpoint to POST api/legal-holds; the record and dossier lists are one id per line and the endpoint reads a text as a list. The matter type is a filter select that sends holdType to the endpoint; the custodian is a column, not a filter. One hold opens on LegalHoldDetail. Declared in declarative-pages-g1-3."
 		},
 		{
 			"id": "LegalHoldDetail",

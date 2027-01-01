@@ -160,6 +160,18 @@ describe('the hold register surfaces', () => {
 		])
 	})
 
+	it('filters the register by matter type through a select that sends holdType', () => {
+		const { LegalHolds } = byId(holdPages())
+		const [select] = LegalHolds.config.filterSelects
+		expect(select.field).toBe('holdType')
+		expect(select.options.map((o) => o.value)).toEqual([
+			'litigation',
+			'audit',
+			'woo-appeal',
+			'other',
+		])
+	})
+
 	it('keeps retry, add to hold and release reachable from the hold page', () => {
 		const { LegalHoldDetail } = byId(holdPages())
 		expect(LegalHoldDetail.type).toBe('detail')
