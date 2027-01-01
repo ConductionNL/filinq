@@ -214,6 +214,28 @@ class LegalHoldFileFreezeTest extends TestCase {
 	}//end testAThrowingProviderIsUnavailable()
 
 	/**
+	 * Activating a hold places an app-scoped lock owned by Filinq on every in-scope file, which is
+	 * what makes files_lock refuse a delete through the Files app or WebDAV while the hold lasts.
+	 *
+	 * @return void
+	 */
+	public function testLockPlacesAnAppScopedFilinqLockOnEveryFile(): void {
+		$folder = $this->createMock(Folder::class);
+		$folder->method('getDirectoryListing')->willReturn([$this->file(6)]);
+		$this->nodes([5 => $this->file(5), 20 => $folder]);
+		$contexts = [];
+		$this->lockManager->expects($this->exactly(2))->method('lock')->willReturnCallback(static function (LockContext $context) use (&$contexts): ILock {
+			$contexts[] = [$context->getNode()->getId(), $context->getType(), $context->getOwner()];
+
+			return TestCase::createStub(ILock::class);
+		});
+
+		$this->assertSame(['file' => 'locked', 'fileIds' => [5, 6]], $this->freeze()->lock($this->entity(5, 20)));
+		$this->assertSame([[5, ILock::TYPE_APP, 'filinq'], [6, ILock::TYPE_APP, 'filinq']], $contexts);
+
+	}//end testLockPlacesAnAppScopedFilinqLockOnEveryFile()
+
+	/**
 	 * A file already app-locked by us counts as locked; any other lock failure stops.
 	 *
 	 * @return void

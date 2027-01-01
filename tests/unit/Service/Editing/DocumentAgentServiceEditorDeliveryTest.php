@@ -179,6 +179,32 @@ class DocumentAgentServiceEditorDeliveryTest extends TestCase {
 	}//end testAnOpenDocumentIsEditedThroughTheEditor()
 
 	/**
+	 * With an editor holding the document, the agent edit calls none of the EditSessionService
+	 * writes, which are the only places that take the file lock, so the editor's lock is never
+	 * broken, replaced or extended.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/edit-through-the-open-editor/spec.md#scenario-the-lock-is-never-taken-from-the-editor
+	 */
+	public function testTheEditorsLockIsNeverTakenByTheAgent(): void {
+		$this->editors->method('attachedTo')->with(12)
+			->willReturn(['owner' => 'declared-editor', 'suite' => 'Declared Suite', 'adapter' => 'connector']);
+		foreach (['editForAgent', 'editSpreadsheetForAgent', 'editPresentationForAgent', 'setMetadataForAgent', 'embedChartForAgent'] as $write) {
+			$this->editSession->expects($this->never())->method($write);
+		}
+
+		$result = $this->service()->editDocument(
+			fileId: 12,
+			edits: [['anchor' => 'b2-1', 'action' => 'replace', 'text' => 'De gemeente Zaandam kent de subsidie toe.']],
+			version: 'sha256:v1'
+		);
+
+		self::assertSame('editor', $result['delivery']);
+		self::assertFalse($result['written']);
+	}//end testTheEditorsLockIsNeverTakenByTheAgent()
+
+	/**
 	 * The editor-delivered edit is audited as proposed by the agent, under the user, naming the suite.
 	 *
 	 * @return void

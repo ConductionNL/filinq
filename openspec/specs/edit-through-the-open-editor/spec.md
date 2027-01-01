@@ -25,6 +25,8 @@ for.
 
 #### Scenario: The document is open and the edit lands
 
+<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testAnOpenDocumentIsEditedThroughTheEditor (phpunit) — no rendered surface here; the test asserts the edit is delivered to the open editor as text replacements, nothing is written to the file and the document is never closed or reopened -->
+
 - **GIVEN** a document open in an office editor
 - **AND** an agent asked to replace a phrase in it
 - **WHEN** the edit is applied
@@ -54,6 +56,8 @@ an editor session holds the document.
 - **AND** no direct file write MUST occur for that edit
 
 #### Scenario: The lock is never taken from the editor
+
+<!-- @e2e exclude covered by tests/unit/Service/Editing/DocumentAgentServiceEditorDeliveryTest.php::testTheEditorsLockIsNeverTakenByTheAgent (phpunit) — no rendered surface here; the test asserts that with an editor attached none of the EditSessionService writes, which own the file lock, is called -->
 
 - **GIVEN** a document locked by an open editor
 - **WHEN** an agent edit is applied
