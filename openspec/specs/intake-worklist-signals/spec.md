@@ -20,6 +20,7 @@ Rows: `in-deadline` (filinq matrix)
 
 #### Scenario: A letter gets ten working days
 
+@e2e tests/e2e/intake-worklist-signals.spec.ts
 - GIVEN an active rule for channel `mail` with `handlingDays` 10
 - WHEN a message arrives on Monday 5 October
 - THEN its row in `/intake` shows the deadline Monday 19 October and "10 days left" counted in working days
@@ -27,6 +28,7 @@ Rows: `in-deadline` (filinq matrix)
 
 #### Scenario: A registrar moves a deadline
 
+@e2e tests/e2e/intake-worklist-signals.spec.ts
 - GIVEN a waiting document due tomorrow
 - WHEN the registrar chooses "Change deadline", picks a date next week and types "waiting for the attachment"
 - THEN the row shows the new deadline and the document keeps the reason
@@ -42,6 +44,7 @@ registration answers its inbound registration.
 
 #### Scenario: A team lead sees the late post
 
+@e2e tests/e2e/intake-worklist-signals.spec.ts
 - GIVEN one document five days past its deadline and still waiting, and one past its deadline but assigned under a rule with `handledWhen` assigned
 - WHEN the team lead opens `/intake` and chooses Overdue
 - THEN only the first document is listed, reading "5 days overdue"
@@ -66,6 +69,7 @@ Rows: `in-duplicate` (filinq matrix)
 
 #### Scenario: The same letter by scan and by mail
 
+@e2e tests/e2e/intake-worklist-signals.spec.ts
 - GIVEN a scanned letter waiting in the inbox
 - WHEN the same PDF arrives by mail under another source reference
 - THEN both documents are waiting, and the second one's row shows "Possible duplicate" linking to the first
@@ -79,6 +83,7 @@ reason naming the first document.
 
 #### Scenario: A registrar rejects the second copy
 
+@e2e tests/e2e/intake-worklist-signals.spec.ts
 - GIVEN a waiting document marked as a possible duplicate of "Bezwaar parkeervergunning"
 - WHEN the registrar chooses "Reject as duplicate"
 - THEN the document leaves the waiting list and its reject reason reads "Duplicate of Bezwaar parkeervergunning"

@@ -210,6 +210,7 @@ Filinq SHALL offer an integrity scan over all its records. The scan SHALL report
 
 #### Scenario: A file of a final document was changed on storage
 
+@e2e tests/e2e/spec-coverage/whole-collection-integrity-scan.spec.ts
 - **GIVEN** a final document whose file was edited outside filinq
 - **WHEN** the integrity scan runs
 - **THEN** the run lists that document as `changed` and the file is left as it is
@@ -217,6 +218,7 @@ Filinq SHALL offer an integrity scan over all its records. The scan SHALL report
 
 #### Scenario: A dossier member was deleted
 
+@e2e tests/e2e/spec-coverage/whole-collection-integrity-scan.spec.ts
 - **GIVEN** a dossier that lists a file which was deleted from storage
 - **WHEN** the integrity scan runs
 - **THEN** the run lists the dossier and the file id as `missing`
@@ -224,6 +226,7 @@ Filinq SHALL offer an integrity scan over all its records. The scan SHALL report
 
 #### Scenario: An anonymised copy lost its source
 
+@e2e tests/e2e/spec-coverage/whole-collection-integrity-scan.spec.ts
 - **GIVEN** an anonymised copy whose source document was deleted
 - **WHEN** the integrity scan runs
 - **THEN** the run lists the copy as `orphaned`
@@ -231,6 +234,7 @@ Filinq SHALL offer an integrity scan over all its records. The scan SHALL report
 
 #### Scenario: A clean collection
 
+@e2e tests/e2e/spec-coverage/whole-collection-integrity-scan.spec.ts
 - **GIVEN** a collection where every record resolves and every checksum matches
 - **WHEN** the integrity scan runs
 - **THEN** the run is stored with all three counts at zero
@@ -242,12 +246,14 @@ The scan SHALL run nightly as a background job and SHALL be startable by an admi
 
 #### Scenario: The administrator reads the last result
 
+@e2e tests/e2e/spec-coverage/whole-collection-integrity-scan.spec.ts
 - **GIVEN** a nightly run that found two missing files
 - **WHEN** an administrator opens the Integriteitscontrole section
 - **THEN** it shows the time of that run, "2 ontbrekend" and a link per finding
 
 #### Scenario: Only administrators start a scan
 
+@e2e tests/e2e/spec-coverage/whole-collection-integrity-scan.spec.ts
 - **GIVEN** a signed-in user who is not an administrator
 - **WHEN** that user posts to the start-scan endpoint
 - **THEN** the answer is 403 and no scan runs
@@ -255,6 +261,7 @@ The scan SHALL run nightly as a background job and SHALL be startable by an admi
 
 #### Scenario: A run with findings notifies once
 
+@e2e tests/e2e/spec-coverage/whole-collection-integrity-scan.spec.ts
 - **GIVEN** a run that finds three changed files
 - **WHEN** the run ends
 - **THEN** each administrator gets one notification for the run

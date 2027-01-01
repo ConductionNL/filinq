@@ -22,6 +22,7 @@ Rows: `in-basisreg` (filinq matrix)
 
 #### Scenario: A registrar sees the company behind a letterhead
 
+@e2e tests/e2e/intake-registry-enrichment.spec.ts
 - GIVEN a KvK source configured in integriq and a letter whose letterhead carries KvK number 12345678
 - WHEN the letter arrives and the registrar opens its assign dialog in `/intake`
 - THEN the dialog shows the company name and visiting address from the Handelsregister, marked as a suggestion
@@ -44,6 +45,7 @@ and address.
 
 #### Scenario: An admin leaves the BRP off
 
+@e2e tests/e2e/intake-registry-enrichment.spec.ts
 - GIVEN a fresh installation
 - WHEN an admin opens the filinq admin settings
 - THEN the BRP lookup switch is off
@@ -57,6 +59,7 @@ rest of the intake document unchanged.
 
 #### Scenario: KvK is not configured
 
+@e2e tests/e2e/intake-registry-enrichment.spec.ts
 - GIVEN no KvK source in integriq
 - WHEN a letter with a KvK number arrives
 - THEN the assign dialog says "KvK lookup is not configured" and the party suggestion is still offered
@@ -71,6 +74,7 @@ true`. Both MUST name the session user in the audit trail.
 
 #### Scenario: A registrar accepts a corrected address
 
+@e2e tests/e2e/intake-registry-enrichment.spec.ts
 - GIVEN a registry suggestion for "Voorbeeld B.V." on a waiting document
 - WHEN the registrar corrects the house number and accepts
 - THEN the party on the assigned record carries the corrected address and the suggestion reads as written

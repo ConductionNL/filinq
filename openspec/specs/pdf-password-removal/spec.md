@@ -23,6 +23,7 @@ Rows: `in-pdf-password` (filinq matrix)
 
 #### Scenario: A clerk unlocks a supplier's PDF from My documents
 
+@e2e tests/e2e/pdf-password-removal.spec.ts
 - GIVEN a clerk on `/my-documents` whose validation result shows "Encrypted PDF" for `offerte.pdf`
 - WHEN the clerk chooses "Remove password", types the right password and confirms
 - THEN `offerte (unlocked).pdf` appears in the same folder and `offerte.pdf` is unchanged
@@ -30,6 +31,7 @@ Rows: `in-pdf-password` (filinq matrix)
 
 #### Scenario: A wrong password writes nothing
 
+@e2e tests/e2e/pdf-password-removal.spec.ts
 - GIVEN the same locked PDF
 - WHEN the clerk types a wrong password
 - THEN the dialog says "The password is not correct" and no new file exists in the folder
@@ -50,6 +52,7 @@ it and MUST return their findings with the new file id.
 
 #### Scenario: The copy shows its own findings
 
+@e2e tests/e2e/pdf-password-removal.spec.ts
 - GIVEN a clerk has just unlocked a scanned PDF without a text layer
 - WHEN the unlock completes
 - THEN the validation result for the copy shows "Missing text layer" and no "Encrypted PDF"
@@ -67,6 +70,7 @@ refused with 409.
 
 #### Scenario: The admin sees that the tool is missing
 
+@e2e tests/e2e/pdf-password-removal.spec.ts
 - GIVEN a server without qpdf
 - WHEN an admin opens the filinq admin settings
 - THEN the page says qpdf is not installed, and a clerk's remove-password action answers "qpdf is not installed on this server"
@@ -87,6 +91,7 @@ offer the same action. After unlocking, the `intakeDocument` MUST point
 
 #### Scenario: A registrar unlocks a document in the intake worklist
 
+@e2e tests/e2e/pdf-password-removal.spec.ts
 - GIVEN a registrar on `/intake` with a waiting document whose file is a locked PDF
 - WHEN the registrar chooses "Remove password" on its row and types the right password
 - THEN the row opens the unlocked copy, and the record's `lockedOriginal` names the file that arrived

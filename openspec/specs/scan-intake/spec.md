@@ -39,6 +39,7 @@ service.
 
 #### Scenario: A clerk prints separators for three cases
 
+@e2e tests/e2e/scan-separators.spec.ts
 - GIVEN a clerk pastes three case numbers into the print dialog
 - WHEN the clerk prints
 - THEN one PDF with three pages is produced, each page carrying a QR code whose payload ends in one of the three numbers
@@ -83,6 +84,7 @@ number. The write check of REQ-DII-03 MUST still run on assign.
 
 #### Scenario: The clerk sees the case the separator named
 
+@e2e tests/e2e/intake-inbox.spec.ts
 - GIVEN an `intakeDocument` with `sourceRef = 2026-0042` and a case with that identifier the clerk may write
 - WHEN the clerk opens the assign dialog
 - THEN the picker shows that case selected, and confirming assigns the document to it
@@ -101,6 +103,7 @@ toevoegen").
 
 #### Scenario: An administrator adds a scanner profile
 
+@e2e tests/e2e/scan-separators.spec.ts
 - GIVEN an administrator on the intake channels page
 - WHEN they add a profile "Scanner 2e verdieping" with 300 dpi, black and white, folder `Scans/Post` and separator mode `qr`
 - THEN the profile is listed and the next batch in `Scans/Post` is split at separator sheets
