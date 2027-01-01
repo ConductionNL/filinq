@@ -514,18 +514,21 @@ The Anonymisation section of filinq's admin page SHALL offer the setting "Vier o
 
 #### Scenario: A fresh install requires four eyes for Woo cases
 
+@e2e tests/e2e/spec-coverage/redaction-four-eyes-setting.spec.ts
 - **GIVEN** an install where `redaction_four_eyes` was never set
 - **WHEN** an administrator opens the Anonymisation section
 - **THEN** "Alleen bij Woo-zaken" is selected
 
 #### Scenario: The administrator switches it off
 
+@e2e tests/e2e/spec-coverage/redaction-four-eyes-setting.spec.ts
 - **GIVEN** the setting is `woo`
 - **WHEN** an administrator picks "Uit" and saves
 - **THEN** `redaction_four_eyes` is `off` and one officer may check and anonymise a Woo document
 
 #### Scenario: An unknown value is refused
 
+@e2e tests/e2e/spec-coverage/redaction-four-eyes-setting.spec.ts
 - **GIVEN** the setting is `woo`
 - **WHEN** an administrator posts `redaction_four_eyes` = `sometimes`
 - **THEN** the answer is 400 and the setting stays `woo`
@@ -543,6 +546,7 @@ one; other members MAY read it. Instance-global settings stay in IAppConfig.
 
 #### Scenario: Organisation admin sets a per-organisation objection period
 
+@e2e tests/e2e/spec-coverage/organisation-settings.spec.ts
 - GIVEN an organisation admin of organisation A opens the Filinq settings surface
 - WHEN they set the organisation objection period to 42 days and save
 - THEN an `organisationSettings` object for organisation A stores `consentPeriodDays: 42`
@@ -565,6 +569,7 @@ one; other members MAY read it. Instance-global settings stay in IAppConfig.
 
 #### Scenario: Non-admin member cannot write organisation settings
 
+@e2e tests/e2e/spec-coverage/organisation-settings.spec.ts
 - GIVEN a regular member of organisation A who is not an organisation admin
 - WHEN they attempt to save a change to organisation A's `organisationSettings`
 - THEN the write is rejected with 403
@@ -583,6 +588,7 @@ as before this change.
 
 #### Scenario: Consent deadline uses the organisation override
 
+@e2e tests/e2e/spec-coverage/organisation-settings.spec.ts
 - GIVEN organisation A has `consentPeriodDays: 42` and the instance default is 28
 - WHEN a consent record is created by a user with active organisation A
 - THEN its objection deadline is 42 days out
@@ -590,6 +596,7 @@ as before this change.
 
 #### Scenario: Organisation without an override inherits the instance default
 
+@e2e tests/e2e/spec-coverage/organisation-settings.spec.ts
 - GIVEN organisation B has no `organisationSettings` object
 - WHEN a consent record is created by a user with active organisation B
 - THEN its objection deadline uses the instance default of 28 days

@@ -91,6 +91,7 @@ leaf MUST NOT invoke any action in the consuming app (ADR-066 decision 2).
 
 #### Scenario: dossiq places the leaf on a case
 
+@e2e tests/e2e/intake-leaf.spec.ts
 - GIVEN filinq and dossiq are installed and dossiq's case detail page places `filinq-document-intake`
 - WHEN a clerk opens a case
 - THEN the widget lists received documents and assigning one sets `assignedTo` to that case

@@ -61,6 +61,7 @@ Per-signature status MUST be tri-state (`verified`, `unverifiable`,
 
 #### Scenario: Signer identity shown as asserted while the MAC excludes it
 
+@e2e tests/e2e/spec-coverage/signature-verification-portal.spec.ts
 - GIVEN a natively signed document whose verification record has `identityBound: false`
 - WHEN the portal renders it
 - THEN content integrity is shown as verified AND the signer name is labelled "as asserted (not cryptographically bound)"
@@ -105,6 +106,7 @@ scenarios below.
 
 #### Scenario: Signing completion mints a verification record
 
+@e2e tests/e2e/spec-coverage/signature-verification-portal.spec.ts
 - GIVEN a signing request that completes and produces a signed artifact
 - WHEN completion is processed
 - THEN a `signatureVerification` object exists with a non-enumerable token, the artifact `contentHash`, and the captured signature summary

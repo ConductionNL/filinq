@@ -22,6 +22,7 @@ Rows: `woo-metadata-gaps` (filinq matrix), tender https://www.tenderned.nl/aanko
 
 #### Scenario: A Woo coordinator finds the incomplete records
 
+@e2e tests/e2e/woo-metadata-worklist.spec.ts
 - GIVEN three queued publication records, one complete, one without a Woo category, one without publisher and documentsoort
 - WHEN the Woo coordinator opens the publications index and chooses "Metadata incomplete"
 - THEN two records are listed, with "Woo category" and "Publisher, documentsoort" in the missing column
@@ -37,6 +38,7 @@ that is already handed off.
 
 #### Scenario: One publisher for forty records
 
+@e2e tests/e2e/woo-metadata-worklist.spec.ts
 - GIVEN forty queued records without a publisher
 - WHEN the Woo coordinator selects them and sets the publisher to the municipality's TOOI URI
 - THEN none of the forty is listed under "Metadata incomplete" for publisher, and each record's log shows the change with the coordinator's name
@@ -49,6 +51,7 @@ record MUST start with it.
 
 #### Scenario: An admin sets the default publisher
 
+@e2e tests/e2e/woo-metadata-worklist.spec.ts
 - GIVEN an admin who sets the default publisher to the municipality's TOOI URI
 - WHEN a Woo coordinator starts a new publication from a document
 - THEN the new record's publisher is already filled and "Publisher" is not in its missing list
