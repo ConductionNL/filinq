@@ -76,7 +76,8 @@ export const matchRuleForm = {
 	methods: {
 		/**
 		 * Fill the form from `editingRecord`, copying its match rules, or
-		 * empty it for a create.
+		 * empty it for a create. A modal may define `normaliseForm(form, blank)` to
+		 * correct a stored value the form no longer offers.
 		 *
 		 * @spec openspec/specs/entity-publication-policies/spec.md#requirement-three-separate-admin-surfaces-must-exist
 		 */
@@ -92,6 +93,9 @@ export const matchRuleForm = {
 				}
 			} else {
 				this.form = blank
+			}
+			if (typeof this.normaliseForm === 'function') {
+				this.form = this.normaliseForm(this.form, blank)
 			}
 		},
 
