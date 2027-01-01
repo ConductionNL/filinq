@@ -86,8 +86,8 @@ const ReviewWorkbench = lazy(
 const BatchOperationDetail = lazy(
 	() => import('./views/batchOperations/BatchOperationDetail.vue'),
 )
-const ClassificationPending = lazy(
-	() => import('./views/classification/ClassificationPending.vue'),
+const ClassificationCorrectDialog = lazy(
+	() => import('./dialogs/ClassificationCorrectDialog.vue'),
 )
 const ComparisonView = lazy(() => import('./views/comparison/ComparisonView.vue'))
 const ConsentDetail = lazy(() => import('./views/consent/ConsentDetail.vue'))
@@ -210,7 +210,10 @@ export default {
 	},
 	IntakeChannels: { kind: 'page', component: IntakeChannels },
 	MailArchiveImport: { kind: 'page', component: MailArchiveImport },
-	ClassificationPending: { kind: 'page', component: ClassificationPending },
+	ClassificationCorrectDialog: {
+		kind: 'modal',
+		component: ClassificationCorrectDialog,
+	},
 	EntitySearch: { kind: 'page', component: EntitySearch },
 	PublicationsPage: { kind: 'page', component: PublicationsPage },
 	ComparisonView: { kind: 'page', component: ComparisonView },
