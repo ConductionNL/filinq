@@ -3755,6 +3755,8 @@
         "active while the link works, expired after its date, revoked when taken back.": "active while the link works, expired after its date, revoked when taken back.",
         "Taken back": "Taken back",
         "Take back": "Take back",
+        "The link stops working at once. This cannot be undone.": "The link stops working at once. This cannot be undone.",
+        "The link is taken back.": "The link is taken back.",
         "Bundle": "Bundle",
         "Copied": "Copied",
         "Copy link": "Copy link",
