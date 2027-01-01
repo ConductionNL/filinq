@@ -897,6 +897,7 @@ This delta MUST NOT modify the anonymise endpoint's request payload or its succe
 - **GIVEN** a pre-change client that sends an anonymise request with the existing payload (no `skipAnonymization: true` relations on the target file)
 - **WHEN** the request succeeds
 - **THEN** the response body matches the pre-change shape exactly (no new fields)
+- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerSkipConsentTest.php::testAFileWithNoSkippedRelationIsAnsweredWithTheServiceResultAsItIs (phpunit); a file with no skip-marked relation is answered with the service's result as it is, without a `blockingConsents` field
 
 #### Scenario: HTTP 422 is the only new failure response
 
@@ -1370,6 +1371,7 @@ The guard consults `publicationProhibition` (and, at analysis, `standingPublicat
 - **WHEN** it completes
 - **THEN** zero `publicationConsent` records are created or modified
 - **AND** `publicationProhibition` records are not modified
+- @e2e exclude covered in part by tests/unit/Controller/AnonymizationControllerSkipConsentTest.php::testNeitherARefusedNorAnAllowedCallWritesTheConsentRegister (phpunit); a refused and an allowed anonymise call never create or update a consent through the consent services; the skip decision itself and the prohibition records are not asserted here
 
 <!-- Added by document-sanitization (archived 2026-11-21-document-sanitization). -->
 
