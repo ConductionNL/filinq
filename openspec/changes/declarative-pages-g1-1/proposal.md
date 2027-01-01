@@ -28,3 +28,13 @@ the other pages of the story follow in later slices.
   total, and the sortable status column groups active and inactive rules.
 - `PolicyRuleIndex.vue` and its golden specs are removed, and so are the
   golden specs that still mounted the custom dictionaries list from part 1.
+
+## Part 3: intake channels
+
+- `IntakeChannels` (`/intake-channels`) is an index page over the scan
+  profile endpoint. Add opens `ScanProfileModal`, a registry modal that reads
+  the declared list, adds the new profile and declares the list again, as the
+  page's inline form did. Profiles had no edit or delete before, and have
+  none now.
+- The `IntakeChannels` component is removed; the Playwright test opens the
+  dialog from Add instead of filling in a form on the page.
