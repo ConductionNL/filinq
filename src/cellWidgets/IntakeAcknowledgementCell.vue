@@ -39,17 +39,29 @@ export default {
 	},
 
 	computed: {
-		/** @return {string} The status in words, empty without one. */
+		/**
+		 * @return {string} The status in words, empty without one.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
 		label() {
 			return acknowledgementLabel(this.value)
 		},
 
-		/** @return {object} The badge colour per label. */
+		/**
+		 * @return {object} The badge colour per label.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
 		colorMap() {
 			return acknowledgementColorMap()
 		},
 
-		/** @return {string} The address it went to, or why it was refused. */
+		/**
+		 * @return {string} The address it went to, or why it was refused.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
 		detail() {
 			return acknowledgementDetail(this.value)
 		},

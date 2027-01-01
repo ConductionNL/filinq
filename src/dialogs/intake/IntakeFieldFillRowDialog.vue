@@ -68,38 +68,72 @@ export default {
 	},
 
 	methods: {
-		/** Ask filinq for the suggested field values. */
+		/**
+		 * Ask filinq for the suggested field values.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
 		async suggest() {
-			const record = this.target || this.object.assignedTo || {}
-			const available = await fetchFieldFillStatus()
-				.then((status) => status?.available === true, () => false)
-			if (!available || !this.object.file) {
-				if (!this.offered) {
-					showError(t('filinq', 'The fields could not be filled from the document.'))
-				}
-				this.$emit('close')
+			if (!(await this.canSuggest())) {
+				this.giveUp(null)
 				return
 			}
 			try {
-				this.suggestion = await suggestFields({
-					fileId: this.object.file,
-					register: record.register,
-					schema: record.schema,
-					objectId: record.id,
-				})
+				this.suggestion = await suggestFields(this.suggestionRequest())
 			} catch (error) {
-				if (!(this.offered && [409, 503].includes(error?.response?.status))) {
-					showError(error?.response?.data?.error
-						|| t('filinq', 'The fields could not be filled from the document.'))
-				}
-				this.$emit('close')
+				this.giveUp(error)
 			}
+		},
+
+		/**
+		 * The request for the record the document is assigned to.
+		 *
+		 * @return {object} The file and the record to suggest values for.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
+		suggestionRequest() {
+			const record = this.target || this.object.assignedTo || {}
+			return {
+				fileId: this.object.file,
+				register: record.register,
+				schema: record.schema,
+				objectId: record.id,
+			}
+		},
+
+		/**
+		 * Whether filling is on and the document has a file to read.
+		 *
+		 * @return {Promise<boolean>} True when a suggestion can be asked for.
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
+		async canSuggest() {
+			const available = await fetchFieldFillStatus()
+				.then((status) => status?.available === true, () => false)
+			return available && Boolean(this.object.file)
+		},
+
+		/**
+		 * Close the dialog, saying why unless the list offered it unasked.
+		 *
+		 * @param {object|null} error The failed request, or null when filling is off.
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
+		giveUp(error) {
+			const quiet = this.offered && (!error || [409, 503].includes(error?.response?.status))
+			if (!quiet) {
+				showError(error?.response?.data?.error
+					|| t('filinq', 'The fields could not be filled from the document.'))
+			}
+			this.$emit('close')
 		},
 
 		/**
 		 * Save the clerk's decisions on the suggested values.
 		 *
 		 * @param {object} decisions Accepted and rejected values per field.
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
 		 */
 		async decide(decisions) {
 			const id = idOf(this.suggestion)
@@ -114,9 +148,8 @@ export default {
 			} catch (error) {
 				this.error = error?.response?.data?.error
 					|| t('filinq', 'The decisions could not be saved.')
-			} finally {
-				this.saving = false
 			}
+			this.saving = false
 		},
 	},
 }

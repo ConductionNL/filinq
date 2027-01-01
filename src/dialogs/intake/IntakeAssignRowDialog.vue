@@ -56,6 +56,7 @@ export default {
 		 * File the document on the chosen record.
 		 *
 		 * @param {object} target The record the clerk chose.
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
 		 */
 		async assign(target) {
 			this.saving = true
