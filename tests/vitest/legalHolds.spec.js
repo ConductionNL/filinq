@@ -121,10 +121,13 @@ describe('legal hold service', () => {
 describe('the hold register surfaces', () => {
 	const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-	it('keeps Release off until a reason is typed', () => {
-		const dialog = read('../../src/dialogs/ReleaseLegalHoldDialog.vue')
-		expect(dialog).toContain(':saving="busy"')
-		expect(dialog).toMatch(/:canSubmit="reason\.trim\(\) !== ''"/)
+	it('asks for the reason on Release, which the server refuses without', () => {
+		const { LegalHoldDetail } = byId(holdPages())
+		const release = LegalHoldDetail.config.headerActions.find((a) => a.id === 'release')
+		expect(Object.keys(release.formProperties)).toEqual(['releaseReason'])
+		expect(read('../../lib/Service/LegalHold/LegalHoldCaseService.php')).toMatch(
+			/trim\(\$releaseReason\)[\s\S]{0,200}REASON_INVALID/,
+		)
 	})
 
 	it('switches off removal on a held dossier', () => {

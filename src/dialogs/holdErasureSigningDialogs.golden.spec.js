@@ -34,33 +34,11 @@ const {
 
 const KEEP = ['signerRows']
 const PARTIAL = {
-	legalHolds: ['createCase', 'releaseCase'],
 	subjectErasures: ['createRequest', 'runRequest'],
 }
 const REFUSED = { ok: false, error: 'No rights' }
 
 const SITES = {
-	newLegalHold: {
-		file: './NewLegalHoldDialog.vue',
-		props: {},
-		events: ['close', 'created'],
-		fill: {
-			name: ' Onderzoek ',
-			reason: ' Rechtszaak ',
-			caseReference: 'Z-1',
-			documents: 'doc-1\ndoc-2',
-		},
-		ok: { createCase: { ok: true, data: { id: 'h-1' } } },
-		refused: { createCase: REFUSED },
-	},
-	releaseLegalHold: {
-		file: './ReleaseLegalHoldDialog.vue',
-		props: { holdId: 'h-1', holdName: 'Onderzoek' },
-		events: ['close', 'released'],
-		fill: { reason: ' Zaak gesloten ' },
-		ok: { releaseCase: { ok: true, data: { id: 'h-1' } } },
-		refused: { releaseCase: REFUSED },
-	},
 	newSubjectErasure: {
 		file: './NewSubjectErasureDialog.vue',
 		props: {},
