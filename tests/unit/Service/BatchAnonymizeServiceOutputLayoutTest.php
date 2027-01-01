@@ -276,8 +276,8 @@ class BatchAnonymizeServiceOutputLayoutTest extends TestCase {
 
 		$batch = $this->service->anonymizeAt(batch: $this->makeBatch(), index: 0, request: $request);
 
-		$this->assertSame('anonymized', $batch['files'][0]['status']);
-		$this->assertSame('/admin/files/dossier/anonymised/foo.pdf', $batch['files'][0]['anonymizedFilePath']);
+		$this->assertSame(expected: 'anonymized', actual: $batch['files'][0]['status']);
+		$this->assertSame(expected: '/admin/files/dossier/anonymised/foo.pdf', actual: $batch['files'][0]['anonymizedFilePath']);
 
 	}//end testABackgroundRunPlacesTheOutputInTheSubfolderAndRecordsIt()
 }//end class
