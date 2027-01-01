@@ -150,7 +150,7 @@
 				"addLabel": "New contract",
 				"emptyText": "No contracts yet"
 			},
-			"_note": "contract-lifecycle-management REQ-DDCLM-006: OpenRegister lists the documentContract objects directly (its RBAC decides who sees them: filinq-contract-managers and admins); a row opens ContractDetail through rowRoute, because the detail is a custom page, not type:detail. Create and edit are the object API's own dialog; status starts at draft and only the declared lifecycle moves it."
+			"_note": "contract-lifecycle-management REQ-DDCLM-006: OpenRegister lists the documentContract objects directly (its RBAC decides who sees them: filinq-contract-managers and admins); a row opens ContractDetail through rowRoute, and the detail is a type:detail page. Create and edit are the object API's own dialog; status starts at draft and only the declared lifecycle moves it."
 		},
 		{
 			"id": "ContractPipeline",
@@ -163,10 +163,25 @@
 		{
 			"id": "ContractDetail",
 			"route": "/contracts/:id",
-			"type": "custom",
+			"type": "detail",
 			"title": "Contract",
-			"component": "ContractDetail",
-			"_note": "One contract (REQ-DDCLM-001/002/004/005): terms, parties named from their contacts (GET api/contracts/{id}/parties), documents (attach from Files, generate from a template through api/documents/generate), send for signature (an ordinary signing request, recorded through POST api/contracts/{id}/signing, which also links the signed document back once the request completed), suggested terms with accept and reject, and put in force, renew and end."
+			"config": {
+				"register": "filinq",
+				"schema": "documentContract",
+				"titleField": "title",
+				"indexRoute": "Contracts",
+				"bodyWidgets": [
+					{
+						"id": "contract-workspace",
+						"component": "ContractWorkspace",
+						"placement": "before-body",
+						"props": {
+							"id": "@objectId"
+						}
+					}
+				]
+			},
+			"_note": "One contract as a type:detail page over the documentContract object (REQ-DDCLM-001/002/004/005). The page draws the header (the contract's title) and the not-found state. The body is the ContractWorkspace section: the status (an active contract past its end date reads expired), the lifecycle actions (put in force, renew, end), terms, parties named from their contacts (GET api/contracts/{id}/parties), documents (attach from Files, generate from a template through api/documents/generate), send for signature (an ordinary signing request, recorded through POST api/contracts/{id}/signing, which also links the signed document back once the request completed) and suggested terms with accept and reject."
 		}
 	]
 }

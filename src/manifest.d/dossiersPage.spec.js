@@ -54,3 +54,37 @@ describe('Dossiers page', () => {
 		)
 	})
 })
+
+describe('ContractDetail page', () => {
+	const detail = fragment.pages.find((entry) => entry.id === 'ContractDetail')
+	const registry = require('fs').readFileSync(
+		require('path').join(__dirname, '../registry.js'),
+		'utf8',
+	)
+
+	it('is a detail page over the contract object, not a custom page', () => {
+		expect(detail.type).toBe('detail')
+		expect(detail.component).toBeUndefined()
+		expect(detail.route).toBe('/contracts/:id')
+		expect(detail.config).toMatchObject({
+			register: 'filinq',
+			schema: 'documentContract',
+			titleField: 'title',
+			indexRoute: 'Contracts',
+		})
+	})
+
+	it('mounts the contract workspace section in the body, given the record id', () => {
+		expect(detail.config.bodyWidgets).toEqual([
+			{
+				id: 'contract-workspace',
+				component: 'ContractWorkspace',
+				placement: 'before-body',
+				props: { id: '@objectId' },
+			},
+		])
+		expect(registry).toContain(
+			"ContractWorkspace: { kind: 'section', component: ContractWorkspace }",
+		)
+	})
+})

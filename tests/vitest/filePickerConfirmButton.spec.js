@@ -58,7 +58,7 @@ vi.mock('@nextcloud/vue', () => ({}))
 describe('file pickers can be confirmed', () => {
 	for (const [component, method] of [
 		['src/views/mailArchiveImport/MailArchiveImport.vue', 'pickArchive'],
-		['src/views/contracts/ContractDetail.vue', 'attach'],
+		['src/views/contracts/ContractWorkspace.vue', 'attach'],
 	]) {
 		it(`${component} adds a primary button that waits for a selection`, async () => {
 			const options = await loadSfcOptions(join(__dirname, '../..', component))
