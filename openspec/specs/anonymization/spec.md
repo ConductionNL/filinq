@@ -566,6 +566,7 @@ The flag MUST be honoured for both the per-document anonymise endpoint and the b
 - **WHEN** the request completes successfully
 - **THEN** the resulting file's last page is the rendered summary
 - **AND** the file is PDF/A-3b
+- @e2e exclude covered in part by tests/unit/Service/GrondslagenPdfWriterTest.php::testAppendToPdfMergesAllPagesAndWritesInPlace and ::testRenderPerDocumentPdfUsesThePerDocTemplate (phpunit): the summary is rendered with the PDF/A option and its pages are merged into the anonymised PDF in place; that the summary page is the last page of the merged file and that the merged file stays PDF/A-3b are not asserted
 
 #### Scenario: appendBasisSummary true with preserve mode produces a separate PDF
 
