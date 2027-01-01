@@ -577,6 +577,36 @@ class AnonymizationControllerTest extends TestCase {
 	}//end testAnonymizeSucceedsWhenBasesAbsent()
 
 	/**
+	 * A pre-change client (no bases, no output format, no summary flag) gets the
+	 * service result back with every field it always read, unchanged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-pre-change-client-continues-to-work
+	 */
+	public function testAPreChangeClientGetsEveryFieldItAlwaysRead(): void {
+		$this->mockRequest->method('getParams')->willReturn(
+			[
+				'entities' => [
+					['text' => 'Amsterdam', 'type' => 'LOCATION'],
+				],
+			]
+		);
+
+		$result = ['replacementCount' => 1, 'anonymizedFileId' => 'x', 'anonymizedFileName' => 'a.pdf'];
+		$this->mockAnonService->method('anonymizeDocument')->willReturn($result);
+
+		$response = $this->controller->anonymize(fileId: 1);
+
+		$this->assertSame(200, $response->getStatus());
+		foreach ($result as $field => $value) {
+			$this->assertArrayHasKey($field, $response->getData(), 'pre-change field ' . $field);
+			$this->assertSame($value, $response->getData()[$field]);
+		}
+
+	}//end testAPreChangeClientGetsEveryFieldItAlwaysRead()
+
+	/**
 	 * Flag defaults to false: no summary work is triggered.
 	 *
 	 * When appendBasisSummary is not in the request, the plain anonymizeDocument
