@@ -14,19 +14,19 @@ The Consent page MUST be a manifest index page over `GET /apps/filinq/api/consen
 - **GIVEN** consent records of scope `document`, of scope `entity`, and one with no scope
 - **WHEN** the caller reads `GET /apps/filinq/api/consents/overview`
 - **THEN** `results` holds the `document` and the unscoped records, and the records of scope `entity` are in neither `results` nor `stats`
-- @e2e exclude covered by tests/unit/Service/ConsentOverviewTest.php testKeepsOnlyDocumentRecords (a server-side rule, no browser flow)
+- @e2e exclude covered by tests/unit/Controller/ConsentOverviewControllerTest.php testKeepsOnlyDocumentRecords (a server-side rule, no browser flow)
 
 #### Scenario: The key figures count each status
 - **GIVEN** records with the statuses pending, consent given, objection received, no response and anonymized
 - **WHEN** the caller reads the overview
 - **THEN** `stats` holds the total of all rows and one count each for pending, approved (`consent_given`) and objected (`objection_received`)
-- @e2e exclude covered by tests/unit/Service/ConsentOverviewTest.php testCountsEachStatusOnItsOwn (a server-side count, no browser flow)
+- @e2e exclude covered by tests/unit/Controller/ConsentOverviewControllerTest.php testCountsEachStatusOnItsOwn (a server-side count, no browser flow)
 
 #### Scenario: A record the entity policy pre-empted is marked
 - **GIVEN** a record with a `policyMatch`
 - **WHEN** the caller reads the overview
 - **THEN** its row carries `policyFlag: "policy"`, which the Policy column shows beside the entity, and other rows carry an empty `policyFlag`
-- @e2e exclude covered by tests/unit/Service/ConsentOverviewTest.php testMarksPolicyPreEmptedRecords (a server-side field, no browser flow)
+- @e2e exclude covered by tests/unit/Controller/ConsentOverviewControllerTest.php testMarksPolicyPreEmptedRecords (a server-side field, no browser flow)
 
 #### Scenario: The overview is scoped to the caller
 - **GIVEN** a caller who is not an administrator or an officer

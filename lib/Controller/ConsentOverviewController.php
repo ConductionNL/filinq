@@ -25,7 +25,6 @@ namespace OCA\Filinq\Controller;
 use Exception;
 use OCA\Filinq\Kernel\Contracts\ConsentCrudServiceInterface;
 use OCA\Filinq\Service\ConsentAccess;
-use OCA\Filinq\Service\ConsentOverview;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -48,7 +47,6 @@ class ConsentOverviewController extends Controller {
 	 * @param string                      $appName     The application name
 	 * @param IRequest                    $request     The request object
 	 * @param ConsentAccess               $access      Says which records the caller may read
-	 * @param ConsentOverview             $overview    Shapes the rows and the key figures
 	 * @param ConsentCrudServiceInterface $crudService Reads the consent records
 	 * @param IL10N                       $l10n        Translates the refusals
 	 * @param LoggerInterface             $logger      Logs a failed read
@@ -60,7 +58,6 @@ class ConsentOverviewController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly ConsentAccess $access,
-		private readonly ConsentOverview $overview,
 		private readonly ConsentCrudServiceInterface $crudService,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
@@ -115,7 +112,7 @@ class ConsentOverviewController extends Controller {
 			$filter   = $this->access->ownerFilter(uid: $uid);
 			$consents = $this->crudService->listConsents($config['register'], $config['schema'], $filter);
 
-			return new JSONResponse($this->overview->build($consents));
+			return new JSONResponse($this->build(consents: $consents));
 		} catch (Exception $e) {
 			$this->logger->error('Failed to list consents' . $e->getMessage(), ['exception' => $e]);
 
@@ -123,4 +120,75 @@ class ConsentOverviewController extends Controller {
 		}//end try
 
 	}//end answerFor()
+
+	/**
+	 * Keep the per-document records, mark the policy-pre-empted ones and count them by status.
+	 *
+	 * A record without a scope counts as a document record. Records of scope
+	 * entity belong to the Standing consents page and are left out of both the
+	 * rows and the figures.
+	 *
+	 * @param array<int, array<string, mixed>> $consents The caller's consent records
+	 *
+	 * @return array{results: array<int, array<string, mixed>>, stats: array{total: int, pending: int, approved: int, objected: int}}
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-1/specs/consent-management/spec.md
+	 */
+	private function build(array $consents): array {
+		$rows = array_map([$this, 'withPolicyFlag'], $this->documentRecords(consents: $consents));
+
+		return [
+			'results' => $rows,
+			'stats'   => [
+				'total'    => count($rows),
+				'pending'  => $this->countStatus(rows: $rows, status: 'pending'),
+				'approved' => $this->countStatus(rows: $rows, status: 'consent_given'),
+				'objected' => $this->countStatus(rows: $rows, status: 'objection_received'),
+			],
+		];
+	}//end build()
+
+	/**
+	 * The records of scope document, in their order.
+	 *
+	 * @param array<int, array<string, mixed>> $consents The consent records
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function documentRecords(array $consents): array {
+		return array_values(
+			array_filter(
+				$consents,
+				static fn (array $consent): bool => (($consent['scope'] ?? 'document') === 'document')
+			)
+		);
+	}//end documentRecords()
+
+	/**
+	 * The record with the marker the table shows beside an entity the policy pre-empted.
+	 *
+	 * @param array<string, mixed> $consent The consent record
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withPolicyFlag(array $consent): array {
+		$consent['policyFlag'] = '';
+		if (empty($consent['policyMatch']) === false) {
+			$consent['policyFlag'] = 'policy';
+		}
+
+		return $consent;
+	}//end withPolicyFlag()
+
+	/**
+	 * How many rows have this consent status.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The rows
+	 * @param string                           $status The consent status
+	 *
+	 * @return int
+	 */
+	private function countStatus(array $rows, string $status): int {
+		return count(array_filter($rows, static fn (array $row): bool => (($row['consentStatus'] ?? null) === $status)));
+	}//end countStatus()
 }//end class

@@ -24,7 +24,6 @@ use Exception;
 use OCA\Filinq\Controller\ConsentOverviewController;
 use OCA\Filinq\Service\ConsentAccess;
 use OCA\Filinq\Service\ConsentCrudService;
-use OCA\Filinq\Service\ConsentOverview;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -114,6 +113,71 @@ class ConsentOverviewControllerTest extends TestCase {
 	}//end testAnswersTheCallersOwnRecordsWithFigures()
 
 	/**
+	 * Each figure counts its own status; other statuses only add to the total.
+	 *
+	 * @return void
+	 */
+	public function testCountsEachStatusOnItsOwn(): void {
+		$this->crud->method('getConsentConfig')->willReturn(['register' => 'r', 'schema' => 's']);
+		$this->groups->method('isAdmin')->willReturn(true);
+		$this->crud->method('listConsents')->willReturn(
+			[
+				['consentStatus' => 'pending'],
+				['consentStatus' => 'pending'],
+				['consentStatus' => 'consent_given'],
+				['consentStatus' => 'objection_received'],
+				['consentStatus' => 'no_response'],
+				['consentStatus' => 'anonymized', 'scope' => 'document'],
+				[],
+			]
+		);
+
+		$stats = $this->controller('boss')->index()->getData()['stats'];
+
+		$this->assertSame(['total' => 7, 'pending' => 2, 'approved' => 1, 'objected' => 1], $stats);
+
+	}//end testCountsEachStatusOnItsOwn()
+
+	/**
+	 * A record the entity policy pre-empted is marked, the others are not.
+	 *
+	 * @return void
+	 */
+	public function testMarksPolicyPreEmptedRecords(): void {
+		$this->crud->method('getConsentConfig')->willReturn(['register' => 'r', 'schema' => 's']);
+		$this->groups->method('isAdmin')->willReturn(true);
+		$this->crud->method('listConsents')->willReturn(
+			[
+				['id' => 'a', 'policyMatch' => ['ruleUuid' => 'r1']],
+				['id' => 'b', 'policyMatch' => null],
+				['id' => 'c'],
+			]
+		);
+
+		$rows = $this->controller('boss')->index()->getData()['results'];
+
+		$this->assertSame(['policy', '', ''], array_column($rows, 'policyFlag'));
+
+	}//end testMarksPolicyPreEmptedRecords()
+
+	/**
+	 * An empty list answers empty rows and zero figures.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyListAnswersZeros(): void {
+		$this->crud->method('getConsentConfig')->willReturn(['register' => 'r', 'schema' => 's']);
+		$this->groups->method('isAdmin')->willReturn(true);
+		$this->crud->method('listConsents')->willReturn([]);
+
+		$this->assertSame(
+			['results' => [], 'stats' => ['total' => 0, 'pending' => 0, 'approved' => 0, 'objected' => 0]],
+			$this->controller('boss')->index()->getData()
+		);
+
+	}//end testAnEmptyListAnswersZeros()
+
+	/**
 	 * Allowed, unscoped: an administrator lists every record.
 	 *
 	 * @return void
@@ -167,7 +231,6 @@ class ConsentOverviewControllerTest extends TestCase {
 			'filinq',
 			$this->createMock(IRequest::class),
 			new ConsentAccess(userSession: $session, groupManager: $this->groups),
-			new ConsentOverview(),
 			$this->crud,
 			$l10n,
 			$this->createMock(LoggerInterface::class),
