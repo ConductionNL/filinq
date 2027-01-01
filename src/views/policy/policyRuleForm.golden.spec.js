@@ -105,7 +105,7 @@ const SURFACES = {
 			reason: 'Threat',
 			legalAuthority: 'Rb Den Haag',
 			caseReference: 'C-1',
-			severity: 'low',
+			severity: 'normal',
 			jurisdiction: 'NL',
 			validUntil: '2030-01-01',
 			active: true,
@@ -351,6 +351,19 @@ const REQUIRED = {
 }
 
 describe('policy rule form checks', () => {
+	it('edits a publish-never rule with a retired severity at the schema default', async () => {
+		const { page, form } = await openForm('prohibition', {
+			id: 'p-9',
+			primaryName: 'Piet',
+			reason: 'Threat',
+			severity: 'medium',
+			matchRules: [{ type: 'bsn', value: '1' }],
+		})
+		expect(form.form.severity).toBe('normal')
+		expect(form.severityOptions).toEqual(['critical', 'high', 'normal'])
+		page.unmount()
+	})
+
 	it('edits a publish-never rule without a severity at the schema default', async () => {
 		const { page, form } = await openForm('prohibition', {
 			id: 'p-8',
@@ -358,7 +371,7 @@ describe('policy rule form checks', () => {
 			reason: 'Threat',
 			matchRules: [{ type: 'bsn', value: '1' }],
 		})
-		expect(form.form.severity).toBe('medium')
+		expect(form.form.severity).toBe('normal')
 		expect(form.severityOptions).toContain(form.form.severity)
 		mockCalls.length = 0
 		await clickSubmit()
@@ -367,7 +380,7 @@ describe('policy rule form checks', () => {
 				'prohibitionStore',
 				'updateProhibition',
 				'p-8',
-				expect.objectContaining({ severity: 'medium' }),
+				expect.objectContaining({ severity: 'normal' }),
 			],
 		])
 		page.unmount()
