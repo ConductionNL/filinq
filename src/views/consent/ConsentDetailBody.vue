@@ -1,6 +1,11 @@
 <!--
   - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   - SPDX-License-Identifier: EUPL-1.2
+  -
+  - The body of the ConsentDetail manifest page (a type:detail page over
+  - GET api/consents/{id}): entity information, the anonymisation switch, the
+  - consent status form, the status history, notes and Save Changes. The page
+  - draws the header, the back link to the list and the not-found state.
 -->
 <script setup>
 import { translate as t } from '@nextcloud/l10n'
@@ -8,341 +13,284 @@ import { consentStore } from '../../store/store.js'
 </script>
 
 <template>
-	<CnDetailPage
-		:title="
-			consentStore.consentItem?.entityText || t('filinq', 'Consent Detail')
-		"
-		:loading="consentStore.loading"
-		:loadingLabel="t('filinq', 'Loading consent record...')"
-		:error="!consentStore.consentItem"
-		:errorMessage="t('filinq', 'No consent record selected.')"
-		objectType="filinq-publicationConsent"
-		:objectId="consentStore.consentItem?.id || ''"
-		:sidebar="{
-			enabled: true,
-			register: 'filinq',
-			schema: 'publicationConsent',
-		}">
+	<div class="consent-detail-body">
+
+	<!-- Entity information -->
+	<div v-if="consentStore.consentItem" class="detail-section">
+		<h3>{{ t('filinq', 'Entity Information') }}</h3>
 		<!--
-			ENTITY INFORMATION IS A DEFAULT-SLOT SECTION, NOT A STATS TABLE, AND
-			THAT IS LOAD-BEARING.
-
-			CnDetailPage renders the stats table and the default slot as
-			`v-if="hasStats"` / `v-else` — they are mutually exclusive:
-
-			    <div v-if="hasStats" class="cn-detail-page__stats"> … </div>
-			    <div v-else class="cn-detail-page__content"><slot /></div>
-
-			    hasStats() { return this.statsColumns.length > 0
-			        && (this.statsRows.length > 0 || !!this.$slots['stats-rows']) }
-
-			This page used to pass BOTH `statsColumns` + `#stats-rows` AND put
-			the anonymisation toggle, the consent-status form and the Save
-			Changes button in the default slot. `statsColumns` and `#stats-rows`
-			are non-empty exactly when `consentItem` is set — which is exactly
-			when the form is supposed to exist — so the stats branch always won
-			and the entire operator UI below it rendered nothing at all. Vue
-			reports no error for a slot that is never evaluated, so the page
-			looked complete: it simply stopped after the Entity Information
-			table.
-
-			Rendering these rows as an ordinary section keeps `hasStats` false,
-			which lets the default slot through. The visible information and its
-			order are unchanged.
+			A name/value grid: every row's first cell IS the name of that
+			row, so it is a row header. `<th scope="row">` states what the
+			markup already means (WCAG 1.3.1), matching the Consent Status
+			table below.
 		-->
-		<!-- Back button in header -->
-		<template #header-actions>
-			<NcButton variant="tertiary" @click="goBack">
-				<template #icon>
-					<ArrowLeft :size="20" />
-				</template>
-				{{ t('filinq', 'Back to Consents') }}
-			</NcButton>
-		</template>
-
-		<!-- Error actions -->
-		<template #error-actions>
-			<NcButton @click="goBack">
-				{{ t('filinq', 'Back to Consents') }}
-			</NcButton>
-		</template>
-
-		<!-- Entity information -->
-		<div v-if="consentStore.consentItem" class="detail-section">
-			<h3>{{ t('filinq', 'Entity Information') }}</h3>
-			<!--
-				A name/value grid: every row's first cell IS the name of that
-				row, so it is a row header. `<th scope="row">` states what the
-				markup already means (WCAG 1.3.1), matching the Consent Status
-				table below.
-			-->
-			<table class="detail-table">
-				<tr>
-					<th scope="row" class="label">
-						{{ t('filinq', 'Entity Text') }}
-					</th>
-					<td>{{ consentStore.consentItem.entityText }}</td>
-				</tr>
-				<tr>
-					<th scope="row" class="label">
-						{{ t('filinq', 'Entity Type') }}
-					</th>
-					<td>
-						<CnStatusBadge
-							:label="
-								consentStore.consentItem.entityType
-								|| t('filinq', 'Unknown')
-							"
-							:colorMap="entityTypeColorMap" />
-					</td>
-				</tr>
-				<tr v-if="consentStore.consentItem.entityKey">
-					<th scope="row" class="label">
-						{{ t('filinq', 'Entity Key') }}
-					</th>
-					<td>{{ consentStore.consentItem.entityKey }}</td>
-				</tr>
-				<tr v-if="consentStore.consentItem.contactEmail">
-					<th scope="row" class="label">
-						{{ t('filinq', 'Contact Email') }}
-					</th>
-					<td>{{ consentStore.consentItem.contactEmail }}</td>
-				</tr>
-				<tr v-if="consentStore.consentItem.contactAddress">
-					<th scope="row" class="label">
-						{{ t('filinq', 'Contact Address') }}
-					</th>
-					<td>{{ consentStore.consentItem.contactAddress }}</td>
-				</tr>
-				<!-- REQ-FHB-02: how the request reached the third party, or why it did not. -->
-				<tr
-					v-if="consentStore.consentItem.notificationSentAt"
-					class="consent-request-sent">
-					<th scope="row" class="label">
-						{{ t('filinq', 'Request sent') }}
-					</th>
-					<td>
-						{{
-							t('filinq', '{channel}, {when}', {
-								channel:
-									consentStore.consentItem.notificationChannel
-									|| '',
-								when: formatDate(
-									consentStore.consentItem.notificationSentAt,
-								),
-							})
-						}}
-					</td>
-				</tr>
-				<tr
-					v-if="consentStore.consentItem.notificationError"
-					class="consent-request-unsent">
-					<th scope="row" class="label">
-						{{ t('filinq', 'Request not sent') }}
-					</th>
-					<td>{{ consentStore.consentItem.notificationError }}</td>
-				</tr>
-			</table>
-		</div>
-
-		<!-- Policy-driven anonymisation toggle (§6.1, §6.2) -->
-		<div v-if="consentStore.consentItem" class="detail-section">
-			<h3>{{ t('filinq', 'Anonymisation') }}</h3>
-			<div class="anonymisation-toggle">
-				<NcCheckboxRadioSwitch
-					v-model="anonymiseToggle"
-					type="switch"
-					:disabled="toggleLocked"
-					@update:modelValue="onToggleAnonymise">
+		<table class="detail-table">
+			<tr>
+				<th scope="row" class="label">
+					{{ t('filinq', 'Entity Text') }}
+				</th>
+				<td>{{ consentStore.consentItem.entityText }}</td>
+			</tr>
+			<tr>
+				<th scope="row" class="label">
+					{{ t('filinq', 'Entity Type') }}
+				</th>
+				<td>
+					<CnStatusBadge
+						:label="
+							consentStore.consentItem.entityType
+							|| t('filinq', 'Unknown')
+						"
+						:colorMap="entityTypeColorMap" />
+				</td>
+			</tr>
+			<tr v-if="consentStore.consentItem.entityKey">
+				<th scope="row" class="label">
+					{{ t('filinq', 'Entity Key') }}
+				</th>
+				<td>{{ consentStore.consentItem.entityKey }}</td>
+			</tr>
+			<tr v-if="consentStore.consentItem.contactEmail">
+				<th scope="row" class="label">
+					{{ t('filinq', 'Contact Email') }}
+				</th>
+				<td>{{ consentStore.consentItem.contactEmail }}</td>
+			</tr>
+			<tr v-if="consentStore.consentItem.contactAddress">
+				<th scope="row" class="label">
+					{{ t('filinq', 'Contact Address') }}
+				</th>
+				<td>{{ consentStore.consentItem.contactAddress }}</td>
+			</tr>
+			<!-- REQ-FHB-02: how the request reached the third party, or why it did not. -->
+			<tr
+				v-if="consentStore.consentItem.notificationSentAt"
+				class="consent-request-sent">
+				<th scope="row" class="label">
+					{{ t('filinq', 'Request sent') }}
+				</th>
+				<td>
 					{{
-						t(
-							'filinq',
-							'Anonymise this entity in the published document',
-						)
-					}}
-				</NcCheckboxRadioSwitch>
-				<p
-					v-if="policyMatchKind === 'prohibition'"
-					class="toggle-note toggle-note-locked">
-					{{
-						t(
-							'filinq',
-							'This entity is on the publication prohibition list. The decision is locked.',
-						)
-					}}
-				</p>
-				<p
-					v-else-if="policyMatchKind === 'standing_consent'"
-					class="toggle-note">
-					{{
-						t(
-							'filinq',
-							'A standing publication consent applies. You may override to anonymise anyway; the override is audit-logged.',
-						)
-					}}
-				</p>
-				<p
-					v-else-if="consentStore.consentItem.policyMatch"
-					class="toggle-note">
-					{{
-						t('filinq', 'Pre-empted by policy match {ref}.', {
-							ref: consentStore.consentItem.policyMatch,
+						t('filinq', '{channel}, {when}', {
+							channel:
+								consentStore.consentItem.notificationChannel
+								|| '',
+							when: formatDate(
+								consentStore.consentItem.notificationSentAt,
+							),
 						})
 					}}
-				</p>
-			</div>
-		</div>
+				</td>
+			</tr>
+			<tr
+				v-if="consentStore.consentItem.notificationError"
+				class="consent-request-unsent">
+				<th scope="row" class="label">
+					{{ t('filinq', 'Request not sent') }}
+				</th>
+				<td>{{ consentStore.consentItem.notificationError }}</td>
+			</tr>
+		</table>
+	</div>
 
-		<!-- Consent status section -->
-		<div v-if="consentStore.consentItem" class="detail-section">
-			<h3>{{ t('filinq', 'Consent Status') }}</h3>
-			<!--
-				This is a name/value grid: every row's first cell IS the name of
-				that row, so it is a row header, not data. It shipped as a table
-				of nothing but <td>, which left the values with no header to be
-				announced against at all (WCAG 1.3.1). <th scope="row"> states
-				what was already true of the markup.
-			-->
-			<table class="detail-table">
-				<tr>
-					<th scope="row" class="label">
-						{{ t('filinq', 'Consent Status') }}
-					</th>
-					<td>
-						<NcSelect
-							v-model="editData.consentStatus"
-							:options="consentStatusOptions"
-							:inputLabel="t('filinq', 'Consent Status')" />
-					</td>
-				</tr>
-				<tr v-if="needsEvidence">
-					<th scope="row" class="label">
-						{{ t('filinq', 'Evidence') }}
-					</th>
-					<td>
-						<NcTextField
-							v-model="evidence"
-							:label="t('filinq', 'How did the answer reach you?')"
-							:placeholder="
-								t(
-									'filinq',
-									'For example: signed form received by post on 20 October',
-								)
-							" />
-					</td>
-				</tr>
-				<tr>
-					<th scope="row" class="label">
-						{{ t('filinq', 'Notification Status') }}
-					</th>
-					<td>
-						<NcSelect
-							v-model="editData.notificationStatus"
-							:options="notificationStatusOptions"
-							:inputLabel="t('filinq', 'Notification Status')" />
-					</td>
-				</tr>
-				<tr>
-					<th scope="row" class="label">
-						{{ t('filinq', 'Publication Decision') }}
-					</th>
-					<td>
-						<NcSelect
-							v-model="editData.publicationDecision"
-							:options="publicationDecisionOptions"
-							:inputLabel="t('filinq', 'Publication Decision')" />
-					</td>
-				</tr>
-				<tr>
-					<th scope="row" class="label">
-						{{ t('filinq', 'Objection Deadline') }}
-					</th>
-					<td>
-						{{ formatDate(consentStore.consentItem.objectionDeadline) }}
-					</td>
-				</tr>
-				<tr v-if="consentStore.consentItem.objectionReceivedAt">
-					<th scope="row" class="label">
-						{{ t('filinq', 'Objection Received') }}
-					</th>
-					<td>
-						{{
-							formatDate(consentStore.consentItem.objectionReceivedAt)
-						}}
-					</td>
-				</tr>
-				<tr v-if="consentStore.consentItem.legalBasis">
-					<th scope="row" class="label">
-						{{ t('filinq', 'Legal Basis') }}
-					</th>
-					<td>{{ consentStore.consentItem.legalBasis }}</td>
-				</tr>
-			</table>
+	<!-- Policy-driven anonymisation toggle (§6.1, §6.2) -->
+	<div v-if="consentStore.consentItem" class="detail-section">
+		<h3>{{ t('filinq', 'Anonymisation') }}</h3>
+		<div class="anonymisation-toggle">
+			<NcCheckboxRadioSwitch
+				v-model="anonymiseToggle"
+				type="switch"
+				:disabled="toggleLocked"
+				@update:modelValue="onToggleAnonymise">
+				{{
+					t(
+						'filinq',
+						'Anonymise this entity in the published document',
+					)
+				}}
+			</NcCheckboxRadioSwitch>
+			<p
+				v-if="policyMatchKind === 'prohibition'"
+				class="toggle-note toggle-note-locked">
+				{{
+					t(
+						'filinq',
+						'This entity is on the publication prohibition list. The decision is locked.',
+					)
+				}}
+			</p>
+			<p
+				v-else-if="policyMatchKind === 'standing_consent'"
+				class="toggle-note">
+				{{
+					t(
+						'filinq',
+						'A standing publication consent applies. You may override to anonymise anyway; the override is audit-logged.',
+					)
+				}}
+			</p>
+			<p
+				v-else-if="consentStore.consentItem.policyMatch"
+				class="toggle-note">
+				{{
+					t('filinq', 'Pre-empted by policy match {ref}.', {
+						ref: consentStore.consentItem.policyMatch,
+					})
+				}}
+			</p>
 		</div>
+	</div>
 
-		<!-- Recorded status changes -->
-		<div v-if="statusEvents.length" class="detail-section">
-			<h3>{{ t('filinq', 'Status history') }}</h3>
-			<ul class="status-events">
-				<li v-for="(event, index) in statusEvents" :key="index">
+	<!-- Consent status section -->
+	<div v-if="consentStore.consentItem" class="detail-section">
+		<h3>{{ t('filinq', 'Consent Status') }}</h3>
+		<!--
+			This is a name/value grid: every row's first cell IS the name of
+			that row, so it is a row header, not data. It shipped as a table
+			of nothing but <td>, which left the values with no header to be
+			announced against at all (WCAG 1.3.1). <th scope="row"> states
+			what was already true of the markup.
+		-->
+		<table class="detail-table">
+			<tr>
+				<th scope="row" class="label">
+					{{ t('filinq', 'Consent Status') }}
+				</th>
+				<td>
+					<NcSelect
+						v-model="editData.consentStatus"
+						:options="consentStatusOptions"
+						:inputLabel="t('filinq', 'Consent Status')" />
+				</td>
+			</tr>
+			<tr v-if="needsEvidence">
+				<th scope="row" class="label">
+					{{ t('filinq', 'Evidence') }}
+				</th>
+				<td>
+					<NcTextField
+						v-model="evidence"
+						:label="t('filinq', 'How did the answer reach you?')"
+						:placeholder="
+							t(
+								'filinq',
+								'For example: signed form received by post on 20 October',
+							)
+						" />
+				</td>
+			</tr>
+			<tr>
+				<th scope="row" class="label">
+					{{ t('filinq', 'Notification Status') }}
+				</th>
+				<td>
+					<NcSelect
+						v-model="editData.notificationStatus"
+						:options="notificationStatusOptions"
+						:inputLabel="t('filinq', 'Notification Status')" />
+				</td>
+			</tr>
+			<tr>
+				<th scope="row" class="label">
+					{{ t('filinq', 'Publication Decision') }}
+				</th>
+				<td>
+					<NcSelect
+						v-model="editData.publicationDecision"
+						:options="publicationDecisionOptions"
+						:inputLabel="t('filinq', 'Publication Decision')" />
+				</td>
+			</tr>
+			<tr>
+				<th scope="row" class="label">
+					{{ t('filinq', 'Objection Deadline') }}
+				</th>
+				<td>
+					{{ formatDate(consentStore.consentItem.objectionDeadline) }}
+				</td>
+			</tr>
+			<tr v-if="consentStore.consentItem.objectionReceivedAt">
+				<th scope="row" class="label">
+					{{ t('filinq', 'Objection Received') }}
+				</th>
+				<td>
 					{{
-						t(
-							'filinq',
-							'{when}: {who} changed {field} from {from} to {to}',
-							{
-								when: formatDate(event.at),
-								who: event.by,
-								field: event.field,
-								from: event.from,
-								to: event.to,
-							},
-						)
+						formatDate(consentStore.consentItem.objectionReceivedAt)
 					}}
-					<span v-if="event.evidence">
-						{{
-							t('filinq', 'Evidence: {evidence}', {
-								evidence: event.evidence,
-							})
-						}}
-					</span>
-				</li>
-			</ul>
-		</div>
+				</td>
+			</tr>
+			<tr v-if="consentStore.consentItem.legalBasis">
+				<th scope="row" class="label">
+					{{ t('filinq', 'Legal Basis') }}
+				</th>
+				<td>{{ consentStore.consentItem.legalBasis }}</td>
+			</tr>
+		</table>
+	</div>
 
-		<!-- Objection reason -->
-		<div v-if="consentStore.consentItem?.objectionReason" class="detail-section">
-			<h3>{{ t('filinq', 'Objection Reason') }}</h3>
-			<p class="notes-text">
-				{{ consentStore.consentItem.objectionReason }}
-			</p>
-		</div>
+	<!-- Recorded status changes -->
+	<div v-if="statusEvents.length" class="detail-section">
+		<h3>{{ t('filinq', 'Status history') }}</h3>
+		<ul class="status-events">
+			<li v-for="(event, index) in statusEvents" :key="index">
+				{{
+					t(
+						'filinq',
+						'{when}: {who} changed {field} from {from} to {to}',
+						{
+							when: formatDate(event.at),
+							who: event.by,
+							field: event.field,
+							from: event.from,
+							to: event.to,
+						},
+					)
+				}}
+				<span v-if="event.evidence">
+					{{
+						t('filinq', 'Evidence: {evidence}', {
+							evidence: event.evidence,
+						})
+					}}
+				</span>
+			</li>
+		</ul>
+	</div>
 
-		<!-- Notes -->
-		<div v-if="consentStore.consentItem?.notes" class="detail-section">
-			<h3>{{ t('filinq', 'Notes') }}</h3>
-			<p class="notes-text">
-				{{ consentStore.consentItem.notes }}
-			</p>
-		</div>
+	<!-- Objection reason -->
+	<div v-if="consentStore.consentItem?.objectionReason" class="detail-section">
+		<h3>{{ t('filinq', 'Objection Reason') }}</h3>
+		<p class="notes-text">
+			{{ consentStore.consentItem.objectionReason }}
+		</p>
+	</div>
 
-		<!-- Save button -->
-		<div v-if="consentStore.consentItem" class="detail-actions">
-			<NcButton
-				variant="primary"
-				:disabled="consentStore.loading"
-				@click="saveChanges">
-				<template #icon>
-					<NcLoadingIcon v-if="consentStore.loading" :size="20" />
-					<ContentSave v-else :size="20" />
-				</template>
-				{{ t('filinq', 'Save Changes') }}
-			</NcButton>
-		</div>
-	</CnDetailPage>
+	<!-- Notes -->
+	<div v-if="consentStore.consentItem?.notes" class="detail-section">
+		<h3>{{ t('filinq', 'Notes') }}</h3>
+		<p class="notes-text">
+			{{ consentStore.consentItem.notes }}
+		</p>
+	</div>
+
+	<!-- Save button -->
+	<div v-if="consentStore.consentItem" class="detail-actions">
+		<NcButton
+			variant="primary"
+			:disabled="consentStore.loading"
+			@click="saveChanges">
+			<template #icon>
+				<NcLoadingIcon v-if="consentStore.loading" :size="20" />
+				<ContentSave v-else :size="20" />
+			</template>
+			{{ t('filinq', 'Save Changes') }}
+		</NcButton>
+	</div>
+	</div>
 </template>
 
 <script>
-import { CnDetailPage, CnStatusBadge } from '@conduction/nextcloud-vue'
+import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
@@ -353,7 +301,6 @@ import {
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
-import ArrowLeft from 'vue-material-design-icons/ArrowLeft.vue'
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
 
 /**
@@ -426,40 +373,22 @@ function buildPublicationDecisionOptions() {
 }
 
 export default {
-	name: 'ConsentDetail',
+	name: 'ConsentDetailBody',
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcSelect,
 		NcTextField,
 		NcLoadingIcon,
-		CnDetailPage,
 		CnStatusBadge,
-		ArrowLeft,
 		ContentSave,
 	},
 
 	props: {
-		/**
-		 * The consent record to show.
-		 *
-		 * MUST be named `id`, because that is the name of the route
-		 * parameter. src/main.js builds this route with `props: true` for
-		 * any path containing a `:`, and vue-router's `props: true` passes
-		 * `route.params` through BY NAME. The manifest route is
-		 * `/consent/:id`, so a prop called anything else is simply never
-		 * supplied — this was declared `consentId` with `default: ''`, so
-		 * the falsy guard in `created()` never fired, `fetchConsent()` was
-		 * never called, and every deep link or page refresh on
-		 * `/consent/<uuid>` rendered the "No consent record selected."
-		 * error state instead of the record. The page only ever appeared to
-		 * work when reached by clicking a row, because ConsentIndex calls
-		 * `setConsentItem()` before routing. Same defect, same fix as
-		 * SigningRequestDetail's `requestId` → `id`.
-		 */
-		id: {
+		/** The consent record the page shows: the route's id, passed in by the page (`@objectId`). */
+		objectId: {
 			type: String,
-			required: true,
+			default: '',
 		},
 	},
 
@@ -490,6 +419,16 @@ export default {
 
 	computed: {
 		/**
+		 * The consent this section shows: the page's `@objectId`, else the route's id.
+		 *
+		 * @return {string} The consent id.
+		 * @spec openspec/changes/declarative-pages-g1-1/specs/consent-management/spec.md
+		 */
+		consentId() {
+			return this.objectId || this.$route?.params?.id || ''
+		},
+
+		/**
 		 * The consent record on screen, read from the store.
 		 *
 		 * The watcher below follows this computed rather than the path
@@ -505,6 +444,12 @@ export default {
 			return consentStore.consentItem
 		},
 
+		/**
+		 * Whether the anonymisation switch is locked by a publication prohibition.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
+		 */
 		toggleLocked() {
 			return this.policyMatchKind === 'prohibition'
 		},
@@ -577,22 +522,12 @@ export default {
 	 * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
 	 */
 	created() {
-		if (this.id && consentStore.consentItem?.id !== this.id) {
-			consentStore.fetchConsent(this.id)
+		if (this.consentId && consentStore.consentItem?.id !== this.consentId) {
+			consentStore.fetchConsent(this.consentId)
 		}
 	},
 
 	methods: {
-		/**
-		 * Clear the selected consent and return to the consent list.
-		 *
-		 * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
-		 */
-		goBack() {
-			consentStore.clearConsentItem()
-			this.$router.push({ name: 'Consent' })
-		},
-
 		/**
 		 * Resolve the policyMatch UUID into a kind for toggle behaviour.
 		 *

@@ -97,6 +97,8 @@ class PrintControllerTraceTest extends TestCase {
 	 * A stored template's content, title and print options reach the preview.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/print-preview/spec.md#scenario-preview-with-template-id
 	 */
 	public function testPreviewOfAStoredTemplate(): void {
 		$this->templates->expects($this->once())->method('getTemplate')->with('t1')->willReturn(self::RECORD);

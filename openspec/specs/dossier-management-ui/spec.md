@@ -69,6 +69,8 @@ access, as the scenarios below state.
 
 #### Scenario: The detail reads only what the caller may read
 
+<!-- @e2e exclude covered by tests/unit/Service/DossierManagementServiceTest.php::testAnUnreadableDossierIsRefusedBeforeAnyFileIsRead + ::testADocumentTheCallerCannotSeeIsListedWithoutItsName + ::testUnknownDossierIsRefused and tests/unit/Controller/DossierManagementControllerTest.php::testUnreadableDossierAnswers404 (phpunit) — a dossier OpenRegister does not return to the caller answers 404 before any user folder is opened, and every document resolves through the caller's own user folder, so a file the caller cannot see keeps no name. Such a file is still counted as a missing row by its id rather than left out, so an operator notices a dossier that lost a document -->
+
 - GIVEN a caller and a dossier id
 - WHEN the detail endpoint is called
 - THEN it verifies the caller can read the dossier object before aggregating anything (no IDOR via the dossier id)
@@ -167,7 +169,7 @@ when its capability is absent. The change MUST declare its dependency on
 - GIVEN a dossier with bases set and the route fix applied
 - WHEN the operator clicks "Generate grondslagen PDF"
 - THEN the existing endpoint is called and the produced PDF is offered
-- @e2e tests/e2e/workflows/dossier-management.spec.ts
+- @e2e exclude covered by tests/vitest/dossierGrondslagenPdf.spec.js (vitest) and tests/unit/Controller/DossierControllerSummaryTraceTest.php::testAuthorisedDossierIsRenderedForTheRouteIdOnly (phpunit) — the page's button calls the registered grondslagen-pdf route for this dossier and reads the dossier again so the new PDF shows among its documents, and frees the button on a refusal; the controller test asserts the endpoint renders the PDF for the route's dossier and answers its file id, name, path and size. The e2e file this pointed at has no test for it
 
 #### Scenario: Each action reuses its existing flow
 
