@@ -74,7 +74,7 @@ vi.mock('vue-router', () => ({
 	createWebHistory: (base) => ({ base }),
 	createRouter: (options) => {
 		s.routerOptions = options
-		return { id: 'router' }
+		return { id: 'router', afterEach: (hook) => { s.afterEach = hook } }
 	},
 }))
 vi.mock('../../src/App.vue', () => ({ default: { name: 'App' } }))
@@ -203,7 +203,8 @@ describe('booting the SPA', () => {
 		expect(s.calls[0][1]).toEqual({ Folder: 'FolderIcon' })
 		expect(s.calls.find((c) => c[0] === 'loadTranslations')[1]).toBe('filinq')
 		expect(s.app.mountedOn).toBe('#filinq-app')
-		expect(s.app.plugins).toEqual([{ id: 'pinia' }, { id: 'router' }])
+		expect(s.app.plugins).toEqual([{ id: 'pinia' }, expect.objectContaining({ id: 'router' })])
+		expect(typeof s.afterEach, 'the failed step-up notice hooks every navigation').toBe('function')
 		expect(Object.keys(s.app.mixins[0].methods)).toEqual(['t', 'n'])
 		expect(warn).not.toHaveBeenCalled()
 	})

@@ -12,6 +12,34 @@
 import { stepUpHint } from './signerStepUp.js'
 
 /**
+ * One field of a row or result as text, '' when it is missing.
+ *
+ * @param {object|null} entry The row or result.
+ * @param {string} key The field.
+ * @return {string} The text.
+ *
+ * @spec openspec/changes/declarative-pages-g1-3/specs/document-signing/spec.md
+ */
+function text(entry, key) {
+	return String(entry?.[key] ?? '')
+}
+
+/**
+ * What the pass did with one document: accepted, signed or refused.
+ *
+ * @param {object} entry One entry of the server's `results`.
+ * @return {string} The kind.
+ *
+ * @spec openspec/changes/archive/2026-10-09-signing-folder-across-cases/specs/document-signing/spec.md
+ */
+function kindOf(entry) {
+	if (entry.accepted) {
+		return 'accepted'
+	}
+	return entry.signed ? 'signed' : 'refused'
+}
+
+/**
  * The outcome of one document in a pass.
  *
  * @param {object} result One entry of the server's `results`.
@@ -21,20 +49,15 @@ import { stepUpHint } from './signerStepUp.js'
  */
 export function passOutcome(result) {
 	const entry = result ?? {}
-	const document = entry.documentName || entry.requestId || ''
-	let kind = 'refused'
-	if (entry.accepted) {
-		kind = 'accepted'
-	} else if (entry.signed) {
-		kind = 'signed'
-	}
+	const kind = kindOf(entry)
+	const refused = kind === 'refused'
 	return {
-		requestId: entry.requestId ?? '',
-		signerId: entry.signerId ?? '',
+		requestId: text(entry, 'requestId'),
+		signerId: text(entry, 'signerId'),
 		kind,
-		document,
-		reason: kind === 'refused' ? (entry.reason ?? '') : '',
-		stepUp: kind === 'refused' ? stepUpHint(entry) : null,
+		document: text(entry, 'documentName') || text(entry, 'requestId'),
+		reason: refused ? text(entry, 'reason') : '',
+		stepUp: refused ? stepUpHint(entry) : null,
 	}
 }
 
@@ -60,22 +83,32 @@ export function passOutcomes(response) {
  * @spec openspec/changes/declarative-pages-g1-3/specs/document-signing/spec.md
  */
 export function folderRow(row) {
-	const entry = row ?? {}
-	return {
-		requestId: String(entry.requestId ?? ''),
-		signerId: String(entry.signerId ?? ''),
-		documentName: String(entry.documentName ?? ''),
-		documentFileId: String(entry.documentFileId ?? ''),
-		caseLabel: String(entry.caseLabel ?? ''),
-		fields: Array.isArray(entry.fields) ? entry.fields : [],
+	const keys = ['requestId', 'signerId', 'documentName', 'documentFileId', 'caseLabel']
+	const entry = Object.fromEntries(keys.map((key) => [key, text(row, key)]))
+	entry.fields = Array.isArray(row?.fields) ? row.fields : []
+	return entry
+}
+
+/**
+ * Why a pass holds a document back, or '' when it may sign it: a document
+ * with fields is signed on its own through "Fill in and sign", and an
+ * accept-only recipient accepts instead of signing (REQ-SAO-002).
+ *
+ * @param {object|undefined} entry The folder entry.
+ * @return {string} `accept`, `fields` or ''.
+ *
+ * @spec openspec/changes/declarative-pages-g1-3/specs/document-signing/spec.md
+ */
+function holdBackReason(entry) {
+	if (entry?.role === 'accept') {
+		return 'accept'
 	}
+	return Array.isArray(entry?.fields) && entry.fields.length > 0 ? 'fields' : ''
 }
 
 /**
  * Split a selection into the documents a pass may sign and the ones it holds
- * back: a document with fields for this signer is signed on its own through
- * "Fill in and sign", and an accept-only recipient accepts instead of signing
- * (REQ-SAO-002). The old folder page kept both out of the selection; the pass
+ * back. The old folder page kept both kinds out of the selection; the pass
  * keeps them out of the signing call and says why.
  *
  * @param {Array<string>} selectedIds The selected signing requests.
@@ -86,18 +119,15 @@ export function folderRow(row) {
  */
 export function splitSelection(selectedIds, entries) {
 	const byId = new Map((Array.isArray(entries) ? entries : []).map((entry) => [entry?.requestId, entry]))
-	const signable = []
-	const heldBack = []
+	const result = { signable: [], heldBack: [] }
 	for (const requestId of Array.isArray(selectedIds) ? selectedIds : []) {
 		const entry = byId.get(requestId)
-		const document = entry?.documentName || requestId
-		if (entry?.role === 'accept') {
-			heldBack.push({ requestId, signerId: '', kind: 'held', document, reason: 'accept', stepUp: null })
-		} else if (Array.isArray(entry?.fields) && entry.fields.length > 0) {
-			heldBack.push({ requestId, signerId: '', kind: 'held', document, reason: 'fields', stepUp: null })
-		} else {
-			signable.push(requestId)
+		const reason = holdBackReason(entry)
+		if (reason === '') {
+			result.signable.push(requestId)
+			continue
 		}
+		result.heldBack.push({ requestId, signerId: '', kind: 'held', document: entry.documentName || requestId, reason, stepUp: null })
 	}
-	return { signable, heldBack }
+	return result
 }
