@@ -77,6 +77,7 @@ or file in Nextcloud MUST NOT propagate any deletion to the source system.
 
 #### Scenario: Anonymisation of a bridge document leaves the staged original intact
 
+@e2e tests/e2e/workflows/zgw-bridge-workflow.spec.ts
 - GIVEN a staged external document with `contentHash` H
 - WHEN an operator runs anonymisation on it via a dossier flow
 - THEN the redacted output is written to a new file recorded in `resultFileRef`
@@ -118,6 +119,7 @@ The new informatieobject's metadata MUST identify it as a Filinq derivative.
 
 #### Scenario: Release for write-back
 
+@e2e tests/e2e/workflows/zgw-bridge-workflow.spec.ts
 - GIVEN a processed external document with a redacted derivative in `resultFileRef`
 - WHEN the operator releases it for write-back
 - THEN `processingStatus` becomes `ready_for_writeback`
@@ -127,6 +129,7 @@ The new informatieobject's metadata MUST identify it as a Filinq derivative.
 
 #### Scenario: Failed write-back is visible and retryable
 
+@e2e tests/e2e/spec-coverage/zgw-bridge.spec.ts
 - GIVEN a document in `ready_for_writeback` whose push failed
 - WHEN the operator views it
 - THEN it shows status `writeback_failed` with the `writeBackError` message
@@ -144,6 +147,7 @@ schema MUST NOT be modified.
 
 #### Scenario: Attach staged documents to a dossier
 
+@e2e tests/e2e/workflows/zgw-bridge-workflow.spec.ts
 - GIVEN a dossier "Woo-verzoek 2026-021" and two staged external documents for zaak ZAAK-2026-0042
 - WHEN the operator attaches both to the dossier
 - THEN copies exist in the dossier folder and both objects carry `dossierRef` and status `in_processing`

@@ -21,6 +21,7 @@ Rows: `in-mail-archive` (filinq matrix)
 
 #### Scenario: An archivist imports a departing official's mailbox
 
+@e2e tests/e2e/mailbox-archive-import.spec.ts
 - GIVEN an archivist with `mailbox-jansen.mbox` in their Files
 - WHEN the archivist opens the mail archive import page, picks the file and starts
 - THEN an import appears in `mapping` listing the folders found in the file
@@ -36,6 +37,7 @@ to an external service.
 
 #### Scenario: A PST without the tool
 
+@e2e tests/e2e/mailbox-archive-import.spec.ts
 - GIVEN a server without `readpst`
 - WHEN an archivist starts an import of `archief.pst`
 - THEN the import is `failed` with the message "readpst is not installed on this server"
@@ -50,6 +52,7 @@ unmapped folder MUST arrive in the intake inbox with channel `mail`.
 
 #### Scenario: One folder filed, one folder to the inbox
 
+@e2e tests/e2e/mailbox-archive-import.spec.ts
 - GIVEN an import in `mapping` with folders "Projecten/Brug" and "Inbox"
 - WHEN the archivist maps "Projecten/Brug" to the dossier "Vervanging brug Zuid" and starts the import
 - THEN after the job runs, the mails of "Projecten/Brug" are in that dossier and the mails of "Inbox" wait in `/intake`
@@ -76,6 +79,7 @@ NOT be filed or received again.
 
 #### Scenario: The same archive imported twice
 
+@e2e tests/e2e/mailbox-archive-import.spec.ts
 - GIVEN an archive that was imported to completion
 - WHEN an archivist imports the same file again with the same mapping
 - THEN the second import finishes with every message counted as a skipped duplicate and no new documents in the dossier

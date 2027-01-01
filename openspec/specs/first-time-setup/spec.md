@@ -20,6 +20,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 
 #### Scenario: An unknown dataset is refused
 
+@e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
 - GIVEN a dataset id that no card offers
 - WHEN it is posted to `/api/setup/action/load-demo-data`
 - THEN the server answers 400 with `success: false`

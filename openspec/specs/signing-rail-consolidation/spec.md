@@ -89,6 +89,7 @@ surface MUST NOT claim otherwise.
 
 #### Scenario: The surface names the consumers
 
+@e2e tests/e2e/spec-coverage/one-signing-rail-for-the-fleet.spec.ts
 - **GIVEN** dossiq and shillinq have both raised signing requests
 - **WHEN** an admin opens the signing settings
 - **THEN** both apps are listed with their request counts
@@ -96,6 +97,7 @@ surface MUST NOT claim otherwise.
 
 #### Scenario: No requests is not an error
 
+@e2e tests/e2e/spec-coverage/one-signing-rail-for-the-fleet.spec.ts
 - **GIVEN** no delegated signing request has been raised
 - **WHEN** an admin opens the signing settings
 - **THEN** the surface says no app has raised one, and shows no error

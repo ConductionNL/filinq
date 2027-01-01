@@ -60,6 +60,7 @@ configuration routes MUST be admin-gated and fail closed.
 
 #### Scenario: One organisation opts into the LLM provider
 
+@e2e tests/e2e/spec-coverage/llm-entity-detection-provider.spec.ts
 - GIVEN organisation A set to provider `llm` and organisation B left on default
 - WHEN a document of each organisation is detected
 - THEN organisation A's run uses the LLM provider (or its honest fallback) and organisation B's run uses the default provider

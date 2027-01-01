@@ -23,6 +23,7 @@ Rows: `sig-accept-only` (filinq matrix)
 
 #### Scenario: An employee asks one party to sign and another to accept
 
+@e2e tests/e2e/signing-accept-only.spec.ts
 - GIVEN an employee on the new signing request form with a lease
 - WHEN the employee adds the tenant as "Sign" and the housing officer as "Accept only" and creates the request
 - THEN the detail page lists the tenant as signer and the officer as accept-only
@@ -30,6 +31,7 @@ Rows: `sig-accept-only` (filinq matrix)
 
 #### Scenario: Nobody to sign
 
+@e2e tests/e2e/signing-accept-only.spec.ts
 - GIVEN the same form
 - WHEN the employee adds only accept-only recipients
 - THEN the request is refused with "A signing request needs at least one signer"
@@ -47,6 +49,7 @@ Rows: `sig-accept-only` (filinq matrix)
 
 #### Scenario: The housing officer accepts from the signing folder
 
+@e2e tests/e2e/signing-accept-only.spec.ts
 - GIVEN the housing officer is an accept-only recipient on a pending lease
 - WHEN she opens the signing folder and chooses "Accept" on the lease
 - THEN the row disappears from her folder and the audit trail reads "Accepted" with her name
@@ -71,6 +74,7 @@ Rows: `sig-accept-only` (filinq matrix)
 
 #### Scenario: A signature and an acceptance complete the lease
 
+@e2e tests/e2e/signing-accept-only.spec.ts
 - GIVEN a lease with the tenant as signer and the officer as accept-only, in parallel mode
 - WHEN the tenant signs and the officer accepts
 - THEN the request reads completed, and the verification page lists the tenant as signer and the officer as accepted

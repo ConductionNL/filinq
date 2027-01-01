@@ -33,6 +33,7 @@ Rows: `wk-ml-fields` (filinq matrix), `plt-ai-fill` (shillinq matrix)
 
 #### Scenario: An admin declares the fields of a subsidy application
 
+@e2e tests/e2e/schema-field-suggestions.spec.ts
 - GIVEN an admin on the filinq admin settings with model filling switched on
 - WHEN the admin adds a profile for schema "subsidieaanvraag" with the fields applicant, amount and start date
 - THEN the profile is listed as active with those three fields
@@ -78,6 +79,7 @@ Rows: `wk-ml-fields` (filinq matrix), `plt-ai-fill` (shillinq matrix)
 
 #### Scenario: A registrar fills a record from an intake document
 
+@e2e tests/e2e/schema-field-suggestions.spec.ts
 - GIVEN a registrar on `/intake` with a document assigned to a subsidy application record, and an active profile for that schema
 - WHEN the registrar chooses "Fill fields from document", accepts applicant and amount, and rejects the start date
 - THEN the record shows the accepted applicant and amount, its start date is unchanged, and the suggestion records two accepts and one reject
@@ -85,6 +87,7 @@ Rows: `wk-ml-fields` (filinq matrix), `plt-ai-fill` (shillinq matrix)
 
 #### Scenario: A value not in the text is flagged
 
+@e2e tests/e2e/schema-field-suggestions.spec.ts
 - GIVEN a suggestion whose amount does not occur in the document text
 - WHEN the dialog opens
 - THEN the amount row says "Not found in the document text"
@@ -102,6 +105,7 @@ Rows: `wk-ml-fields` (filinq matrix)
 
 #### Scenario: A server without a model
 
+@e2e tests/e2e/schema-field-suggestions.spec.ts
 - GIVEN a server with no task-processing provider for `TextToText`
 - WHEN an admin opens the filinq admin settings
 - THEN the model filling section says no text model is available and the switch cannot be turned on

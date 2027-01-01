@@ -24,6 +24,7 @@ Rows: `td-dms-link` (humaniq matrix)
 
 #### Scenario: An admin sends HR documents to the DMS
 
+@e2e tests/e2e/case-system-delivery.spec.ts
 - GIVEN an admin on the filinq admin settings with an active bridge source "Zaaksysteem Delft"
 - WHEN the admin adds a destination for namespace `hrmq` with document type "Arbeidsovereenkomst" and confidentiality "vertrouwelijk"
 - THEN the bridge panel lists the destination as active for `hrmq`
@@ -47,6 +48,7 @@ Rows: `td-dms-link` (humaniq matrix)
 
 #### Scenario: An HR contract is queued for the DMS
 
+@e2e tests/e2e/case-system-delivery.spec.ts
 - GIVEN an active destination for namespace `hrmq`
 - WHEN humaniq generates an employment contract through filinq with output mode `both`
 - THEN the contract is in Files, and a delivery in `ready_for_writeback` points at that file with the document type and confidentiality of the destination
@@ -78,6 +80,7 @@ Rows: `td-dms-link` (humaniq matrix)
 
 #### Scenario: An admin retries a failed delivery
 
+@e2e tests/e2e/case-system-delivery.spec.ts
 - GIVEN a delivery in `writeback_failed` with the error "informatieobjecttype unknown"
 - WHEN the admin fixes the destination and chooses "Retry" on the bridge panel
 - THEN the same delivery shows "Waiting" again and no second delivery for that document exists
@@ -85,6 +88,7 @@ Rows: `td-dms-link` (humaniq matrix)
 
 #### Scenario: A delivered document shows where it went
 
+@e2e tests/e2e/case-system-delivery.spec.ts
 - GIVEN a delivery that integriq set to `written_back` with a `resultExternalId`
 - WHEN the clerk who generated it opens `/my-documents`
 - THEN the row of the stored file shows the badge "In the case system", and `/reports/documents` counts no failed delivery
