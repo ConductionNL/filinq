@@ -158,6 +158,8 @@ default, and MUST start neither suite by default.
 - **WHEN** they follow the setup document for either suite
 - **THEN** they MUST reach a state where the capability probe resolves available
 - **AND** the document MUST give them a command whose output distinguishes available from absent
+- @e2e exclude documentation, no rendered surface; covered by PHPUnit `tests/unit/Docs/OfficeSuiteDocumentationTest.php::testEachSuiteCanBeBroughtUpAndVerifiedFromTheDocumentation` (each suite has a bring-up command, a verify command and a script that reports a missing container as absent)
+
 
 ### Requirement: A suite MUST NOT be claimed as supported until it has been run
 
@@ -195,6 +197,8 @@ was measured.
 - **WHEN** it is written into documentation or an ADR
 - **THEN** it MUST name that image or product
 - **AND** MUST NOT be attributed to a different suite believed to be related
+- @e2e exclude documentation, no rendered surface; covered by PHPUnit `tests/unit/Docs/OfficeSuiteDocumentationTest.php::testEachSuitePageNamesTheImageItsMeasurementsWereTakenOn` (each suite page names the image the compose file starts for it and no other suite's image)
+
 
 #### Scenario: An unexercised suite is listed as unexercised
 
