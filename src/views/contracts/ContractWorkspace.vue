@@ -504,6 +504,7 @@ export default {
 		 *
 		 * @param {object|null} contract The contract as last read.
 		 * @return {void}
+		 * @spec openspec/changes/declarative-pages-g1-2/specs/contract-lifecycle-management/spec.md#requirement-the-contract-detail-is-a-declared-page-over-the-contract-object
 		 */
 		contract(contract) {
 			if (contract) {
