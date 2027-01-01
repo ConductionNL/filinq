@@ -188,7 +188,9 @@ class SigningController extends Controller {
 			}
 
 			// The detail page lists who signs and who accepts (signing-accept-only-recipient 4.2).
-			$result['recipients'] = $this->services->signing->recipientsOf(request: $result);
+			$result['recipients'] = $this->withRoleLabels(
+				recipients: $this->services->signing->recipientsOf(request: $result)
+			);
 
 			return new JSONResponse($result);
 		} catch (Exception $e) {
@@ -436,6 +438,31 @@ class SigningController extends Controller {
 		}
 
 	}//end verify()
+
+	/**
+	 * Give every recipient a readable role, so the detail page can show "Sign" or "Accept only"
+	 * instead of the stored role value.
+	 *
+	 * @param array<int, array<string, mixed>> $recipients The recipients of the request.
+	 *
+	 * @return array<int, array<string, mixed>> The recipients, each with a roleLabel.
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-3/specs/digital-signing-integration/spec.md
+	 */
+	private function withRoleLabels(array $recipients): array {
+		return array_map(
+			function (array $recipient): array {
+				$recipient['roleLabel'] = $this->l10n->t('Sign');
+				if (($recipient['role'] ?? 'sign') === 'accept') {
+					$recipient['roleLabel'] = $this->l10n->t('Accept only');
+				}
+
+				return $recipient;
+			},
+			$recipients
+		);
+
+	}//end withRoleLabels()
 
 	/**
 	 * Get the audit trail for a signing request

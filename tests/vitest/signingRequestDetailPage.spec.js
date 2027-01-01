@@ -58,6 +58,7 @@ describe('SigningRequestDetail page', () => {
 		const list = page.config.widgets.find((w) => w.id === 'signing-recipients')
 		expect(list.type).toBe('record-list')
 		expect(list.content.objectRows.path).toBe('recipients')
+		expect(list.content.meta).toBe('{roleLabel}')
 		expect(list.content.pill.field).toBe('status')
 		expect(Object.keys(list.content.pill.labels).sort()).toEqual([
 			'ACCEPTED',
@@ -72,6 +73,7 @@ describe('SigningRequestDetail page', () => {
 		expect(list.content.endpointSource.url).toBe(
 			'/apps/filinq/api/signing/requests/@objectId/audit',
 		)
+		expect(list.content.meta).toBe('{userName} · {created|date}')
 	})
 
 	it('lays out every declared widget', () => {

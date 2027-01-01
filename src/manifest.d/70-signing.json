@@ -208,7 +208,7 @@
 							},
 							"presentation": "rows",
 							"title": "{name}",
-							"meta": "{role}",
+							"meta": "{roleLabel}",
 							"emptyText": "No recipients yet.",
 							"pill": {
 								"field": "status",
@@ -237,7 +237,7 @@
 							},
 							"presentation": "rows",
 							"title": "{action}",
-							"meta": "{actorDisplayName} · {timestamp|date}",
+							"meta": "{userName} · {created|date}",
 							"emptyText": "No audit entries yet."
 						}
 					}
