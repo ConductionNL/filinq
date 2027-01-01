@@ -20,24 +20,13 @@ arrived before, naming the earlier document in its title.
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
+import { cellProps } from './cellProps.js'
 
 export default {
 	name: 'IntakeDuplicateCell',
 	components: { CnStatusBadge },
 
-	props: {
-		/** The uuid of the earlier document with the same file. */
-		value: {
-			type: String,
-			default: '',
-		},
-
-		/** The intake document of the row. */
-		row: {
-			type: Object,
-			default: () => ({}),
-		},
-	},
+	props: cellProps,
 
 	computed: {
 		/**

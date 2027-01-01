@@ -74,30 +74,78 @@ export default {
 		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
 		 */
 		async suggest() {
-			const record = this.target || this.object.assignedTo || {}
-			const available = await fetchFieldFillStatus()
-				.then((status) => status?.available === true, () => false)
-			if (!available || !this.object.file) {
-				if (!this.offered) {
-					showError(t('filinq', 'The fields could not be filled from the document.'))
-				}
-				this.$emit('close')
+			if (!(await this.fillingIsAvailable())) {
+				this.failed(this.offered ? '' : this.refusal())
 				return
 			}
-			try {
-				this.suggestion = await suggestFields({
-					fileId: this.object.file,
-					register: record.register,
-					schema: record.schema,
-					objectId: record.id,
-				})
-			} catch (error) {
-				if (!(this.offered && [409, 503].includes(error?.response?.status))) {
-					showError(error?.response?.data?.error
-						|| t('filinq', 'The fields could not be filled from the document.'))
-				}
-				this.$emit('close')
+			await this.requestSuggestion().catch((error) => {
+				this.failed(this.messageFor(error))
+			})
+		},
+
+		/**
+		 * Ask the suggestion route for the record this dialog is about.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
+		async requestSuggestion() {
+			const record = this.target || this.object.assignedTo || {}
+			this.suggestion = await suggestFields({
+				fileId: this.object.file,
+				register: record.register,
+				schema: record.schema,
+				objectId: record.id,
+			})
+		},
+
+		/**
+		 * What to tell the clerk about a refused suggestion, empty when it is expected.
+		 *
+		 * @param {Error} error The refusal.
+		 * @return {string} The sentence, or empty for none.
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
+		messageFor(error) {
+			const status = error?.response?.status
+			if (this.offered && [409, 503].includes(status)) {
+				return ''
 			}
+			return error?.response?.data?.error || this.refusal()
+		},
+
+		/**
+		 * Whether field filling is on and the document has a file to read.
+		 *
+		 * @return {Promise<boolean>} True when it can go ahead.
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
+		async fillingIsAvailable() {
+			const available = await fetchFieldFillStatus()
+				.then((status) => status?.available === true, () => false)
+			return available && Boolean(this.object.file)
+		},
+
+		/**
+		 * The sentence shown when the fields could not be filled.
+		 *
+		 * @return {string} The sentence.
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
+		refusal() {
+			return t('filinq', 'The fields could not be filled from the document.')
+		},
+
+		/**
+		 * Close the dialog, telling the clerk why unless the reason is empty.
+		 *
+		 * @param {string} message What to show, empty for nothing.
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
+		failed(message) {
+			if (message) {
+				showError(message)
+			}
+			this.$emit('close')
 		},
 
 		/**
@@ -113,15 +161,14 @@ export default {
 			}
 			this.saving = true
 			this.error = ''
-			try {
-				await decideFields(id, decisions)
-				this.$emit('close')
-			} catch (error) {
-				this.error = error?.response?.data?.error
-					|| t('filinq', 'The decisions could not be saved.')
-			} finally {
-				this.saving = false
-			}
+			await decideFields(id, decisions).then(
+				() => this.$emit('close'),
+				(error) => {
+					this.error = error?.response?.data?.error
+						|| t('filinq', 'The decisions could not be saved.')
+				},
+			)
+			this.saving = false
 		},
 	},
 }

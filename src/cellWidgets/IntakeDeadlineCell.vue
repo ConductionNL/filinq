@@ -22,24 +22,13 @@ the working days left as a badge and the reason for the deadline as title.
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import { countdownLabel, countdownTone, localToday } from '../services/intakeDeadline.js'
+import { cellProps } from './cellProps.js'
 
 export default {
 	name: 'IntakeDeadlineCell',
 	components: { CnStatusBadge },
 
-	props: {
-		/** The handling deadline, an ISO date. */
-		value: {
-			type: String,
-			default: '',
-		},
-
-		/** The intake document of the row. */
-		row: {
-			type: Object,
-			default: () => ({}),
-		},
-	},
+	props: cellProps,
 
 	computed: {
 		/**
