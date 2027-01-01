@@ -151,9 +151,6 @@ function policyRuleModal(surface) {
 const PublicationsPage = lazy(
 	() => import('./views/publications/PublicationsPage.vue'),
 )
-const SignatureVerification = lazy(
-	() => import('./views/signing/SignatureVerification.vue'),
-)
 const SigningFolder = lazy(() => import('./views/signing/SigningFolder.vue'))
 const SigningRequestActions = lazy(
 	() => import('./views/signing/SigningRequestActions.vue'),
@@ -194,7 +191,6 @@ export default {
 	SigningFolder: { kind: 'page', component: SigningFolder },
 	SigningRequestActions: { kind: 'section', component: SigningRequestActions },
 	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
-	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
 	LegalHolds: { kind: 'page', component: LegalHolds },
 	ContractWorkspace: { kind: 'section', component: ContractWorkspace },
