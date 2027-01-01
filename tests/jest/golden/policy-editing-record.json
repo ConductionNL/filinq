@@ -21,14 +21,14 @@
 		}
 	},
 	"prohibition: empty": {
-		"json": "{\"primaryName\":\"\",\"entityType\":\"PERSON\",\"reason\":\"\",\"legalAuthority\":\"\",\"caseReference\":\"\",\"severity\":\"medium\",\"jurisdiction\":\"\",\"validUntil\":\"\",\"active\":true,\"matchRules\":[],\"bases\":[]}",
+		"json": "{\"primaryName\":\"\",\"entityType\":\"PERSON\",\"reason\":\"\",\"legalAuthority\":\"\",\"caseReference\":\"\",\"severity\":\"normal\",\"jurisdiction\":\"\",\"validUntil\":\"\",\"active\":true,\"matchRules\":[],\"bases\":[]}",
 		"record": {
 			"primaryName": "",
 			"entityType": "PERSON",
 			"reason": "",
 			"legalAuthority": "",
 			"caseReference": "",
-			"severity": "medium",
+			"severity": "normal",
 			"jurisdiction": "",
 			"validUntil": "",
 			"active": true,
@@ -37,14 +37,14 @@
 		}
 	},
 	"prohibition: falsy": {
-		"json": "{\"primaryName\":\"\",\"entityType\":\"PERSON\",\"reason\":\"\",\"legalAuthority\":\"\",\"caseReference\":\"\",\"severity\":\"medium\",\"jurisdiction\":\"\",\"validUntil\":\"\",\"active\":true,\"matchRules\":[],\"bases\":[]}",
+		"json": "{\"primaryName\":\"\",\"entityType\":\"PERSON\",\"reason\":\"\",\"legalAuthority\":\"\",\"caseReference\":\"\",\"severity\":\"normal\",\"jurisdiction\":\"\",\"validUntil\":\"\",\"active\":true,\"matchRules\":[],\"bases\":[]}",
 		"record": {
 			"primaryName": "",
 			"entityType": "PERSON",
 			"reason": "",
 			"legalAuthority": "",
 			"caseReference": "",
-			"severity": "medium",
+			"severity": "normal",
 			"jurisdiction": "",
 			"validUntil": "",
 			"active": true,
@@ -53,14 +53,14 @@
 		}
 	},
 	"prohibition: inactive": {
-		"json": "{\"primaryName\":\"\",\"entityType\":\"PERSON\",\"reason\":\"\",\"legalAuthority\":\"\",\"caseReference\":\"\",\"severity\":\"medium\",\"jurisdiction\":\"\",\"validUntil\":\"\",\"active\":false,\"matchRules\":[],\"bases\":[]}",
+		"json": "{\"primaryName\":\"\",\"entityType\":\"PERSON\",\"reason\":\"\",\"legalAuthority\":\"\",\"caseReference\":\"\",\"severity\":\"normal\",\"jurisdiction\":\"\",\"validUntil\":\"\",\"active\":false,\"matchRules\":[],\"bases\":[]}",
 		"record": {
 			"primaryName": "",
 			"entityType": "PERSON",
 			"reason": "",
 			"legalAuthority": "",
 			"caseReference": "",
-			"severity": "medium",
+			"severity": "normal",
 			"jurisdiction": "",
 			"validUntil": "",
 			"active": false,
@@ -69,14 +69,14 @@
 		}
 	},
 	"prohibition: extraRuleKeys": {
-		"json": "{\"primaryName\":\"\",\"entityType\":\"PERSON\",\"reason\":\"\",\"legalAuthority\":\"\",\"caseReference\":\"\",\"severity\":\"medium\",\"jurisdiction\":\"\",\"validUntil\":\"\",\"active\":true,\"matchRules\":[{\"type\":\"name\",\"value\":\"Jan\"},{\"value\":\"x\"}],\"bases\":[]}",
+		"json": "{\"primaryName\":\"\",\"entityType\":\"PERSON\",\"reason\":\"\",\"legalAuthority\":\"\",\"caseReference\":\"\",\"severity\":\"normal\",\"jurisdiction\":\"\",\"validUntil\":\"\",\"active\":true,\"matchRules\":[{\"type\":\"name\",\"value\":\"Jan\"},{\"value\":\"x\"}],\"bases\":[]}",
 		"record": {
 			"primaryName": "",
 			"entityType": "PERSON",
 			"reason": "",
 			"legalAuthority": "",
 			"caseReference": "",
-			"severity": "medium",
+			"severity": "normal",
 			"jurisdiction": "",
 			"validUntil": "",
 			"active": true,

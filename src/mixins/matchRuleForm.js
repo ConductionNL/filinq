@@ -76,22 +76,33 @@ export const matchRuleForm = {
 	methods: {
 		/**
 		 * Fill the form from `editingRecord`, copying its match rules, or
-		 * empty it for a create.
+		 * empty it for a create. A modal may define `normaliseForm(form, blank)` to
+		 * correct a stored value the form no longer offers.
 		 *
 		 * @spec openspec/specs/entity-publication-policies/spec.md#requirement-three-separate-admin-surfaces-must-exist
 		 */
 		resetForm() {
 			const blank = this.blankForm()
-			if (this.editingRecord) {
-				this.form = {
-					...blank,
-					...this.editingRecord,
-					matchRules: Array.isArray(this.editingRecord.matchRules)
-						? this.editingRecord.matchRules.map((r) => ({ ...r }))
-						: [],
-				}
-			} else {
-				this.form = blank
+			const form = this.editingRecord
+				? this.formFromRecord(blank)
+				: blank
+			this.form = typeof this.normaliseForm === 'function'
+				? this.normaliseForm(form, blank)
+				: form
+		},
+
+		/**
+		 * The blank form overlaid with `editingRecord`, match rules copied.
+		 *
+		 * @param {object} blank The empty form.
+		 * @return {object}
+		 */
+		formFromRecord(blank) {
+			const rules = this.editingRecord.matchRules
+			return {
+				...blank,
+				...this.editingRecord,
+				matchRules: Array.isArray(rules) ? rules.map((r) => ({ ...r })) : [],
 			}
 		},
 

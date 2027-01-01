@@ -143,7 +143,6 @@ function policyRuleModal(surface) {
 		},
 	}
 }
-const PrintJobs = lazy(() => import('./views/printJobs/PrintJobs.vue'))
 const PublicationsPage = lazy(
 	() => import('./views/publications/PublicationsPage.vue'),
 )
@@ -193,7 +192,6 @@ export default {
 	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
-	PrintJobs: { kind: 'page', component: PrintJobs },
 	LegalHolds: { kind: 'page', component: LegalHolds },
 	ContractWorkspace: { kind: 'section', component: ContractWorkspace },
 	BatchOperationDetail: { kind: 'section', component: BatchOperationDetail },
