@@ -446,6 +446,7 @@ The anonymise pipeline MUST follow this order when the resolved `outputFormat` i
 - **THEN** the file at the input's original NC path is replaced with the converted PDF/A-3b
 - **AND** the file extension is updated to `.pdf`
 - **AND** no DOCX intermediate is left behind
+- @e2e exclude covered by tests/unit/Service/AnonymizationServiceOutputFormatTest.php::testOutputFormatGuardExistsInSource + tests/unit/Service/AnonymizationServiceOutputFormatTest.php::testPdfConversionReassignsResult (phpunit); the gate returns the converted PDF node in place of the native one and, for `pdf-only`, deletes the native intermediate while keeping the PDF
 
 #### Scenario: Native file is not written when conversion is requested but fails
 
