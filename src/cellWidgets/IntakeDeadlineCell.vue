@@ -22,27 +22,20 @@ the working days left as a badge and the reason for the deadline as title.
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import { countdownLabel, countdownTone, localToday } from '../services/intakeDeadline.js'
+import { cellProps } from './cellProps.js'
 
 export default {
 	name: 'IntakeDeadlineCell',
 	components: { CnStatusBadge },
 
-	props: {
-		/** The handling deadline, an ISO date. */
-		value: {
-			type: String,
-			default: '',
-		},
-
-		/** The intake document of the row. */
-		row: {
-			type: Object,
-			default: () => ({}),
-		},
-	},
+	props: cellProps,
 
 	computed: {
-		/** @return {string} The deadline as the reader writes a date. */
+		/**
+		 * @return {string} The deadline as the reader writes a date.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
 		day() {
 			const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(this.value))
 			if (!match) {
@@ -51,12 +44,20 @@ export default {
 			return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).toLocaleDateString()
 		},
 
-		/** @return {string} The working days left, or how far past it is. */
+		/**
+		 * @return {string} The working days left, or how far past it is.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
 		countdown() {
 			return countdownLabel(this.value, localToday())
 		},
 
-		/** @return {string} The badge colour for that countdown. */
+		/**
+		 * @return {string} The badge colour for that countdown.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
 		tone() {
 			return countdownTone(this.value, localToday())
 		},

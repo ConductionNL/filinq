@@ -46,6 +46,7 @@ export default {
 		 * Move the deadline.
 		 *
 		 * @param {{deadline: string, reason: string}} change The new deadline and why.
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
 		 */
 		async change(change) {
 			this.saving = true
