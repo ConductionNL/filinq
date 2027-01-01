@@ -90,7 +90,7 @@ const ClassificationPending = lazy(
 const ComparisonView = lazy(() => import('./views/comparison/ComparisonView.vue'))
 const ConsentDetail = lazy(() => import('./views/consent/ConsentDetail.vue'))
 const ConsentIndex = lazy(() => import('./views/consent/ConsentIndex.vue'))
-const ContractDetail = lazy(() => import('./views/contracts/ContractDetail.vue'))
+const ContractWorkspace = lazy(() => import('./views/contracts/ContractWorkspace.vue'))
 const ContractPipeline = lazy(() => import('./views/contracts/ContractPipeline.vue'))
 const CorrespondenceIndex = lazy(
 	() => import('./views/correspondence/CorrespondenceIndex.vue'),
@@ -178,7 +178,7 @@ export default {
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
 	PrintJobs: { kind: 'page', component: PrintJobs },
 	LegalHolds: { kind: 'page', component: LegalHolds },
-	ContractDetail: { kind: 'page', component: ContractDetail },
+	ContractWorkspace: { kind: 'section', component: ContractWorkspace },
 	BatchOperationDetail: { kind: 'section', component: BatchOperationDetail },
 	DestructionListReview: { kind: 'section', component: DestructionListReview },
 	ContractPipeline: { kind: 'page', component: ContractPipeline },
