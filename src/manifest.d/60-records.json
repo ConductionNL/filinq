@@ -72,10 +72,54 @@
 		{
 			"id": "PrintJobs",
 			"route": "/print-jobs",
-			"type": "custom",
+			"type": "index",
 			"title": "Print jobs",
-			"component": "PrintJobs",
-			"_note": "The caller's own print jobs with status and download (print-jobs-in-the-app). type:custom because it reads GET api/print/jobs, which lists only the caller's jobs; the PDFs are in app data, not in the object."
+			"config": {
+				"actionToggles": {"showAdd": false, "showViewAction": false, "showEditAction": false, "showCopyAction": false, "showDeleteAction": false},
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/print/jobs",
+					"rowsPath": "results",
+					"refusedText": "You may not read print jobs."
+				},
+				"rowKey": "uuid",
+				"columns": [
+					{"key": "requestedAt", "label": "Sent", "formatter": "datetime"},
+					{"key": "filename", "label": "File name"},
+					{"key": "rendered", "label": "Letters"},
+					{"key": "total", "label": "In total"},
+					{
+						"key": "status",
+						"label": "Status",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"rendering": "Making the PDFs",
+								"queued": "Waiting for the printer",
+								"sent": "At the printer",
+								"printed": "Printed",
+								"failed": "Failed"
+							}
+						}
+					},
+					{"key": "statusChangedAt", "label": "Status changed", "formatter": "datetime"},
+					{"key": "statusDetails", "label": "Details"}
+				],
+				"actions": [
+					{
+						"id": "download",
+						"label": "Download",
+						"icon": "Download",
+						"type": "api-call",
+						"method": "GET",
+						"url": "/apps/filinq/api/print/jobs/{uuid}/download",
+						"download": true,
+						"filename": "{filename}",
+						"visibleWhen": {"field": "rendered", "op": "gt", "value": 0}
+					}
+				]
+			},
+			"_note": "The caller's own print jobs with status and download (print-jobs-in-the-app), as an index over the endpoint source: GET api/print/jobs lists only the caller's jobs; the PDFs are in app data, not in the object. Download is a GET api-call that saves the file, shown once a job has at least one rendered letter (the old page also hid a job still rendering)."
 		},
 		{
 			"id": "LegalHolds",
