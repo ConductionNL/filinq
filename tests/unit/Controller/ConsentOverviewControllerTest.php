@@ -166,12 +166,12 @@ class ConsentOverviewControllerTest extends TestCase {
 		return new ConsentOverviewController(
 			'filinq',
 			$this->createMock(IRequest::class),
-			$this->createMock(LoggerInterface::class),
-			$this->crud,
-			$l10n,
-			$session,
 			new ConsentAccess(userSession: $session, groupManager: $this->groups),
-			new ConsentOverview()
+			new ConsentOverview(),
+			$this->crud,
+			$session,
+			$l10n,
+			$this->createMock(LoggerInterface::class)
 		);
 
 	}//end controller()

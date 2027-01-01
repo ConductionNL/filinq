@@ -47,24 +47,24 @@ class ConsentOverviewController extends Controller {
 	 *
 	 * @param string                      $appName     The application name
 	 * @param IRequest                    $request     The request object
-	 * @param LoggerInterface             $logger      Logs a failed read
-	 * @param ConsentCrudServiceInterface $crudService Reads the consent records
-	 * @param IL10N                       $l10n        Translates the refusals
-	 * @param IUserSession                $userSession Tells who is signed in
 	 * @param ConsentAccess               $access      Says which records the caller may read
 	 * @param ConsentOverview             $overview    Shapes the rows and the key figures
+	 * @param ConsentCrudServiceInterface $crudService Reads the consent records
+	 * @param IUserSession                $userSession Tells who is signed in
+	 * @param IL10N                       $l10n        Translates the refusals
+	 * @param LoggerInterface             $logger      Logs a failed read
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly LoggerInterface $logger,
-		private readonly ConsentCrudServiceInterface $crudService,
-		private readonly IL10N $l10n,
-		private readonly IUserSession $userSession,
 		private readonly ConsentAccess $access,
 		private readonly ConsentOverview $overview,
+		private readonly ConsentCrudServiceInterface $crudService,
+		private readonly IUserSession $userSession,
+		private readonly IL10N $l10n,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 
