@@ -347,6 +347,7 @@ checkpoint and clause references only, never document content.
 
 #### Scenario: Non-conformant PDF fires the validator-backed accessibility finding
 
+@e2e tests/e2e/spec-coverage/pdfua-verapdf-matterhorn.spec.ts
 - GIVEN a profile with `pdfua-conformance-failed` at severity `warning`, an available validator, and a PDF that passes the heuristics but fails Matterhorn checkpoints
 - WHEN validation runs
 - THEN the findings contain `{checkId: "pdfua-conformance-failed", category: "accessibility"}` with the flavour and failed-checkpoint references in params

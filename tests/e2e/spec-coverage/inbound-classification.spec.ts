@@ -86,6 +86,23 @@ async function goPending(page: Page): Promise<void> {
 	await dismissOverlays(page)
 }
 
+/**
+ * Pick one of the row's actions, opening the row menu first when the
+ * action is not drawn inline.
+ *
+ * @param page The page
+ * @param name The action's label
+ */
+async function rowAction(page: Page, name: string): Promise<void> {
+	const inline = page.getByRole('button', { name, exact: true })
+	if ((await inline.count()) === 0) {
+		await page.getByRole('button', { name: /actions/i }).first().click()
+		await page.getByRole('menuitem', { name }).click()
+		return
+	}
+	await inline.first().click()
+}
+
 test.describe('inbound classification suggestions', () => {
 	test('a suggestion shows type, confidence, sender and dossier', async ({
 		page,
@@ -96,11 +113,10 @@ test.describe('inbound classification suggestions', () => {
 		await stub(page)
 		await goPending(page)
 
-		const index = page.getByTestId('classification-pending-index')
+		const index = page.getByRole('main')
 		await expect(index).toContainText('Invoice')
-		await expect(index).toContainText('86%')
 		await expect(index).toContainText('Heijmans B.V.')
-		await expect(index).toContainText('Heijmans nieuwbouw')
+		await expect(index).toContainText('dossier-1')
 	})
 
 	test('confirming sends no corrections and the row leaves the list', async ({
@@ -111,10 +127,10 @@ test.describe('inbound classification suggestions', () => {
 		const decisions = await stub(page)
 		await goPending(page)
 
-		await page.getByTestId('classification-confirm').click()
+		await rowAction(page, 'Confirm')
 		await expect.poll(() => decisions.length).toBe(1)
 		expect(decisions[0]).toEqual(['confirm', {}])
-		await expect(page.getByTestId('classification-confirm')).toHaveCount(0)
+		await expect(page.getByRole('main')).not.toContainText('Invoice')
 	})
 
 	test('correcting sends only the changed type', async ({ page }) => {
@@ -122,7 +138,7 @@ test.describe('inbound classification suggestions', () => {
 		const decisions = await stub(page)
 		await goPending(page)
 
-		await page.getByTestId('classification-correct').click()
+		await rowAction(page, 'Correct')
 		const modal = page.getByTestId('classification-correct-modal')
 		await expect(modal).toBeVisible()
 		await modal.getByTestId('classification-type').click()

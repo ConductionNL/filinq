@@ -22,6 +22,7 @@ Rows: `in-ack` (filinq matrix)
 
 #### Scenario: A mailed letter is acknowledged
 
+@e2e tests/e2e/intake-acknowledgement.spec.ts
 - GIVEN an active rule for channel `mail` with the template "Ontvangstbevestiging"
 - WHEN a message from `j.devries@example.nl` arrives in the intake inbox
 - THEN `j.devries@example.nl` receives the acknowledgement naming the subject and the received date, and the registrar sees "Acknowledged" on its row in `/intake`
@@ -44,6 +45,7 @@ record `queued-as-letter`.
 
 #### Scenario: A paper letter gets a letter back
 
+@e2e tests/e2e/intake-acknowledgement.spec.ts
 - GIVEN an active rule for channel `scan` with an acknowledgement template
 - WHEN a scanned letter from a sender without an e-mail address arrives
 - THEN the registrar sees "Queued as letter" on the row, and the letter is in the outgoing post
@@ -61,6 +63,7 @@ Rows: `in-stamp` (filinq matrix), featureRequest https://github.com/paperless-ng
 
 #### Scenario: A registrar prints a stamped scan
 
+@e2e tests/e2e/intake-acknowledgement.spec.ts
 - GIVEN an active rule with the stamp switched on and a scan that arrives on 14 October
 - WHEN the registrar chooses "Open stamped copy" on its row in `/intake`
 - THEN the first page shows "Ontvangen" and 14 October, and the arrived scan still has its original checksum
@@ -74,6 +77,7 @@ the stamped copy when one exists.
 
 #### Scenario: A registrar sees who was not told
 
+@e2e tests/e2e/intake-acknowledgement.spec.ts
 - GIVEN three waiting documents, one acknowledged, one refused and one without a rule
 - WHEN the registrar opens `/intake`
 - THEN the acknowledged column reads "Sent", "Refused" and empty for the three rows

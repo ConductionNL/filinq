@@ -1192,6 +1192,7 @@ A detected entity whose winning match is a prohibition MUST NOT be auto-skipped.
 
 #### Scenario: Standing-consent entity is skipped on load
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - **GIVEN** an active `standingPublicationConsent` rule matching "Woordvoerder Jansen"
 - **AND** a document containing "Woordvoerder Jansen" is analysed
 - **WHEN** extraction completes

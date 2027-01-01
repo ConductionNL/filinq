@@ -360,6 +360,7 @@ The subfolder MUST be created if it does not already exist. The move MUST be a s
 
 #### Scenario: Single source file lands in the subfolder
 
+@e2e tests/e2e/workflows/folder-anonymisation-subfolder.spec.ts
 - **GIVEN** a batch with a source file at `<dossier>/foo.pdf`
 - **AND** the configured subfolder name is `anonymised` (default)
 - **WHEN** the batch anonymise completes
@@ -370,6 +371,7 @@ The subfolder MUST be created if it does not already exist. The move MUST be a s
 
 #### Scenario: Multiple files all land in the subfolder
 
+@e2e tests/e2e/workflows/folder-anonymisation-subfolder.spec.ts
 - **GIVEN** a batch with three source files (`foo.pdf`, `bar.docx`, `baz.txt`) at `<dossier>/`
 - **WHEN** the batch anonymise completes (with Change A's PDF default in effect)
 - **THEN** `<dossier>/anonymised/foo.pdf`, `<dossier>/anonymised/bar.pdf`, `<dossier>/anonymised/baz.pdf` exist
@@ -378,6 +380,7 @@ The subfolder MUST be created if it does not already exist. The move MUST be a s
 
 #### Scenario: Subfolder is created if it doesn't exist
 
+@e2e tests/e2e/workflows/folder-anonymisation-subfolder.spec.ts
 - **GIVEN** a dossier folder that does NOT yet contain a `<subfolder>/` directory
 - **WHEN** the first batch anonymise runs
 - **THEN** the subfolder is created
@@ -390,6 +393,7 @@ The destination filename in the subfolder MUST be the source file's base name wi
 
 #### Scenario: Fresh source filename copies cleanly
 
+@e2e tests/e2e/workflows/folder-anonymisation-subfolder.spec.ts
 - **GIVEN** a source file `<dossier>/foo.pdf`
 - **WHEN** the batch anonymise produces a redacted file
 - **THEN** the redacted filename in the subfolder is `foo.pdf` (no suffix added)
@@ -405,6 +409,7 @@ The destination filename in the subfolder MUST be the source file's base name wi
 
 #### Scenario: `_anonymized` in the middle of a filename is preserved
 
+@e2e tests/e2e/workflows/folder-anonymisation-subfolder.spec.ts
 - **GIVEN** a source file `<dossier>/foo_anonymized_v2.pdf` (suffix is not at the end)
 - **WHEN** the batch anonymise runs
 - **THEN** the redacted filename in the subfolder is `foo_anonymized_v2.pdf` (no part stripped — the regex matches `_anonymized` only at the end of the base name)
@@ -416,6 +421,7 @@ If `<source>/<subfolder>/` exists from a previous run, the new run MUST reuse it
 
 #### Scenario: Re-run overwrites prior output
 
+@e2e tests/e2e/workflows/folder-anonymisation-subfolder.spec.ts
 - **GIVEN** `<dossier>/anonymised/foo.pdf` from a prior batch run
 - **AND** a current batch run that produces a new redacted version of `foo.pdf`
 - **WHEN** the current batch completes
@@ -424,6 +430,7 @@ If `<source>/<subfolder>/` exists from a previous run, the new run MUST reuse it
 
 #### Scenario: Stale files in the subfolder are not auto-removed
 
+@e2e tests/e2e/workflows/folder-anonymisation-subfolder.spec.ts
 - **GIVEN** `<dossier>/anonymised/old-file.pdf` from a prior batch run
 - **AND** a current batch run that does NOT include `old-file.pdf` in its source set
 - **WHEN** the current batch completes
@@ -437,6 +444,7 @@ The configuration key `filinq.anonymisation.output_subfolder_name` MUST be reada
 
 #### Scenario: Default is `anonymised`
 
+@e2e tests/e2e/workflows/folder-anonymisation-subfolder.spec.ts
 - **GIVEN** a fresh Filinq install where `output_subfolder_name` is unset
 - **WHEN** the batch anonymise reads the config
 - **THEN** the resolved subfolder name is `anonymised`

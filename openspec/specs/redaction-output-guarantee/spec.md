@@ -73,6 +73,7 @@ the batch path, and `filinq.review.checked_gate` SHALL show and link to
 OpenRegister's `anonymisation.requireReview`.
 
 #### Scenario: an unchecked document is refused by the engine, and filinq says why
+@e2e tests/e2e/spec-coverage/redaction-guarantees-from-the-engine.spec.ts
 - GIVEN `anonymisation.requireReview` on and a document with an undecided detection
 - WHEN the reviewer starts a batch anonymisation in filinq
 - THEN OpenRegister refuses with 409, filinq shows its message for that document, and no copy is written
@@ -85,6 +86,7 @@ OpenRegister's `anonymisation.requireReview`.
 - @e2e exclude a cross-app write; covered by PHPUnit `WorkbenchEngineBridgeTest::testMarkReviewedPostsTheEngineMark`
 
 #### Scenario: The screen path is gated
+@e2e tests/e2e/workflows/redaction-gate.spec.ts
 - GIVEN `anonymisation.requireReview` on and a document whose entities have been detected and not reviewed
 - WHEN an operator asks for the anonymised output
 - THEN OpenRegister refuses it, and filinq's message says the document must be checked first
@@ -121,12 +123,14 @@ and the moment.
 
 #### Scenario: An original is never referenced
 
+@e2e tests/e2e/workflows/redaction-gate.spec.ts
 - GIVEN a record whose original and redacted copy both exist
 - WHEN the list is composed
 - THEN the entry resolves through the `anonymizationLink` to the redacted copy, and the original appears nowhere
 
 #### Scenario: A record that is not ready stops the list
 
+@e2e tests/e2e/workflows/redaction-gate.spec.ts
 - GIVEN a record in the view with no redacted copy
 - WHEN the list is composed
 - THEN the composition reports that record as not ready and produces nothing
@@ -141,12 +145,14 @@ be written, the download MUST NOT be served.
 
 #### Scenario: A reuse condition is accepted before the file arrives
 
+@e2e tests/e2e/workflows/redaction-gate.spec.ts
 - GIVEN a published document gated on a hergebruiksvoorwaarde
 - WHEN a reader downloads it
 - THEN they accept the agreement first and the acceptance is recorded with its version
 
 #### Scenario: A new version asks again
 
+@e2e tests/e2e/workflows/redaction-gate.spec.ts
 - GIVEN a reader who accepted version 1
 - WHEN the agreement is published as version 2 and they download again
 - THEN they are asked again
@@ -220,24 +226,28 @@ When the four-eyes setting applies to a run, filinq SHALL refuse to write a reda
 
 #### Scenario: One officer checks and anonymises a Woo document
 
+@e2e tests/e2e/spec-coverage/redaction-four-eyes-setting.spec.ts
 - **GIVEN** the setting is `woo` and Fenna marked the findings of a document in a Woo case as checked
 - **WHEN** Fenna asks to anonymise that document
 - **THEN** the answer is 409 with reason `same_person` and no redacted copy is written
 
 #### Scenario: A colleague anonymises after the check
 
+@e2e tests/e2e/spec-coverage/redaction-four-eyes-setting.spec.ts
 - **GIVEN** the setting is `woo` and Fenna marked the findings of a document in a Woo case as checked
 - **WHEN** Daan asks to anonymise that document
 - **THEN** the redacted copy is written
 
 #### Scenario: Outside a Woo case one officer may do both
 
+@e2e tests/e2e/spec-coverage/redaction-four-eyes-setting.spec.ts
 - **GIVEN** the setting is `woo` and Fenna checked a document that is not in a Woo case
 - **WHEN** Fenna asks to anonymise it
 - **THEN** the redacted copy is written
 
 #### Scenario: Always means every document
 
+@e2e tests/e2e/spec-coverage/redaction-four-eyes-setting.spec.ts
 - **GIVEN** the setting is `always` and Fenna checked a document that is not in a Woo case
 - **WHEN** Fenna asks to anonymise it
 - **THEN** the answer is 409 with reason `same_person`

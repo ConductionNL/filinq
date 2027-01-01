@@ -34,6 +34,7 @@ expired certificate MUST be refused.
 
 #### Scenario: Admin configures the organisation certificate
 
+@e2e tests/e2e/spec-coverage/document-waarmerk-certification.spec.ts
 - GIVEN a Nextcloud admin on the Filinq admin settings page
 - WHEN they upload the organisation certificate PEM and set the private-key `credentialRef`
 - THEN the panel shows the certificate subject, fingerprint, and expiry
@@ -70,6 +71,7 @@ The UI and docs MUST NOT claim a qualified seal.
 
 #### Scenario: WOO officer seals an anonymized PDF
 
+@e2e tests/e2e/spec-coverage/document-waarmerk-certification.spec.ts
 - GIVEN an anonymized PDF the user can access
 - WHEN they trigger "Waarmerk toevoegen" on the document
 - THEN a sealed PDF is produced whose final page shows the waarmerk mark, organisation name, verification code, and QR
@@ -104,6 +106,7 @@ referencing the `anonymizationLinkId`.
 
 #### Scenario: Processing certificate for an anonymization run
 
+@e2e tests/e2e/spec-coverage/document-waarmerk-certification.spec.ts
 - GIVEN a completed anonymization with an `anonymizationLink` record
 - WHEN the user requests an anonymization certificate for it
 - THEN a sealed certificate PDF is produced stating what was detected/redacted per entity type (counts), when, by which backend, and by whom
@@ -141,6 +144,7 @@ certificate, returning exactly one of `valid`, `hash-mismatch`, `revoked`,
 
 #### Scenario: Citizen verifies a sealed document via the QR
 
+@e2e tests/e2e/spec-coverage/document-waarmerk-certification.spec.ts
 - GIVEN a citizen holding a sealed PDF and scanning its QR code
 - WHEN they open the verification page and select their local copy of the file
 - THEN the page computes the hash locally and reports `valid` with the organisation name and seal timestamp
@@ -149,6 +153,7 @@ certificate, returning exactly one of `valid`, `hash-mismatch`, `revoked`,
 
 #### Scenario: Tampered document is detected
 
+@e2e tests/e2e/spec-coverage/document-waarmerk-certification.spec.ts
 - GIVEN a sealed document whose bytes were modified after sealing
 - WHEN it is verified against its waarmerk code
 - THEN the result is `hash-mismatch`
@@ -175,6 +180,7 @@ Revocation MUST be irreversible via the API.
 
 #### Scenario: Revoked seal never verifies as valid
 
+@e2e tests/e2e/spec-coverage/document-waarmerk-certification.spec.ts
 - GIVEN a waarmerk revoked with reason "document withdrawn after objection"
 - WHEN the (unmodified) sealed document is verified with the correct code and hash
 - THEN the result is `revoked`
@@ -208,6 +214,7 @@ as the board `filinq/FqSigningRequest` draws.
 
 #### Scenario: The sender downloads the evidence document
 
+@e2e tests/e2e/spec-coverage/document-waarmerk-certification.spec.ts
 - GIVEN a signing request that three signers have signed
 - WHEN the sender chooses "Bewijsdocument downloaden (pdf)"
 - THEN one PDF lists the three signers, their methods and the times of every step, with the checksums of the document
