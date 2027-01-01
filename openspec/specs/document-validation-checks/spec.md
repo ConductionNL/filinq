@@ -339,11 +339,13 @@ checkpoint and clause references only, never document content.
 
 - GIVEN the validator-backed accessibility checks
 - WHEN they produce findings
-- THEN `pdfua-conformance-failed` params carry the flavour (`ua1`), the failed-checkpoint count and the top Matterhorn clause/test references (REQ-DDPUM-001)
+- THEN `pdfua-conformance-failed` params carry the flavour (`1` for PDF/UA-1, the report's `ua1` without its prefix), the failed-checkpoint count and the top Matterhorn clause/test references (REQ-DDPUM-001)
 - AND `accessibility-validator-unavailable` fires when a validator-backed accessibility check is enabled in the resolved profile but the veraPDF binary is absent or disabled, with severity `warning`, non-escalatable, so absence is visible and never a silent skip
 - AND the per-profile opt-in exists because each validator invocation costs a JVM start per document, and the off-by-default follows the profiles rule `verapdf-validation` already establishes
 - AND they ride the existing catalogue/profile/severity mechanism, and aggregation (`validationStatus`) and the 422 blocking gate apply to these findings exactly as to existing checks
 - AND the wave-1 heuristic accessibility checks (`pdf-not-tagged`, `pdf-language-missing`, `pdf-title-missing`, `pdfua-identifier-missing`) keep their ids and stay unchanged, the always-available floor
+
+@e2e exclude a validator run needs veraPDF, so the unit level proves it with a fake validator: tests/unit/Service/Validation/PdfUaChecksTest.php testANonConformantPdfFiresTheFindingBesideTheHeuristics (flavour, failed-checkpoint count, Matterhorn references, heuristic findings beside it), testAMissingValidatorIsAnExplicitWarning (warning, never escalated, no silent skip), testShippedDefaultsLeaveTheValidatorChecksOff (opt-in, off by default) and testAHeuristicPassWithAValidatorFailIsAFail (aggregation and the blocking status the 422 gate reads); tests/unit/Service/Validation/AccessibilityChecksProbeTest.php testABarePdfFailsAllButThePdfUaCheckAsWarnings and testATaggedPdfWithoutIdentifierFailsOnlyThePdfUaCheck (the heuristic ids and results unchanged). The JVM-cost reason for the opt-in is a rationale, not behaviour.
 
 #### Scenario: Non-conformant PDF fires the validator-backed accessibility finding
 
