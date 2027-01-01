@@ -357,6 +357,7 @@ checked with an explicit by-eye confirmation.
 - GIVEN a scan and no OCR installed
 - WHEN the rendition is prepared
 - THEN `textLayer` is `none`, the workbench shows it as such and says detection could not read the pages, and "mark as reviewed" asks for an explicit confirmation that the pages were read by eye
+- @e2e exclude covered by tests/unit/Service/Review/ReviewRenditionServiceTest.php::testNoOcrMeansNoTextLayer, tests/unit/Service/Review/DocumentReviewServiceTest.php::testNoTextLayerNeedsTheByEyeConfirmation (phpunit) and src/views/anonymization/ReviewWorkbench.spec.js::asks for the by-eye confirmation without a text layer and sends it (jest): a scan with no OCR gets `textLayer: none`, the check is refused as `no_text_layer` until the by-eye confirmation is sent, and the workbench names the scan as having no text layer
 
 ### Requirement: The screen tells a certain finding from an uncertain one, by organisation settings (REQ-DDARW-013)
 
