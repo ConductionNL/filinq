@@ -212,7 +212,12 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 	 *
 	 * @return AnonymizationController
 	 */
-	private function controller(array $consents, bool $everyRelationIn=false, ?ConsentService $store=null, ?ConsentCrudService $crud=null): AnonymizationController {
+	private function controller(
+		array $consents,
+		bool $everyRelationIn=false,
+		?ConsentService $store=null,
+		?ConsentCrudService $crud=null
+	): AnonymizationController {
 		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$logger = $this->createMock(type: LoggerInterface::class);
@@ -260,7 +265,13 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 	 *
 	 * @return SkipRelationConsentGate
 	 */
-	private function gate(array $consents, LoggerInterface $logger, bool $everyRelationIn=false, ?ConsentService $store=null, ?ConsentCrudService $crud=null): SkipRelationConsentGate {
+	private function gate(
+		array $consents,
+		LoggerInterface $logger,
+		bool $everyRelationIn=false,
+		?ConsentService $store=null,
+		?ConsentCrudService $crud=null
+	): SkipRelationConsentGate {
 		$mapper = new class($everyRelationIn) {
 			/**
 			 * Remember whether the relation is in the anonymise set.
@@ -290,7 +301,11 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 			 * @return list<array<string, mixed>>
 			 */
 			public function findEntitiesForAnonymization(int $fileId): array {
-				return ($this->inSet === true) ? [['relation_id' => 1, 'entity_value' => 'Anneke Jansen']] : [];
+				if ($this->inSet === true) {
+					return [['relation_id' => 1, 'entity_value' => 'Anneke Jansen']];
+				}
+
+				return [];
 			}
 		};
 		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
