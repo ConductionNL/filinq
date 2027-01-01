@@ -150,8 +150,8 @@ const SignatureVerification = lazy(
 	() => import('./views/signing/SignatureVerification.vue'),
 )
 const SigningFolder = lazy(() => import('./views/signing/SigningFolder.vue'))
-const SigningRequestDetail = lazy(
-	() => import('./views/signing/SigningRequestDetail.vue'),
+const SigningRequestActions = lazy(
+	() => import('./views/signing/SigningRequestActions.vue'),
 )
 const SigningRequestForm = lazy(
 	() => import('./views/signing/SigningRequestForm.vue'),
@@ -188,7 +188,7 @@ export default {
 	TemplateImport: { kind: 'page', component: TemplateImport },
 	WizardRunner: { kind: 'page', component: WizardRunner },
 	SigningFolder: { kind: 'page', component: SigningFolder },
-	SigningRequestDetail: { kind: 'page', component: SigningRequestDetail },
+	SigningRequestActions: { kind: 'section', component: SigningRequestActions },
 	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
