@@ -90,6 +90,8 @@ class WaarmerkStampComposerTest extends TestCase {
 		$this->assertSame(3, $this->pages($sealed));
 		$this->assertSame('abc', $seen['stamp']['verificationCode']);
 		$this->assertSame('Gemeente Demostad', $seen['stamp']['organisation']);
+		$this->assertSame('2026-11-14T10:00:00+00:00', $seen['stamp']['sealedAt']);
+		$this->assertSame('https://example.test/verify/abc', $seen['stamp']['verificationUrl']);
 		$this->assertStringStartsWith('data:image/svg+xml;base64,', $seen['stamp']['qr']);
 		$this->assertStringContainsString('<svg', (string) base64_decode(substr($seen['stamp']['qr'], 26)));
 	}//end testAppendsTheStampAsTheFinalPage()

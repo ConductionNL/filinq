@@ -118,6 +118,7 @@ rewrite these settings silently (no repair step, no boot hook).
 - THEN the panel shows the register that currently owns the wiring
 - AND the settings change only when the admin runs the action to rewire
 - AND no server code writes OR's archival settings
+- @e2e exclude a settings panel state with no round trip to drive: covered by vitest (src/views/settings/ArchivalWiringSettings.spec.js::names the register that owns the wiring and leaves it until the admin acts, which asserts the panel names the owning register, offers the link action and sends no write) and by PHPUnit (tests/unit/Architecture/RetentionArchitectureTest.php::testNoServerCodeWritesTheArchivalSettings)
 
 ### Requirement: Record schemas carry retention categories computed by OpenRegister (REQ-DDARE-003)
 
@@ -211,6 +212,7 @@ controllers or a parallel approval path.
 - THEN the index shows each list's status, object count and created date
 - AND the detail view lists each proposed object with title, schema, register, archiefactiedatum and selectielijst category
 - AND full approval is offered when no object is excluded
+- @e2e exclude list and detail rendering over OpenRegister's destruction-list routes: covered by vitest (tests/vitest/destructionListIndexColumns.spec.js pins the index columns status, object count and created date; tests/vitest/destructionLists.spec.js::lists each proposed object with title, schema, register, action date and category pins the detail rows; src/views/destructionLists/DestructionListReview.spec.js::puts a kept record back so the list is approved in full pins full approval)
 
 #### Scenario: Access control is OpenRegister's 403, not UI hiding
 
@@ -218,6 +220,7 @@ controllers or a parallel approval path.
 - WHEN they call a destruction-list operation from the Archiefbeheer UI
 - THEN OpenRegister's 403 refusal is passed on to the user
 - AND the UI does not rely on hiding controls for access control
+- @e2e exclude the refusal is OpenRegister's and the UI only passes it on: covered by vitest (tests/vitest/destructionLists.spec.js::hands on OpenRegister's refusal of a non-archivist and src/views/destructionLists/DestructionListReview.spec.js::shows OpenRegister's refusal of a non-archivist as it comes, which assert the 403 and OpenRegister's message reach the user unchanged)
 
 ### Requirement: Verklaring van vernietiging is listed and permanent (REQ-DDARE-005)
 
@@ -268,6 +271,7 @@ record read-only with a transfer indicator.
 - WHEN a user attempts to edit it through the Filinq UI
 - THEN the UI presents the record read-only with a transfer indicator
 - AND a forced API write is rejected by OpenRegister with 409 `OBJECT_TRANSFERRED`
+- @e2e exclude the read-only state is page logic and the 409 is OpenRegister's own, outside this repository: covered by vitest (tests/vitest/dossierTransferred.spec.js, which asserts a transferred dossier says it is read only, starts no rename and switches every change off)
 
 #### Scenario: E-depot delivery and dossier fields are owned by sibling changes
 

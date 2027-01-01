@@ -35,8 +35,7 @@ describe('readingLabel', () => {
 
 describe('the inbox', () => {
 	it('has a reading column', () => {
-		const source = readFileSync('src/views/intake/IntakeIndex.vue', 'utf8')
-		expect(source).toContain("key: 'readingState'")
-		expect(source).toContain('#column-readingState')
+		const page = JSON.parse(readFileSync('src/manifest.d/20-intake.json', 'utf8')).pages.find((candidate) => candidate.id === 'Intake')
+		expect(page.config.columns.map((column) => column.key)).toContain('readingState')
 	})
 })

@@ -47,6 +47,7 @@ function batch(status: string, processedRows = 0) {
 test.describe('bulk send', () => {
 	test('a mixed list yields a report, then a partial batch', async ({ page }) => {
 		// @e2e openspec/specs/bulk-signing-field-builder/spec.md#scenario-mixed-csv-yields-a-report-then-a-partial-batch
+		// @e2e openspec/specs/bulk-signing-field-builder/spec.md#scenario-the-wizard-walks-upload-to-tracked-batch
 		let uploaded = ''
 		let confirmed = false
 		await page.route('**/apps/filinq/api/signing/batches', async (route) => {

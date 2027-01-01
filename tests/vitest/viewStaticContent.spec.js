@@ -47,7 +47,7 @@ async function view(path) {
 
 describe('fixed view content golden', () => {
 	it('the consent detail options', async () => {
-		const options = await view('consent/ConsentDetail.vue')
+		const options = await view('consent/ConsentDetailBody.vue')
 		golden('viewStaticContent-consent-detail-data', options.data.call({}))
 	})
 
