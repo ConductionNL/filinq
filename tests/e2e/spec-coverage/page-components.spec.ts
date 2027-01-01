@@ -236,14 +236,13 @@ test.describe('page components — custom dictionaries', () => {
 		).toBeVisible()
 	})
 
-	test('CustomDictionaryDetail paints its term-management panel at /custom-dictionaries/<absent-id>', async ({
+	test('CustomDictionaryDetail mounts its term-management section at /custom-dictionaries/<absent-id>', async ({
 		page,
 	}) => {
 		await go(page, `custom-dictionaries/${ABSENT_ID}`)
-		const detail = page.locator('.custom-dictionary-detail')
-		await expect(
-			detail.getByRole('button', { name: 'Back to custom dictionaries' }),
-		).toBeVisible()
+		// A type:detail page: the shared page draws the header and the
+		// not-found state, and the CustomDictionaryTerms section mounts below.
+		const detail = page.locator('.custom-dictionary-terms')
 		await expect(detail.getByRole('heading', { name: 'Terms' })).toBeVisible()
 		await expect(detail.getByRole('button', { name: 'Add term' })).toBeVisible()
 		// No dictionary resolved, so the terms panel shows its empty state.

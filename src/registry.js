@@ -97,8 +97,8 @@ const ContractPipeline = lazy(() => import('./views/contracts/ContractPipeline.v
 const CorrespondenceIndex = lazy(
 	() => import('./views/correspondence/CorrespondenceIndex.vue'),
 )
-const CustomDictionaryDetail = lazy(
-	() => import('./views/customDictionary/CustomDictionaryDetail.vue'),
+const CustomDictionaryTerms = lazy(
+	() => import('./views/customDictionary/CustomDictionaryTerms.vue'),
 )
 const DashboardAnonymizationWidget = lazy(
 	() => import('./views/dashboard/DashboardAnonymizationWidget.vue'),
@@ -222,5 +222,5 @@ export default {
 	DossierWorkspace: { kind: 'section', component: DossierWorkspace },
 	DossierFormModal: { kind: 'modal', component: DossierFormModal },
 	IntakeIndex: { kind: 'page', component: IntakeIndex },
-	CustomDictionaryDetail: { kind: 'page', component: CustomDictionaryDetail },
+	CustomDictionaryTerms: { kind: 'section', component: CustomDictionaryTerms },
 }
