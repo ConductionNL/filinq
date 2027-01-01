@@ -60,7 +60,7 @@ describe('the notes panel of the file viewer', () => {
 
 describe('the notes panel of a dossier', () => {
 	it("shows the selected document's own notes, and none for a missing one", async () => {
-		const { notesFileId } = await computedOf('dossier/DossierDetail.vue')
+		const { notesFileId } = await computedOf('dossier/DossierWorkspace.vue')
 
 		expect(
 			notesFileId.call({ dossierStore: { selectedDocument: { id: 21 } } }),

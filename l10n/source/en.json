@@ -156,6 +156,7 @@
         "Not filed": "Not filed",
         "Recorded for {dossier}; the file was not moved because you cannot open its folder": "Recorded for {dossier}; the file was not moved because you cannot open its folder",
         "Rejected. The document stays as it is.": "Rejected. The document stays as it is.",
+        "Rename dossier": "Rename dossier",
         "Replaced": "Replaced",
         "Sender not known yet": "Sender not known yet",
         "Someone already decided this suggestion.": "Someone already decided this suggestion.",
