@@ -34,7 +34,7 @@ class ConsentOverviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeepsOnlyDocumentRecords(): void {
-		$overview = ConsentOverview::build(
+		$overview = (new ConsentOverview())->build(
 			[
 				['id' => 'a', 'scope' => 'document', 'consentStatus' => 'pending'],
 				['id' => 'b', 'consentStatus' => 'consent_given'],
@@ -54,7 +54,7 @@ class ConsentOverviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testMarksPolicyPreEmptedRecords(): void {
-		$overview = ConsentOverview::build(
+		$overview = (new ConsentOverview())->build(
 			[
 				['id' => 'a', 'policyMatch' => ['ruleUuid' => 'r1']],
 				['id' => 'b', 'policyMatch' => null],
@@ -72,7 +72,7 @@ class ConsentOverviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountsEachStatusOnItsOwn(): void {
-		$overview = ConsentOverview::build(
+		$overview = (new ConsentOverview())->build(
 			[
 				['consentStatus' => 'pending'],
 				['consentStatus' => 'pending'],
@@ -96,7 +96,7 @@ class ConsentOverviewTest extends TestCase {
 	public function testAnEmptyListAnswersZeros(): void {
 		$this->assertSame(
 			['results' => [], 'stats' => ['total' => 0, 'pending' => 0, 'approved' => 0, 'objected' => 0]],
-			ConsentOverview::build([])
+			(new ConsentOverview())->build([])
 		);
 
 	}//end testAnEmptyListAnswersZeros()

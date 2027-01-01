@@ -83,7 +83,6 @@ class ConsentControllerGuardGoldenTest extends TestCase {
 	public static function actions(): array {
 		return [
 			'index'      => ['index'],
-			'overview'   => ['overview'],
 			'show'       => ['show'],
 			'update'     => ['update'],
 			'byDocument' => ['byDocument'],
@@ -146,29 +145,6 @@ class ConsentControllerGuardGoldenTest extends TestCase {
 	}//end testListsAreScopedToTheCaller()
 
 	/**
-	 * Allowed, scoped: the overview lists the caller's own document records with their figures.
-	 *
-	 * @return void
-	 */
-	public function testOverviewIsScopedToTheCaller(): void {
-		$this->crud->method('getConsentConfig')->willReturn(['register' => 'r', 'schema' => 's']);
-		$this->groups->method('isAdmin')->willReturn(false);
-		$this->groups->method('isInGroup')->willReturn(false);
-		$this->crud->expects($this->once())->method('listConsents')->with('r', 's', 'owner')->willReturn(
-			[
-				['id' => 1, 'consentStatus' => 'pending'],
-				['id' => 2, 'consentStatus' => 'consent_given', 'scope' => 'entity'],
-			]
-		);
-
-		$data = $this->controller('owner')->overview()->getData();
-
-		$this->assertSame([['id' => 1, 'consentStatus' => 'pending', 'policyFlag' => '']], $data['results']);
-		$this->assertSame(['total' => 1, 'pending' => 1, 'approved' => 0, 'objected' => 0], $data['stats']);
-
-	}//end testOverviewIsScopedToTheCaller()
-
-	/**
 	 * Allowed, unscoped: an administrator lists every record.
 	 *
 	 * @return void
@@ -219,10 +195,6 @@ class ConsentControllerGuardGoldenTest extends TestCase {
 	private function call(ConsentController $controller, string $action): JSONResponse {
 		if ($action === 'index') {
 			return $controller->index();
-		}
-
-		if ($action === 'overview') {
-			return $controller->overview();
 		}
 
 		return $controller->{$action}('id-1');

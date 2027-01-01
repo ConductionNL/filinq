@@ -41,7 +41,7 @@ final class ConsentOverview {
 	 *
 	 * @spec openspec/changes/declarative-pages-g1-1/specs/consent-management/spec.md
 	 */
-	public static function build(array $consents): array {
+	public function build(array $consents): array {
 		$documents = array_filter(
 			$consents,
 			static fn (array $consent): bool => (($consent['scope'] ?? 'document') === 'document')
