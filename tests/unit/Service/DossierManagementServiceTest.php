@@ -524,6 +524,49 @@ final class DossierManagementServiceTest extends TestCase {
 	}//end testUnresolvableMembershipReferenceIsSurfaced()
 
 	/**
+	 * A dossier the caller cannot read is refused before any file is looked at.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-management-ui/spec.md#scenario-the-detail-reads-only-what-the-caller-may-read
+	 */
+	public function testAnUnreadableDossierIsRefusedBeforeAnyFileIsRead(): void {
+		$this->rootFolder->expects($this->never())->method('getUserFolder');
+
+		try {
+			$this->service->detail('nope');
+			self::fail('expected a refusal');
+		} catch (RuntimeException $e) {
+			self::assertSame(404, $e->getCode());
+		}
+
+	}//end testAnUnreadableDossierIsRefusedBeforeAnyFileIsRead()
+
+	/**
+	 * Documents resolve through the caller's own user folder; a file the caller cannot see keeps no name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dossier-management-ui/spec.md#scenario-the-detail-reads-only-what-the-caller-may-read
+	 */
+	public function testADocumentTheCallerCannotSeeIsListedWithoutItsName(): void {
+		$this->seedDossier([
+			'@self' => ['id' => 'd1', 'folder' => null],
+			'name' => 'Woo 2026-001',
+			'documents' => ['42'],
+		]);
+
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->expects($this->once())->method('getById')->with(42)->willReturn([]);
+		$this->rootFolder->expects($this->once())->method('getUserFolder')->with('alice')->willReturn($userFolder);
+
+		$documents = $this->service->detail('d1')['documents'];
+
+		self::assertSame([['id' => 42, 'name' => '', 'missing' => true, 'referenced' => true]], $documents);
+
+	}//end testADocumentTheCallerCannotSeeIsListedWithoutItsName()
+
+	/**
 	 * The index reports the missing count separately from the total.
 	 *
 	 * Folding it into the total would make a dossier that has lost a document

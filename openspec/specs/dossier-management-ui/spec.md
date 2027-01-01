@@ -69,6 +69,8 @@ access, as the scenarios below state.
 
 #### Scenario: The detail reads only what the caller may read
 
+<!-- @e2e exclude covered by tests/unit/Service/DossierManagementServiceTest.php::testAnUnreadableDossierIsRefusedBeforeAnyFileIsRead + ::testADocumentTheCallerCannotSeeIsListedWithoutItsName + ::testUnknownDossierIsRefused and tests/unit/Controller/DossierManagementControllerTest.php::testUnreadableDossierAnswers404 (phpunit) — a dossier OpenRegister does not return to the caller answers 404 before any user folder is opened, and every document resolves through the caller's own user folder, so a file the caller cannot see keeps no name. Such a file is still counted as a missing row by its id rather than left out, so an operator notices a dossier that lost a document -->
+
 - GIVEN a caller and a dossier id
 - WHEN the detail endpoint is called
 - THEN it verifies the caller can read the dossier object before aggregating anything (no IDOR via the dossier id)
