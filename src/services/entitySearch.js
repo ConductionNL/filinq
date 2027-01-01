@@ -125,3 +125,22 @@ export function otherLabel(kind, count) {
 	}
 	return t('filinq', 'Emails: {count}', { count })
 }
+
+/**
+ * The readable documents as table rows: the dossier's name, the anonymisation
+ * label and the highest confidence of the entity's occurrences in it.
+ *
+ * @param {object} detail The entity with its documents.
+ * @return {Array<object>} The rows.
+ * @spec openspec/changes/declarative-pages-own-gap/specs/entity-search/spec.md#requirement-entity-search-is-manifest-configuration
+ */
+export function documentRowsOf(detail) {
+	return (detail.documents || []).map((document) => ({
+		...document,
+		dossierName: document.dossier ? document.dossier.name : '',
+		anonymisationLabel: anonymisationLabel(document.anonymisation.state),
+		confidence: Math.max(
+			...document.occurrences.map((o) => o.confidence),
+		).toFixed(2),
+	}))
+}

@@ -1,13 +1,9 @@
 {
 	"calls": [
 		[
-			"unfreezeDocument",
+			"finaliseDocument",
 			7,
 			"because"
-		],
-		[
-			"listVersions",
-			7
 		],
 		[
 			"readFinalState",

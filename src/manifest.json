@@ -329,10 +329,68 @@
 		{
 			"id": "Versions",
 			"route": "/versions",
-			"type": "custom",
+			"type": "index",
 			"title": "Versions",
-			"component": "VersionsView",
-			"_note": "Document versions (Versies) — thin consumer of Nextcloud files_versions. Part of the ADR-001 document-detail family; standalone deep-linked page (?fileId=) like Comparison, no nav item. Lists/opens/downloads/restores/compares a document's file versions."
+			"description": "File versions of this document, read from Nextcloud. Open, download, restore, or compare a version.",
+			"actionsComponent": "DocumentFinalActions",
+			"config": {
+				"actionToggles": {"showAdd": false},
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/documents/{fileId}/versions",
+					"queryParams": ["fileId"],
+					"rowsPath": "versions",
+					"refusedText": "You may not read the versions of this document."
+				},
+				"rowKey": "timestamp",
+				"emptyText": "No versions found, or file versions are not available on this instance.",
+				"columns": [
+					{"key": "modifiedAt", "label": "When", "formatter": "datetime"},
+					{"key": "author", "label": "Author"},
+					{"key": "sizeLabel", "label": "Size"},
+					{
+						"key": "isCurrent",
+						"label": "Current",
+						"formatter": "valueMap",
+						"formatterOptions": {"map": {"true": "Current version", "false": "Earlier version"}}
+					}
+				],
+				"actions": [
+					{"id": "download", "label": "Download", "icon": "Download", "handler": "downloadVersion"},
+					{
+						"id": "restore",
+						"label": "Restore",
+						"icon": "Restore",
+						"type": "open-modal",
+						"target": "CnActionDialog",
+						"visibleWhen": {"field": "restorable", "value": true},
+						"props": {
+							"config": {
+								"title": "Restore version",
+								"note": {"variant": "info", "text": "The current state is saved as a new version first."},
+								"reason": {"required": false},
+								"confirm": {
+									"label": "Restore",
+									"request": {"method": "POST", "url": "/apps/filinq/api/documents/@object.fileId/versions/@object.downloadTimestamp/restore"},
+									"errorText": "Could not restore version"
+								},
+								"doneText": "Version restored",
+								"closeOnDone": true
+							}
+						}
+					},
+					{
+						"id": "compare",
+						"label": "Compare with current",
+						"icon": "Compare",
+						"handler": "navigate",
+						"route": "Comparison",
+						"query": {"left": "{fileId}", "leftVersion": "{timestamp}", "right": "{fileId}"},
+						"visibleWhen": {"field": "comparable", "value": true}
+					}
+				]
+			},
+			"_note": "Document versions (Versies): a thin consumer of Nextcloud files_versions over filinq's own GET api/documents/{fileId}/versions, which checks the caller may read the file. Deep-linked with ?fileId= like Comparison, no nav item. Each row says which actions apply (restorable, comparable). The final-document notes and the finalise, correct and unfreeze controls are the DocumentFinalActions widget in the actions slot."
 		},
 		{
 			"id": "FeaturesRoadmap",

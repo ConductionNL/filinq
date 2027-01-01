@@ -3,22 +3,14 @@ SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 
 @spec openspec/specs/document-versions/spec.md
+
+The final-document notes and controls of the Versions page: finalise,
+issue a correction and unfreeze, each behind a reason dialog. Mounted as
+the page's actionsComponent, beside the manifest-declared version list.
 -->
 
 <template>
-	<div class="versions-view">
-		<div class="versions-view__header">
-			<h2>{{ t('filinq', 'Versions') }}</h2>
-			<p class="versions-view__subtitle">
-				{{
-					t(
-						'filinq',
-						'File versions of this document, read from Nextcloud. Open, download, restore, or compare a version.',
-					)
-				}}
-			</p>
-		</div>
-
+	<div class="document-final-actions">
 		<NcNoteCard
 			v-if="finalState.final"
 			type="warning"
@@ -40,7 +32,7 @@ SPDX-License-Identifier: EUPL-1.2
 			{{ checksumWarning }}
 		</NcNoteCard>
 
-		<div class="versions-view__final-actions">
+		<div class="document-final-actions__buttons">
 			<NcButton
 				v-if="fileId > 0 && !finalState.final"
 				variant="secondary"
@@ -64,53 +56,9 @@ SPDX-License-Identifier: EUPL-1.2
 			</NcButton>
 		</div>
 
-		<NcNoteCard
-			v-if="unavailable"
-			type="info"
-			data-testid="versions-unavailable">
-			{{ t('filinq', 'File versions are not available on this instance') }}
-		</NcNoteCard>
-
-		<NcNoteCard v-else-if="error" type="error">
+		<NcNoteCard v-if="error" type="error">
 			{{ error }}
 		</NcNoteCard>
-
-		<NcLoadingIcon v-if="loading" :size="32" />
-
-		<CnDataTable
-			v-else-if="!unavailable"
-			:columns="columns"
-			:rows="rows"
-			:tableLabel="t('filinq', 'Versions')"
-			data-testid="versions-table">
-			<template #actions="{ row }">
-				<NcButton variant="tertiary" @click="download(row)">
-					{{ t('filinq', 'Download') }}
-				</NcButton>
-				<NcButton
-					v-if="!row.isCurrent && !finalState.final"
-					variant="tertiary"
-					data-testid="version-restore"
-					@click="promptRestore(row)">
-					{{ t('filinq', 'Restore') }}
-				</NcButton>
-				<NcButton
-					v-if="canCompare(row)"
-					variant="tertiary"
-					data-testid="version-compare"
-					@click="compare(row)">
-					{{ t('filinq', 'Compare with current') }}
-				</NcButton>
-			</template>
-		</CnDataTable>
-
-		<CnConfirmDialog
-			v-if="restoreTarget"
-			:dialogTitle="t('filinq', 'Restore version')"
-			:message="restoreMessage"
-			:confirmLabel="t('filinq', 'Restore')"
-			@confirm="confirmRestore"
-			@close="restoreTarget = null" />
 
 		<FinalDocumentReasonDialog
 			v-if="prompt"
@@ -124,9 +72,8 @@ SPDX-License-Identifier: EUPL-1.2
 </template>
 
 <script>
-import { CnConfirmDialog, CnDataTable } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import FinalDocumentReasonDialog from '../../dialogs/FinalDocumentReasonDialog.vue'
 import {
 	correctDocument,
@@ -134,11 +81,6 @@ import {
 	readFinalState,
 	unfreezeDocument,
 } from '../../services/finalDocumentService.js'
-import {
-	listVersions,
-	restoreVersion,
-	versionDownloadUrl,
-} from '../../services/versionService.js'
 
 /**
  * The reason dialog's copy when it issues a correction.
@@ -247,21 +189,16 @@ const PROMPT_ACTIONS = new Map([
 ])
 
 export default {
-	name: 'VersionsView',
+	name: 'DocumentFinalActions',
 	components: {
-		CnDataTable,
 		NcButton,
-		NcLoadingIcon,
 		NcNoteCard,
-		CnConfirmDialog,
 		FinalDocumentReasonDialog,
 	},
 
 	props: {
 		// Optional preselected document (else read from ?fileId=).
 		initialFileId: { type: [String, Number], default: '' },
-		// Whether the document's versions are text-extractable (enables compare).
-		textExtractable: { type: Boolean, default: true },
 	},
 
 	emits: ['corrected'],
@@ -272,11 +209,7 @@ export default {
 				this.initialFileId || (this.$route && this.$route.query.fileId) || 0,
 			),
 
-			versions: [],
-			loading: false,
 			error: '',
-			unavailable: false,
-			restoreTarget: null,
 
 			finalState: {
 				final: false,
@@ -290,50 +223,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * The restore question; a document version is named by its timestamp.
-		 *
-		 * @return {string}
-		 * @spec openspec/specs/document-versions/spec.md
-		 */
-		restoreMessage() {
-			return t(
-				'filinq',
-				'Restore to version {n}? The current state will be saved as a new version first.',
-				{ n: this.restoreTarget?.timestamp },
-			)
-		},
-
-		/**
-		 * Table columns for the version list.
-		 *
-		 * @return {Array} The column definitions.
-		 * @spec openspec/specs/document-versions/spec.md
-		 */
-		columns() {
-			return [
-				{ key: 'when', label: t('filinq', 'When') },
-				{ key: 'author', label: t('filinq', 'Author') },
-				{ key: 'size', label: t('filinq', 'Size') },
-				{ key: 'current', label: t('filinq', 'Current') },
-			]
-		},
-
-		/**
-		 * Rows for the CnDataTable, newest first, current marked.
-		 *
-		 * @return {Array} The rows.
-		 * @spec openspec/specs/document-versions/spec.md
-		 */
-		rows() {
-			return this.versions.map((v) => ({
-				...v,
-				when: this.formatTimestamp(v.timestamp),
-				current: v.isCurrent ? t('filinq', 'Current version') : '',
-				size: this.formatBytes(v.size),
-			}))
-		},
-
 		/**
 		 * The sentence shown on a final document, naming who made it final and when.
 		 *
@@ -421,121 +310,12 @@ export default {
 
 	mounted() {
 		if (this.fileId > 0) {
-			this.load()
+			this.loadFinalState()
 		}
 	},
 
 	methods: {
 		t,
-		/**
-		 * Load the version list for the current document.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/specs/document-versions/spec.md
-		 */
-		async load() {
-			this.loading = true
-			this.error = ''
-			this.unavailable = false
-			try {
-				const data = await listVersions(this.fileId)
-				this.versions = data.versions || []
-				await this.loadFinalState()
-			} catch (e) {
-				this.showLoadFailure(e)
-			} finally {
-				this.loading = false
-			}
-		},
-
-		/**
-		 * Show why the version list could not be loaded: unavailable on this
-		 * instance, the server's message, or a generic one.
-		 *
-		 * @param {Error|null} e What listing the versions threw.
-		 * @spec openspec/specs/document-versions/spec.md
-		 */
-		showLoadFailure(e) {
-			const data = e?.response?.data
-			if (data?.reason === 'versions-unavailable') {
-				this.unavailable = true
-				return
-			}
-			this.error = data?.error || t('filinq', 'Could not list versions')
-		},
-
-		/**
-		 * Whether the compare action is offered for a row (text-extractable only).
-		 *
-		 * @param {object} row The version row.
-		 * @return {boolean} True when compare is available.
-		 * @spec openspec/specs/document-versions/spec.md
-		 */
-		canCompare(row) {
-			return this.textExtractable && !row.isCurrent
-		},
-
-		/**
-		 * Open/download a version's bytes.
-		 *
-		 * @param {object} row The version row.
-		 * @return {void}
-		 * @spec openspec/specs/document-versions/spec.md
-		 */
-		download(row) {
-			const ts = row.isCurrent ? 0 : row.timestamp
-			window.open(versionDownloadUrl(this.fileId, ts), '_blank')
-		},
-
-		/**
-		 * Prompt to restore a prior version.
-		 *
-		 * @param {object} row The version row.
-		 * @return {void}
-		 * @spec openspec/specs/document-versions/spec.md
-		 */
-		promptRestore(row) {
-			this.restoreTarget = row
-		},
-
-		/**
-		 * Confirm and perform the restore, then reload.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/specs/document-versions/spec.md
-		 */
-		async confirmRestore() {
-			const target = this.restoreTarget
-			this.restoreTarget = null
-			if (!target) return
-			try {
-				await restoreVersion(this.fileId, target.timestamp)
-				await this.load()
-			} catch (e) {
-				this.error =
-					(e && e.response && e.response.data && e.response.data.error)
-					|| t('filinq', 'Could not restore version')
-			}
-		},
-
-		/**
-		 * Hand the version to the existing comparison flow (fileId + timestamp).
-		 *
-		 * @param {object} row The version row.
-		 * @return {void}
-		 * @spec openspec/specs/document-versions/spec.md
-		 */
-		compare(row) {
-			this.$router.push({
-				name: 'Comparison',
-				query: {
-					left: String(this.fileId),
-					leftVersion: String(row.timestamp),
-					right: String(this.fileId),
-				},
-			})
-		},
-
 		/**
 		 * Read the final state of the current document.
 		 *
@@ -574,7 +354,7 @@ export default {
 
 			try {
 				await PROMPT_ACTIONS.get(action)?.(this, reason)
-				await this.load()
+				await this.loadFinalState()
 			} catch (e) {
 				this.error =
 					e?.response?.data?.error
@@ -602,43 +382,16 @@ export default {
 			return parsed.toLocaleString()
 		},
 
-		/**
-		 * Format a UNIX timestamp for display.
-		 *
-		 * @param {number} ts The timestamp (seconds).
-		 * @return {string} The formatted date.
-		 */
-		formatTimestamp(ts) {
-			if (!ts) return ''
-			return new Date(Number(ts) * 1000).toLocaleString()
-		},
-
-		/**
-		 * Human-readable byte size.
-		 *
-		 * @param {number} bytes The size in bytes.
-		 * @return {string} The formatted size.
-		 */
-		formatBytes(bytes) {
-			const n = Number(bytes || 0)
-			if (n < 1024) return `${n} B`
-			if (n < 1048576) return `${(n / 1024).toFixed(1)} KB`
-			return `${(n / 1048576).toFixed(1)} MB`
-		},
 	},
 }
 </script>
 
 <style scoped>
-.versions-view {
+.document-final-actions {
 	padding: var(--default-grid-baseline, 16px);
 }
 
-.versions-view__subtitle {
-	color: var(--color-text-maxcontrast);
-}
-
-.versions-view__final-actions {
+.document-final-actions__buttons {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--default-grid-baseline, 8px);

@@ -208,10 +208,54 @@
 		{
 			"id": "EntitySearch",
 			"route": "/entity-search",
-			"type": "custom",
+			"type": "index",
 			"title": "Entity search",
-			"component": "EntitySearch",
-			"_note": "Entity search (entity-search): search OpenRegister's detected-entity catalogue and see per document where a value occurs. type:custom because api/entity-search checks the gate (admins plus entity_search.allowed_groups), scopes by organisation and writes the processing log before it answers; the menu entry shows only when GET api/entity-search/access answers 200 (manifest.runtime.entitySearch.allowed, set in App.vue)."
+			"config": {
+				"actionToggles": {"showAdd": false},
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/entity-search",
+					"rowsPath": "results",
+					"totalPath": "total",
+					"searchParam": "query",
+					"searchFields": {
+						"type": {"param": "type", "single": true},
+						"category": {"param": "category", "single": true}
+					},
+					"refusedText": "You may not search detected entities.",
+					"requiresInput": true
+				},
+				"rowRoute": "EntitySearchDetail",
+				"emptyText": "No entity found. Type a value, or pick a type or category.",
+				"columns": [
+					{"key": "value", "label": "Value"},
+					{"key": "type", "label": "Type"},
+					{"key": "category", "label": "Category"},
+					{"key": "occurrences", "label": "Occurrences"}
+				]
+			},
+			"_note": "Entity search (entity-search): OpenRegister's detected-entity catalogue as an ordinary index over the endpoint source. filinq's own GET api/entity-search checks the gate (admins plus entity_search.allowed_groups), scopes by organisation and writes the processing log before it answers, and answers 403 to anybody else; the menu entry shows only when GET api/entity-search/access answers 200 (manifest.runtime.entitySearch.allowed, set in App.vue). rowRoute opens EntitySearchDetail."
+		},
+		{
+			"id": "EntitySearchDetail",
+			"route": "/entity-search/:id",
+			"type": "detail",
+			"title": "Entity",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {"url": "/apps/filinq/api/entity-search/{id}"},
+				"bodyWidgets": [
+					{
+						"id": "entity-occurrences",
+						"component": "EntityOccurrences",
+						"placement": "before-body",
+						"props": {
+							"objectId": "@objectId"
+						}
+					}
+				]
+			},
+			"_note": "One detected entity over filinq's GET api/entity-search/{uuid}, which checks the same gate and logs the read. The EntityOccurrences section lists the readable documents, counts the unreadable ones and names the other occurrences per kind. An unknown or unreadable entity answers 404 or 403, so the shared not-found state renders."
 		}
 	]
 }

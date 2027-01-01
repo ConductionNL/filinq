@@ -1,10 +1,6 @@
 {
 	"calls": [
 		[
-			"listVersions",
-			7
-		],
-		[
 			"readFinalState",
 			7
 		]

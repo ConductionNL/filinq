@@ -1,5 +1,10 @@
 {
     "translations": {
+        "You may not read the versions of this document.": "You may not read the versions of this document.",
+        "No versions found, or file versions are not available on this instance.": "No versions found, or file versions are not available on this instance.",
+        "The current state is saved as a new version first.": "The current state is saved as a new version first.",
+        "You may not search detected entities.": "You may not search detected entities.",
+        "No entity found. Type a value, or pick a type or category.": "No entity found. Type a value, or pick a type or category.",
         "Anonymisation decisions": "Anonymisation decisions",
         "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.",
         "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.": "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.",
@@ -1499,6 +1504,7 @@
         "CSV file": "CSV file",
         "Current": "Current",
         "Current version": "Current version",
+        "Earlier version": "Earlier version",
         "Custom dictionaries": "Custom dictionaries",
         "Custom dictionaries require OpenRegister, which is not currently available.": "Custom dictionaries require OpenRegister, which is not currently available.",
         "Custom dictionary": "Custom dictionary",
