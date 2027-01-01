@@ -12,7 +12,10 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
-import { POLICY_RULE_BLANK_FORMS } from '../constants/policyRuleForms.js'
+import {
+	POLICY_RULE_BLANK_FORMS,
+	PROHIBITION_SEVERITIES,
+} from '../constants/policyRuleForms.js'
 import { matchRuleForm } from '../mixins/matchRuleForm.js'
 
 /**
@@ -90,7 +93,7 @@ const FORMS = {
 		// in filinq_register.json. Keep in lock-step with the register;
 		// widening here without widening the schema would silently fail the
 		// OR write-time validation.
-		choices: { severityOptions: ['high', 'medium', 'low'] },
+		choices: { severityOptions: PROHIBITION_SEVERITIES },
 		isComplete: (form) =>
 			form.primaryName.trim() !== '' && form.reason.trim() !== '',
 		texts: () => ({
@@ -279,6 +282,22 @@ export default {
 
 	methods: {
 		t,
+
+		/**
+		 * Reset a stored severity the register no longer accepts to the default.
+		 *
+		 * @param {object} form The form filled from the stored rule.
+		 * @param {object} blank The empty form, holding the defaults.
+		 * @return {object}
+		 * @spec openspec/specs/entity-publication-policies/spec.md#requirement-three-separate-admin-surfaces-must-exist
+		 */
+		normaliseForm(form, blank) {
+			const options = FORMS[this.surface].choices?.severityOptions
+			if (options && !options.includes(form.severity)) {
+				return { ...form, severity: blank.severity }
+			}
+			return form
+		},
 
 		/**
 		 * A fresh empty form for the surface.

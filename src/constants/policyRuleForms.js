@@ -6,6 +6,9 @@
  * the value an empty field starts from.
  */
 
+/** The severities the register accepts, in the order the form offers them. */
+export const PROHIBITION_SEVERITIES = ['critical', 'high', 'normal']
+
 export const POLICY_RULE_BLANK_FORMS = {
 	prohibition: () => ({
 		primaryName: '',
@@ -13,7 +16,7 @@ export const POLICY_RULE_BLANK_FORMS = {
 		reason: '',
 		legalAuthority: '',
 		caseReference: '',
-		severity: 'medium', // matches the publicationProhibition.severity default in filinq_register.json
+		severity: 'normal', // the publicationProhibition.severity default in filinq_register.json
 		jurisdiction: '',
 		validUntil: '',
 		active: true,
