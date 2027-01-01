@@ -48,6 +48,11 @@ describe('Dossiers page', () => {
 			'basesText',
 			'checkedOn',
 		])
+		const columns = Object.fromEntries(
+			page.config.columns.map((column) => [column.key, column]),
+		)
+		expect(columns.missingCount.formatterOptions.positive).toBe('Missing: {n}')
+		expect(columns.checkedOn.emptyLabel).toBe('Not reviewed')
 		expect(page.config.rowRoute).toBe('DossierDetail')
 		expect(fragment.pages.some((entry) => entry.id === 'DossierDetail')).toBe(
 			true,
