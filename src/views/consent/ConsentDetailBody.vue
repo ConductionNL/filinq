@@ -7,11 +7,6 @@
   - consent status form, the status history, notes and Save Changes. The page
   - draws the header, the back link to the list and the not-found state.
 -->
-<script setup>
-import { translate as t } from '@nextcloud/l10n'
-import { consentStore } from '../../store/store.js'
-</script>
-
 <template>
 	<div class="consent-detail-body">
 
@@ -293,6 +288,7 @@ import { consentStore } from '../../store/store.js'
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
@@ -302,6 +298,7 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
+import { consentStore } from '../../store/store.js'
 
 /**
  * The consent statuses a record can be set to.
@@ -392,6 +389,15 @@ export default {
 		},
 	},
 
+	/**
+	 * The template's translate function and the consent store.
+	 *
+	 * @return {{t: (app: string, text: string, vars?: object) => string, consentStore: object}}
+	 */
+	setup() {
+		return { t, consentStore }
+	},
+
 	data() {
 		return {
 			editData: {
@@ -432,10 +438,10 @@ export default {
 		 * The consent record on screen, read from the store.
 		 *
 		 * The watcher below follows this computed rather than the path
-		 * 'consentStore.consentItem': the store is a `<script setup>`
-		 * import, which a production build does not put on `this`, so a
-		 * path watcher read undefined, never fired, and the three selects
-		 * kept their placeholders.
+		 * 'consentStore.consentItem': when the store was a `<script setup>`
+		 * import, a production build did not put it on `this`, so a path
+		 * watcher read undefined, never fired, and the three selects kept
+		 * their placeholders.
 		 *
 		 * @return {object|null}
 		 * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
@@ -487,7 +493,7 @@ export default {
 			/**
 			 * Sync the editable form fields when the selected consent record changes.
 			 *
-			 * @param item
+			 * @param {object} item The consent record now on screen.
 			 * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
 			 */
 			handler(item) {
@@ -556,7 +562,7 @@ export default {
 				this.policyMatchKind = 'prohibition'
 				this.anonymiseToggle = true
 				return
-			} catch (err) {
+			} catch {
 				// 404 / other → falls through to standing-consent probe.
 			}
 
@@ -570,7 +576,7 @@ export default {
 				// Default OFF for standing consent; user may override.
 				this.anonymiseToggle = item.publicationDecision === 'anonymize'
 				return
-			} catch (err) {
+			} catch {
 				// Dangling reference — fall through to legacy.
 			}
 
@@ -583,7 +589,7 @@ export default {
 		 * stays consent_given and policyMatch is preserved. The audit trail
 		 * comes from OpenRegister's mapper-level history.
 		 *
-		 * @param checked
+		 * @param {boolean} checked Whether anonymisation is switched on.
 		 * @spec openspec/specs/entity-publication-policies/spec.md#requirement-ui-toggle-behavior-must-be-derived-from-policymatch-referent-type
 		 */
 		async onToggleAnonymise(checked) {
@@ -605,7 +611,7 @@ export default {
 			try {
 				await consentStore.updateConsent(id, update)
 				showSuccess(t('filinq', 'Anonymisation decision updated'))
-			} catch (err) {
+			} catch {
 				showError(t('filinq', 'Failed to update anonymisation decision'))
 				this.anonymiseToggle = !checked
 			}
@@ -614,14 +620,14 @@ export default {
 		/**
 		 * Format a date string for display, falling back gracefully.
 		 *
-		 * @param dateStr
+		 * @param {string} dateStr An ISO date string, or empty.
 		 * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
 		 */
 		formatDate(dateStr) {
 			if (!dateStr) return '-'
 			try {
 				return new Date(dateStr).toLocaleString()
-			} catch (e) {
+			} catch {
 				return dateStr
 			}
 		},
