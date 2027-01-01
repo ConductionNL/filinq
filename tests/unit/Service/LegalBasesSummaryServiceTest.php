@@ -281,6 +281,52 @@ class LegalBasesSummaryServiceTest extends TestCase {
 	}//end testAggregateForDossier()
 
 	/**
+	 * A basis proposed at detection time is listed like one assigned by hand, with no proposed marker.
+	 *
+	 * Both reach the summary as the same `bases` list on the entity relation, so the rows
+	 * carry the same keys and the same label text, and no key or value says proposed or confirmed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grondslag-proposal/spec.md#scenario-proposed-bases-appear-in-the-grondslagen-summary
+	 */
+	public function testAProposedBasisIsListedLikeAnAssignedOne(): void {
+		$method = new ReflectionMethod(
+			objectOrMethod: LegalBasesSummaryService::class,
+			method: 'aggregateForDossier'
+		);
+		$method->setAccessible(accessible: true);
+
+		$entity = static fn (int $id, string $placeholder): array => [
+			'placeholder' => $placeholder,
+			'entityType' => 'PERSON',
+			'entityId' => $id,
+			'count' => 1,
+			'bases' => ['persoonsgegevens'],
+			'baseLabels' => ['Persoonsgegevens'],
+		];
+		$perFile = [
+			[
+				'fileId' => 10,
+				'filename' => 'verslag.pdf',
+				'entities' => [$entity(1, '[PERSOON: 1]'), $entity(2, '[PERSOON: 2]')],
+			],
+		];
+
+		$rows = $method->invoke($this->service, $perFile, [])['rows'];
+
+		$this->assertCount(expectedCount: 2, haystack: $rows);
+		$this->assertSame(expected: array_keys($rows[0]), actual: array_keys($rows[1]));
+		$this->assertSame(expected: $rows[0]['basesText'], actual: $rows[1]['basesText']);
+		$this->assertSame(expected: 'Persoonsgegevens', actual: $rows[0]['basesText']);
+		$this->assertSame(
+			expected: [],
+			actual: preg_grep(pattern: '/propos|confirm/i', array: array_merge(array_keys($rows[0]), array_map('strval', array_filter($rows[0], 'is_scalar'))))
+		);
+
+	}//end testAProposedBasisIsListedLikeAnAssignedOne()
+
+	/**
 	 * The summary localises the placeholder TYPE to the acting user's language
 	 * (PERSON → PERSOON) so the legend matches OpenRegister's redacted output;
 	 * an unknown type falls back to its raw label.
