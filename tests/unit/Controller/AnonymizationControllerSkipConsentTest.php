@@ -234,6 +234,7 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 		};
 		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturn($mapper);
+		$locator->method('entityRelationReads')->willReturn($mapper);
 		$crud = $this->createMock(type: ConsentCrudService::class);
 		$crud->method('getConsentConfig')->willReturn(['register' => 'consent', 'schema' => 'publicationConsent']);
 		$store = $this->createMock(type: ConsentService::class);

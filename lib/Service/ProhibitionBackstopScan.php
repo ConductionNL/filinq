@@ -57,8 +57,8 @@ final class ProhibitionBackstopScan {
 	/**
 	 * Every confident prohibition match among the file's un-redacted occurrences, each logged.
 	 *
-	 * @param array{matcher: mixed, mapper: mixed} $sources The PolicyMatchService and OpenRegister's EntityRelationMapper.
-	 * @param int                                  $fileId  The Nextcloud file id.
+	 * @param array{matcher: mixed, mapper: mixed, reads?: mixed} $sources The PolicyMatchService, the EntityRelationMapper and the redaction reads.
+	 * @param int                                                 $fileId  The Nextcloud file id.
 	 *
 	 * @return array<int, array<string, mixed>> Absolute-tier violations (may be empty).
 	 *
@@ -66,9 +66,10 @@ final class ProhibitionBackstopScan {
 	 */
 	public function scan(array $sources, int $fileId): array {
 		['matcher' => $matcher, 'mapper' => $mapper] = $sources;
+		$reads = ($sources['reads'] ?? $mapper);
 		$threshold = (float)$matcher->highConfidenceThreshold();
 		$violations = [];
-		foreach ($this->unredactedOccurrences(mapper: $mapper, fileId: $fileId) as $row) {
+		foreach ($this->unredactedOccurrences(sources: ['mapper' => $mapper, 'reads' => $reads], fileId: $fileId) as $row) {
 			$match = $this->prohibitionMatchOf(matcher: $matcher, row: $row);
 			if ($match === null || ((float)($row['confidence'] ?? 0.0)) < $threshold) {
 				continue;
@@ -88,15 +89,15 @@ final class ProhibitionBackstopScan {
 	 * "Skipped" = detected for the file but absent from the anonymise set
 	 * (`findEntitiesForAnonymization`, which already excludes skipAnonymization).
 	 *
-	 * @param mixed $mapper OpenRegister EntityRelationMapper.
-	 * @param int   $fileId The Nextcloud file id.
+	 * @param array{mapper: mixed, reads: mixed} $sources OpenRegister's EntityRelationMapper and the service holding the redaction reads.
+	 * @param int                                $fileId  The Nextcloud file id.
 	 *
 	 * @return array<int, array<string, mixed>> The rows, in detection order.
 	 */
-	private function unredactedOccurrences(mixed $mapper, int $fileId): array {
-		$redactIds = $this->collectRedactionRelationIds(mapper: $mapper, fileId: $fileId);
+	private function unredactedOccurrences(array $sources, int $fileId): array {
+		$redactIds = $this->collectRedactionRelationIds(reads: $sources['reads'], fileId: $fileId);
 		$rows = [];
-		foreach ($mapper->findEntitiesForFile($fileId) as $row) {
+		foreach ($sources['mapper']->findEntitiesForFile($fileId) as $row) {
 			// Being redacted — fine; and an occurrence without a value proves nothing.
 			if (isset($redactIds[(int)($row['relation_id'] ?? 0)]) === true || (string)($row['entity_value'] ?? '') === '') {
 				continue;
@@ -161,16 +162,16 @@ final class ProhibitionBackstopScan {
 	/**
 	 * Collect the relation ids that are actually going to be redacted.
 	 *
-	 * @param mixed $mapper OpenRegister EntityRelationMapper.
-	 * @param int $fileId The Nextcloud file id.
+	 * @param mixed $reads  The service holding the redaction reads (the reads interface, or the mapper).
+	 * @param int   $fileId The Nextcloud file id.
 	 *
 	 * @return array<int, bool> Relation ids present in the anonymise set, keyed for isset() lookup.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-anonymisation-prohibition-gate/tasks.md#task-7
 	 */
-	private function collectRedactionRelationIds(mixed $mapper, int $fileId): array {
+	private function collectRedactionRelationIds(mixed $reads, int $fileId): array {
 		$redactIds = [];
-		foreach ($mapper->findEntitiesForAnonymization($fileId) as $row) {
+		foreach ($reads->findEntitiesForAnonymization($fileId) as $row) {
 			$redactIds[(int)($row['relation_id'] ?? 0)] = true;
 		}
 

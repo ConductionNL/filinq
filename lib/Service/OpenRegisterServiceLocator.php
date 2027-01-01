@@ -30,6 +30,7 @@ use JsonSerializable;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * Resolves OpenRegister services/mappers, or fails loudly when OR is absent.
@@ -43,6 +44,20 @@ use RuntimeException;
  * @spec openspec/specs/anonymization/spec.md
  */
 class OpenRegisterServiceLocator {
+	/**
+	 * The interface OpenRegister binds for the redaction reads.
+	 *
+	 * @var string
+	 */
+	public const ENTITY_RELATION_READS = 'OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface';
+
+	/**
+	 * The mapper that holds the reads in an OpenRegister that binds no interface yet.
+	 *
+	 * @var string
+	 */
+	public const ENTITY_RELATION_MAPPER = 'OCA\OpenRegister\Db\EntityRelationMapper';
+
 	/**
 	 * Constructor for OpenRegisterServiceLocator
 	 *
@@ -76,6 +91,26 @@ class OpenRegisterServiceLocator {
 
 		throw new RuntimeException($className . ' is not available.');
 	}//end get()
+
+	/**
+	 * Get the service holding OpenRegister's redaction reads of entity relations.
+	 *
+	 * The reads interface when OpenRegister binds it, else the EntityRelationMapper that
+	 * holds the same reads, so the order of the two OpenRegister and Filinq releases does not matter.
+	 *
+	 * @return mixed The service holding the reads.
+	 *
+	 * @throws RuntimeException If OpenRegister is not available.
+	 *
+	 * @spec openspec/specs/anonymization/spec.md
+	 */
+	public function entityRelationReads(): mixed {
+		try {
+			return $this->get(className: self::ENTITY_RELATION_READS);
+		} catch (Throwable) {
+			return $this->get(className: self::ENTITY_RELATION_MAPPER);
+		}
+	}//end entityRelationReads()
 
 	/**
 	 * Read OpenRegister's best-effort residual-entity list, when it exposes one.

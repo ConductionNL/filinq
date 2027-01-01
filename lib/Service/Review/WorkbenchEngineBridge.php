@@ -191,7 +191,7 @@ class WorkbenchEngineBridge implements WorkbenchEngineBridgeInterface {
 			$this->confirm(mapper: $relations, relation: $relation, user: $user);
 		}
 
-		$detections = $relations->findDetectionsForReview($fileId);
+		$detections = $this->locator->entityRelationReads()->findDetectionsForReview($fileId);
 		$runId = $this->runIdOf(detections: $detections);
 
 		$run = ['fileId' => $fileId, 'runId' => $runId, 'userId' => $userId];

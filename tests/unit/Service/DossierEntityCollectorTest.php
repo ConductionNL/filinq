@@ -57,7 +57,7 @@ class DossierEntityCollectorTest extends TestCase {
 	 */
 	private function collector(?object $mapper, LoggerInterface $logger): DossierEntityCollector {
 		$repository = $this->createMock(DossierObjectRepository::class);
-		$repository->method('entityRelationMapper')->willReturn($mapper);
+		$repository->method('entityRelationReads')->willReturn($mapper);
 		$labels = $this->createMock(BaseLabelResolver::class);
 		$labels->method('resolve')->willReturn([]);
 		return new DossierEntityCollector($repository, $labels, new DossierPlaceholderRanker($repository, $logger), $logger);

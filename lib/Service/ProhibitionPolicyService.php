@@ -197,8 +197,11 @@ class ProhibitionPolicyService {
 		}
 
 		$mapper = $this->locator->get(className: 'OCA\OpenRegister\Db\EntityRelationMapper');
+		$reads = $this->locator->entityRelationReads();
 
-		return (new ProhibitionBackstopScan(logger: $this->logger))->scan(sources: ['matcher' => $matcher, 'mapper' => $mapper], fileId: $fileId);
+		$sources = ['matcher' => $matcher, 'mapper' => $mapper, 'reads' => $reads];
+
+		return (new ProhibitionBackstopScan(logger: $this->logger))->scan(sources: $sources, fileId: $fileId);
 	}//end absoluteProhibitionViolations()
 
 	/**
