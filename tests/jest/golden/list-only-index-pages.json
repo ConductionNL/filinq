@@ -101,59 +101,6 @@
 		"showViewToggle": false,
 		"title": "Consent Workflow"
 	},
-	"CustomDictionaryIndex": {
-		"columns": [
-			{
-				"key": "label",
-				"label": "Label",
-				"sortable": true
-			},
-			{
-				"key": "termCount",
-				"label": "Terms",
-				"sortable": true
-			},
-			{
-				"key": "matchMode",
-				"label": "Match mode",
-				"sortable": true
-			},
-			{
-				"key": "active",
-				"label": "Status",
-				"sortable": true
-			}
-		],
-		"description": "Organisation-managed term lists (project codenames, local street names, case-file codes) that add an extra recognizer alongside Presidio and regex.",
-		"emptyText": "(function)",
-		"loading": false,
-		"objects": [],
-		"onAdd": "(function)",
-		"onPageChanged": "(function)",
-		"onPageSizeChanged": "(function)",
-		"onRefresh": "(function)",
-		"onRowClick": "(function)",
-		"pagination": {
-			"page": 1,
-			"pages": 1,
-			"total": 0,
-			"limit": 20
-		},
-		"refreshing": false,
-		"rowKey": "id",
-		"selectable": false,
-		"showAdd": true,
-		"showCopyAction": false,
-		"showDeleteAction": false,
-		"showEditAction": false,
-		"showMassCopy": false,
-		"showMassDelete": false,
-		"showMassExport": false,
-		"showMassImport": false,
-		"showTitle": true,
-		"showViewToggle": false,
-		"title": "Custom dictionaries"
-	},
 	"DossierIndex": {
 		"columns": [
 			{
