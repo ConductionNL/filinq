@@ -25,6 +25,18 @@ function text(entry, key) {
 }
 
 /**
+ * A value that should be a list, or an empty list.
+ *
+ * @param {Array|object|null|undefined} value The value.
+ * @return {Array} The list.
+ *
+ * @spec openspec/changes/declarative-pages-g1-3/specs/document-signing/spec.md
+ */
+function list(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
  * What the pass did with one document: accepted, signed or refused.
  *
  * @param {object} entry One entry of the server's `results`.
@@ -118,9 +130,9 @@ function holdBackReason(entry) {
  * @spec openspec/changes/declarative-pages-g1-3/specs/document-signing/spec.md
  */
 export function splitSelection(selectedIds, entries) {
-	const byId = new Map((Array.isArray(entries) ? entries : []).map((entry) => [entry?.requestId, entry]))
+	const byId = new Map(list(entries).map((entry) => [entry?.requestId, entry]))
 	const result = { signable: [], heldBack: [] }
-	for (const requestId of Array.isArray(selectedIds) ? selectedIds : []) {
+	for (const requestId of list(selectedIds)) {
 		const entry = byId.get(requestId)
 		const reason = holdBackReason(entry)
 		if (reason === '') {
