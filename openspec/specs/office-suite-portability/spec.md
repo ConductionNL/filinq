@@ -132,6 +132,7 @@ When no suite is reachable the test MUST report **not run** and MUST NOT pass.
 
 #### Scenario: The round-trip is measured when a suite is present
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/AnchorRoundTripTest.php::testAnchorsSurviveASuiteReserialisation (phpunit) — a measurement against a reachable office suite, no rendered surface; the test converts a fixture docx to odt and back through the suite and asserts every content-hash anchor resolves identically, and that the suite really rewrote word/document.xml -->
 - **GIVEN** an office suite is reachable and its WOPI probe resolves available
 - **WHEN** a document is saved through that suite and re-read
 - **THEN** the test MUST record, per paragraph, whether its content-hash anchor still resolves
