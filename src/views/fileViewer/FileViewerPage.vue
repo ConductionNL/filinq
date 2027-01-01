@@ -515,7 +515,7 @@ export default {
 					fileViewerStore.currentFile.fileId,
 				)
 				this.$router.push({
-					name: 'Publications',
+					name: 'PublicationDetail',
 					params: { id: record.uuid },
 				})
 			} catch {

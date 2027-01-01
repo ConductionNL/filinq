@@ -109,7 +109,7 @@ SPDX-License-Identifier: EUPL-1.2
 						<td>
 							<router-link
 								:to="{
-									name: 'Publications',
+									name: 'PublicationDetail',
 									params: { id: row.uuid },
 								}">
 								{{

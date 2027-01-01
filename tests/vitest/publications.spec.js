@@ -81,8 +81,11 @@ describe('where the pages hang', () => {
 	it('has a routed Publications page, a menu entry and a Publish action on a document', () => {
 		const manifest = effectiveManifest()
 		const page = manifest.pages.find((p) => p.id === 'Publications')
-		expect(page.route).toBe('/publications/:id?')
+		expect(page.route).toBe('/publications')
 		expect(page.component).toBe('PublicationsPage')
+		const detail = manifest.pages.find((p) => p.id === 'PublicationDetail')
+		expect(detail.route).toBe('/publications/:id')
+		expect(detail.component).toBe('PublicationsPage')
 		expect(manifest.menu.some((m) => m.route === 'Publications')).toBe(true)
 		const registry = readFileSync(
 			new URL('../../src/registry.js', import.meta.url),
@@ -99,6 +102,6 @@ describe('where the pages hang', () => {
 			'utf8',
 		)
 		expect(viewer).toContain('startPublication(')
-		expect(viewer).toContain("name: 'Publications'")
+		expect(viewer).toContain("name: 'PublicationDetail'")
 	})
 })
