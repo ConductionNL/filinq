@@ -99,7 +99,7 @@
 						"label": "Missing",
 						"formatter": "conditionalPhrase",
 						"formatterOptions": {
-							"positive": "{n} missing",
+							"positive": "Missing: {n}",
 							"zero": ""
 						}
 					},
@@ -110,7 +110,8 @@
 					{
 						"key": "checkedOn",
 						"label": "Last reviewed",
-						"formatter": "date"
+						"formatter": "date",
+						"emptyValue": "Not reviewed"
 					}
 				]
 			},

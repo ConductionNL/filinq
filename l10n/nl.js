@@ -8391,7 +8391,7 @@ OC.L10N.register(
         "How many records the run looked at.": "Hoeveel records de controle heeft bekeken.",
         "Integrity scan": "Integriteitscontrole",
         "Missing": "Ontbrekend",
-        "{n} missing": "{n} ontbreken",
+        "Missing: {n}": "Ontbrekend: {n}",
         "The dossiers could not be read. Try again later.": "De dossiers konden niet worden gelezen. Probeer het later opnieuw.",
         "Orphaned": "Verweesd",
         "Records checked": "Gecontroleerde records",
