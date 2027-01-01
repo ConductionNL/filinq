@@ -651,12 +651,14 @@ canonical store of the deadline; the leaf SHALL NOT introduce a second write pat
 
 #### Scenario: An expiring request is visible as a deadline
 
+- @e2e exclude a register declaration, not a screen: the calendar leaf is declared on the schema and the deadline is the record's own optional property — covered by PHPUnit (tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testASigningRequestShowsItsDeadlineOnTheCalendarLeafAndNeedsNone); the leaf's rendering belongs to the calendar app
 - GIVEN a signing request with `deadline` 2026-09-01 and `status` "pending"
 - WHEN the initiator opens the signing-request record
 - THEN the calendar leaf SHALL be rendered with the request's deadline visible
 
 #### Scenario: A request without a deadline renders no calendar entry
 
+- @e2e exclude a register declaration, not a screen: a request may exist without a deadline, so the leaf has no entry to show and nothing to fail on — covered by PHPUnit (tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testASigningRequestShowsItsDeadlineOnTheCalendarLeafAndNeedsNone); the leaf's rendering belongs to the calendar app
 - GIVEN a signing request with no `deadline` set
 - WHEN its record surface renders
 - THEN the calendar leaf SHALL render without an entry for that object and SHALL NOT error
