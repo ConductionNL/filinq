@@ -650,6 +650,7 @@ Filinq MUST NOT persist bases locally. Single source of truth: the `EntityRelati
 - **WHEN** the call processes
 - **THEN** R's `bases` value MUST remain `["uuid-a"]` (set via OR's PATCH; not overwritten by the anonymise call)
 - **AND** R MUST be redacted (no `skipAnonymization=true`)
+- @e2e exclude covered in part by tests/unit/Service/AnonymizeRequestExecuteTest.php::testARunWithoutABasesFieldLeavesBasesAloneAndRedactsEveryEntity (phpunit): an anonymise call without a bases field hands the engine every entity unchanged and writes no bases; that OpenRegister keeps the PATCHed value is OpenRegister's behaviour and needs a live stack
 
 ### Requirement: The extract endpoint response MUST include a `prohibitionMatch` field per detected entity
 
