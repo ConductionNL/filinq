@@ -188,9 +188,7 @@ class SigningController extends Controller {
 			}
 
 			// The detail page lists who signs and who accepts (signing-accept-only-recipient 4.2).
-			$result['recipients'] = $this->withRoleLabels(
-				recipients: $this->services->signing->recipientsOf(request: $result)
-			);
+			$result['recipients'] = $this->withRoleLabels(recipients: $this->services->signing->recipientsOf(request: $result));
 
 			return new JSONResponse($result);
 		} catch (Exception $e) {

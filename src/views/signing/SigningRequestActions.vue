@@ -151,6 +151,8 @@ export default {
 		 * The signing request id the actions work on.
 		 *
 		 * @return {string} The page's record id.
+		 *
+		 * @spec openspec/changes/declarative-pages-g1-3/specs/digital-signing-integration/spec.md
 		 */
 		id() {
 			return this.objectId
