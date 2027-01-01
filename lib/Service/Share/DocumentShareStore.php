@@ -216,18 +216,9 @@ class DocumentShareStore {
 			$filters['sharedBy'] = $sharedBy;
 		}
 
-		$records = [];
-		foreach ($this->rows(filters: $filters) as $row) {
-			$record = $this->normalise(row: $row);
-			if (($record['uuid'] ?? '') !== '') {
-				$records[] = $record;
-			}
-		}
-
-		usort(
-			$records,
-			static fn (array $first, array $second): int => strcmp((string) ($second['sharedAt'] ?? ''), (string) ($first['sharedAt'] ?? ''))
-		);
+		$records = array_map(fn (mixed $row): array => $this->normalise(row: $row), $this->rows(filters: $filters));
+		$records = array_values(array_filter($records, static fn (array $record): bool => ($record['uuid'] ?? '') !== ''));
+		usort($records, static fn (array $first, array $second): int => strcmp((string) ($second['sharedAt'] ?? ''), (string) ($first['sharedAt'] ?? '')));
 
 		return $records;
 
