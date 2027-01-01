@@ -124,6 +124,7 @@ export default {
 		 * Close when the form dialog closes itself.
 		 *
 		 * @param {boolean} now Whether it is open.
+		 * @spec openspec/specs/entity-publication-policies/spec.md#requirement-three-separate-admin-surfaces-must-exist
 		 */
 		onOpenChange(now) {
 			if (!now) {
@@ -131,7 +132,11 @@ export default {
 			}
 		},
 
-		/** Close the dialog. */
+		/**
+		 * Close the dialog.
+		 *
+		 * @spec openspec/specs/entity-publication-policies/spec.md#requirement-three-separate-admin-surfaces-must-exist
+		 */
 		close() {
 			this.open = false
 			this.$emit('close')

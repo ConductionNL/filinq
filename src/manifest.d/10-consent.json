@@ -56,7 +56,7 @@
 					{
 						"id": "edit",
 						"label": "Edit",
-						"icon": "Pencil",
+						"icon": "PencilOutline",
 						"type": "open-modal",
 						"target": "ProhibitionModal"
 					}
@@ -140,7 +140,7 @@
 					{
 						"id": "edit",
 						"label": "Edit",
-						"icon": "Pencil",
+						"icon": "PencilOutline",
 						"type": "open-modal",
 						"target": "StandingConsentModal"
 					}
