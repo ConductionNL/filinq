@@ -39,3 +39,39 @@ describe('CustomDictionary page', () => {
 		).toBe(true)
 	})
 })
+
+describe('CustomDictionaryDetail page', () => {
+	const detail = fragment.pages.find(
+		(entry) => entry.id === 'CustomDictionaryDetail',
+	)
+	const registry = require('fs').readFileSync(
+		require('path').join(__dirname, '../registry.js'),
+		'utf8',
+	)
+
+	it('is a detail page over the organisation-gated endpoint, not a custom page', () => {
+		expect(detail.type).toBe('detail')
+		expect(detail.component).toBeUndefined()
+		expect(detail.route).toBe('/custom-dictionaries/:id')
+		expect(detail.config.entitySource).toBe('endpoint')
+		expect(detail.config.sourceConfig.url).toBe(
+			'/apps/filinq/api/custom-dictionaries/{id}',
+		)
+		expect(detail.config.indexRoute).toBe('CustomDictionary')
+		// The header names the dictionary by its label, as the old view's heading did.
+		expect(detail.config.titleField).toBe('label')
+	})
+
+	it('mounts the term management as a registered section with the route id', () => {
+		expect(detail.config.bodyWidgets).toEqual([
+			expect.objectContaining({
+				component: 'CustomDictionaryTerms',
+				props: { objectId: '@objectId' },
+			}),
+		])
+		expect(registry).toMatch(
+			/CustomDictionaryTerms: \{ kind: 'section', component: CustomDictionaryTerms \}/,
+		)
+		expect(registry).not.toMatch(/CustomDictionaryDetail/)
+	})
+})
