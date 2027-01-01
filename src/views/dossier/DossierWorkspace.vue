@@ -369,6 +369,12 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The dossier the workspace shows: the id the page passes in, else the route's.
+		 *
+		 * @return {string} The dossier id.
+		 * @spec openspec/changes/declarative-pages-g1-2/specs/dossier-management-ui/spec.md#requirement-the-dossier-detail-is-a-declared-page-over-the-dossier-endpoint
+		 */
 		dossierId() {
 			return this.objectId || this.$route.params.id
 		},
