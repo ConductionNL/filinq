@@ -482,6 +482,7 @@ export default {
 		 *
 		 * @param {object|null} dossier The dossier the store now holds.
 		 * @return {void}
+		 * @spec openspec/changes/declarative-pages-g1-2/specs/dossier-management-ui/spec.md#requirement-the-dossier-detail-is-a-declared-page-over-the-dossier-endpoint
 		 */
 		'dossierStore.dossier': function(dossier) {
 			if (dossier) {
