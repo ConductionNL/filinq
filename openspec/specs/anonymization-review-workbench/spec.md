@@ -332,6 +332,7 @@ checked with an explicit by-eye confirmation.
 - WHEN their renditions are prepared
 - THEN a PDF with a native text layer is its own rendition, office, e-mail and HTML inputs are converted through `PdfConversionService::convertToPdfReporting()`, and scans and images get an OCR text layer through `OcrService`
 - AND `reviewRendition` carries `fileId`, `sha256`, `kind` (`native-pdf`, `converted`, `ocr-text-layer`), `backend`, `textLayer` (`native`, `ocr`, `none`) and `preparedAt`
+- @e2e exclude covered by tests/unit/Service/Review/ReviewRenditionServiceTest.php::testANativePdfIsUsedAsItIs + ::testAWordFileIsConverted + ::testAScanGetsAnOcrTextLayer + ::testRecordStoresTheRendition (phpunit); together they assert a native PDF is its own rendition, an office file is converted through convertToPdfReporting, a scan gets an OCR text layer, and the rendition carries exactly the listed fields
 
 #### Scenario: a Word document is reviewed as a PDF and the link says so
 @e2e tests/e2e/spec-coverage/review-workbench.spec.ts

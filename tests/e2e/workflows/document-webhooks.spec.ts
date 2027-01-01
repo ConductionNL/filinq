@@ -79,6 +79,7 @@ async function fillForm(form: Locator, secret: string): Promise<void> {
 	await form.getByLabel('Name', { exact: true }).fill(NAME)
 	await form.getByLabel('Receiving URL').fill(RECEIVER_URL)
 	await form.getByText('Document signed', { exact: true }).click()
+	await form.getByText('Document registered', { exact: true }).click()
 	await form.getByLabel('Secret').fill(secret)
 }
 
@@ -128,7 +129,8 @@ test.describe('Document webhooks in the admin settings', () => {
 	/**
 	 * @spec openspec/changes/archive/2026-11-25-connect-document-webhooks/specs/document-webhooks/spec.md#requirement-an-admin-sets-up-a-receiver-from-filinqs-settings-req-cdw-003
 	 */
-	test('adds a receiver for Document signed, sends a test and deletes it @spec REQ-CDW-003', async ({
+	// @e2e document-webhooks::an-admin-adds-a-receiver-and-tests-it
+	test('adds a receiver for Document signed and Document registered, sends a test and deletes it @spec REQ-CDW-003', async ({
 		page,
 		request,
 	}) => {
@@ -149,6 +151,7 @@ test.describe('Document webhooks in the admin settings', () => {
 		const row = form.locator('.document-webhooks__row').filter({ hasText: NAME })
 		await expect(row).toBeVisible({ timeout: 15_000 })
 		await expect(row).toContainText('Document signed')
+		await expect(row).toContainText('Document registered')
 
 		// OpenRegister stores what the section showed: the event and the URL.
 		const stored = await request.get(WEBHOOKS_API, {
@@ -160,6 +163,9 @@ test.describe('Document webhooks in the admin settings', () => {
 		)
 		expect(hook?.url).toBe(RECEIVER_URL)
 		expect(JSON.stringify(hook?.events ?? [])).toContain('DocumentSignedEvent')
+		expect(JSON.stringify(hook?.events ?? [])).toContain(
+			'DocumentRegisteredEvent',
+		)
 
 		const tested = page.waitForResponse(
 			(res) =>

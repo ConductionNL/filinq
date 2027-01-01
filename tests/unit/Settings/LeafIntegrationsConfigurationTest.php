@@ -220,6 +220,38 @@ class LeafIntegrationsConfigurationTest extends TestCase {
 	}//end testNoMailTemplateAdvancesARecord()
 
 	/**
+	 * Linking a mail or a card leaves a correspondence's audit fields and a dossier's review fields alone.
+	 *
+	 * The leaves are configuration only: a correspondence hosts the mail leaf and a dossier the deck leaf, and
+	 * no create-from-email template maps a value onto `status`, `templateId`, `generatedAt`, `generatedBy`,
+	 * `bases` or `checkedOn`, so the only way they change is an edit in the app.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-linking-mail-leaves-the-audit-record-intact
+	 * @spec openspec/specs/document-register/spec.md#scenario-follow-up-card-on-a-dossier
+	 */
+	public function testTheLeavesTouchNoAuditOrReviewField(): void {
+		$schemas = $this->schemas();
+		$guarded = [
+			'correspondence' => ['status', 'templateId', 'generatedAt', 'generatedBy'],
+			'dossier'        => ['bases', 'checkedOn'],
+		];
+
+		$this->assertContains('mail', $schemas['correspondence']['configuration']['linkedTypes']);
+		$this->assertContains('deck', $schemas['dossier']['configuration']['linkedTypes']);
+
+		foreach ($guarded as $name => $fields) {
+			$template = array_keys($schemas[$name]['configuration']['mailObjectTemplate'] ?? []);
+			foreach ($fields as $field) {
+				$this->assertArrayHasKey($field, $schemas[$name]['properties'], $name . '.' . $field . ' is no longer a property');
+				$this->assertNotContains($field, $template, $name . '.' . $field . ' is written by a mail template');
+			}
+		}
+
+	}//end testTheLeavesTouchNoAuditOrReviewField()
+
+	/**
 	 * A consent may exist without a deadline, and the calendar and deck leaves
 	 * sit beside the record's own fields instead of replacing them.
 	 *

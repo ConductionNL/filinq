@@ -17,6 +17,8 @@ Provides browser-based print preview and PDF/A download functionality. Users can
 The `POST /api/print/preview` authenticated endpoint SHALL return JSON with rendered HTML and title, accepting either a stored `templateId` or inline `template` content with a `data` context, and SHALL inject print-optimized CSS.
 
 #### Scenario: Preview with template ID
+
+<!-- @e2e exclude covered by tests/unit/Controller/PrintControllerTraceTest.php::testPreviewOfAStoredTemplate (phpunit) — no rendered surface here; the test asserts the stored template is read once through TemplateService, rendered with the data context, and answered as html, title and print configuration. The print CSS is built by PdfService::buildPrintCss (tests/unit/Service/PdfServiceTest.php), which deliberately has no `@page` rule -->
 - GIVEN an authenticated user
 - WHEN POST /api/print/preview with `{"templateId": "<uuid>", "data": {"title": "Report"}}`
 - THEN the system SHALL load the template from TemplateService
@@ -25,6 +27,8 @@ The `POST /api/print/preview` authenticated endpoint SHALL return JSON with rend
 - AND return `{"html": "<rendered HTML>", "title": "<template name>"}`
 
 #### Scenario: Preview with inline template
+
+<!-- @e2e exclude covered by tests/unit/Controller/PrintControllerTraceTest.php::testPreviewOfAnInlineTemplate (phpunit) — no rendered surface here; the test asserts an inline template is rendered without reading TemplateService and answered with the title 'document' -->
 - GIVEN an authenticated user
 - WHEN POST /api/print/preview with `{"template": "<h1>{{ title }}</h1>", "data": {"title": "Report"}}`
 - THEN the system SHALL render the inline template

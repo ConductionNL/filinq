@@ -90,7 +90,9 @@ const ClassificationCorrectDialog = lazy(
 	() => import('./dialogs/ClassificationCorrectDialog.vue'),
 )
 const ComparisonView = lazy(() => import('./views/comparison/ComparisonView.vue'))
-const ConsentDetail = lazy(() => import('./views/consent/ConsentDetail.vue'))
+const ConsentDetailBody = lazy(
+	() => import('./views/consent/ConsentDetailBody.vue'),
+)
 const ContractWorkspace = lazy(() => import('./views/contracts/ContractWorkspace.vue'))
 const ContractPipeline = lazy(() => import('./views/contracts/ContractPipeline.vue'))
 const CorrespondenceIndex = lazy(
@@ -178,7 +180,6 @@ export default {
 		kind: 'page',
 		component: DashboardAnonymizationWidget,
 	},
-	ConsentDetail: { kind: 'page', component: ConsentDetail },
 	AnonymizationRecentWidget: {
 		kind: 'page',
 		component: AnonymizationRecentWidget,
@@ -232,5 +233,6 @@ export default {
 	IntakeRoutingDialog: { kind: 'modal', component: IntakeRoutingDialog },
 	IntakeUnlockRowDialog: { kind: 'modal', component: IntakeUnlockRowDialog },
 	SeparatorSheetsDialog: { kind: 'modal', component: SeparatorSheetsDialog },
+	ConsentDetailBody: { kind: 'section', component: ConsentDetailBody },
 	CustomDictionaryTerms: { kind: 'section', component: CustomDictionaryTerms },
 }

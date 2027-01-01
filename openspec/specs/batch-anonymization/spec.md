@@ -158,6 +158,9 @@ The system SHALL provide `GET /api/anonymization/batch/{batchId}/status` returni
 The system SHALL anonymize all extracted files in a batch via `POST /api/anonymization/batch/{batchId}/anonymize`, with the reviewed `entities` array (entity values/types) in the body, applying it to each file through OpenRegister's FileService::anonymizeDocument() with one UUID pseudonym per entity value across all files of the batch (GDPR Article 4(5)). Batches above the synchronous cap (`filinq.batch.max_files_per_run`, default 100) SHALL NOT be anonymized in-request (see the scenarios).
 
 #### Scenario: Anonymize batch with reviewed entities
+
+<!-- @e2e exclude covered by tests/unit/Service/BatchAnonymizeServiceTest.php::testAMixedBatchStoresAndReportsEveryFileExactly (phpunit) — the test passes the reviewed entity list to every extracted file, stores status anonymized with replacementCount per file and ends the batch completed; the one-pseudonym-per-value rule is applied inside OpenRegister's FileService::anonymizeDocument(), outside this repository -->
+
 - **WHEN** `POST /api/anonymization/batch/{batchId}/anonymize` is called with 10 selected entities
 - **THEN** each extracted file in the batch is anonymized using the provided entity list
 - **AND** each file's status updates to "anonymized" with replacementCount

@@ -107,10 +107,32 @@
 		{
 			"id": "ConsentDetail",
 			"route": "/consent/:id",
-			"type": "custom",
+			"type": "detail",
 			"title": "Consent Detail",
-			"component": "ConsentDetail",
-			"_note": "Detail fetched via consent store; sidebar driven by navigationStore.selected. Uses custom layout; type:custom preserves the existing data path."
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/consents/{id}"
+				},
+				"indexRoute": "Consent",
+				"titleField": "entityText",
+				"sidebar": {
+					"enabled": true,
+					"register": "filinq",
+					"schema": "publicationConsent"
+				},
+				"bodyWidgets": [
+					{
+						"id": "consent-detail-body",
+						"component": "ConsentDetailBody",
+						"placement": "before-body",
+						"props": {
+							"objectId": "@objectId"
+						}
+					}
+				]
+			},
+			"_note": "One consent record as a type:detail page over filinq's own GET api/consents/{id}. The page draws the header, the back link to the consent list and the not-found state. The body is the ConsentDetailBody section: entity information, the anonymisation switch (locked by a prohibition), the consent, notification and publication-decision form with its evidence field, the status history, notes and Save Changes, each through the same consent store and controller as before."
 		},
 		{
 			"id": "Prohibitions",

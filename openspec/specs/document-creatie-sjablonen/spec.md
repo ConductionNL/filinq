@@ -78,6 +78,8 @@ The system MUST resolve merge data from OpenRegister objects by register, schema
 The system MUST render templates by merging resolved data context using the existing Twig sandbox, with support for conditional sections and iteration.
 
 #### Scenario: Generate a beschikking from a zaak
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentCreatieOutputAndHuisstijlTest.php::testABeschikkingIsMergedFromTheZaaksData and tests/unit/Service/GeneratedDocumentLoggerTest.php::testTheEntryCarriesEveryFieldAndTheCanonicalOnesWin (phpunit) — no rendered surface here; the first renders a beschikking through the real Twig sandbox and asserts the aanvrager, each activiteit and only the omgevingsvergunning section appear, the second asserts the document's entry is saved in the filinq register -->
 - GIVEN a template "Beschikking Omgevingsvergunning" exists with namespace "procest"
 - AND a zaak object is resolved with aanvrager, activiteiten, and besluit data
 - WHEN DocumentService::generateDocument() is called
@@ -186,6 +188,8 @@ Templates MUST be able to reference a corporate identity (huisstijl) configurati
 The system MUST generate documents for multiple objects in a single request, with async processing for large batches and partial failure handling.
 
 #### Scenario: Bulk generate citizen letters
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceTest.php::testGenerateBulkAsyncForLargeBatch (a batch above the synchronous size queues a job and returns its id), tests/unit/Service/BulkGenerationAndRunsTest.php::testBulkRunCountsSuccessesAndFailures (each object is rendered on its own data) and tests/unit/Controller/DocumentControllerTest.php::testJobStatusReturns200ForOwnJob (the job status route returns progress) (phpunit) — no rendered surface; each Then is asserted on the service or route result -->
 - GIVEN a template "Kennisgeving Bestemmingsplan" exists
 - AND 150 persoon objects are selected
 - WHEN POST /api/documents/generate/bulk is called
@@ -296,6 +300,8 @@ The system MUST expose REST API endpoints for single and bulk document generatio
 Generated documents MUST be linkable to cases in Procest and triggerable from workflows.
 
 #### Scenario: Attach document to case
+
+<!-- @e2e exclude covered by tests/unit/Service/DocumentServiceCaseSystemTest.php::testAFiledDocumentIsQueuedForTheCaseSystemAndLinked, tests/unit/Service/CaseSystemDeliveryServiceTest.php::testARequestDestinationWinsAndAnInactiveOneIsIgnored and tests/unit/Service/CaseSystemDeliveryServiceTest.php::testAnotherDestinationGetsItsOwnDeliveryAndACaseUrlIsCarried (phpunit) — no rendered surface; the tests assert a filed document is queued for the case system and linked to its generatedDocument entry, a request can name the zaak to attach it to, and the delivery carries that zaak URL -->
 - GIVEN a document is generated from a zaak's data
 - WHEN the generation completes
 - THEN the document can be automatically attached to the source zaak in Procest
