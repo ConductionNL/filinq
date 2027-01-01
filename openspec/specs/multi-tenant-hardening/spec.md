@@ -26,6 +26,7 @@ Filinq MUST NOT write that stamp itself nor add a tenant construct of its own
 
 #### Scenario: New objects are stamped with the creator's active organisation
 
+@e2e tests/e2e/spec-coverage/multi-tenant.spec.ts
 - GIVEN a user whose active OR organisation is A
 - WHEN the user creates a consent record, a template and a dossier through Filinq
 - THEN each stored object's OR envelope carries organisation A
@@ -86,6 +87,7 @@ organisation cannot be resolved, Filinq MUST fail closed.
 
 #### Scenario: GH #283 cross-tenant consent forgery fails
 
+@e2e tests/e2e/workflows/multi-tenant-isolation.spec.ts
 - GIVEN a consent record with `consentStatus: pending` in organisation B
 - AND an authenticated user whose active organisation is A
 - WHEN the user calls `PUT api/consents/{id}` on that record with `{"publicationDecision": "approved", "consentStatus": "granted"}`
@@ -95,6 +97,7 @@ organisation cannot be resolved, Filinq MUST fail closed.
 
 #### Scenario: Organisation B's objects are invisible in organisation A
 
+@e2e tests/e2e/workflows/multi-tenant-isolation.spec.ts
 - GIVEN seeded objects (a consent, a template, a dossier, a signing request, a batch job) in organisation B
 - AND a user whose active organisation is A
 - WHEN the user opens the Consent, Templates, MyDocuments/dossier and SigningRequests views and their pickers
@@ -147,6 +150,7 @@ labelled as covering all organisations.
 
 #### Scenario: Dashboard counts only the active organisation
 
+@e2e tests/e2e/spec-coverage/multi-tenant.spec.ts
 - GIVEN 3 pending consents in organisation A and 5 in organisation B
 - WHEN a user with active organisation A opens the Filinq dashboard
 - THEN the pending-consent counter shows 3

@@ -192,6 +192,7 @@ When a `publicationProhibition` record is created (or an existing one is updated
 
 #### Scenario: New prohibition retroactively resolves matching in-flight records
 
+@e2e tests/e2e/workflows/consent-workflow.spec.ts
 - **GIVEN** an in-flight `scope: "document"` `publicationConsent` record with `consentStatus: "pending"` for entity "Jan Janssen"
 - **AND** no prohibition currently matches
 - **WHEN** an admin creates a new `publicationProhibition` rule with `matchRules: [{ type: "exact", value: "Jan Janssen" }]`
@@ -214,6 +215,7 @@ When a `scope: "entity"` `publicationConsent` record is created (or updated to `
 
 #### Scenario: New standing consent does not override existing objection
 
+@e2e tests/e2e/workflows/consent-workflow.spec.ts
 - **GIVEN** an in-flight `scope: "document"` `publicationConsent` record with `consentStatus: "objection_received"` for entity "M. Jansen"
 - **WHEN** an admin creates a new `scope: "entity"` `publicationConsent` matching "M. Jansen"
 - **THEN** the existing per-document record is unchanged
@@ -258,6 +260,7 @@ The frontend per-entity anonymization toggle on the publication-prep screen MUST
 
 #### Scenario: Toggle is locked when policyMatch references a prohibition
 
+@e2e tests/e2e/spec-coverage/consent-policy-toggle.spec.ts
 - **GIVEN** a publication-prep screen showing a `scope: "document"` `publicationConsent` whose `policyMatch` references a `publicationProhibition` record
 - **WHEN** the user inspects the anonymization toggle for that entity
 - **THEN** the toggle is rendered as ON and is non-interactive (disabled, locked, or visually equivalent)
@@ -265,6 +268,7 @@ The frontend per-entity anonymization toggle on the publication-prep screen MUST
 
 #### Scenario: Toggle is overridable when policyMatch references a standing consent
 
+@e2e tests/e2e/spec-coverage/consent-policy-toggle.spec.ts
 - **GIVEN** a publication-prep screen showing a `scope: "document"` `publicationConsent` whose `policyMatch` references a `scope: "entity"` `publicationConsent` record
 - **WHEN** the user inspects the anonymization toggle for that entity
 - **THEN** the toggle is rendered as OFF (do not anonymize) but is interactive

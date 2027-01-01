@@ -22,6 +22,7 @@ Rows: `in-paper-archive` (filinq matrix)
 
 #### Scenario: An archivist loads a box list
 
+@e2e tests/e2e/paper-archive-digitisation.spec.ts
 - GIVEN an archivist with a project "Bouwvergunningen 1970-2000"
 - WHEN the archivist imports a CSV listing 40 originals for box 117
 - THEN the project page shows box 117 with 40 registered originals
@@ -35,6 +36,7 @@ description in print. The splitter MUST keep reading the v1 payload.
 
 #### Scenario: A scan operator prints the sheets for a box
 
+@e2e tests/e2e/paper-archive-digitisation.spec.ts
 - GIVEN box 117 with 40 registered originals
 - WHEN the scan operator chooses "Print separators for this box"
 - THEN a PDF of 40 pages is produced, each showing one original's shelf mark and a QR code naming it
@@ -66,6 +68,7 @@ passed with `checkedBy` set to `sample-not-drawn`.
 
 #### Scenario: A checker sends a scan back
 
+@e2e tests/e2e/paper-archive-digitisation.spec.ts
 - GIVEN a scanned original in the checking queue whose second page is cut off
 - WHEN the checker compares it with the paper and rejects it with the note "page 2 cut off"
 - THEN the original reads `registered` again with the note, and box 117 counts one rejected

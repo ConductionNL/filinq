@@ -85,6 +85,7 @@ adding a second caller cannot accidentally introduce a second, laxer rule.
 
 #### Scenario: The creator may cancel
 
+@e2e tests/e2e/workflows/signing-workflow.spec.ts
 - **GIVEN** a signing request created by `alice`
 - **WHEN** `alice` cancels it
 - **THEN** the cancellation MUST proceed
@@ -151,6 +152,7 @@ A state change that leaves the signing link working is not a cancellation.
 
 #### Scenario: A cancelled request refuses a subsequent signature
 
+@e2e tests/e2e/workflows/signing-workflow.spec.ts
 - **GIVEN** a signing request that has been cancelled
 - **WHEN** a signatory opens their signing link and submits a signature
 - **THEN** the submission MUST be refused
@@ -158,6 +160,7 @@ A state change that leaves the signing link working is not a cancellation.
 
 #### Scenario: Cancelling an already-cancelled request is not an error
 
+@e2e tests/e2e/workflows/signing-workflow.spec.ts
 - **GIVEN** a request already in `cancelled`
 - **WHEN** cancellation is attempted again
 - **THEN** the operation MUST succeed without contacting the provider a second time

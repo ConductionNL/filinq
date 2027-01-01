@@ -20,6 +20,7 @@ Rows: `wk-notes` (filinq matrix)
 
 #### Scenario: A note written in filinq shows in Files
 
+@e2e tests/e2e/document-notes.spec.ts
 - GIVEN a clerk with a contract open in the viewer on `/my-documents`
 - WHEN the clerk adds the note "Annex 2 is missing, asked the supplier"
 - THEN a colleague who opens the same file in Files sees that note in the comments tab
@@ -36,6 +37,7 @@ Rows: `wk-notes` (filinq matrix)
 
 #### Scenario: A registrar leaves a line on the intake worklist
 
+@e2e tests/e2e/document-notes.spec.ts
 - GIVEN a registrar on `/intake` with a waiting letter
 - WHEN she chooses "Notes" on its row and adds "Check with finance before assigning"
 - THEN a colleague who opens "Notes" on the same row reads that line with her name and the time
@@ -43,6 +45,7 @@ Rows: `wk-notes` (filinq matrix)
 
 #### Scenario: Each document of a dossier has its own notes
 
+@e2e tests/e2e/document-notes.spec.ts
 - GIVEN a dossier with two documents, one with a note
 - WHEN an employee switches between them in the dossier's document view
 - THEN the note shows only under the document it was written on
@@ -58,6 +61,7 @@ Rows: `wk-notes` (filinq matrix)
 
 #### Scenario: The anonymised copy starts clean
 
+@e2e tests/e2e/document-notes.spec.ts
 - GIVEN a document with a note that names a person
 - WHEN a Woo coordinator anonymises it and opens the anonymised copy
 - THEN the copy shows no notes
@@ -79,6 +83,7 @@ Rows: `wk-notes` (filinq matrix)
 
 #### Scenario: A clerk spots the documents with notes
 
+@e2e tests/e2e/document-notes.spec.ts
 - GIVEN a folder in which one of five documents has two notes
 - WHEN a clerk opens it on `/my-documents`
 - THEN that row shows a note icon with 2 and the other rows show none

@@ -1040,6 +1040,7 @@ Rows: `wk-review-due` (filinq matrix)
 
 #### Scenario: A beleidsregel is reviewed
 
+@e2e tests/e2e/workflows/documents-from-a-template.spec.ts
 - GIVEN a beleidsregel due for review with an interval of twelve months
 - WHEN its owner marks it reviewed on 1 March
 - THEN it leaves the due list

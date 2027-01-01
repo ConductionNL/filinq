@@ -379,6 +379,7 @@ When the helper returns `true`, the listener MUST resolve the relation's entity 
 
 #### Scenario: Skip activation triggers consent creation
 
+@e2e tests/e2e/workflows/entity-relation-decision.spec.ts
 - **GIVEN** an EntityRelation with `skipAnonymization: false`
 - **WHEN** an operator PATCHes the relation setting `skipAnonymization: true`
 - **THEN** OR persists the change AND dispatches `EntityRelationDecisionUpdatedEvent`
@@ -386,6 +387,7 @@ When the helper returns `true`, the listener MUST resolve the relation's entity 
 
 #### Scenario: Bases-only change does not trigger consent creation
 
+@e2e tests/e2e/workflows/entity-relation-decision.spec.ts
 - **GIVEN** an EntityRelation with `skipAnonymization: false`
 - **WHEN** the operator PATCHes the relation setting `bases: ["persoonsgegevens"]` only
 - **THEN** the listener inspects `isSkipAnonymizationActivated()` (returns false)
@@ -394,6 +396,7 @@ When the helper returns `true`, the listener MUST resolve the relation's entity 
 
 #### Scenario: Reversal event does not trigger consent creation
 
+@e2e tests/e2e/workflows/entity-relation-decision.spec.ts
 - **GIVEN** an EntityRelation with `skipAnonymization: true`
 - **WHEN** the listener (or any other actor) reverses the flag by PATCHing `skipAnonymization: false`
 - **THEN** the resulting event has `isSkipAnonymizationActivated()` false
@@ -563,6 +566,7 @@ This reaffirms existing requirement CONS-049 from the canonical `consent-managem
 
 #### Scenario: Operator advances notification status manually
 
+@e2e tests/e2e/workflows/consent-workflow.spec.ts
 - **GIVEN** a publicationConsent record whose notification failed (`notificationStatus: "failed"`, e.g. a postal address and no consent letter template configured)
 - **WHEN** the operator PUTs `{notificationStatus: "sent", notificationSentAt: "<ISO timestamp>"}` to `/api/consents/{id}`
 - **THEN** the record is updated per existing CONS-002 transitions (`failed` -> `sent` is allowed)
@@ -796,6 +800,7 @@ The existing `ConsentService::createConsentRequest()` (or its caller) MUST be ex
 
 #### Scenario: Detection creates exactly one publicationConsent record per (document, entity)
 
+@e2e tests/e2e/workflows/consent-workflow.spec.ts
 - **GIVEN** an entity detected in a document during publication preparation
 - **WHEN** the consent service processes the detection
 - **THEN** exactly one `scope: "document"` `publicationConsent` record is created for this (document, entity) pair
@@ -808,6 +813,7 @@ A `scope: "document"` `publicationConsent` record whose `policyMatch` is non-nul
 
 #### Scenario: Workflow transitions are rejected on policy-pre-empted records
 
+@e2e tests/e2e/workflows/consent-workflow.spec.ts
 - **GIVEN** a `scope: "document"` `publicationConsent` record with `policyMatch` non-null and `consentStatus: "anonymized"`
 - **WHEN** any actor attempts to transition the status to `consent_given`, `objection_received`, or `no_response`
 - **THEN** the transition MUST be rejected by the consent service
@@ -848,6 +854,7 @@ new value and the evidence. Recording `consent_given` or `objection_received`
 MUST carry evidence.
 
 #### Scenario: an officer records a consent with evidence
+@e2e tests/e2e/spec-coverage/consent-status-events.spec.ts
 - GIVEN a consent record with `consentStatus` pending
 - AND a user in `filinq-woo-officers`
 - WHEN they set `consentStatus` to consent_given with evidence "Signed form received by post on 20 October"
@@ -855,17 +862,20 @@ MUST carry evidence.
 - AND `statusEvents` ends with that change, the officer, the time and the evidence
 
 #### Scenario: consent without evidence
+@e2e tests/e2e/spec-coverage/consent-status-events.spec.ts
 - GIVEN the same record
 - WHEN an officer sets `consentStatus` to consent_given without evidence
 - THEN the change is refused with 400 and the record is unchanged
 
 #### Scenario: the person who opened the request
+@e2e tests/e2e/spec-coverage/consent-status-events.spec.ts
 - GIVEN a consent record opened by a user who is not an officer, policy admin or admin
 - WHEN that user tries to set `consentStatus` to consent_given
 - THEN the change is refused
 - AND they can still read the record
 
 #### Scenario: an undeclared move
+@e2e tests/e2e/spec-coverage/consent-status-events.spec.ts
 - GIVEN a consent record with `consentStatus` objection_received
 - WHEN an officer sets it to pending
 - THEN the change is refused with 400
@@ -923,6 +933,7 @@ When a consent request is created for a third party with a known email or postal
 
 #### Scenario: A third party without any address
 
+@e2e tests/e2e/spec-coverage/consent-status-events.spec.ts
 - **GIVEN** a third party with no email and no postal address
 - **WHEN** a consent request is created
 - **THEN** nothing is sent and the consent screen says the party has no address
