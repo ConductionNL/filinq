@@ -28,6 +28,7 @@ The folder analysis flow (orchestrating extraction + anonymisation across all fi
 - **WHEN** the job's anonymisation step runs
 - **THEN** outputs land in the configured subfolder
 - **AND** the output paths recorded in any persisted job state reflect the subfolder location
+- @e2e exclude scheduled work with no rendered surface; covered by PHPUnit `tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php::testABackgroundRunPlacesTheOutputInTheSubfolderAndRecordsIt` (the per-file step the background run uses moves the output into the subfolder and records that path)
 
 ### Requirement: The folder flow MUST coexist cleanly with pre-change outputs
 
@@ -49,6 +50,7 @@ When a target folder contains legacy `_anonymized`-suffixed redactions from a pr
 - **WHEN** processed via the batch anonymise endpoint OR the folder analysis flow
 - **THEN** both flows discover the same set of sources (excluding legacy `_anonymized`-suffixed files)
 - **AND** both flows produce the same destinations in the subfolder
+- @e2e exclude both flows use one enumerator and one layout mover, so there is no screen to compare; covered by PHPUnit `tests/unit/Service/FolderBatchServiceTest.php::testEnumerateFilesExcludesLegacyAnonymizedOutputs` (the shared enumerator drops `_anonymized` files) and, for the destination `<folder>/anonymised/<clean-name>`, `tests/unit/Service/BatchAnonymizeServiceOutputLayoutTest.php::testPostProcessMovePlacesFileAtExpectedPath` (batch) beside `tests/unit/Service/AnonymizeRequestSubfolderTest.php::testTheFolderFlowMovesTheCopyAndItsDerivative` (folder flow)
 
 ### Requirement: Folder decisions pass the publication prohibition check
 
@@ -63,3 +65,4 @@ directly to OpenRegister.
 - THEN the decision is sent to `/apps/filinq/api/anonymization/relations/{id}`
 - AND the refusal is shown on that person's row
 - AND the person stays included
+- @e2e exclude the refusal is a state on the screen's own store and card; covered by jest `src/store/modules/folderAnonymization.spec.js` (the skip goes to the relation route, the refusal stays on the entity, the person stays included and is still sent to the anonymisation) and `src/components/DdEntityCard.spec.js` (the row shows the refusal and keeps its checkbox checked)

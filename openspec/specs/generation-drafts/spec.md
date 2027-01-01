@@ -110,7 +110,7 @@ Rows: `gen-draft` (filinq matrix)
 - GIVEN a draft owned by clerk A
 - WHEN clerk B opens `/drafts/<id>` of that draft
 - THEN the page says the draft was not found, and `/drafts` for clerk B does not list it
-- @e2e tests/e2e/generation-drafts.spec.ts
+- @e2e exclude access rule below the screen, with no rendered difference to script; covered by PHPUnit `tests/unit/Settings/DocumentDraftPrivacyTest.php::testADraftIsPrivateToItsOwner` (the schema is private with no read, update or delete group) and `tests/unit/Service/Draft/DocumentDraftServiceTest.php::testAnotherUsersDraftIsNotFound` (a colleague's draft answers 404)
 
 #### Scenario: An untouched draft disappears after 30 days
 

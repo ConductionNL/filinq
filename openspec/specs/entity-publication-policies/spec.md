@@ -24,6 +24,7 @@ The `publicationProhibition` schema MUST be defined in the `filinq` register and
 - **GIVEN** the schema has been imported
 - **WHEN** an authorized user queries `GET /api/objects/{registerId}/{schemaId}`
 - **THEN** they receive a list of `publicationProhibition` objects (empty by default, populated as rules are added)
+- @e2e exclude the list route is OpenRegister's own and filinq adds no code to it; covered by PHPUnit `tests/unit/Settings/PublicationPolicySurfaceTest.php::testTheProhibitionSchemaIsDeclaredWithItsDocumentedProperties` (the filinq register lists `publicationProhibition` with its documented properties, which is what OpenRegister serves)
 
 ### Requirement: `publicationProhibition` MUST support the v1 match rule types
 

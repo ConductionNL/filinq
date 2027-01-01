@@ -172,6 +172,40 @@ describe('folder anonymise: skip decisions go through filinq', () => {
 
 		expect(store.entities[0]._patchError).toContain('prohibition list')
 	})
+
+	it('keeps a person whose skip was refused in the anonymisation', async () => {
+		const store = useFolderAnonymizationStore()
+		seedReview(store)
+		store.entities[0]._decisionSkip = true
+		axios.patch.mockRejectedValue({
+			response: {
+				data: {
+					error: 'Entity is on the publication prohibition list; skipping is not allowed.',
+				},
+			},
+		})
+		axios.post.mockImplementation((url) =>
+			Promise.resolve({
+				data: url.endsWith('/checked')
+					? { checkedBy: 'ingrid', checkedAt: '2026-10-16T10:00:00+00:00' }
+					: { anonymizedFileId: 99 },
+			}),
+		)
+
+		await store.markFileChecked(store.files[0])
+		await store.anonymizeFolder()
+
+		expect(store.entities[0].included).toBe(true)
+		const anonymiseCalls = axios.post.mock.calls.filter(
+			([url]) => !url.endsWith('/checked'),
+		)
+		expect(anonymiseCalls.length).toBeGreaterThan(0)
+		for (const [, body] of anonymiseCalls) {
+			expect(body.entities).toEqual([
+				{ type: 'PERSON', value: 'Jan de Wit', confidence: 0.9 },
+			])
+		}
+	})
 })
 
 /**

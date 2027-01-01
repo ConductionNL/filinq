@@ -18,6 +18,7 @@
 namespace OCA\Filinq\Tests\Unit\Service;
 
 use OCA\Filinq\Service\AnonymizationService;
+use OCA\Filinq\Service\BatchAnonymizeRequest;
 use OCA\Filinq\Service\BatchAnonymizeService;
 use OCA\Filinq\Service\BatchStateService;
 use OCA\Filinq\Service\Conversion\OutputLayoutMover;
@@ -253,4 +254,30 @@ class BatchAnonymizeServiceOutputLayoutTest extends TestCase {
 		$this->assertSame(2, $result['totalFiles']);
 
 	}//end testSourceDiscoveryExcludedFilesAreSkipped()
+
+	/**
+	 * The background path anonymises one file at a time through the same step, so its
+	 * output lands in the subfolder and the recorded path says so.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-analysis-anonymization/spec.md#scenario-background-anonymisation-jobs-honour-the-layout
+	 */
+	public function testABackgroundRunPlacesTheOutputInTheSubfolderAndRecordsIt(): void {
+		$file = $this->stubOutput(name: 'foo_anonymized.pdf');
+		$file->expects($this->once())->method('move')->with('/admin/files/dossier/anonymised/foo.pdf');
+		$this->mockAnonService->method('anonymizeDocument')->willReturn(
+			['replacementCount' => 2, 'anonymizedFileId' => 99, 'anonymizedFilePath' => '/admin/files/dossier/foo_anonymized.pdf']
+		);
+		$request = new BatchAnonymizeRequest(
+			entities: [['text' => 'A']],
+			callOptions: ['appendBasisSummary' => false, 'unredactedEntities' => [], 'outputFormat' => 'pdf', 'scope' => 'dossier']
+		);
+
+		$batch = $this->service->anonymizeAt(batch: $this->makeBatch(), index: 0, request: $request);
+
+		$this->assertSame(expected: 'anonymized', actual: $batch['files'][0]['status']);
+		$this->assertSame(expected: '/admin/files/dossier/anonymised/foo.pdf', actual: $batch['files'][0]['anonymizedFilePath']);
+
+	}//end testABackgroundRunPlacesTheOutputInTheSubfolderAndRecordsIt()
 }//end class
