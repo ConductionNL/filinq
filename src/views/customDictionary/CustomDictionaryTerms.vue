@@ -217,6 +217,12 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The dictionary this section manages: the page's `@objectId`, else the route's id.
+		 *
+		 * @return {string} The dictionary id.
+		 * @spec openspec/changes/declarative-pages-g1-1/specs/custom-dictionary-recognition/spec.md
+		 */
 		dictionaryId() {
 			return this.objectId || this.$route.params.id
 		},
