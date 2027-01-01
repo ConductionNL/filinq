@@ -4320,6 +4320,7 @@ OC.L10N.register(
         "Classification suggestions": "Classificatiesuggesties",
         "Confirm": "Bevestigen",
         "Confirm all shown": "Alle getoonde bevestigen",
+        "Confirm selected": "Geselecteerde bevestigen",
         "Confirmed": "Bevestigd",
         "Confirmed with your corrections": "Bevestigd met je correcties",
         "Correct": "Corrigeren",

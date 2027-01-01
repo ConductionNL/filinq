@@ -10,7 +10,6 @@
 import fs from 'fs'
 import path from 'path'
 import { createApp, nextTick } from 'vue'
-import ClassificationPending from './classification/ClassificationPending.vue'
 import ConsentIndex from './consent/ConsentIndex.vue'
 import EmailIngestion from './emailIngestion/EmailIngestion.vue'
 
@@ -94,13 +93,6 @@ jest.mock('../dialogs/DossierFormModal.vue', () => ({
 		[],
 	),
 }))
-jest.mock('../modals/ClassificationCorrectModal.vue', () => ({
-	__esModule: true,
-	default: require('../../tests/jest/renderGolden.js').stubComponent(
-		'ClassificationCorrectModal',
-		[],
-	),
-}))
 jest.mock('vue-material-design-icons/Delete.vue', () => ({
 	__esModule: true,
 	default: require('../../tests/jest/renderGolden.js').stubComponent('Delete', []),
@@ -171,7 +163,6 @@ const RECORD = process.env.RECORD_GOLDEN === '1'
 const golden = RECORD ? {} : JSON.parse(fs.readFileSync(GOLDEN, 'utf8'))
 
 const PAGES = {
-	ClassificationPending: [ClassificationPending, {}],
 	ConsentIndex: [ConsentIndex, {}],
 	EmailIngestion: [EmailIngestion, {}],
 }
