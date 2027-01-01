@@ -94,7 +94,7 @@ describe('the file viewer', () => {
 
 describe('a dossier', () => {
 	it('points the companion at its home folder, and releases it on leaving', async () => {
-		const options = await optionsOf('dossier/DossierDetail.vue')
+		const options = await optionsOf('dossier/DossierWorkspace.vue')
 		const { companionFolderId } = options.computed
 		expect(
 			companionFolderId.call({ dossierStore: { dossier: { folderId: 88 } } }),

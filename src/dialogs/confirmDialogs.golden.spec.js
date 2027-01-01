@@ -326,7 +326,7 @@ const ROW = {
 
 const SITES = {
 	dossierRemove: {
-		page: '../views/dossier/DossierDetail.vue',
+		page: '../views/dossier/DossierWorkspace.vue',
 		open: { removeTarget: ROW },
 	},
 	dictionaryTermRemove: {
