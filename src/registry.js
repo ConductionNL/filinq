@@ -90,7 +90,7 @@ const ClassificationPending = lazy(
 const ComparisonView = lazy(() => import('./views/comparison/ComparisonView.vue'))
 const ConsentDetail = lazy(() => import('./views/consent/ConsentDetail.vue'))
 const ConsentIndex = lazy(() => import('./views/consent/ConsentIndex.vue'))
-const ContractDetail = lazy(() => import('./views/contracts/ContractDetail.vue'))
+const ContractWorkspace = lazy(() => import('./views/contracts/ContractWorkspace.vue'))
 const ContractPipeline = lazy(() => import('./views/contracts/ContractPipeline.vue'))
 const CorrespondenceIndex = lazy(
 	() => import('./views/correspondence/CorrespondenceIndex.vue'),
@@ -98,17 +98,13 @@ const CorrespondenceIndex = lazy(
 const CustomDictionaryDetail = lazy(
 	() => import('./views/customDictionary/CustomDictionaryDetail.vue'),
 )
-const CustomDictionaryIndex = lazy(
-	() => import('./views/customDictionary/CustomDictionaryIndex.vue'),
-)
 const DashboardAnonymizationWidget = lazy(
 	() => import('./views/dashboard/DashboardAnonymizationWidget.vue'),
 )
 const DestructionListReview = lazy(
 	() => import('./views/destructionLists/DestructionListReview.vue'),
 )
-const DossierDetail = lazy(() => import('./views/dossier/DossierDetail.vue'))
-const DossierIndex = lazy(() => import('./views/dossier/DossierIndex.vue'))
+const DossierWorkspace = lazy(() => import('./views/dossier/DossierWorkspace.vue'))
 const DraftEditor = lazy(() => import('./views/drafts/DraftEditor.vue'))
 const EmailIngestion = lazy(
 	() => import('./views/emailIngestion/EmailIngestion.vue'),
@@ -126,14 +122,10 @@ const MailArchiveImport = lazy(
 const MyDocumentsIndex = lazy(
 	() => import('./views/myDocuments/MyDocumentsIndex.vue'),
 )
-const SharedLinksIndex = lazy(
-	() => import('./views/myDocuments/SharedLinksIndex.vue'),
-)
 const OrganisationSettingsSection = lazy(
 	() => import('./views/organisation/OrganisationSettingsSection.vue'),
 )
 const PolicyRuleIndex = lazy(() => import('./views/policy/PolicyRuleIndex.vue'))
-const PrintJobs = lazy(() => import('./views/printJobs/PrintJobs.vue'))
 const PublicationsPage = lazy(
 	() => import('./views/publications/PublicationsPage.vue'),
 )
@@ -183,10 +175,8 @@ export default {
 	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
-	SharedLinksIndex: { kind: 'page', component: SharedLinksIndex },
-	PrintJobs: { kind: 'page', component: PrintJobs },
 	LegalHolds: { kind: 'page', component: LegalHolds },
-	ContractDetail: { kind: 'page', component: ContractDetail },
+	ContractWorkspace: { kind: 'section', component: ContractWorkspace },
 	BatchOperationDetail: { kind: 'section', component: BatchOperationDetail },
 	DestructionListReview: { kind: 'section', component: DestructionListReview },
 	ContractPipeline: { kind: 'page', component: ContractPipeline },
@@ -210,9 +200,7 @@ export default {
 	DraftEditor: { kind: 'page', component: DraftEditor },
 	ProhibitionIndex: { kind: 'page', component: PolicyRuleIndex },
 	StandingConsentIndex: { kind: 'page', component: PolicyRuleIndex },
-	CustomDictionaryIndex: { kind: 'page', component: CustomDictionaryIndex },
-	DossierIndex: { kind: 'page', component: DossierIndex },
-	DossierDetail: { kind: 'page', component: DossierDetail },
+	DossierWorkspace: { kind: 'section', component: DossierWorkspace },
 	DossierFormModal: { kind: 'modal', component: DossierFormModal },
 	IntakeIndex: { kind: 'page', component: IntakeIndex },
 	CustomDictionaryDetail: { kind: 'page', component: CustomDictionaryDetail },

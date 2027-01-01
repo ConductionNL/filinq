@@ -42,11 +42,11 @@
 			"<x-slot name=\"column-matchRules\">bsn:123456782</x-slot>",
 			"<x-slot name=\"column-matchRules\">-</x-slot>",
 			"<x-slot name=\"column-severity\">",
-			"<x-cnstatusbadge label=\"high\" data-colormap=\"{&quot;high&quot;:&quot;error&quot;,&quot;medium&quot;:&quot;warning&quot;,&quot;low&quot;:&quot;default&quot;}\">",
+			"<x-cnstatusbadge label=\"high\" data-colormap=\"{&quot;critical&quot;:&quot;error&quot;,&quot;high&quot;:&quot;warning&quot;,&quot;normal&quot;:&quot;default&quot;}\">",
 			"</x-cnstatusbadge>",
 			"</x-slot>",
 			"<x-slot name=\"column-severity\">",
-			"<x-cnstatusbadge label=\"-\" data-colormap=\"{&quot;high&quot;:&quot;error&quot;,&quot;medium&quot;:&quot;warning&quot;,&quot;low&quot;:&quot;default&quot;}\">",
+			"<x-cnstatusbadge label=\"-\" data-colormap=\"{&quot;critical&quot;:&quot;error&quot;,&quot;high&quot;:&quot;warning&quot;,&quot;normal&quot;:&quot;default&quot;}\">",
 			"</x-cnstatusbadge>",
 			"</x-slot>",
 			"<x-slot name=\"row-actions\">",
@@ -134,9 +134,9 @@
 						"OTHER": "default"
 					},
 					"severityColorMap": {
-						"high": "error",
-						"medium": "warning",
-						"low": "default"
+						"critical": "error",
+						"high": "warning",
+						"normal": "default"
 					},
 					"activeColorMap": {
 						"Active": "error",
@@ -164,9 +164,9 @@
 						"OTHER": "default"
 					},
 					"severityColorMap": {
-						"high": "error",
-						"medium": "warning",
-						"low": "default"
+						"critical": "error",
+						"high": "warning",
+						"normal": "default"
 					},
 					"activeColorMap": {
 						"Active": "error",
@@ -194,9 +194,9 @@
 						"OTHER": "default"
 					},
 					"severityColorMap": {
-						"high": "error",
-						"medium": "warning",
-						"low": "default"
+						"critical": "error",
+						"high": "warning",
+						"normal": "default"
 					},
 					"activeColorMap": {
 						"Active": "error",
@@ -224,9 +224,9 @@
 						"OTHER": "default"
 					},
 					"severityColorMap": {
-						"high": "error",
-						"medium": "warning",
-						"low": "default"
+						"critical": "error",
+						"high": "warning",
+						"normal": "default"
 					},
 					"activeColorMap": {
 						"Active": "error",
@@ -270,9 +270,9 @@
 					"OTHER": "default"
 				},
 				"severityColorMap": {
-					"high": "error",
-					"medium": "warning",
-					"low": "default"
+					"critical": "error",
+					"high": "warning",
+					"normal": "default"
 				},
 				"activeColorMap": {
 					"Active": "error",
@@ -326,9 +326,9 @@
 					"OTHER": "default"
 				},
 				"severityColorMap": {
-					"high": "error",
-					"medium": "warning",
-					"low": "default"
+					"critical": "error",
+					"high": "warning",
+					"normal": "default"
 				},
 				"activeColorMap": {
 					"Active": "error",
@@ -348,7 +348,7 @@
 					"reason": "",
 					"legalAuthority": "",
 					"caseReference": "",
-					"severity": "medium",
+					"severity": "normal",
 					"jurisdiction": "",
 					"validUntil": "",
 					"active": true,
@@ -363,9 +363,9 @@
 					"OTHER": "default"
 				},
 				"severityColorMap": {
-					"high": "error",
-					"medium": "warning",
-					"low": "default"
+					"critical": "error",
+					"high": "warning",
+					"normal": "default"
 				},
 				"activeColorMap": {
 					"Active": "error",
@@ -385,7 +385,7 @@
 					"reason": "",
 					"legalAuthority": "",
 					"caseReference": "",
-					"severity": "medium",
+					"severity": "normal",
 					"jurisdiction": "",
 					"validUntil": "",
 					"active": true,
@@ -403,9 +403,9 @@
 					"OTHER": "default"
 				},
 				"severityColorMap": {
-					"high": "error",
-					"medium": "warning",
-					"low": "default"
+					"critical": "error",
+					"high": "warning",
+					"normal": "default"
 				},
 				"activeColorMap": {
 					"Active": "error",

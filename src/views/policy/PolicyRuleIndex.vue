@@ -163,11 +163,11 @@ const SURFACES = {
 		nameField: 'primaryName',
 		deleteFailedLog: 'Failed to delete prohibition:',
 		// Severity values mirror the publicationProhibition schema enum
-		// (`high` / `medium` / `low`) in filinq_register.json.
+		// (`critical` / `high` / `normal`) in filinq_register.json.
 		badge: {
 			field: 'severity',
 			mapKey: 'severityColorMap',
-			map: { high: 'error', medium: 'warning', low: 'default' },
+			map: { critical: 'error', high: 'warning', normal: 'default' },
 		},
 		texts: () => ({
 			title: t('filinq', 'Publish never'),

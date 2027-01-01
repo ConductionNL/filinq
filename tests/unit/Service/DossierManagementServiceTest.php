@@ -545,8 +545,32 @@ final class DossierManagementServiceTest extends TestCase {
 		self::assertCount(1, $rows);
 		self::assertSame(2, $rows[0]['documentCount']);
 		self::assertSame(2, $rows[0]['missingCount']);
+		self::assertSame('', $rows[0]['basesText']);
 
 	}//end testIndexReportsMissingSeparately()
+
+	/**
+	 * The index row carries the labels of its legal bases as one text, in the
+	 * order the dossier stores them, so a list column can show them.
+	 *
+	 * @return void
+	 */
+	public function testIndexJoinsTheBaseLabelsAsText(): void {
+		$this->seedDossier([
+			'@self' => ['id' => 'd1', 'folder' => null],
+			'name' => 'Woo 2026-002',
+			'bases' => ['persoonsgegevens', 'bedrijfsgegevens'],
+		]);
+
+		$this->rootFolder->method('getUserFolder')->willThrowException(new \RuntimeException('no view'));
+
+		$rows = $this->service->index();
+
+		self::assertCount(1, $rows);
+		self::assertSame(['persoonsgegevens', 'bedrijfsgegevens'], array_column($rows[0]['bases'], 'label'));
+		self::assertSame('persoonsgegevens, bedrijfsgegevens', $rows[0]['basesText']);
+
+	}//end testIndexJoinsTheBaseLabelsAsText()
 
 	/**
 	 * The index row and the detail both carry the dossier's own name, description and check date.

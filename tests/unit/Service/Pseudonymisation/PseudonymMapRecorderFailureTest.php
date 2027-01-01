@@ -85,6 +85,7 @@ class PseudonymMapRecorderFailureTest extends TestCase {
 			}
 		};
 		$this->locator->method('get')->willReturn($mapper);
+		$this->locator->method('entityRelationReads')->willReturn($mapper);
 
 	}//end setUp()
 
@@ -204,6 +205,7 @@ class PseudonymMapRecorderFailureTest extends TestCase {
 	public function testUnreadableEntityRowsMeanNoPlaceholders(): void {
 		$locator = $this->createMock(OpenRegisterServiceLocator::class);
 		$locator->method('get')->willThrowException(new RuntimeException('mapper missing'));
+		$locator->method('entityRelationReads')->willThrowException(new RuntimeException('mapper missing'));
 		$this->locator = $locator;
 		$this->logger->expects($this->once())->method('warning')->with(
 			'[PseudonymMapRecorder] the entity rows of the file could not be read',

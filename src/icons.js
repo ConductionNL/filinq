@@ -33,6 +33,7 @@ import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import CloseCircleOutline from 'vue-material-design-icons/CloseCircleOutline.vue'
 import DeleteClock from 'vue-material-design-icons/DeleteClock.vue'
 import Domain from 'vue-material-design-icons/Domain.vue'
+import Download from 'vue-material-design-icons/Download.vue'
 import EmailArrowRightOutline from 'vue-material-design-icons/EmailArrowRightOutline.vue'
 import EmailMultipleOutline from 'vue-material-design-icons/EmailMultipleOutline.vue'
 import EmailOutline from 'vue-material-design-icons/EmailOutline.vue'
@@ -145,6 +146,8 @@ export default {
 	InboxArrowDown,
 	TagCheckOutline,
 	// The office template upload and import entries (office-template-authoring).
+	// The Download row action of the Print jobs page.
+	Download,
 	Upload,
 	Stamper,
 	MapMarkerPath,

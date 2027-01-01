@@ -84,6 +84,7 @@ class SkipRelationConsentGateTest extends TestCase {
 		};
 		$locator = $this->createMock(OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturn($mapper);
+		$locator->method('entityRelationReads')->willReturn($mapper);
 		$crud = $this->createMock(ConsentCrudService::class);
 		$crud->method('getConsentConfig')->willReturn($config);
 		$service = $this->createMock(ConsentService::class);

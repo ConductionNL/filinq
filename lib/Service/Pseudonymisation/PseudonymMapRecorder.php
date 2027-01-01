@@ -256,9 +256,9 @@ class PseudonymMapRecorder {
 	 */
 	private function idsByValue(int $fileId): array {
 		try {
-			$mapper = $this->locator->get(className: 'OCA\OpenRegister\Db\EntityRelationMapper');
+			$reads = $this->locator->entityRelationReads();
 
-			return (array) $mapper->findEntityIdsByValueForFile($fileId);
+			return (array) $reads->findEntityIdsByValueForFile($fileId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[PseudonymMapRecorder] the entity rows of the file could not be read',

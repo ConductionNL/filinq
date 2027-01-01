@@ -69,9 +69,9 @@ test.describe('print jobs', () => {
 		expect((posted[0].items as unknown[]).length).toBe(3)
 
 		await page.getByRole('link', { name: 'Open print jobs' }).click()
-		const row = page.locator('tr[data-status="queued"]')
+		const row = page.getByRole('row', { name: /brief-Z-1\.pdf/ })
 		await expect(row).toContainText('Waiting for the printer')
-		await expect(row).toContainText('3 of 3')
+		await expect(row).toContainText('3')
 	})
 
 	test('the print service reports back', async ({ page }) => {
@@ -81,12 +81,13 @@ test.describe('print jobs', () => {
 		)
 
 		await go(page, PrintJobs)
-		const row = page.locator('tr[data-status="printed"]')
+		const row = page.getByRole('row', { name: /brief-Z-1\.pdf/ })
 		await expect(row).toContainText('Printed')
 		const changed = await page.evaluate(() =>
 			new Date('2026-09-29T09:30:00+00:00').toLocaleString(),
 		)
 		await expect(row).toContainText(changed)
-		await expect(row.getByRole('link', { name: /Download/ })).toBeVisible()
+		await row.getByRole('button', { name: /actions/i }).click()
+		await expect(page.getByRole('menuitem', { name: /Download/ })).toBeVisible()
 	})
 })

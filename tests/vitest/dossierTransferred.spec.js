@@ -27,7 +27,7 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('@nextcloud/axios', () => ({ default: {} }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 
-const PAGE = join(import.meta.dirname, '../../src/views/dossier/DossierDetail.vue')
+const PAGE = join(import.meta.dirname, '../../src/views/dossier/DossierWorkspace.vue')
 
 describe('a transferred dossier', () => {
 	it('says why removing a document is switched off', async () => {

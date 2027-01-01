@@ -17,15 +17,12 @@ SPDX-License-Identifier: EUPL-1.2
 		</NcNoteCard>
 		<template v-else>
 			<div class="contract-detail__header">
-				<div>
-					<h2>{{ contract.title }}</h2>
-					<span
-						class="contract-detail__status"
-						:class="`contract-detail__status--${shownStatus}`"
-						data-testid="contract-status">
-						{{ statusLabel(shownStatus) }}
-					</span>
-				</div>
+				<span
+					class="contract-detail__status"
+					:class="`contract-detail__status--${shownStatus}`"
+					data-testid="contract-status">
+					{{ statusLabel(shownStatus) }}
+				</span>
 				<div class="contract-detail__actions">
 					<NcButton
 						v-if="contract.status === 'draft'"
@@ -328,14 +325,16 @@ import {
 import { useSettingsStore } from '../../store/modules/settings.js'
 
 /**
- * One contract: its terms, parties, documents, signing status and suggested
+ * Contract workspace: the body of the Contract detail page (a manifest detail
+ * page over the documentContract object, which draws the header and the
+ * not-found state). One contract: its terms, parties, documents, signing status and suggested
  * terms, with the lifecycle actions. The contract is read from OpenRegister's
  * object API as the caller; the actions go through the app's routes.
  *
  * @spec openspec/changes/archive/2026-09-30-contract-lifecycle-management/tasks.md#3-1
  */
 export default {
-	name: 'ContractDetail',
+	name: 'ContractWorkspace',
 	components: {
 		GenerateContractDocumentDialog,
 		NcButton,
@@ -345,8 +344,12 @@ export default {
 		TerminateContractDialog,
 	},
 
+	inject: {
+		cnSectionContext: { from: 'cnSectionContext', default: null },
+	},
+
 	props: {
-		/** The contract, named after the route parameter. */
+		/** The contract the page shows, passed in by the page (`@objectId`). */
 		id: { type: String, required: true },
 	},
 
@@ -493,6 +496,20 @@ export default {
 		 */
 		id() {
 			this.load()
+		},
+
+		/**
+		 * Show the refreshed contract in the page header (its title)
+		 * after an action or a re-read, without a second fetch.
+		 *
+		 * @param {object|null} contract The contract as last read.
+		 * @return {void}
+		 * @spec openspec/changes/declarative-pages-g1-2/specs/contract-lifecycle-management/spec.md#requirement-the-contract-detail-is-a-declared-page-over-the-contract-object
+		 */
+		contract(contract) {
+			if (contract) {
+				this.cnSectionContext?.setObject?.(contract)
+			}
 		},
 	},
 

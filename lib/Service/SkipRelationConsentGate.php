@@ -124,7 +124,28 @@ class SkipRelationConsentGate {
 	 * @return list<string> The entity texts.
 	 */
 	private function skippedValues(int $fileId): array {
-		$mapper = $this->locator->get(className: 'OCA\OpenRegister\Db\EntityRelationMapper');
+		$reads = $this->locator->entityRelationReads();
+		if (method_exists($reads, 'findSkippedEntityValuesForFile') === true) {
+			$values = array_map('trim', array_map('strval', $reads->findSkippedEntityValuesForFile($fileId)));
+
+			return array_values(array_filter($values, static fn (string $value): bool => $value !== ''));
+		}
+
+		return $this->skippedValuesFromRows(mapper: $this->locator->get(className: OpenRegisterServiceLocator::ENTITY_RELATION_MAPPER), fileId: $fileId);
+
+	}//end skippedValues()
+
+	/**
+	 * The skipped entity texts, read as the rows of the file less the rows to redact.
+	 *
+	 * The fallback for an OpenRegister whose reads have no skipped-values read.
+	 *
+	 * @param mixed $mapper OpenRegister's EntityRelationMapper.
+	 * @param int   $fileId The Nextcloud file id.
+	 *
+	 * @return list<string> The entity texts.
+	 */
+	private function skippedValuesFromRows(mixed $mapper, int $fileId): array {
 		$redacted = [];
 		foreach ($mapper->findEntitiesForAnonymization($fileId) as $row) {
 			$redacted[(int) ($row['relation_id'] ?? 0)] = true;
@@ -139,6 +160,5 @@ class SkipRelationConsentGate {
 		}
 
 		return $values;
-
-	}//end skippedValues()
+	}//end skippedValuesFromRows()
 }//end class

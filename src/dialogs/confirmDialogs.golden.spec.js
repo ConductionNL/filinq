@@ -326,16 +326,12 @@ const ROW = {
 
 const SITES = {
 	dossierRemove: {
-		page: '../views/dossier/DossierDetail.vue',
+		page: '../views/dossier/DossierWorkspace.vue',
 		open: { removeTarget: ROW },
 	},
 	dictionaryTermRemove: {
 		page: '../views/customDictionary/CustomDictionaryDetail.vue',
 		open: { removeTarget: ROW },
-	},
-	dictionaryDelete: {
-		page: '../views/customDictionary/CustomDictionaryIndex.vue',
-		open: { deleteTarget: ROW },
 	},
 	documentDelete: {
 		page: '../views/myDocuments/MyDocumentsIndex.vue',
