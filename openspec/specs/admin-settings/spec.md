@@ -617,7 +617,7 @@ as before this change.
 - GIVEN organisation A's `anonymizationProfile` keeps `ORGANIZATION` visible but anonymizes `PERSON` and `BSN`
 - WHEN a user in organisation A runs an anonymisation entity review
 - THEN PERSON and BSN entities are pre-selected for anonymisation and ORGANIZATION entities are not
-- @e2e tests/e2e/spec-coverage/organisation-settings.spec.ts
+- @e2e exclude covered by tests/unit/Service/EffectiveSettingsTest.php::testTheOrganisationsProfileDecidesWhichEntitiesArePreselected (phpunit); the test asserts PERSON and BSN are anonymized and ORGANIZATION is kept under the organisation's profile, while the instance profile alone decides the opposite
 
 ### Requirement: The admin page groups its sections in tabs (REQ-SET-13)
 
