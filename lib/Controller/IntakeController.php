@@ -115,9 +115,9 @@ class IntakeController extends Controller {
 	}//end index()
 
 	/**
-	 * The intake list for a mode: the overdue documents, or the ones waiting for a case.
+	 * The intake list for a mode: the overdue documents, the ones taken back off a record, or the ones waiting for a case.
 	 *
-	 * @param string              $mode    `overdue`, or anything else for the waiting list.
+	 * @param string              $mode    `overdue`, `detached`, or anything else for the waiting list.
 	 * @param TranslatableDisplay $display Shows translatable subjects and reasons as text.
 	 *
 	 * @return JSONResponse The list.
@@ -127,6 +127,15 @@ class IntakeController extends Controller {
 	private function listing(string $mode, TranslatableDisplay $display): JSONResponse {
 		if ($mode === 'overdue') {
 			return $this->overdueListing(display: $display);
+		}
+
+		if ($mode === 'detached') {
+			$detached = $this->handling->intake->listDetached();
+
+			return new JSONResponse(
+				data: ['results' => $detached, 'total' => count($detached), 'mode' => 'detached'],
+				statusCode: Http::STATUS_OK
+			);
 		}
 
 		$waiting = $display->rows(rows: $this->handling->intake->listWaiting(), fields: self::TRANSLATABLE);

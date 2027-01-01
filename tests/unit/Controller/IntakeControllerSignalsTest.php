@@ -113,6 +113,27 @@ class IntakeControllerSignalsTest extends TestCase {
 	}//end testTheOverdueModeListsTheOverdueDocuments()
 
 	/**
+	 * Mode `detached` lists the documents taken back off a record, so the intake page's tabs share one route.
+	 *
+	 * @return void
+	 */
+	public function testTheDetachedModeListsTheDocumentsTakenOffARecord(): void {
+		$this->intake = $this->createMock(IntakeServiceInterface::class);
+		$this->intake->expects($this->never())->method('listWaiting');
+		$this->intake->expects($this->once())->method('listDetached')->willReturn([['uuid' => 'back', 'detachReason' => 'Wrong case']]);
+		$this->overdue = $this->createMock(IntakeOverdueList::class);
+		$this->overdue->expects($this->never())->method('list');
+
+		$response = $this->controller()->index(mode: 'detached');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame(
+			['results' => [['uuid' => 'back', 'detachReason' => 'Wrong case']], 'total' => 1, 'mode' => 'detached'],
+			$response->getData()
+		);
+	}//end testTheDetachedModeListsTheDocumentsTakenOffARecord()
+
+	/**
 	 * Without a mode the worklist is still the waiting list.
 	 *
 	 * @return void
