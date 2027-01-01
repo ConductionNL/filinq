@@ -11,6 +11,7 @@
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
+ * @copyright 2026 Conduction B.V.
  *
  * @spec openspec/changes/declarative-pages-g1-1/specs/consent-management/spec.md
  *
@@ -42,37 +43,60 @@ final class ConsentOverview {
 	 * @spec openspec/changes/declarative-pages-g1-1/specs/consent-management/spec.md
 	 */
 	public function build(array $consents): array {
-		$documents = array_filter(
-			$consents,
-			static fn (array $consent): bool => (($consent['scope'] ?? 'document') === 'document')
-		);
-		// A record the entity policy pre-empted carries a `policy` marker the table shows beside its entity.
-		$rows = array_values(
-			array_map(
-				static function (array $consent): array {
-					$consent['policyFlag'] = 'policy';
-					if (empty($consent['policyMatch']) === true) {
-						$consent['policyFlag'] = '';
-					}
-
-					return $consent;
-				},
-				$documents
-			)
-		);
-
-		$count = static fn (string $status): int => count(
-			array_filter($rows, static fn (array $row): bool => (($row['consentStatus'] ?? null) === $status))
-		);
+		$rows = array_map([$this, 'withPolicyFlag'], $this->documentRecords(consents: $consents));
 
 		return [
 			'results' => $rows,
 			'stats'   => [
 				'total'    => count($rows),
-				'pending'  => $count('pending'),
-				'approved' => $count('consent_given'),
-				'objected' => $count('objection_received'),
+				'pending'  => $this->countStatus(rows: $rows, status: 'pending'),
+				'approved' => $this->countStatus(rows: $rows, status: 'consent_given'),
+				'objected' => $this->countStatus(rows: $rows, status: 'objection_received'),
 			],
 		];
 	}//end build()
+
+	/**
+	 * The records of scope document, in their order.
+	 *
+	 * @param array<int, array<string, mixed>> $consents The consent records
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function documentRecords(array $consents): array {
+		return array_values(
+			array_filter(
+				$consents,
+				static fn (array $consent): bool => (($consent['scope'] ?? 'document') === 'document')
+			)
+		);
+	}//end documentRecords()
+
+	/**
+	 * The record with the marker the table shows beside an entity the policy pre-empted.
+	 *
+	 * @param array<string, mixed> $consent The consent record
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withPolicyFlag(array $consent): array {
+		$consent['policyFlag'] = '';
+		if (empty($consent['policyMatch']) === false) {
+			$consent['policyFlag'] = 'policy';
+		}
+
+		return $consent;
+	}//end withPolicyFlag()
+
+	/**
+	 * How many rows have this consent status.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The rows
+	 * @param string                           $status The consent status
+	 *
+	 * @return int
+	 */
+	private function countStatus(array $rows, string $status): int {
+		return count(array_filter($rows, static fn (array $row): bool => (($row['consentStatus'] ?? null) === $status)));
+	}//end countStatus()
 }//end class

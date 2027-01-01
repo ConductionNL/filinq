@@ -10,6 +10,7 @@
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
+ * @copyright 2026 Conduction B.V.
  *
  * @spec openspec/changes/declarative-pages-g1-1/specs/consent-management/spec.md
  *
@@ -106,8 +107,21 @@ class ConsentOverviewController extends Controller {
 			);
 		}
 
+		return $this->answerFor(uid: $user->getUID(), config: $config);
+
+	}//end index()
+
+	/**
+	 * The overview of the records this user may read, or the 500 when the read fails.
+	 *
+	 * @param string $uid    The signed-in user
+	 * @param array  $config The consent register configuration
+	 *
+	 * @return JSONResponse
+	 */
+	private function answerFor(string $uid, array $config): JSONResponse {
 		try {
-			$filter   = $this->access->ownerFilter(uid: $user->getUID());
+			$filter   = $this->access->ownerFilter(uid: $uid);
 			$consents = $this->crudService->listConsents($config['register'], $config['schema'], $filter);
 
 			return new JSONResponse($this->overview->build($consents));
@@ -117,5 +131,5 @@ class ConsentOverviewController extends Controller {
 			return new JSONResponse(['error' => $this->l10n->t('Failed to list consents')], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}//end try
 
-	}//end index()
+	}//end answerFor()
 }//end class

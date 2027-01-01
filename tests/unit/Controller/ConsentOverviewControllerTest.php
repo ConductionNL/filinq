@@ -8,6 +8,7 @@
  * @author   Conduction B.V. <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.filinq.app
+ * @copyright 2026 Conduction B.V.
  *
  * @spec openspec/changes/declarative-pages-g1-1/specs/consent-management/spec.md
  *
