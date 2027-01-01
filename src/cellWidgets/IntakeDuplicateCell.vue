@@ -40,12 +40,20 @@ export default {
 	},
 
 	computed: {
-		/** @return {string} The badge text. */
+		/**
+		 * @return {string} The badge text.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
 		label() {
 			return t('filinq', 'Possible duplicate')
 		},
 
-		/** @return {string} Which document arrived first. */
+		/**
+		 * @return {string} Which document arrived first.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
 		title() {
 			return t('filinq', 'The same file arrived before as "{subject}"', {
 				subject: this.row.duplicateOfSubject || this.value,

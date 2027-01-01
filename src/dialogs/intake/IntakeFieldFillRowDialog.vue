@@ -68,7 +68,11 @@ export default {
 	},
 
 	methods: {
-		/** Ask filinq for the suggested field values. */
+		/**
+		 * Ask filinq for the suggested field values.
+		 *
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
+		 */
 		async suggest() {
 			const record = this.target || this.object.assignedTo || {}
 			const available = await fetchFieldFillStatus()
@@ -100,6 +104,7 @@ export default {
 		 * Save the clerk's decisions on the suggested values.
 		 *
 		 * @param {object} decisions Accepted and rejected values per field.
+		 * @spec openspec/changes/declarative-pages-mixed/specs/declarative-pages/spec.md#requirement-the-intake-page-is-manifest-config
 		 */
 		async decide(decisions) {
 			const id = idOf(this.suggestion)
