@@ -80,6 +80,7 @@ Rows: `con-webhook` (filinq matrix)
 
 #### Scenario: No secret, no receiver
 
+@e2e tests/e2e/workflows/document-webhooks.spec.ts
 - GIVEN the same form
 - WHEN the admin leaves the secret empty and saves
 - THEN the form says "Type a secret so the receiver can check each delivery" and nothing is saved

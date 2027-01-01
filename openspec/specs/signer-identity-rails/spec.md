@@ -79,6 +79,7 @@ MUST NOT be settable below it.
 
 #### Scenario: Request cannot undercut its level floor
 
+@e2e tests/e2e/spec-coverage/signer-identity-rails.spec.ts
 - GIVEN a signing request created at level "QES" with `requiredAssurance: "low"` in the payload
 - WHEN the creation is processed
 - THEN the API rejects it (or normalises upward per the documented behaviour) so the persisted `requiredAssurance` is `high`
@@ -110,6 +111,7 @@ refused too.
 
 #### Scenario: Substantial request refuses a session-only signer
 
+@e2e tests/e2e/spec-coverage/signer-identity-rails.spec.ts
 - GIVEN a signing request with `requiredAssurance: "substantial"` and a PENDING signer authenticated only by their Nextcloud session
 - WHEN the signer attempts to sign
 - THEN the API responds 403 with a step-up indication
@@ -118,6 +120,7 @@ refused too.
 
 #### Scenario: Step-up unlocks the signature
 
+@e2e tests/e2e/spec-coverage/signer-identity-rails.spec.ts
 - GIVEN the same request and signer
 - WHEN the signer completes `oidc-broker` authentication at DigiD-substantial and signs within the evidence window
 - THEN the signature is accepted and the signer record becomes SIGNED
@@ -147,6 +150,7 @@ declared additively in the register JSON with a register version bump.
 
 #### Scenario: Evidence lands on record, audit and artifact together
 
+@e2e tests/e2e/spec-coverage/signer-identity-rails.spec.ts
 - GIVEN a signer who signed after DigiD-substantial step-up
 - WHEN the signer record, the `filinq.signing.SIGNED` audit entry and the produced artifact assertion are inspected
 - THEN all three carry provider `oidc-broker`, means `digid`, assurance `substantial`, the pairwise pseudonym and the auth timestamp

@@ -21,6 +21,7 @@ Rows: `sig-field-validation` (filinq matrix)
 
 #### Scenario: An employee asks for a bank account
 
+@e2e tests/e2e/signing-field-validation.spec.ts
 - GIVEN an employee placing fields on a subsidy agreement
 - WHEN the employee places a text field for the applicant, labels it "Account for the payment", marks it required and picks "Dutch IBAN"
 - THEN the saved request carries that placement with `required` true and `validation` `iban-nl`
@@ -63,6 +64,7 @@ Rows: `sig-field-validation` (filinq matrix)
 
 #### Scenario: A typing error is caught
 
+@e2e tests/e2e/signing-field-validation.spec.ts
 - GIVEN an employee who is a signer, with the subsidy agreement open in the "Fill in and sign" dialog
 - WHEN the employee types `NL91 ABNA 0417 1643 01` and chooses "Sign"
 - THEN the field says "Type a valid Dutch IBAN, for example NL91 ABNA 0417 1643 00" and the request still waits for the signature
@@ -70,6 +72,7 @@ Rows: `sig-field-validation` (filinq matrix)
 
 #### Scenario: Not in a folder selection
 
+@e2e tests/e2e/signing-field-validation.spec.ts
 - GIVEN the same request selected with two others in the signing folder
 - WHEN the employee signs the selection
 - THEN the two others are signed and this one says "This document has fields to fill in. Open it to sign."
@@ -90,6 +93,7 @@ Rows: `sig-field-validation` (filinq matrix)
 
 #### Scenario: The account is on the signed agreement
 
+@e2e tests/e2e/signing-field-validation.spec.ts
 - GIVEN the employee typed a valid IBAN and signed
 - WHEN an admin in the signing admins group reads the signer record through the API and opens the signed file
 - THEN the record holds `NL91ABNA0417164300` and the signed page shows it in the field block

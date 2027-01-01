@@ -320,6 +320,7 @@ The native SES assertion MUST carry a version discriminator `v: 2` and a MAC com
 - @e2e exclude legacy-artifact fixture path — covered by PHPUnit (tests/unit/Service/SigningVerificationServiceTest.php)
 
 #### Scenario: Writer and verifier are symmetric on a genuine artifact
+@e2e tests/e2e/spec-coverage/signing-trust-rebuild.spec.ts
 - **GIVEN** the signing secret is configured and a request completes via the native provider
 - **WHEN** the produced artifact is verified unmodified
 - **THEN** the signature reports status `verified` with the completing signer's identity, timestamp and level

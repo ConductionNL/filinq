@@ -29,6 +29,7 @@ implementations.
 
 #### Scenario: No route or menu entry is lost by the migration
 
+@e2e tests/e2e/spec-coverage/manifest-navigation.spec.ts
 - GIVEN the set of routes reachable via the bundled manifest before this
   change
 - WHEN the manifest is rebuilt via `buildManifest` after this change

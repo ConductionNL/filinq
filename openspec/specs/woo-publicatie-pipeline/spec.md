@@ -273,6 +273,7 @@ Rows: `woo-index` (filinq matrix)
 
 #### Scenario: A handed-off decision appears in its category sitemap
 
+@e2e tests/e2e/workflows/woo-publicatie-pipeline.spec.ts
 - GIVEN a ready publication record with category "Besluiten op Woo-verzoeken" and complete metadata
 - WHEN the operator hands it off from `/publications`
 - THEN the OpenCatalogi publication carries `wooCategory` set to that category's code

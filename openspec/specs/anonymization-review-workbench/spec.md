@@ -27,6 +27,7 @@ scenarios below state.
 
 #### Scenario: Previews by file type
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN a document in the workbench
 - WHEN its panes render
 - THEN the original preview reuses the existing `PdfViewer`/`WordViewer`/`TextViewer` components by MIME type
@@ -44,6 +45,7 @@ scenarios below state.
 
 #### Scenario: Anonymized result appears after a commit
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN a document with a committed anonymisation run (an `anonymizationLink` object exists)
 - WHEN the reviewer opens the review workbench
 - THEN the right pane previews the file referenced by `anonymizedFileId`
@@ -60,6 +62,7 @@ filter, counters and bulk selection MUST stay available in the workbench.
 
 #### Scenario: Toggling from the preview updates the table
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN the workbench shows a document with the entity "Jan Jansen" (PERSON) included
 - WHEN the reviewer clicks the highlighted "Jan Jansen" occurrence in the original pane and chooses reject
 - THEN the entity's `included` flag becomes false in the review table row
@@ -68,6 +71,7 @@ filter, counters and bulk selection MUST stay available in the workbench.
 
 #### Scenario: Search and type filter operate in the workbench
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN a document with 40 detected entities of mixed types
 - WHEN the reviewer types "Utrecht" in the search box and selects type ORGANIZATION
 - THEN only ORGANIZATION entities whose value contains "Utrecht" remain visible
@@ -114,6 +118,7 @@ with an info badge naming the rule. The reviewer MAY override both.
 
 #### Scenario: Overriding a pre-applied rule, and its badge
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN entities pre-applied from the prohibition list ("always anonymise") and from the standing-consent list ("never anonymise")
 - WHEN the reviewer overrides either default
 - THEN the override is kept, except that overriding a prohibition remains subject to the existing prohibition commit gate
@@ -121,6 +126,7 @@ with an info badge naming the rule. The reviewer MAY override both.
 
 #### Scenario: Prohibited entity arrives pre-included with a badge
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN an active prohibition rule matching "Beschermde Getuige A" (PERSON)
 - AND a document in which that entity was detected
 - WHEN the reviewer opens the workbench
@@ -129,6 +135,7 @@ with an info badge naming the rule. The reviewer MAY override both.
 
 #### Scenario: Standing-consent entity arrives pre-excluded with a badge
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN an active standing consent for "Gemeente Voorbeeldstad" (ORGANIZATION)
 - AND a document in which that entity was detected
 - WHEN the reviewer opens the workbench
@@ -170,6 +177,7 @@ when that entity's decision bases are empty (the proposal semantics).
 
 #### Scenario: Rule bases pre-fill the matched entity's grondslag
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN a prohibition rule with `bases: ["woo-art-5-1-2-e"]` matching a detected entity whose decision bases are empty
 - WHEN the workbench pre-applies the rule
 - THEN the entity row's grondslag picker is pre-filled with "woo-art-5-1-2-e"
@@ -194,6 +202,7 @@ grondslag picker of the manual-entity modal for the chosen entity type. Reviewer
 
 #### Scenario: Proposal appears pre-filled for a detected BSN
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN the admin mapping assigns grondslag "woo-art-5-1-2-e" to entity type BSN
 - AND a document in which a BSN was detected
 - WHEN the reviewer opens the workbench
@@ -202,6 +211,7 @@ grondslag picker of the manual-entity modal for the chosen entity type. Reviewer
 
 #### Scenario: Reviewer override wins
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN an entity row with a proposed grondslag
 - WHEN the reviewer picks a different grondslag
 - THEN the reviewer's choice is what is sent on the anonymise request
@@ -259,6 +269,7 @@ response. Only admins MAY change the setting.
 
 #### Scenario: Single-file commit blocked while unchecked
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN gate mode `enforced` and an extracted, unchecked document
 - WHEN `POST /api/anonymization/anonymize/{fileId}` is called
 - THEN the system returns HTTP 409 with OpenRegister's review refusal: its reason in `reviewRequired` (`undecided-entities`, `no-mark` or `stale-mark`) and its message in `error` (REQ-RWB-02: OpenRegister is the only enforcement)
@@ -293,6 +304,7 @@ review pass uses the new rule.
 
 #### Scenario: Reviewer navigates from a badge to the rule list
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN a workbench entity carrying a prohibition badge
 - WHEN the reviewer clicks the badge
 - THEN the prohibition detail/list view opens showing the matched rule
@@ -300,6 +312,7 @@ review pass uses the new rule.
 
 #### Scenario: New rule applies to the next review
 
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN a reviewer-created standing consent for "Stichting Voorbeeld"
 - WHEN a new document containing "Stichting Voorbeeld" is extracted and opened in the workbench
 - THEN the entity is pre-excluded with the standing-consent badge
@@ -321,6 +334,7 @@ checked with an explicit by-eye confirmation.
 - AND `reviewRendition` carries `fileId`, `sha256`, `kind` (`native-pdf`, `converted`, `ocr-text-layer`), `backend`, `textLayer` (`native`, `ocr`, `none`) and `preparedAt`
 
 #### Scenario: a Word document is reviewed as a PDF and the link says so
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN a `.docx` with a name in it
 - WHEN the reviewer opens it in the workbench
 - THEN the preview is the converted PDF, the name is detected on it, and the link's `reviewRendition` reads kind `converted`, the backend that converted it and `textLayer` `native`
@@ -354,6 +368,7 @@ uncertain-findings filter and counter. A document SHALL NOT be marked
 checked while an uncertain finding has no explicit decision.
 
 #### Scenario: an organisation sets its thresholds
+@e2e tests/e2e/spec-coverage/review-workbench.spec.ts
 - GIVEN OpenRegister's floor at 0.6 and `certain_from` set to 0.9 by an administrator
 - WHEN a document with findings at 0.65 and 0.95 is opened in the workbench
 - THEN the 0.65 finding is marked uncertain and the 0.95 finding certain, and the panel reads "found from 0.6 (OpenRegister), certain from 0.9 (filinq)"

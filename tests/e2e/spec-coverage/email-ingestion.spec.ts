@@ -4,9 +4,10 @@
  *
  * Gate-19 e2e spec-coverage: email-ingestion.
  *
- * Drives the EmailIngestion page component: a filed email whose PDF copy
- * failed is converted again, a dropped .msg shows as a failure with what to
- * do, and the status filter narrows the list. The api/email-ingestion routes
+ * Drives the Email ingestion page, an index page over the endpoint source:
+ * a filed email whose PDF copy failed is converted again, a dropped .msg
+ * shows on the Not filed tab with what to do, and the Filed and Not filed
+ * tabs each ask the endpoint for their own status. The api/email-ingestion routes
  * are answered by route handlers with the controller's shape; the server half
  * is proven by tests/unit/Service/EmailIngestionServiceTest.php
  * (testConversionOutageStillCapturesTheMail,
@@ -33,6 +34,7 @@ const NOT_CONVERTED = {
 	status: 'filed',
 	sourceFileRef: '201',
 	pdfFileRef: null,
+	conversion: 'not-converted',
 	ingestedAt: '2026-09-30T10:00:00+00:00',
 	dossierRef: 'dossier-1',
 }
@@ -59,6 +61,48 @@ async function goStatus(page: Page): Promise<void> {
 	await dismissOverlays(page)
 }
 
+/**
+ * Answer GET api/email-ingestion with the rows of the asked status, and
+ * record each status asked.
+ *
+ * @param page The page
+ * @param rows The rows the endpoint holds
+ * @return The statuses asked, in order
+ */
+async function stubList(
+	page: Page,
+	rows: () => Array<Record<string, unknown>>,
+): Promise<string[]> {
+	const asked: string[] = []
+	await page.route(/\/apps\/filinq\/api\/email-ingestion(\?.*)?$/, (route) => {
+		const status = new URL(route.request().url()).searchParams.get('status') ?? ''
+		asked.push(status)
+		return route.fulfill({
+			json: {
+				results: rows().filter((row) => status === '' || row.status === status),
+			},
+		})
+	})
+	return asked
+}
+
+/**
+ * Pick one of the row's actions, opening the row menu first when the
+ * action is not drawn inline.
+ *
+ * @param page The page
+ * @param name The action's label
+ */
+async function rowAction(page: Page, name: string): Promise<void> {
+	const inline = page.getByRole('button', { name, exact: true })
+	if ((await inline.count()) === 0) {
+		await page.getByRole('button', { name: /actions/i }).first().click()
+		await page.getByRole('menuitem', { name }).click()
+		return
+	}
+	await inline.first().click()
+}
+
 test.describe('email ingestion status', () => {
 	test('a filed email without its PDF copy is converted again', async ({
 		page,
@@ -70,55 +114,45 @@ test.describe('email ingestion status', () => {
 			(route) => {
 				converted = true
 				return route.fulfill({
-					json: { ...NOT_CONVERTED, pdfFileRef: '202' },
+					json: { ...NOT_CONVERTED, pdfFileRef: '202', conversion: 'converted' },
 				})
 			},
 		)
-		await page.route('**/apps/filinq/api/email-ingestion', (route) =>
-			route.fulfill({
-				json: {
-					results: [
-						converted
-							? { ...NOT_CONVERTED, pdfFileRef: '202' }
-							: NOT_CONVERTED,
-					],
-				},
-			}),
-		)
+		await stubList(page, () => [
+			converted
+				? { ...NOT_CONVERTED, pdfFileRef: '202', conversion: 'converted' }
+				: NOT_CONVERTED,
+		])
 		await goStatus(page)
 
-		await expect(page.getByTestId('email-state-not-converted')).toBeVisible()
-		await page.getByTestId('email-ingestion-retry').click()
+		await expect(page.getByRole('main')).toContainText('Not converted')
+		await rowAction(page, 'Convert again')
 		await expect.poll(() => converted).toBe(true)
-		await expect(page.getByTestId('email-state-filed')).toBeVisible()
+		await expect(page.getByRole('main')).not.toContainText('Not converted')
 	})
 
 	test('a dropped .msg shows as a failure with what to do', async ({ page }) => {
 		// @e2e openspec/specs/email-ingestion/spec.md#a-dropped-msg-is-a-visible-failure
-		await page.route('**/apps/filinq/api/email-ingestion', (route) =>
-			route.fulfill({ json: { results: [MSG_FAILED] } }),
-		)
+		await stubList(page, () => [MSG_FAILED])
 		await goStatus(page)
 
-		await expect(page.getByTestId('email-state-failed')).toBeVisible()
-		await expect(page.getByTestId('email-failure-reason')).toContainText('.eml')
+		await page.getByRole('tab', { name: /Not filed/ }).click()
+		await expect(page.getByRole('main')).toContainText('.eml')
 	})
 
-	test('the status page shows filed and failed rows and filters on status', async ({
+	test('the Filed and Not filed tabs each ask for their own status', async ({
 		page,
 	}) => {
 		// @e2e openspec/specs/email-ingestion/spec.md#status-page-shows-filed-and-failed-rows
-		await page.route('**/apps/filinq/api/email-ingestion', (route) =>
-			route.fulfill({ json: { results: [NOT_CONVERTED, MSG_FAILED] } }),
-		)
+		const asked = await stubList(page, () => [NOT_CONVERTED, MSG_FAILED])
 		await goStatus(page)
 
-		await expect(page.getByTestId('email-state-not-converted')).toBeVisible()
-		await expect(page.getByTestId('email-state-failed')).toBeVisible()
+		await expect(page.getByRole('main')).toContainText(NOT_CONVERTED.subject)
+		await expect.poll(() => asked).toContain('filed')
 
-		await page.getByTestId('email-ingestion-status-filter').click()
-		await page.getByRole('option', { name: 'Failed' }).click()
-		await expect(page.getByTestId('email-state-not-converted')).toHaveCount(0)
-		await expect(page.getByTestId('email-state-failed')).toBeVisible()
+		await page.getByRole('tab', { name: /Not filed/ }).click()
+		await expect.poll(() => asked).toContain('failed')
+		await expect(page.getByRole('main')).not.toContainText(NOT_CONVERTED.subject)
+		await expect(page.getByRole('main')).toContainText('Outlook .msg')
 	})
 })
