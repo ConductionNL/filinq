@@ -829,6 +829,7 @@ The 422 body shape MUST be:
 - **WHEN** the anonymise endpoint is called
 - **THEN** the check passes
 - **AND** anonymisation proceeds
+- @e2e exclude covered by tests/unit/Service/SkipRelationConsentClassifierTest.php::testResolvedStatesPass (phpunit); a `consent_given` record is not blocking whatever its deadline
 
 #### Scenario: Skip-marked relation with a pending consent in window blocks the call
 
@@ -838,6 +839,7 @@ The 422 body shape MUST be:
 - **THEN** the response is HTTP 422
 - **AND** `blockingConsents[]` lists exactly one entry referencing the consent record with `reason: "objection_window_open"`
 - **AND** no file mutation occurs
+- @e2e exclude covered by tests/unit/Service/SkipRelationConsentClassifierTest.php::testAPendingConsentInsideItsWindowBlocks + tests/unit/Controller/AnonymizationControllerSkipConsentTest.php::testAPendingConsentInsideItsWindowIsRefusedBeforeAnythingChanges (phpunit); the classifier lists exactly the pending record with `objection_window_open` and the endpoint answers 422 before anything changes
 
 #### Scenario: Skip-marked relation with a pending consent past window passes
 
@@ -846,18 +848,21 @@ The 422 body shape MUST be:
 - **WHEN** the anonymise endpoint is called
 - **THEN** the check passes (window closed; "no objection received" is the operator's go-ahead)
 - **AND** anonymisation proceeds
+- @e2e exclude covered by tests/unit/Service/SkipRelationConsentClassifierTest.php::testAPendingConsentPastItsWindowPasses + tests/unit/Controller/AnonymizationControllerSkipConsentTest.php::testAConsentPastItsWindowLetsTheCallGoOn (phpunit); a pending record past its deadline is not blocking and the call goes on
 
 #### Scenario: Skip-marked relation with objection received, decision pending, blocks
 
 - **GIVEN** a publicationConsent record with `consentStatus: "objection_received"` and `publicationDecision: "pending"`
 - **WHEN** the anonymise endpoint is called for the associated file
 - **THEN** the response is HTTP 422 with `reason: "objection_under_review"`
+- @e2e exclude covered by tests/unit/Service/SkipRelationConsentClassifierTest.php::testAnObjectionBlocksUntilItIsDecided + tests/unit/Controller/AnonymizationControllerSkipConsentTest.php::testAnObjectionUnderReviewIsRefusedBeforeAnythingChanges (phpunit); an objection with no decision blocks with `objection_under_review` and the endpoint answers 422
 
 #### Scenario: Skip-marked relation with objection received and decision = anonymize passes
 
 - **GIVEN** a publicationConsent record with `consentStatus: "objection_received"` and `publicationDecision: "anonymize"`
 - **WHEN** the anonymise endpoint is called for the associated file
 - **THEN** the check passes (operator decided to anonymise despite the skip flag — the decision overrides)
+- @e2e exclude covered by tests/unit/Service/SkipRelationConsentClassifierTest.php::testAnObjectionBlocksUntilItIsDecided (phpunit); an objection decided `anonymize` is not blocking
 
 #### Scenario: Skip-marked relation with no consent record proceeds with a warning
 
@@ -866,6 +871,7 @@ The 422 body shape MUST be:
 - **THEN** the check logs a warning identifying the relation
 - **AND** the relation is treated as not-blocking
 - **AND** anonymisation proceeds (the operator's skip decision stands; the missing consent record is a system bug to investigate separately, not a reason to block the user)
+- @e2e exclude covered by tests/unit/Service/SkipRelationConsentClassifierTest.php::testAValueWithoutARecordIsMissingNotBlocking + tests/unit/Service/SkipRelationConsentGateTest.php::testAMissingRecordProceedsWithAWarningWithoutTheText (phpunit); a skipped value with no record is reported missing and does not block, and the gate proceeds with a warning that does not carry the text
 
 #### Scenario: Multiple skip-marked relations, mixed states
 
