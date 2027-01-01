@@ -42,24 +42,172 @@
 		{
 			"id": "Prohibitions",
 			"route": "/policy/prohibitions",
-			"type": "custom",
+			"type": "index",
 			"title": "Publish never",
-			"component": "ProhibitionIndex",
 			"config": {
-				"surface": "prohibition"
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/policy/prohibitions",
+					"deleteEndpoint": "/apps/filinq/api/policy/prohibitions/{id}"
+				},
+				"description": "Entity-level deny rules. A matched entity is always anonymised, regardless of the per-document consent workflow.",
+				"createModal": "ProhibitionModal",
+				"actions": [
+					{
+						"id": "edit",
+						"label": "Edit",
+						"icon": "Pencil",
+						"type": "open-modal",
+						"target": "ProhibitionModal"
+					}
+				],
+				"emptyText": "No publication prohibitions defined.",
+				"columns": [
+					{
+						"key": "primaryName",
+						"label": "Primary name",
+						"sortable": true
+					},
+					{
+						"key": "entityType",
+						"label": "Type",
+						"sortable": true,
+						"widget": "badge",
+						"colorMap": {
+							"PERSON": "warning",
+							"ORGANIZATION": "primary",
+							"OTHER": "default"
+						}
+					},
+					{
+						"key": "matchRules",
+						"label": "Match rules",
+						"formatter": "matchRules"
+					},
+					{
+						"key": "severity",
+						"label": "Severity",
+						"sortable": true,
+						"widget": "badge",
+						"colorMap": {
+							"high": "error",
+							"medium": "warning",
+							"low": "default"
+						}
+					},
+					{
+						"key": "reason",
+						"label": "Reason"
+					},
+					{
+						"key": "active",
+						"label": "Status",
+						"sortable": true,
+						"widget": "badge",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"true": "Active",
+								"false": "Inactive"
+							}
+						},
+						"colorMap": {
+							"true": "error",
+							"false": "default"
+						},
+						"widgetProps": {
+							"emptyLabel": "Active"
+						}
+					}
+				]
 			},
-			"_note": "Entity-level publish-never rules (publicationProhibition) via PolicyController (indexProhibitions/createProhibition/showProhibition/updateProhibition/deleteProhibition) + PolicyMatchService. Reachable from the menu as \"Publish never\", beside Consent Management. It carried no menu entry until 2026-09-06: publication-policy-labels-and-nav was ticked complete, but its navigation tasks edited MainMenu.vue, which no longer exists since the app moved to manifest-driven nav (ADR-037), so only the label half of that change survived and the page was reachable by hand-typed URL alone. The page is PolicyRuleIndex with config.surface prohibition; its form is PolicyRuleFormModal with surface prohibition, its own file per ADR-004."
+			"_note": "Entity-level publish-never rules (publicationProhibition), reachable from the menu as \"Publish never\" beside Consent Management. An index over the endpoint source: PolicyController lists, deletes and (through the ProhibitionModal registry dialog, opened by Add and by the row's Edit) creates and updates the rules, so its RBAC check stays on every read and write. The dialog is PolicyRuleFormModal with surface prohibition: the match-rule editor and the legal-bases picker are not a plain form, so the page mounts the existing form as a registry modal instead of a schema form."
 		},
 		{
 			"id": "StandingConsents",
 			"route": "/policy/standing-consents",
-			"type": "custom",
+			"type": "index",
 			"title": "Publish always",
-			"component": "StandingConsentIndex",
 			"config": {
-				"surface": "standingConsent"
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/policy/standing-consents",
+					"deleteEndpoint": "/apps/filinq/api/policy/standing-consents/{id}"
+				},
+				"description": "Entity-level allow rules. A matched entity may be published without per-document objection workflow, unless a publish-never rule also matches.",
+				"createModal": "StandingConsentModal",
+				"actions": [
+					{
+						"id": "edit",
+						"label": "Edit",
+						"icon": "Pencil",
+						"type": "open-modal",
+						"target": "StandingConsentModal"
+					}
+				],
+				"emptyText": "No standing publication consents defined.",
+				"columns": [
+					{
+						"key": "entityText",
+						"label": "Entity",
+						"sortable": true
+					},
+					{
+						"key": "entityType",
+						"label": "Type",
+						"sortable": true,
+						"widget": "badge",
+						"colorMap": {
+							"PERSON": "warning",
+							"ORGANIZATION": "primary",
+							"OTHER": "default"
+						}
+					},
+					{
+						"key": "matchRules",
+						"label": "Match rules",
+						"formatter": "matchRules"
+					},
+					{
+						"key": "consentMethod",
+						"label": "Method",
+						"sortable": true,
+						"widget": "badge",
+						"colorMap": {
+							"paper": "default",
+							"digital_signature": "primary",
+							"verbal_recorded": "warning",
+							"opt_in_form": "success"
+						}
+					},
+					{
+						"key": "validUntil",
+						"label": "Valid until",
+						"sortable": true
+					},
+					{
+						"key": "active",
+						"label": "Status",
+						"sortable": true,
+						"widget": "badge",
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"true": "Active",
+								"false": "Inactive"
+							}
+						},
+						"colorMap": {
+							"true": "success",
+							"false": "default"
+						},
+						"widgetProps": {
+							"emptyLabel": "Active"
+						}
+					}
+				]
 			},
-			"_note": "Entity-level publish-always rules (publicationStandingConsent) via StandingConsentController (index/create/show/update/destroy) + PolicyRetroactiveService. Reachable from the menu as \"Publish always\", beside Consent Management — see the Prohibitions note for why it had no entry until 2026-09-06. The page is PolicyRuleIndex with config.surface standingConsent; its form is PolicyRuleFormModal with surface standingConsent, its own file per ADR-004 (the hydra modal-isolation gate)."
+			"_note": "Entity-level publish-always rules (publicationStandingConsent), reachable from the menu as \"Publish always\" beside Consent Management. An index over the endpoint source: StandingConsentController lists, deletes and (through the StandingConsentModal registry dialog, opened by Add and by the row's Edit) creates and updates the rules, with its RBAC check on every call. The dialog is PolicyRuleFormModal with surface standingConsent."
 		}
 	]
 }

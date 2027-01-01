@@ -37,3 +37,35 @@ export const POLICY_RULE_BLANK_FORMS = {
 		bases: [],
 	}),
 }
+
+/**
+ * The form fields read differently from a plain `row.field || blank`.
+ *
+ * @type {Record<string, function(object): (boolean|object[])>}
+ */
+const COMPUTED_FIELDS = {
+	active: (row) => row.active !== false,
+	matchRules: (row) =>
+		Array.isArray(row.matchRules)
+			? row.matchRules.map((r) => ({ type: r.type, value: r.value }))
+			: [],
+}
+
+/**
+ * The form values a surface's modal starts from for a row: every field of the
+ * blank form, in its order, with the row's value, or the blank value where the
+ * row's is empty.
+ *
+ * @param {string} surface `prohibition` or `standingConsent`.
+ * @param {object} row The policy rule.
+ * @return {object} The form values.
+ * @spec openspec/specs/entity-publication-policies/spec.md#requirement-rbac-must-govern-writes-to-both-policy-surfaces
+ */
+export function policyRuleEditingRecord(surface, row) {
+	return Object.fromEntries(
+		Object.entries(POLICY_RULE_BLANK_FORMS[surface]()).map(([key, value]) => [
+			key,
+			key in COMPUTED_FIELDS ? COMPUTED_FIELDS[key](row) : row[key] || value,
+		]),
+	)
+}

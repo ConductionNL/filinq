@@ -11,37 +11,11 @@
 
 const fs = require('fs')
 const path = require('path')
-
-jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text) => text,
-	translatePlural: (app, one, many, count) => (count === 1 ? one : many),
-}))
-jest.mock('@nextcloud/vue', () => ({ NcActions: {}, NcActionButton: {} }))
-jest.mock('@conduction/nextcloud-vue', () => ({
-	CnIndexPage: {},
-	CnStatsBlock: {},
-	CnStatusBadge: {},
-	CnConfirmDialog: {},
-	indexPaging: {},
-	recordFormDialog: {},
-	recordDeletion: {},
-}))
-jest.mock('../../dialogs/PolicyRuleFormModal.vue', () => ({
-	name: 'PolicyRuleFormModal',
-}))
-for (const icon of ['Delete', 'DotsHorizontal', 'Pencil']) {
-	jest.mock('vue-material-design-icons/' + icon + '.vue', () => ({ name: 'Icon' }))
-}
-jest.mock('../../store/store.js', () => ({
-	prohibitionStore: {},
-	standingConsentStore: {},
-}))
-
-const PolicyRuleIndex = require('./PolicyRuleIndex.vue').default
+const { policyRuleEditingRecord } = require('./policyRuleForms.js')
 
 const GOLDEN = path.join(
 	__dirname,
-	'../../../tests/jest/golden/policy-editing-record.json',
+	'../../tests/jest/golden/policy-editing-record.json',
 )
 const RECORD = process.env.RECORD_GOLDEN === '1'
 const golden = RECORD ? {} : JSON.parse(fs.readFileSync(GOLDEN, 'utf8'))
@@ -90,11 +64,9 @@ const ROWS = {
 }
 
 describe.each(['prohibition', 'standingConsent'])('%s editing record', (surface) => {
-	const rules = PolicyRuleIndex.computed.rules.call({ surface })
-
 	it.each(Object.keys(ROWS))('%s', (name) => {
 		const row = ROWS[name]
-		const record = PolicyRuleIndex.methods.toEditingRecord.call({ rules }, row)
+		const record = policyRuleEditingRecord(surface, row)
 		const key = surface + ': ' + name
 		const actual = JSON.parse(JSON.stringify(record))
 		if (RECORD) {

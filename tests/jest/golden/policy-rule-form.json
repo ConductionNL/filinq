@@ -1,14 +1,5 @@
 {
 	"prohibition": {
-		"mounted": {
-			"calls": [
-				[
-					"prohibitionStore",
-					"fetchProhibitions"
-				]
-			],
-			"dialog": null
-		},
 		"createOpened": {
 			"title": "Add publish-never rule",
 			"formClass": "prohibition-form",
@@ -93,12 +84,18 @@
 						],
 						"bases": []
 					}
+				],
+				[
+					"eventBus",
+					"cn:page:refresh",
+					{}
 				]
 			],
-			"page": {
-				"dialogOpen": false,
+			"modal": {
+				"open": false,
 				"formError": "",
-				"saving": false
+				"saving": false,
+				"closed": 1
 			}
 		},
 		"editOpened": {
@@ -209,12 +206,18 @@
 						],
 						"bases": []
 					}
+				],
+				[
+					"eventBus",
+					"cn:page:refresh",
+					{}
 				]
 			],
-			"page": {
-				"dialogOpen": false,
+			"modal": {
+				"open": false,
 				"formError": "",
-				"saving": false
+				"saving": false,
+				"closed": 1
 			}
 		},
 		"refused": {
@@ -242,10 +245,11 @@
 					}
 				]
 			],
-			"page": {
-				"dialogOpen": true,
+			"modal": {
+				"open": true,
 				"formError": "Forbidden by policy permission",
-				"saving": false
+				"saving": false,
+				"closed": 0
 			},
 			"dialog": {
 				"title": "Add publish-never rule",
@@ -282,15 +286,6 @@
 		}
 	},
 	"standingConsent": {
-		"mounted": {
-			"calls": [
-				[
-					"standingConsentStore",
-					"fetchStandingConsents"
-				]
-			],
-			"dialog": null
-		},
 		"createOpened": {
 			"title": "Add publish-always rule",
 			"formClass": "standing-consent-form",
@@ -380,12 +375,18 @@
 						"notificationStatus": "skipped",
 						"bases": []
 					}
+				],
+				[
+					"eventBus",
+					"cn:page:refresh",
+					{}
 				]
 			],
-			"page": {
-				"dialogOpen": false,
+			"modal": {
+				"open": false,
 				"formError": "",
-				"saving": false
+				"saving": false,
+				"closed": 1
 			}
 		},
 		"editOpened": {
@@ -501,12 +502,18 @@
 						"notificationStatus": "sent",
 						"bases": []
 					}
+				],
+				[
+					"eventBus",
+					"cn:page:refresh",
+					{}
 				]
 			],
-			"page": {
-				"dialogOpen": false,
+			"modal": {
+				"open": false,
 				"formError": "",
-				"saving": false
+				"saving": false,
+				"closed": 1
 			}
 		},
 		"refused": {
@@ -537,10 +544,11 @@
 					}
 				]
 			],
-			"page": {
-				"dialogOpen": true,
+			"modal": {
+				"open": true,
 				"formError": "Forbidden by policy permission",
-				"saving": false
+				"saving": false,
+				"closed": 0
 			},
 			"dialog": {
 				"title": "Add publish-always rule",

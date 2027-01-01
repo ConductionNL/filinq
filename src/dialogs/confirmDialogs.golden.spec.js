@@ -341,16 +341,6 @@ const SITES = {
 		page: '../views/myDocuments/MyDocumentsIndex.vue',
 		open: { bulkDeleteNames: ['a.pdf', 'b.pdf'] },
 	},
-	prohibitionDelete: {
-		page: '../views/policy/PolicyRuleIndex.vue',
-		props: { surface: 'prohibition' },
-		open: { deleteTarget: ROW },
-	},
-	standingConsentDelete: {
-		page: '../views/policy/PolicyRuleIndex.vue',
-		props: { surface: 'standingConsent' },
-		open: { deleteTarget: ROW },
-	},
 	templateDelete: {
 		page: '../views/templates/TemplateIndex.vue',
 		open: { deleteTarget: ROW },
@@ -541,7 +531,6 @@ describe('a failed confirm resets only its own dialog', () => {
 	for (const name of [
 		'dictionaryTermRemove',
 		'templateDelete',
-		'prohibitionDelete',
 	]) {
 		it(name, async () => {
 			const site = SITES[name]

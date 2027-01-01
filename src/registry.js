@@ -53,13 +53,15 @@
  * (backends live at HEAD) but never registered, so they 404'd through the
  * manifest router while their only wiring was the dead `src/router/index.js`
  * (also removed by this change). See
- * openspec/changes/orphaned-surface-restoration/design.md D3–D5. Both keys
- * now load PolicyRuleIndex, which mounts its own PolicyRuleFormModal.
+ * openspec/changes/orphaned-surface-restoration/design.md D3–D5. Both are
+ * manifest index pages over the policy endpoints since
+ * openspec/changes/declarative-pages-g1-1; their create and edit dialog is
+ * the `ProhibitionModal` / `StandingConsentModal` entry.
  *
  * @type {Record<string, { kind: string, component: object }>}
  */
 
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, h } from 'vue'
 
 /**
  * One registry component, loaded on first render (PERF-HANDOFF fleet lazy
@@ -125,7 +127,24 @@ const MyDocumentsIndex = lazy(
 const OrganisationSettingsSection = lazy(
 	() => import('./views/organisation/OrganisationSettingsSection.vue'),
 )
-const PolicyRuleIndex = lazy(() => import('./views/policy/PolicyRuleIndex.vue'))
+const PolicyRuleModal = lazy(() => import('./dialogs/PolicyRuleModal.vue'))
+
+/**
+ * The policy rule dialog fixed to one surface, so the manifest can open it by
+ * key alone (an index page's `createModal` passes no props).
+ *
+ * @param {string} surface `prohibition` or `standingConsent`.
+ * @return {object} The component.
+ */
+function policyRuleModal(surface) {
+	return {
+		name: 'PolicyRuleModal-' + surface,
+		inheritAttrs: false,
+		render() {
+			return h(PolicyRuleModal, { ...this.$attrs, surface })
+		},
+	}
+}
 const PrintJobs = lazy(() => import('./views/printJobs/PrintJobs.vue'))
 const PublicationsPage = lazy(
 	() => import('./views/publications/PublicationsPage.vue'),
@@ -200,8 +219,11 @@ export default {
 	VersionsView: { kind: 'page', component: VersionsView },
 	CorrespondenceIndex: { kind: 'page', component: CorrespondenceIndex },
 	DraftEditor: { kind: 'page', component: DraftEditor },
-	ProhibitionIndex: { kind: 'page', component: PolicyRuleIndex },
-	StandingConsentIndex: { kind: 'page', component: PolicyRuleIndex },
+	ProhibitionModal: { kind: 'modal', component: policyRuleModal('prohibition') },
+	StandingConsentModal: {
+		kind: 'modal',
+		component: policyRuleModal('standingConsent'),
+	},
 	DossierWorkspace: { kind: 'section', component: DossierWorkspace },
 	DossierFormModal: { kind: 'modal', component: DossierFormModal },
 	IntakeIndex: { kind: 'page', component: IntakeIndex },
