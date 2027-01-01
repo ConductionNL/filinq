@@ -705,6 +705,8 @@ generation, rendering, or any send.
 
 #### Scenario: Inbound case mail becomes a correspondence record
 
+<!-- @e2e exclude covered by tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testTheSixSchemasDeclareTheirLeaves, ::testEveryMailTemplateKeyIsAPropertyOfItsSchema and ::testNoMailTemplateAdvancesARecord (phpunit) — the create-from-email action itself is OpenRegister's leaf; this repository owns the declaration, and the tests assert that correspondence links mail, that every template key is a real correspondence property and that no template key sets status or generatedAt, so the action can only seed a record and never generate or send -->
+
 - GIVEN an inbound email about case "Z-2026-114" in NC Mail
 - WHEN the caseworker uses the create-from-email action targeting `correspondence`
 - THEN a correspondence record SHALL be created with the mapped fields pre-filled
