@@ -419,6 +419,16 @@ export default {
 
 	computed: {
 		/**
+		 * The consent this section shows: the page's `@objectId`, else the route's id.
+		 *
+		 * @return {string} The consent id.
+		 * @spec openspec/changes/declarative-pages-g1-1/specs/consent-management/spec.md
+		 */
+		consentId() {
+			return this.objectId || this.$route?.params?.id || ''
+		},
+
+		/**
 		 * The consent record on screen, read from the store.
 		 *
 		 * The watcher below follows this computed rather than the path
@@ -430,16 +440,6 @@ export default {
 		 * @return {object|null}
 		 * @spec openspec/specs/consent-management/spec.md#requirement-consent-ui-req-cons-10
 		 */
-		/**
-		 * The consent this section shows: the page's `@objectId`, else the route's id.
-		 *
-		 * @return {string} The consent id.
-		 * @spec openspec/changes/declarative-pages-g1-1/specs/consent-management/spec.md
-		 */
-		consentId() {
-			return this.objectId || this.$route?.params?.id || ''
-		},
-
 		consentItem() {
 			return consentStore.consentItem
 		},
