@@ -989,7 +989,7 @@ Defined in `lib/Settings/filinq_register.json` and stored in OpenRegister.
   - `lib/Service/ObjectionDeadlineChecker.php` -- deadline calculation and checking
   - `lib/Controller/ConsentController.php` -- REST API endpoints
   - `src/views/consent/ConsentIndex.vue` -- consent listing with stats
-  - `src/views/consent/ConsentDetail.vue` -- consent detail/edit view
+  - `src/views/consent/ConsentDetailBody.vue` -- consent detail/edit body (the `ConsentDetail` manifest page)
   - `src/store/modules/consent.js` -- Pinia store
   - `lib/Settings/filinq_register.json` -- PublicationConsent schema
 - **Known issues**:

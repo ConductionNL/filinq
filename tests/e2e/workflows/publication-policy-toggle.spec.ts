@@ -17,7 +17,7 @@
  *
  * The toggle the `entity-publication-policies` scenarios describe is the
  * "Anonymise this entity in the published document" switch in
- * `src/views/consent/ConsentDetail.vue`, driven by the `policyMatch`
+ * `src/views/consent/ConsentDetailBody.vue`, driven by the `policyMatch`
  * REFERENT TYPE, reached from the Consent Management list — a different page,
  * a different store and a different fixture. Putting it in the entity-review
  * file would have filed it under a spec it does not belong to.
@@ -30,7 +30,7 @@
  * corrected here rather than left to rot.
  *
  * WHAT THIS FILE ORIGINALLY RECORDED (measured 2026-08-25, both now FIXED in
- * `src/views/consent/ConsentDetail.vue`; kept because the failure modes are
+ * `src/views/consent/ConsentDetailBody.vue`; kept because the failure modes are
  * the interesting part):
  *
  *   1. The whole anonymisation section — toggle, locked note, standing-consent
