@@ -63,3 +63,4 @@ directly to OpenRegister.
 - THEN the decision is sent to `/apps/filinq/api/anonymization/relations/{id}`
 - AND the refusal is shown on that person's row
 - AND the person stays included
+- @e2e exclude the refusal is a state on the screen's own store and card; covered by jest `src/store/modules/folderAnonymization.spec.js` (the skip goes to the relation route, the refusal stays on the entity, the person stays included and is still sent to the anonymisation) and `src/components/DdEntityCard.spec.js` (the row shows the refusal and keeps its checkbox checked)
