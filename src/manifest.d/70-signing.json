@@ -136,10 +136,75 @@
 		{
 			"id": "SigningFolder",
 			"route": "/signing-folder",
-			"type": "custom",
+			"type": "index",
 			"title": "Signing folder",
-			"component": "SigningFolder",
-			"_note": "Everything still waiting for one signer, across every case (openspec/changes/signing-folder-across-cases, REQ-SFC-01..04). It has its own /signing-folder route, so the /signing/:id detail route cannot swallow it. The list is read from GET api/signing/folder on every visit and never cached: the folder is a query, not a stored list. NO TYPED ARCHETYPE FITS, and that is why this raises the custom-page count. type:index renders one schema through OpenRegister; this screen is a cross-case queue assembled by filinq from signing requests the signer holds a mandate for, with a multi-select and one bulk sign action that writes through api/signing/folder/sign. A typed index has neither the cross-schema fetch nor that action, so declaring one would show an empty list with no way to sign."
+			"config": {
+				"description": "Everything still waiting for your signature or acceptance, from every case.",
+				"showTitle": true,
+				"actionToggles": {"showAdd": false, "showViewAction": false, "showEditAction": false, "showCopyAction": false, "showDeleteAction": false},
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/signing/folder",
+					"rowsPath": "entries",
+					"totalPath": "total",
+					"pages": true,
+					"limit": 50,
+					"refusedText": "You may not read the signing folder."
+				},
+				"rowKey": "requestId",
+				"emptyText": "Nothing is waiting for your signature",
+				"rowGroups": {"field": "caseLabel", "ungroupedTitle": "No case"},
+				"columns": [
+					{"key": "documentName", "label": "Document"},
+					{"key": "caseLabel", "label": "Case"},
+					{"key": "requestedBy", "label": "Asked by"},
+					{"key": "requestedAt", "label": "Asked on", "formatter": "date"},
+					{"key": "deadline", "label": "Deadline", "formatter": "date"},
+					{"key": "signatureLevel", "label": "Level"}
+				],
+				"actions": [
+					{
+						"id": "read",
+						"label": "Read",
+						"icon": "FileDocumentOutline",
+						"type": "open-modal",
+						"target": "SigningFolderReadModal"
+					},
+					{
+						"id": "accept",
+						"label": "Accept",
+						"icon": "CheckCircleOutline",
+						"type": "api-call",
+						"method": "POST",
+						"url": "/apps/filinq/api/signing/requests/{objectId}/accept",
+						"payload": {"signerId": "@object.signerId"},
+						"successMessage": "Document accepted",
+						"errorMessage": "Failed to accept the document",
+						"visibleWhen": {"field": "role", "value": "accept"}
+					},
+					{
+						"id": "fill-in-and-sign",
+						"label": "Fill in and sign",
+						"icon": "FormTextbox",
+						"type": "open-modal",
+						"target": "SigningFolderFillInDialog",
+						"visibleWhen": {"field": "fields", "op": "notEmpty"}
+					}
+				],
+				"bulkActions": [
+					{
+						"id": "sign-selected",
+						"label": "Sign selected",
+						"icon": "SignatureFreehand",
+						"type": "open-modal",
+						"target": "SigningFolderPassDialog"
+					}
+				],
+				"afterList": [
+					{"id": "signing-delegations", "type": "SigningDelegations", "title": "Delegations", "content": {}}
+				]
+			},
+			"_note": "Everything still waiting for one signer, across every case (openspec/changes/signing-folder-across-cases, REQ-SFC-01..04), as an index over the endpoint source (declarative-pages-g1-3): GET api/signing/folder lists only what the caller holds a mandate for, so the list is read on every visit and never cached. Rows are grouped by caseLabel (the case label, else its reference, else its id). Read opens the document without leaving the folder; Accept is the accept-only recipient's act (REQ-SAO-002); Fill in and sign opens the field dialog for a document with fields. Sign selected signs the selection in one pass through api/signing/folder/sign and shows each document's outcome, with the step-up for one that asks for a stronger identity; a selected document with fields, or one the caller only accepts, is held back with the reason, as the old page kept it out of the selection. The delegations section follows the list."
 		},
 		{
 			"id": "SigningRequestForm",

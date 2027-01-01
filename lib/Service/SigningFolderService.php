@@ -481,6 +481,9 @@ class SigningFolderService implements SigningFolderServiceInterface {
 	 */
 	private function project(array $request, string $signerId): array {
 		$requestId = (string)($request['id'] ?? ($request['uuid'] ?? ''));
+		$label     = (string)($request['subjectLabel'] ?? '');
+		$reference = (string)($request['externalReference'] ?? '');
+		$subjectId = (string)($request['subjectId'] ?? '');
 
 		return [
 			'requestId' => $requestId,
@@ -494,18 +497,40 @@ class SigningFolderService implements SigningFolderServiceInterface {
 			'requestedAt' => $this->requestedAt(request: $request),
 			'deadline' => (string)($request['deadline'] ?? ''),
 			'fields' => $this->fieldsOf(request: $request, signerId: $signerId),
+			// The case as the folder names it: its label, else its reference, else its id.
+			'caseLabel' => self::firstFilled(values: [$label, $reference, $subjectId]),
 			'record' => [
 				'app' => (string)($request['sourceApp'] ?? ''),
 				'register' => (string)($request['subjectRegister'] ?? ''),
 				'schema' => (string)($request['subjectSchema'] ?? ''),
-				'id' => (string)($request['subjectId'] ?? ''),
-				'label' => (string)($request['subjectLabel'] ?? ''),
-				'reference' => (string)($request['externalReference'] ?? ''),
+				'id' => $subjectId,
+				'label' => $label,
+				'reference' => $reference,
 				'type' => $this->mandateService->typeReference($request),
 			],
 		];
 
 	}//end project()
+
+	/**
+	 * The first value that is not empty.
+	 *
+	 * @param list<string> $values The candidates, in order.
+	 *
+	 * @return string The first filled value, or '' when all are empty.
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-3/specs/document-signing/spec.md
+	 */
+	private static function firstFilled(array $values): string {
+		foreach ($values as $value) {
+			if ($value !== '') {
+				return $value;
+			}
+		}
+
+		return '';
+
+	}//end firstFilled()
 
 	/**
 	 * The text fields this signer fills in, so the folder can open the "Fill in

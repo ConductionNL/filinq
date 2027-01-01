@@ -131,7 +131,7 @@ test('the folder gathers what is pending across cases, soonest deadline first', 
 	await go(page, SigningFolder)
 	await expect(page.getByRole('heading', { name: 'Signing folder' })).toBeVisible()
 
-	const rows = page.locator('.signing-folder__table tbody tr')
+	const rows = page.getByRole('row')
 	await expect(rows.filter({ hasText: `${TEST_PREFIX}-soon` })).toHaveCount(1)
 	await expect(rows.filter({ hasText: `${TEST_PREFIX}-late` })).toHaveCount(1)
 
@@ -151,10 +151,11 @@ test('the document is readable without leaving the folder', async ({ page }) => 
 	// @e2e openspec/specs/document-signing/spec.md#the-document-is-readable-in-place
 	await go(page, SigningFolder)
 	const row = page
-		.locator('.signing-folder__table tbody tr')
+		.getByRole('row')
 		.filter({ hasText: `${TEST_PREFIX}-soon` })
 		.first()
-	await row.getByRole('button', { name: `${TEST_PREFIX}-soon` }).click()
+	await row.getByRole('button', { name: 'Actions' }).click()
+	await page.getByRole('menuitem', { name: 'Read' }).click()
 
 	await expect(page.locator('.signing-folder-document')).toBeVisible()
 	await expect(page).toHaveURL(/signing-folder/)
@@ -171,24 +172,27 @@ test('signing a selection takes those documents out of the folder and leaves the
 	// @e2e openspec/specs/document-signing/spec.md#an-interrupted-pass-leaves-nothing-half-done
 	await go(page, SigningFolder)
 	const row = page
-		.locator('.signing-folder__table tbody tr')
+		.getByRole('row')
 		.filter({ hasText: `${TEST_PREFIX}-soon` })
 		.first()
 	await row.getByRole('checkbox').check()
 	await page.getByRole('button', { name: /Sign selected/ }).click()
+	const dialog = page.getByRole('dialog', { name: 'Sign selected documents' })
+	await dialog.getByRole('button', { name: 'Sign', exact: true }).click()
 
-	await expect(page.locator('.signing-folder__results')).toContainText(
+	await expect(dialog.locator('.signing-folder-pass__results')).toContainText(
 		`${TEST_PREFIX}-soon`,
 	)
+	await dialog.getByRole('button', { name: 'Close' }).click()
 	await expect(
 		page
-			.locator('.signing-folder__table tbody tr')
+			.getByRole('row')
 			.filter({ hasText: `${TEST_PREFIX}-soon` }),
 		'a signed document has left the folder',
 	).toHaveCount(0)
 	await expect(
 		page
-			.locator('.signing-folder__table tbody tr')
+			.getByRole('row')
 			.filter({ hasText: `${TEST_PREFIX}-late` }),
 		'the rest of the folder is untouched',
 	).toHaveCount(1)
@@ -209,7 +213,7 @@ test('a cancelled request is gone the next time the folder is opened', async ({
 
 	await go(page, SigningFolder)
 	await expect(
-		page.locator('.signing-folder__table tbody tr').filter({
+		page.getByRole('row').filter({
 			hasText: `${TEST_PREFIX}-cancelled`,
 		}),
 	).toHaveCount(1)
@@ -221,7 +225,7 @@ test('a cancelled request is gone the next time the folder is opened', async ({
 
 	await go(page, SigningFolder)
 	await expect(
-		page.locator('.signing-folder__table tbody tr').filter({
+		page.getByRole('row').filter({
 			hasText: `${TEST_PREFIX}-cancelled`,
 		}),
 	).toHaveCount(0)
@@ -244,7 +248,7 @@ test('a mandate keeps the folder honest, and withdrawing it gives the document b
 
 	await go(page, SigningFolder)
 	await expect(
-		page.locator('.signing-folder__table tbody tr').filter({
+		page.getByRole('row').filter({
 			hasText: `${TEST_PREFIX}-mandated`,
 		}),
 		'with no declaration, nothing is invented',
@@ -262,7 +266,7 @@ test('a mandate keeps the folder honest, and withdrawing it gives the document b
 
 	await go(page, SigningFolder)
 	await expect(
-		page.locator('.signing-folder__table tbody tr').filter({
+		page.getByRole('row').filter({
 			hasText: `${TEST_PREFIX}-mandated`,
 		}),
 		'a document outside the mandate is absent',
@@ -276,7 +280,7 @@ test('a mandate keeps the folder honest, and withdrawing it gives the document b
 
 	await go(page, SigningFolder)
 	await expect(
-		page.locator('.signing-folder__table tbody tr').filter({
+		page.getByRole('row').filter({
 			hasText: `${TEST_PREFIX}-mandated`,
 		}),
 	).toHaveCount(1)

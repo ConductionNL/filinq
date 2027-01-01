@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Sign the selected document in one pass?": "Sign the selected document in one pass?",
+        "Sign the {count} selected documents in one pass?": "Sign the {count} selected documents in one pass?",
+        "Read": "Read",
+        "Delegations": "Delegations",
+        "No case": "No case",
+        "Document accepted": "Document accepted",
+        "You may not read the signing folder.": "You may not read the signing folder.",
+        "Sign selected documents": "Sign selected documents",
+        "The documents could not be signed. Try again later.": "The documents could not be signed. Try again later.",
+        "Not signed: {document} has fields to fill in. Use Fill in and sign on its row.": "Not signed: {document} has fields to fill in. Use Fill in and sign on its row.",
+        "Not signed: you accept {document} instead. Use Accept on its row.": "Not signed: you accept {document} instead. Use Accept on its row.",
+        "_Sign the selected document in one pass?_::_Sign the {count} selected documents in one pass?_": ["Sign the selected document in one pass?", "Sign the {count} selected documents in one pass?"],
         "In total": "In total",
         "Status changed": "Status changed",
         "You may not read print jobs.": "You may not read print jobs.",
