@@ -157,12 +157,13 @@ test.describe('page components — dashboard', () => {
 // ---------------------------------------------------------------------------
 
 test.describe('page components — consent', () => {
-	test('ConsentIndex paints its workflow description and record list at /consent', async ({
+	test('the consent page paints its workflow description and record list at /consent', async ({
 		page,
 	}) => {
 		await go(page, 'consent')
-		// The description is ConsentIndex's own `description` prop on
-		// CnIndexPage; no other page and no shell chrome carries this string.
+		// The description is the consent page's own `description` in
+		// src/manifest.d/10-consent.json; no other page and no shell chrome
+		// carries this string.
 		await expect(
 			page.getByText(
 				'Per-document consent records produced by the publication-clearance workflow.',
@@ -186,7 +187,8 @@ test.describe('page components — consent', () => {
 		//    CnStatsBlocks) was dropped on the floor: CnIndexPage has no
 		//    `above-table` slot — the slot between the page header and the
 		//    actions bar is `below-header`, and Vue drops an unmatched named
-		//    slot silently. Renamed in views/consent/ConsentIndex,
+		//    slot silently. Renamed in the former views/consent/ConsentIndex
+		//    (since deleted, the consent page is now manifest config),
 		//    views/policy/ProhibitionIndex and views/policy/StandingConsentIndex;
 		//    all three verified rendering. The cards are now asserted by
 		//    `consent statistics render four colour-coded cards matching the
@@ -201,12 +203,12 @@ test.describe('page components — consent', () => {
 		//    decision its `orphaned-view` record was waiting on. Nothing is
 		//    outstanding here now.
 		//
-		// 2. STILL OPEN. The h1 reads "Consent Management" (the manifest page
-		//    title), not the "Consent Workflow" this component binds to
-		//    CnIndexPage's `title`: CnPageRenderer forwards the manifest's
-		//    top-level `title` to the page component, ConsentIndex declares no
-		//    `title` prop, so it falls through onto CnIndexPage and wins over
-		//    the explicit binding. Recorded here and not asserted.
+		// 2. RESOLVED BY DELETION. The h1 read "Consent Management" (the
+		//    manifest page title), not the "Consent Workflow" the former
+		//    ConsentIndex bound to CnIndexPage's `title`, because the
+		//    manifest's top-level `title` won over the explicit binding. That
+		//    view and the "Consent Workflow" string are gone; the manifest
+		//    title is the only one.
 	})
 
 	test('ConsentDetail is a shared detail page at /consent/<absent-id>', async ({

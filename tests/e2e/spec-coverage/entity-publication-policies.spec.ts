@@ -18,7 +18,7 @@
  * store to be excluded. So `beforeAll` seeds one record of EACH kind through
  * the real controllers, and every test asserts both halves — the record that
  * must appear AND the record that must not. Drop the filter at
- * `src/views/consent/ConsentIndex.vue:194` (`workflowConsents`) or at
+ * the consent page's scope filter (manifest `src/manifest.d/10-consent.json`) or at
  * `lib/Service/PolicyCrudService.php:153` and these go red immediately; that
  * is the check.
  *
@@ -30,7 +30,7 @@
  *     returns only `scope: "entity"` (PolicyCrudService::listStandingConsents).
  *   - The consent workflow filters CLIENT-side. `GET /api/consents` returns
  *     BOTH scopes — measured on a seeded instance: 13 entity + 1 document —
- *     and `ConsentIndex.vue` narrows to `scope === 'document'` in a computed.
+ *     and the consent page narrows to `scope === 'document'` in the browser.
  * So a regression on the workflow page shows up ONLY in the browser. An API
  * assertion would pass straight through it, which is precisely why this
  * scenario belongs in gate-19 and not in Newman.
@@ -226,8 +226,7 @@ test.describe('entity-publication-policies — three separate admin surfaces', (
 		// @e2e openspec/specs/entity-publication-policies/spec.md#consent-workflow-page-filters-by-scope
 		//
 		// This is the surface whose filter is CLIENT-side: `GET /api/consents`
-		// hands the page both scopes and `ConsentIndex.vue`'s `workflowConsents`
-		// computed narrows them. An API-level test of this scenario would pass
+		// hands the page both scopes and the consent page narrows them. An API-level test of this scenario would pass
 		// over a broken page, so it has to be a browser assertion.
 		await go(page, 'consent')
 		await expect(page).toHaveURL(/\/apps\/filinq\/consent/)
