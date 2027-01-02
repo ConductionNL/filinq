@@ -5963,6 +5963,7 @@ OC.L10N.register(
         "Sign Selected": "Geselecteerde ondertekenen",
         "Signature Level": "Handtekeningniveau",
         "Signature Verification": "Handtekeningverificatie",
+        "No signatures found.": "Geen handtekeningen gevonden.",
         "Signatures": "Handtekeningen",
         "Signing Mode": "Ondertekeningsmodus",
         "Signing request created": "Ondertekeningsverzoek aangemaakt",
