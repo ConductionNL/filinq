@@ -58,7 +58,7 @@
  *      `if (this.consentId)`. The names never met, so the guard never fired
  *      and a direct navigation rendered "No consent record selected." The only
  *      hydrating path was a row click on `/consent`
- *      (`ConsentIndex::viewConsent` → `setConsentItem`). FIXED by renaming the
+ *      (the former `ConsentIndex::viewConsent` → `setConsentItem`). FIXED by renaming the
  *      prop to `id` — the same defect and the same fix as
  *      `SigningRequestDetail`'s `requestId` → `id`.
  *

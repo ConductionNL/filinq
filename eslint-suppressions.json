@@ -86,11 +86,6 @@
       "count": 1
     }
   },
-  "src/mixins/recordIndexPage.js": {
-    "no-console": {
-      "count": 1
-    }
-  },
   "src/modals/Modals.vue": {
     "vue/multi-word-component-names": {
       "count": 1
