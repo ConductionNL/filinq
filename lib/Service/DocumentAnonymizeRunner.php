@@ -304,16 +304,7 @@ class DocumentAnonymizeRunner {
 		$anonymization = $this->engineAnonymization(mappedEntities: $mappedEntities, options: $options);
 
 		try {
-			// The fifth argument asks OpenRegister to keep the tag structure; an
-			// OpenRegister without it ignores the extra argument and reports nothing,
-			// which reads as unknown.
-			return $fileService->anonymizeDocument(
-				$node,
-				$anonymization,
-				$options['scope'],
-				$options['dossierKey'],
-				$this->runRecords->preserveStructure()
-			);
+			return $fileService->anonymizeDocument($node, ...$this->anonymizeArguments(anonymization: $anonymization, options: $options));
 		} catch (Exception $e) {
 			$refusal = $this->engine?->refusalOf(error: $e, fileId: (int)($options['fileId'] ?? 0));
 			if ($refusal !== null) {
@@ -324,6 +315,58 @@ class DocumentAnonymizeRunner {
 		}
 
 	}//end anonymizeThroughTheEngine()
+
+	/**
+	 * What OpenRegister's anonymise is given after the node: the DocumentAnonymization when it has that
+	 * class, otherwise the separate arguments.
+	 *
+	 * The fifth separate argument asks it to keep the tag structure; an OpenRegister without it ignores
+	 * the extra argument and reports nothing, which reads as unknown.
+	 *
+	 * @param mixed                $anonymization The engine's request, or the entity list.
+	 * @param array<string, mixed> $options       The run options, with `scope` and `dossierKey`.
+	 *
+	 * @return list<mixed> The arguments.
+	 */
+	private function anonymizeArguments(mixed $anonymization, array $options): array {
+		$request = $this->typedAnonymization(anonymization: $anonymization, options: $options);
+		if ($request !== null) {
+			return [$request];
+		}
+
+		return [$anonymization, $options['scope'], $options['dossierKey'], $this->runRecords->preserveStructure()];
+
+	}//end anonymizeArguments()
+
+	/**
+	 * The anonymise call as OpenRegister's DocumentAnonymization, or null when the installed OpenRegister has none.
+	 *
+	 * The engine already builds one for a four-eyes run; an entity list is wrapped with the run's scope,
+	 * dossier key and structure option, which the separate arguments carried before.
+	 *
+	 * @param mixed                $anonymization The engine's request, or the entity list.
+	 * @param array<string, mixed> $options       The run options, with `scope` and `dossierKey`.
+	 *
+	 * @return object|null The request, or null.
+	 */
+	private function typedAnonymization(mixed $anonymization, array $options): ?object {
+		if (is_object($anonymization) === true) {
+			return $anonymization;
+		}
+
+		$class = WorkbenchEngineBridge::DOCUMENT_ANONYMIZATION;
+		if (class_exists($class) === false) {
+			return null;
+		}
+
+		return new $class(
+			entities: (array)$anonymization,
+			scope: (string)$options['scope'],
+			fileKey: $options['dossierKey'],
+			preserveStructure: $this->runRecords->preserveStructure()
+		);
+
+	}//end typedAnonymization()
 
 	/**
 	 * What the engine's anonymise call is given: the entities, wrapped with the run's call when the engine is here.

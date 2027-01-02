@@ -1356,14 +1356,12 @@ class AnonymizationServiceTest extends TestCase {
 			}//end getFileById()
 
 			/**
-			 * @param object $node The source node.
-			 * @param array<int, array<string,mixed>> $entities Mapped entities.
-			 * @param string $scope Numbering scope.
-			 * @param string|null $dossierKey Dossier folder id.
+			 * @param object $node          The source node.
+			 * @param object $anonymization OpenRegister's DocumentAnonymization: the entities, scope and dossier key.
 			 *
 			 * @return object The anonymised node.
 			 */
-			public function anonymizeDocument(object $node, array $entities, string $scope, ?string $dossierKey): object {
+			public function anonymizeDocument(object $node, object $anonymization): object {
 				return $this->anonymised;
 			}//end anonymizeDocument()
 		};
