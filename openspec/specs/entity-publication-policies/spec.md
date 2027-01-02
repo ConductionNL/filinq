@@ -243,6 +243,7 @@ Rule changes (additions, updates, removals) MUST NOT trigger any modification to
 
 #### Scenario: New prohibition does not republish past documents
 
+- @e2e exclude access rule below the screen, with no rendered difference to script; covered by PHPUnit `tests/unit/Service/PolicyCrudServiceNoRetroactiveTest.php::testANewProhibitionWritesOnlyTheRule` (adding a prohibition saves that one rule and reads, saves or deletes no other record, so published documents and their consent records stay as they were)
 - **GIVEN** a published document containing entity "Jan Janssen" anonymized at publication time per the WOO workflow
 - **AND** a new prohibition for "Jan Janssen" is added
 - **THEN** the published document is unchanged

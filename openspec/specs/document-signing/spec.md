@@ -29,6 +29,7 @@ The system SHALL allow authenticated users to create a signing request for a doc
 - **WHEN** a user creates a signing request with signers [A, B, C] in parallel mode
 - **THEN** all three signers receive Nextcloud notifications simultaneously
 - **AND** each signer can sign independently of the others
+- @e2e exclude covered by tests/unit/Service/SigningServiceTest.php::testAParallelRequestStoresEverySignerOutsideAnEnvelope (phpunit), tests/unit/Settings/SigningNotificationRulesTest.php::testANewSignerRecordTellsItsSignerADocumentWaits (phpunit) and tests/unit/Service/SigningServiceTest.php::testAParallelSignerMaySignBeforeTheOthers (phpunit); a record per signer is created at once, the created-record rule notifies each signer, and a later signer may sign first; the notification delivery itself is the rule's, not asserted here
 
 ### Requirement: Signing request lifecycle management
 The system SHALL enforce a strict status machine for signing requests: DRAFT -> PENDING -> IN_PROGRESS -> COMPLETED | DECLINED | EXPIRED | CANCELLED, where a PENDING request can also move straight to DECLINED. Invalid transitions SHALL be rejected with an error response.
@@ -250,6 +251,7 @@ SHALL pass `SigningVerificationService::verifyDocument()`.
 - AND it is stored as a new Nextcloud file version of the original document
 - AND `SigningVerificationService::verifyDocument()` on that version returns `valid: true`
 - AND a `SigningAuditEntry` records the completion
+- @e2e exclude covered in part by tests/unit/Service/SigningServiceTest.php::testCompletingSignatureStoresArtifactAndSetsRef (phpunit) and tests/unit/Service/Signing/NativeSesRoundTripTest.php::testTheProducedSesArtifactVerifiesWithItsIdentityTimestampAndIp (phpunit); the signed bytes are stored as a new file version and a native SES artifact verifies valid; the audit entry is not asserted there
 
 #### Scenario: The signed reference points at the artifact, not the original
 
@@ -544,6 +546,7 @@ Rows: `sig-reminders` (filinq matrix)
 - WHEN the reminder job runs
 - THEN A receives a reminder naming the document and the deadline
 - AND B receives nothing
+- @e2e exclude covered by tests/unit/Settings/SigningNotificationRulesTest.php::testTheDailyReminderReachesOnlyPendingSigners (phpunit) and tests/unit/Settings/SigningNotificationRulesTest.php::testTheReminderNamesTheDocumentAndTheDeadline (phpunit); the daily rule filters on PENDING records and names the document and the deadline; the job run itself belongs to OpenRegister
 
 #### Scenario: A cancelled request stops reminding
 
@@ -636,6 +639,7 @@ signing state.
 - WHEN the user links the message to the signing request from the Mail sidebar
 - THEN the message SHALL appear on the signing request's comms/leaf surface
 - AND the signing request's `status`, `signerIds`, and `deadline` SHALL be unchanged
+- @e2e exclude covered in part by tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testLinkingAMailLeavesASigningRequestsStateAlone (phpunit); the schema hosts the mail leaf and no template writes its state; the leaf rendering in the Mail sidebar is not asserted
 
 #### Scenario: Mail app absent
 
@@ -679,6 +683,7 @@ declared by `filinq-mcp-adoption`.
 - WHEN the caseworker uses the contacts leaf on the signer surface
 - THEN the signer SHALL be linkable to the matching NC Contacts entry
 - AND the leaf SHALL show contact identity fields only — never `signatureData` or `ipAddress`
+- @e2e exclude covered in part by tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testASignerRecordIsLinkableToAContactWithItsIdentityFields (phpunit); the schema hosts the contacts leaf, carries the identity fields and is off the agent surface; the leaf rendering is not asserted
 
 #### Scenario: Contacts leaf does not widen the agent surface
 

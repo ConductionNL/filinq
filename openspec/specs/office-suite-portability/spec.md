@@ -206,6 +206,7 @@ was measured.
 - **WHEN** the supported-suite status is documented
 - **THEN** it MUST be recorded as not installed, not configured and not verified
 - **AND** MUST NOT appear in a list of verified suites
+- @e2e exclude documentation, no rendered surface; covered by PHPUnit `tests/unit/Docs/OfficeSuiteDocumentationTest.php::testOnlyASuiteWithItsOwnVerificationRunIsListedAsVerified` (a suite is in the verified column only when its own page records a dated verification run)
 
 #### Scenario: A document may not be its own evidence
 

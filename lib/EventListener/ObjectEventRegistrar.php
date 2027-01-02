@@ -28,6 +28,9 @@ namespace OCA\Filinq\EventListener;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Event\WebhookCatalogueEntry;
+use OCA\OpenRegister\Event\WebhookEventDeclaration;
+use OCA\OpenRegister\Event\WebhookEventLabel;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Container\ContainerInterface;
@@ -351,18 +354,22 @@ class ObjectEventRegistrar {
 	 */
 	private function declareWebhookEvents(IEventDispatcher $dispatcher): void {
 		$registry = '\\OCA\\OpenRegister\\Event\\AppWebhookEvents';
-		if (class_exists($registry) === false) {
+		// WebhookCatalogueEntry arrived after declareEvent and with the current declaration shape, so it implies both.
+		$entry = '\\OCA\\OpenRegister\\Event\\WebhookCatalogueEntry';
+		if (class_exists($registry) === false || class_exists($entry) === false) {
 			return;
 		}
 
 		foreach (self::WEBHOOK_EVENTS as $event => [$name, $description]) {
-			$registry::declare(
+			$registry::declareEvent(
 				dispatcher: $dispatcher,
-				event: $event,
-				name: $name,
-				description: $description,
-				category: 'Filinq',
-				payload: 'getPayload'
+				declaration: new WebhookEventDeclaration(
+					event: $event,
+					entry: new WebhookCatalogueEntry(
+						category: 'Filinq',
+						label: new WebhookEventLabel(name: $name, description: $description)
+					)
+				)
 			);
 		}
 

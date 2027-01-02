@@ -250,6 +250,7 @@ untouched. No further curated tool is added by this change.
 - **AND** the input file MUST be unchanged
 
 #### Scenario: An edit is invoked in the default mode
+- @e2e exclude no rendered surface; covered by PHPUnit `tests/unit/Service/Editing/EditSessionServiceTest.php::testTheDefaultModeWritesTheEditIntoTheSourceThroughTheNode` (with no output mode the edit is written into the source file through the node's own write and no sibling is created); the restorable prior version is kept by Nextcloud's versions app on that write and is not asserted here
 - **WHEN** the editing tool completes in its default mode
 - **THEN** the source file MUST contain the edit
 - **AND** a restorable prior version of that file MUST exist

@@ -144,3 +144,4 @@ Proposed bases SHALL be stored in the same `EntityRelation.bases` field used for
 - **WHEN** the grondslagen summary is generated for the document
 - **THEN** the proposed bases are listed identically to manually assigned bases
 - **AND** no "proposed" versus "confirmed" indicator is shown
+- @e2e exclude covered by tests/unit/Service/LegalBasesSummaryServiceTest.php::testAProposedBasisIsListedLikeAnAssignedOne (phpunit); the summary reads one `bases` list per entity, so a proposed basis gets the same row keys and label text as an assigned one and no row carries a proposed or confirmed marker; the rendered PDF is not asserted there

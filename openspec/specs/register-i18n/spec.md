@@ -113,6 +113,7 @@ Users MUST be able to switch between available translations on detail pages with
 - WHEN they navigate to another template
 - THEN the English language selection is preserved
 - AND the new template is shown in English (if available)
+- @e2e exclude covered by tests/vitest/templateStore.spec.js::keeps the chosen language when the next template is opened (vitest): the store keeps the chosen language while another template is fetched and asks for it with an Accept-Language header that puts English first, so the next template comes back in English when the register has it
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|

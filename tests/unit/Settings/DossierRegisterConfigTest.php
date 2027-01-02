@@ -282,6 +282,22 @@ class DossierRegisterConfigTest extends TestCase {
 	}
 
 	/**
+	 * A dossier's `bases` hold plain slugs with no enum, pattern or format, so a tenant-created base
+	 * such as `persoonsgegevens` is stored verbatim, and the `base` schema is addressable by its slug
+	 * and name for the consumer-side lookup.
+	 *
+	 * @spec openspec/specs/dossier-register/spec.md#scenario-referencing-a-known-base-succeeds
+	 */
+	public function testAKnownBaseSlugIsStoredVerbatimAndResolvable(): void {
+		$schemas = $this->config['components']['schemas'] ?? [];
+		$items   = $schemas['dossier']['properties']['bases']['items'] ?? [];
+
+		$this->assertSame(['type' => 'string'], $items, 'bases items must be plain strings, so any slug is stored as given');
+		$this->assertSame('base', $schemas['base']['slug'] ?? null);
+		$this->assertSame('name', $schemas['base']['configuration']['objectNameField'] ?? null);
+	}
+
+	/**
 	 * @spec openspec/specs/dossier-register/spec.md#scenario-the-base-schema-requires-a-name-and-a-description
 	 */
 	public function testBaseSchemaHasRequiredNameAndDescription(): void {

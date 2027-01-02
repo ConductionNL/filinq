@@ -203,6 +203,9 @@ class ObjectEventRegistrarTest extends TestCase {
 	#[PreserveGlobalState(false)]
 	public function testBootDeclaresTheFourDocumentEventsForWebhooks(): void {
 		require_once __DIR__ . '/../../fixtures/openregister/ObjectEventSubscription.php';
+		require_once __DIR__ . '/../../fixtures/openregister/WebhookEventLabel.php';
+		require_once __DIR__ . '/../../fixtures/openregister/WebhookCatalogueEntry.php';
+		require_once __DIR__ . '/../../fixtures/openregister/WebhookEventDeclaration.php';
 		require_once __DIR__ . '/../../fixtures/openregister/AppWebhookEvents.php';
 
 		$dispatcher = $this->createMock(type: IEventDispatcher::class);
