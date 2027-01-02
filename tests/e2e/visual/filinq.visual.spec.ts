@@ -22,7 +22,7 @@ test.describe('Filinq — visual baselines', () => {
 	})
 
 	/*
-	 * The Intake inbox, rendered by src/views/intake/IntakeIndex.vue.
+	 * The Intake inbox, the manifest index page on /intake.
 	 *
 	 * This is a list surface whose whole job is layout: channel, sender,
 	 * subject and received date side by side, with the assign and reject
