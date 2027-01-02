@@ -132,6 +132,7 @@ When no suite is reachable the test MUST report **not run** and MUST NOT pass.
 
 #### Scenario: The round-trip is measured when a suite is present
 
+<!-- @e2e exclude covered by tests/unit/Service/Office/AnchorRoundTripTest.php::testAnchorsSurviveASuiteReserialisation (phpunit) — a measurement against a reachable office suite, no rendered surface; the test converts a fixture docx to odt and back through the suite and asserts every content-hash anchor resolves identically, and that the suite really rewrote word/document.xml -->
 - **GIVEN** an office suite is reachable and its WOPI probe resolves available
 - **WHEN** a document is saved through that suite and re-read
 - **THEN** the test MUST record, per paragraph, whether its content-hash anchor still resolves
@@ -157,6 +158,8 @@ default, and MUST start neither suite by default.
 - **WHEN** they follow the setup document for either suite
 - **THEN** they MUST reach a state where the capability probe resolves available
 - **AND** the document MUST give them a command whose output distinguishes available from absent
+- @e2e exclude documentation, no rendered surface; covered by PHPUnit `tests/unit/Docs/OfficeSuiteDocumentationTest.php::testEachSuiteCanBeBroughtUpAndVerifiedFromTheDocumentation` (each suite has a bring-up command, a verify command and a script that reports a missing container as absent)
+
 
 ### Requirement: A suite MUST NOT be claimed as supported until it has been run
 
@@ -194,6 +197,8 @@ was measured.
 - **WHEN** it is written into documentation or an ADR
 - **THEN** it MUST name that image or product
 - **AND** MUST NOT be attributed to a different suite believed to be related
+- @e2e exclude documentation, no rendered surface; covered by PHPUnit `tests/unit/Docs/OfficeSuiteDocumentationTest.php::testEachSuitePageNamesTheImageItsMeasurementsWereTakenOn` (each suite page names the image the compose file starts for it and no other suite's image)
+
 
 #### Scenario: An unexercised suite is listed as unexercised
 

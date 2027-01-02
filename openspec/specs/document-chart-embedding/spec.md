@@ -143,3 +143,4 @@ the chart.
 - **WHEN** the two outputs are compared
 - **THEN** the output carrying the chart MUST be materially larger
 - **AND** a suite error MUST fail the verification outright
+- @e2e exclude covered by tests/unit/Service/Editing/ChartRenderedOutputTest.php::testTheRenderedOutputGrowsBecauseTheChartIsDrawn (phpunit): the same document is rendered to PDF through soffice with and without an embedded chart, the output with the chart must be more than 5% larger, and a non-zero suite status or a missing output file fails the test; it is skipped where soffice is not installed

@@ -59,6 +59,8 @@ declare the `x-openregister-archival` auto-delete annotation
 
 #### Scenario: Correspondence destruction requires an approved vernietigingslijst
 
+<!-- @e2e exclude covered by tests/unit/Settings/RecordArchiveConfigurationTest.php::testCorrespondenceKeepsItsTermWithoutTheSweep (phpunit) — the destruction check and the vernietigingslijst run in OpenRegister, so Filinq can prove only its configuration: the test asserts correspondence carries the P5Y term with nominatie vernietigen and no `x-openregister-archival` sweep annotation, which is what sends its expired records to a list instead of deleting them -->
+
 - **GIVEN** correspondence records older than their retention term (`P5Y`, selectielijst 6.1)
 - **WHEN** OpenRegister's destruction check runs
 - **THEN** the expired records appear on a vernietigingslijst with status `in_review` instead of being deleted
@@ -351,6 +353,8 @@ correction MUST be written to the audit trail. A folder MUST be able to
 be pinned out of reconciliation with a recorded reason.
 
 #### Scenario: A new domain gets its folder
+
+<!-- @e2e exclude covered by tests/unit/Service/DomainFolderServiceTest.php::testAMissingFolderIsMade and ::testAGroupAddedToTheDomainGainsAccess, and tests/unit/Service/DomainFolderReconcilerTest.php::testTheFolderIsMadeBeforeItsAccessIsReconciled (phpunit) — folder creation and group access are service rules on the Nextcloud folder API with no rendered surface; the tests assert the missing folder is made at the domain's path, each declared group is granted, and the folder is made before its access is reconciled -->
 
 - GIVEN a new case domain with two groups
 - WHEN it is created
@@ -674,6 +678,8 @@ generator is gap tolerant and never reuses a value after a rollback.
 
 #### Scenario: A failed registration leaves an explanation, not a hole
 
+<!-- @e2e exclude covered by tests/unit/Service/PostRegisterReaderTest.php::testTheSeriesIsOrderedAndCarriesEveryWithdrawal (phpunit) — the series read is a service rule with no rendered surface; the test asserts a withdrawn allocation stays in the series with its reason and moment, and ::testAHalfRecordedWithdrawalIsReportedIncomplete asserts a withdrawal missing either is reported incomplete -->
+
 - GIVEN a registration that takes a number and then fails on validation
 - WHEN the unit's series is read
 - THEN the allocated number is present as withdrawn, naming the reason and the moment
@@ -705,6 +711,8 @@ generation, rendering, or any send.
 
 #### Scenario: Inbound case mail becomes a correspondence record
 
+<!-- @e2e exclude covered by tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testTheSixSchemasDeclareTheirLeaves, ::testEveryMailTemplateKeyIsAPropertyOfItsSchema and ::testNoMailTemplateAdvancesARecord (phpunit) — the create-from-email action itself is OpenRegister's leaf; this repository owns the declaration, and the tests assert that correspondence links mail, that every template key is a real correspondence property and that no template key sets status or generatedAt, so the action can only seed a record and never generate or send -->
+
 - GIVEN an inbound email about case "Z-2026-114" in NC Mail
 - WHEN the caseworker uses the create-from-email action targeting `correspondence`
 - THEN a correspondence record SHALL be created with the mapped fields pre-filled
@@ -716,6 +724,7 @@ generation, rendering, or any send.
 - WHEN a related NC Mail message is linked to it from the Mail sidebar
 - THEN the message SHALL appear on the record's leaf surface
 - AND `status`, `templateId`, `generatedAt`, and `generatedBy` SHALL be unchanged
+- @e2e exclude the leaves are configuration only and the linking itself is OpenRegister's Mail sidebar: covered by PHPUnit (tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testTheLeavesTouchNoAuditOrReviewField asserts a correspondence hosts the mail leaf and no create-from-email template maps a value onto status, templateId, generatedAt or generatedBy)
 
 ### Requirement: Pipeline File Outputs Surface Through The Files Leaf
 
@@ -753,6 +762,7 @@ instead of an app-local task system. Card state SHALL NOT drive any dossier fiel
 - WHEN a review card is created via the deck leaf
 - THEN the card SHALL be linked to the dossier and visible on its leaf surface
 - AND `bases` and `checkedOn` SHALL be unchanged until a human edits them in-app
+- @e2e exclude the leaves are configuration only and the card is created by OpenRegister's deck leaf: covered by PHPUnit (tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testTheLeavesTouchNoAuditOrReviewField asserts a dossier hosts the deck leaf and nothing writes bases or checkedOn)
 
 ### Requirement: Leaf Declarations Are Configuration-Only And Import Cleanly
 
@@ -899,6 +909,7 @@ without a bespoke Filinq endpoint.
 - **WHEN** the document's `relatedCases` includes the case slug/UUID
 - **THEN** a consumer can query documents by related case and resolve the
   reference at read time.
+- @e2e exclude the document carries the reference and OpenRegister resolves it at read time: covered by PHPUnit (tests/unit/Settings/DocumentRegisterSchemaTest.php::testTheDocumentFieldsFollowTheInformationObject asserts managedDocument has relatedCases as a list of references into the procest register)
 
 ### Requirement: Document-register record schemas carry Archiefwet archive configuration (REQ-DDARE-020)
 

@@ -209,15 +209,14 @@ test.describe('page components — consent', () => {
 		//    the explicit binding. Recorded here and not asserted.
 	})
 
-	test('ConsentDetail paints its no-record state at /consent/<absent-id>', async ({
+	test('ConsentDetail is a shared detail page at /consent/<absent-id>', async ({
 		page,
 	}) => {
 		await go(page, `consent/${ABSENT_ID}`)
-		// CnDetailPage's error slot, filled by ConsentDetail with its own copy.
-		await expect(page.getByText('No consent record selected.')).toBeVisible()
-		await expect(
-			page.getByRole('button', { name: 'Back to Consents' }).first(),
-		).toBeVisible()
+		// A type:detail page: the shared page draws the header and the not-found
+		// state. The hand-written "No consent record selected." copy is gone.
+		await expect(page.locator('.cn-detail-page').first()).toBeVisible()
+		await expect(page.getByText('No consent record selected.')).toHaveCount(0)
 	})
 })
 

@@ -23,6 +23,7 @@ use OCA\Filinq\Exception\ProhibitionGateException;
 use OCA\Filinq\Kernel\AnonymizeCall;
 use OCA\Filinq\Service\AnonymizationService;
 use OCA\Filinq\Service\AnonymizeOptions;
+use OCA\Filinq\Service\AnonymizeRequestRules;
 use OCA\Filinq\Service\AnonymizeRequestService;
 use OCP\Files\IRootFolder;
 use OCP\IL10N;
@@ -190,6 +191,28 @@ class AnonymizeRequestExecuteTest extends TestCase {
 		);
 
 	}//end testTheBasisSummaryRunAndStrayBases()
+
+	/**
+	 * A run whose entities carry no bases field names nothing as ignored and
+	 * hands the engine the same entities, so it neither rewrites bases nor
+	 * skips any entity: bases set through OpenRegister's own PATCH stay as set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-bases-attached-entities-are-redacted-under-their-bases-when-those-were-set-via-ors-patch-first
+	 */
+	public function testARunWithoutABasesFieldLeavesBasesAloneAndRedactsEveryEntity(): void {
+		$this->assertFalse((new AnonymizeRequestRules())->hasStrayBases(entities: self::REQUEST['entities']));
+
+		$response = $this->service()->executeAnonymize(call: new AnonymizeCall(fileId: 5, params: [], request: self::REQUEST, outputFormat: 'pdf-only'), userId: 'noor');
+
+		$this->assertSame(['status' => 200, 'body' => ['anonymizedFileId' => 99]], $response);
+		$this->assertSame('anonymizeDocument', $this->calls[1][0]);
+		$this->assertSame(self::REQUEST['entities'], $this->calls[1][1]['entities']);
+		$this->assertArrayNotHasKey('bases', $this->calls[1][1]);
+		$this->assertArrayNotHasKey('skipAnonymization', $this->calls[1][1]['entities'][0]);
+
+	}//end testARunWithoutABasesFieldLeavesBasesAloneAndRedactsEveryEntity()
 
 	/**
 	 * An absolute prohibition left un-redacted refuses the run before it starts.

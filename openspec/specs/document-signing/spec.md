@@ -565,6 +565,8 @@ Rows: `sig-notify` (filinq matrix)
 - THEN the initiator receives a notification that the request is complete
 - AND the notification links to the signed document
 
+<!-- @e2e exclude covered by tests/unit/Settings/SigningNotificationRulesTest.php::testTheInitiatorHearsAtOnceThatTheRequestIsComplete (phpunit) — a Nextcloud notification sent by OpenRegister; the test asserts the signingCompleted rule fires on the IN_PROGRESS to COMPLETED step only, goes to the request's initiatorUserId, names the document in its subject and opens the request, which holds the signed document. The step to COMPLETED is asserted for the acceptance path by tests/unit/Service/SigningServiceTest.php::testAnAcceptanceIsRecordedAndCompletesTheRequest; a two-signer run with a second signature completing the request has no test of its own, and the sending itself is OpenRegister's notification engine -->
+
 #### Scenario: A signer hears a document waits
 
 <!-- @e2e exclude covered by tests/unit/Settings/SigningNotificationRulesTest.php::testANewSignerRecordTellsItsSignerADocumentWaits + tests/unit/Service/SigningServiceTest.php::testAParallelRequestStoresEverySignerOutsideAnEnvelope (phpunit) — a Nextcloud notification sent by OpenRegister; the tests assert the created-rule notifies the record's userId outside an envelope, and a parallel request stores every signer's record at once, PENDING, outside an envelope -->

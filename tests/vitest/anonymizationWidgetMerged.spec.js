@@ -139,6 +139,27 @@ describe('the one anonymisation widget', () => {
 		])
 	})
 
+	// @spec openspec/specs/anonymization/spec.md#scenario-an-odt-and-an-email-dropped-on-the-nextcloud-dashboard-are-accepted
+	it('accepts an ODT and an email dropped on the Nextcloud dashboard and opens the upload dialog for both', async () => {
+		const vm = await widget(false)
+		expect(vm.inApp).toBe(false)
+		vm.handleDrop({
+			dataTransfer: { files: [file('brief.odt'), file('melding.eml')] },
+		})
+		expect(errors).toEqual([])
+		expect(vm.isDragging).toBe(false)
+		expect(vm.showDossierDialog).toBe(true)
+		expect(vm.isSingleFile).toBe(false)
+		expect(calls).toEqual([])
+		vm.dossierName = 'Melding'
+		await vm.confirmDossier()
+		expect(calls[0]).toEqual([
+			'addFilesAsDossier',
+			['brief.odt', 'melding.eml'],
+			'Melding',
+		])
+	})
+
 	it('opens the upload dialog for one file and uploads nothing yet', async () => {
 		const vm = await widget(false)
 		vm.dispatchFiles([file('brief.pdf')])

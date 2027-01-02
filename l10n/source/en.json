@@ -4940,7 +4940,9 @@
         "The message's file name in the archive.": "The message's file name in the archive.",
         "The reason code why the message failed.": "The reason code why the message failed.",
         "To intake inbox": "To intake inbox",
-        "Whether the attachment is declared as the document's source or as its data.": "Whether the attachment is declared as the document's source or as its data."
+        "Whether the attachment is declared as the document's source or as its data.": "Whether the attachment is declared as the document's source or as its data.",
+        "Every signer needs an e-mail address or a Nextcloud user": "Every signer needs an e-mail address or a Nextcloud user",
+        "Other ways to send": "Other ways to send"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
