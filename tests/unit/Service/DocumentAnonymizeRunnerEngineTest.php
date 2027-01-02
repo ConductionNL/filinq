@@ -190,7 +190,9 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 
 		$plain = $this->fileService();
 		$this->anonymize(runner: $this->runner(engine: $this->bridge()), fileService: $plain, fourEyes: false);
-		$this->assertSame(expected: self::ENTITIES, actual: $plain->asked);
+		$this->assertInstanceOf(expected: DocumentAnonymization::class, actual: $plain->asked);
+		$this->assertSame(expected: self::ENTITIES, actual: $plain->asked->entities);
+		$this->assertNull(actual: $plain->asked->fourEyes);
 	}//end testAFourEyesRunAsksTheEngine()
 
 	/**
@@ -211,7 +213,8 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 	}//end testWithoutTheBridgeAFourEyesRunIsRefused()
 
 	/**
-	 * Without the bridge an ordinary run sends the entities to OpenRegister unchanged.
+	 * Without the bridge an ordinary run sends the entities to OpenRegister unchanged, as a DocumentAnonymization
+	 * that carries the run's scope.
 	 *
 	 * @return void
 	 */
@@ -221,6 +224,9 @@ class DocumentAnonymizeRunnerEngineTest extends TestCase {
 		$copy = $this->anonymize(runner: $this->runner(engine: null), fileService: $fileService, fourEyes: false);
 
 		$this->assertSame(expected: 'copy', actual: $copy);
-		$this->assertSame(expected: self::ENTITIES, actual: $fileService->asked);
+		$this->assertInstanceOf(expected: DocumentAnonymization::class, actual: $fileService->asked);
+		$this->assertSame(expected: self::ENTITIES, actual: $fileService->asked->entities);
+		$this->assertSame(expected: 'document', actual: $fileService->asked->scope);
+		$this->assertNull(actual: $fileService->asked->fourEyes);
 	}//end testWithoutTheBridgeTheEntitiesGoAsTheyAre()
 }//end class

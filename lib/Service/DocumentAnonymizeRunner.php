@@ -307,7 +307,7 @@ class DocumentAnonymizeRunner {
 
 		try {
 			if ($request !== null) {
-				return $fileService->anonymizeDocument(node: $node, anonymization: $request);
+				return $fileService->anonymizeDocument($node, $request);
 			}
 
 			// An OpenRegister without DocumentAnonymization takes the separate arguments.
@@ -343,9 +343,13 @@ class DocumentAnonymizeRunner {
 	 * @return object|null The request, or null.
 	 */
 	private function typedAnonymization(mixed $anonymization, array $options): ?object {
+		if (is_object($anonymization) === true) {
+			return $anonymization;
+		}
+
 		$class = WorkbenchEngineBridge::DOCUMENT_ANONYMIZATION;
-		if (is_object($anonymization) === true || class_exists($class) === false) {
-			return is_object($anonymization) === true ? $anonymization : null;
+		if (class_exists($class) === false) {
+			return null;
 		}
 
 		return new $class(
