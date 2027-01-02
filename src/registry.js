@@ -149,7 +149,10 @@ function policyRuleModal(surface) {
 const PublicationsPage = lazy(
 	() => import('./views/publications/PublicationsPage.vue'),
 )
-const SigningFolder = lazy(() => import('./views/signing/SigningFolder.vue'))
+const SigningDelegationsDialog = lazy(() => import('./modals/SigningDelegationsDialog.vue'))
+const SigningFolderPassDialog = lazy(() => import('./modals/SigningFolderPassDialog.vue'))
+const SigningFolderReadModal = lazy(() => import('./modals/SigningFolderReadModal.vue'))
+const SigningFolderFillInDialog = lazy(() => import('./modals/SigningFolderFillInDialog.vue'))
 const SigningRequestActions = lazy(
 	() => import('./views/signing/SigningRequestActions.vue'),
 )
@@ -191,7 +194,11 @@ export default {
 	TemplateDetail: { kind: 'page', component: TemplateDetail },
 	TemplateImport: { kind: 'page', component: TemplateImport },
 	WizardRunner: { kind: 'page', component: WizardRunner },
-	SigningFolder: { kind: 'page', component: SigningFolder },
+	// The signing folder page's row, bulk and header-action pieces (declarative-pages-g1-3).
+	SigningDelegationsDialog: { kind: 'modal', component: SigningDelegationsDialog },
+	SigningFolderPassDialog: { kind: 'modal', component: SigningFolderPassDialog },
+	SigningFolderReadModal: { kind: 'modal', component: SigningFolderReadModal },
+	SigningFolderFillInDialog: { kind: 'modal', component: SigningFolderFillInDialog },
 	SigningRequestActions: { kind: 'section', component: SigningRequestActions },
 	// The New Signing Request form page (type:form): its submit handler and
 	// the three widget fields that read the live answers.

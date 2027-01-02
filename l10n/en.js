@@ -88,6 +88,7 @@ OC.L10N.register(
         "_{shown} of {total} call_::_{shown} of {total} calls_": ["{shown} of {total} call","{shown} of {total} calls"],
         "_{count} package · {installed} installed_::_{count} packages · {installed} installed_": ["{count} package · {installed} installed","{count} packages · {installed} installed"],
         "__nextcloud-vue-l10n__": "1",
+        "_Sign the selected document in one pass?_::_Sign the {count} selected documents in one pass?_": ["Sign the selected document in one pass?","Sign the {count} selected documents in one pass?"],
         "Het bestandstype zonder tekstroute waarom de extractie leeg bleef, bijvoorbeeld application/zip; leeg bij een bestand dat gelezen kon worden": "The file type with no text path that left the extraction empty, for example application/zip; empty for a file that could be read",
         "_{done} of {total} document reached._::_{done} of {total} documents reached._": ["{done} of {total} document reached.","{done} of {total} documents reached."],
         "_{imported} imported, {failed} failed, {skipped} skipped of {total} file_::_{imported} imported, {failed} failed, {skipped} skipped of {total} files_": ["{imported} imported, {failed} failed, {skipped} skipped of {total} file","{imported} imported, {failed} failed, {skipped} skipped of {total} files"],

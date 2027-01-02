@@ -460,7 +460,7 @@ class SigningFolderService implements SigningFolderServiceInterface {
 			return null;
 		}
 
-		return $this->project(request: $request, signerId: $signerId) + ['role' => $role];
+		return $this->project(request: $request, signerId: $signerId) + ['caseLabel' => self::caseLabel(request: $request), 'role' => $role];
 
 	}//end entryFor()
 
@@ -506,6 +506,27 @@ class SigningFolderService implements SigningFolderServiceInterface {
 		];
 
 	}//end project()
+
+	/**
+	 * The case as the folder names it: its label, else its reference, else its id.
+	 *
+	 * @param array<string, mixed> $request The signing request.
+	 *
+	 * @return string The name, or '' when the request names no case.
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-3/specs/document-signing/spec.md
+	 */
+	private static function caseLabel(array $request): string {
+		foreach (['subjectLabel', 'externalReference', 'subjectId'] as $key) {
+			$value = (string)($request[$key] ?? '');
+			if ($value !== '') {
+				return $value;
+			}
+		}
+
+		return '';
+
+	}//end caseLabel()
 
 	/**
 	 * The text fields this signer fills in, so the folder can open the "Fill in

@@ -280,6 +280,36 @@ class SigningFolderServiceTest extends TestCase {
 	}//end testTheEntryCarriesTheContextNeededToSignIt()
 
 	/**
+	 * The entry names its case by the record's label, else its reference, else its id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/declarative-pages-g1-3/specs/document-signing/spec.md#scenario-the-signing-folder-groups-its-documents-by-case
+	 */
+	public function testTheEntryNamesItsCaseByLabelThenReferenceThenId(): void {
+		$this->signingService->method('listRequests')->willReturn(
+			value: [
+				$this->request(id: '1'),
+				$this->request(id: '2', overrides: ['subjectLabel' => '', 'externalReference' => 'Z-2026-0002']),
+				$this->request(id: '3', overrides: ['subjectLabel' => '', 'externalReference' => '']),
+				$this->request(id: '4', overrides: ['subjectLabel' => '', 'externalReference' => '', 'subjectId' => '']),
+			]
+		);
+		$this->actorResolver->method('findSignerForUser')->willReturnCallback(
+			callback: static fn (array $signerIds): string => (string)($signerIds[0] ?? '')
+		);
+
+		$labels = [];
+		foreach ($this->service->folder(userId: 'wethouder')['entries'] as $entry) {
+			$labels[$entry['requestId']] = $entry['caseLabel'];
+		}
+
+		ksort(array: $labels);
+		$this->assertSame(expected: ['1' => 'Zaak 1', '2' => 'Z-2026-0002', '3' => 'zaak-3', '4' => ''], actual: $labels);
+
+	}//end testTheEntryNamesItsCaseByLabelThenReferenceThenId()
+
+	/**
 	 * The entry references the record; it copies none of the consuming app's fields.
 	 *
 	 * @return void

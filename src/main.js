@@ -33,6 +33,7 @@ import fragments from './manifestFragments.js'
 import menuLayout from './menu-layout.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
+import { installStepUpReturnNotice } from './services/stepUpReturnNotice.js'
 import { initializeStores } from './store/store.js'
 import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
@@ -233,6 +234,12 @@ const app = createApp({
 app.mixin({ methods: { t, n } })
 app.use(pinia)
 app.use(router)
+// A signer back from a failed step-up sees why on the signing folder.
+installStepUpReturnNotice(router, () => {
+	const text = t('filinq', 'Your identity could not be confirmed. Try again, or ask your administrator to check the identity broker.')
+	// Loaded only when the notice shows, so the boot bundle stays as it was.
+	import('@nextcloud/dialogs').then(({ showError }) => showError(text))
+})
 whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#filinq-app'))
 
 // Register Filinq's own OpenRegister leaves on Filinq's pages.

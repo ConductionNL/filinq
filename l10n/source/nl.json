@@ -1,5 +1,17 @@
 {
     "translations": {
+        "Sign the selected document in one pass?": "Het geselecteerde document in één keer ondertekenen?",
+        "Sign the {count} selected documents in one pass?": "De {count} geselecteerde documenten in één keer ondertekenen?",
+        "Read": "Lezen",
+        "Delegations": "Machtigingen",
+        "No case": "Geen zaak",
+        "Document accepted": "Document geaccepteerd",
+        "You may not read the signing folder.": "Je mag de ondertekenmap niet lezen.",
+        "Sign selected documents": "Geselecteerde documenten ondertekenen",
+        "The documents could not be signed. Try again later.": "De documenten konden niet worden ondertekend. Probeer het later opnieuw.",
+        "Not signed: {document} has fields to fill in. Use Fill in and sign on its row.": "Niet ondertekend: {document} heeft velden om in te vullen. Gebruik Invullen en ondertekenen in de rij.",
+        "Not signed: you accept {document} instead. Use Accept on its row.": "Niet ondertekend: {document} accepteer je in plaats daarvan. Gebruik Accepteren in de rij.",
+        "_Sign the selected document in one pass?_::_Sign the {count} selected documents in one pass?_": ["Het geselecteerde document in één keer ondertekenen?", "De {count} geselecteerde documenten in één keer ondertekenen?"],
         "Add records to the hold": "Records toevoegen aan de bewaring",
         "All": "Alles",
         "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.": "Geen juridische bewaringen. Plaats een bewaring als een rechtszaak, een audit of een Woo-beroep vraagt om records ongewijzigd te houden.",
