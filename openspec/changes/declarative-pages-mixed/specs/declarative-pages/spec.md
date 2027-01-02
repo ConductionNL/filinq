@@ -81,3 +81,21 @@ The EmailIngestion page SHALL be a manifest index page over `GET api/email-inges
 - **GIVEN** the manifest
 - **WHEN** the page's actions are read
 - **THEN** Convert again and Scan inboxes now are declared with the same routes as before, and Convert again shows only on a filed email without its PDF copy
+
+### Requirement: The new signing request page is manifest config
+
+The page on `/signing/new` SHALL be a `type: "form"` page: the document, signature level, signing mode and the signer chain (a `lines` field) are declared fields, and the identity level, the field placement editor and the two other ways to send are registered widget fields that read the form's live answers. `SigningRequestForm.vue` is deleted. Submitting drafts a signing request through the same store call as before and returns to the requests list.
+
+#### Scenario: The page is declared as a form page
+@e2e exclude covered by vitest `tests/vitest/signingRequestFormPage.spec.js`
+
+- **GIVEN** the page `SigningRequestForm` on `/signing/new`
+- **WHEN** it loads
+- **THEN** the manifest declares it as a form page with a signer-chain `lines` field and the `createSigningRequest` handler, and it is no longer a routed `type: "custom"` page
+
+#### Scenario: Every old function is still reachable
+@e2e exclude covered by vitest `tests/vitest/signingRequestFormPage.spec.js` and jest `src/views/signing/widgets/SigningWidgets.spec.js`
+
+- **GIVEN** any function the old page offered (the fields, the signer roles, the identity level raised by the signature level, placing fields on the document, send to many from a list, send several documents together)
+- **WHEN** the new page is live
+- **THEN** each is a declared field or a registered widget field on the page, reached from the signing requests list as before, and a signer chain that reaches nobody or where nobody signs is refused before any request is made

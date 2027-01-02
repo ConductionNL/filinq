@@ -48,7 +48,7 @@
  * tests/unit/reachability.spec.js for why) but are no longer registered.
  *
  * Restoration additions (openspec/changes/orphaned-surface-restoration):
- * `CorrespondenceIndex`, `SigningRequestForm`, `SignatureVerification`,
+ * `CorrespondenceIndex`, `SignatureVerification`,
  * `ProhibitionIndex`, `StandingConsentIndex` (kind:"page") were built
  * (backends live at HEAD) but never registered, so they 404'd through the
  * manifest router while their only wiring was the dead `src/router/index.js`
@@ -158,8 +158,14 @@ const SigningFolder = lazy(() => import('./views/signing/SigningFolder.vue'))
 const SigningRequestActions = lazy(
 	() => import('./views/signing/SigningRequestActions.vue'),
 )
-const SigningRequestForm = lazy(
-	() => import('./views/signing/SigningRequestForm.vue'),
+const SigningAssuranceField = lazy(
+	() => import('./views/signing/widgets/SigningAssuranceField.vue'),
+)
+const SigningFieldPlacementField = lazy(
+	() => import('./views/signing/widgets/SigningFieldPlacementField.vue'),
+)
+const SigningSendActions = lazy(
+	() => import('./views/signing/widgets/SigningSendActions.vue'),
 )
 const SubjectErasures = lazy(
 	() => import('./views/subjectErasures/SubjectErasures.vue'),
@@ -193,7 +199,21 @@ export default {
 	WizardRunner: { kind: 'page', component: WizardRunner },
 	SigningFolder: { kind: 'page', component: SigningFolder },
 	SigningRequestActions: { kind: 'section', component: SigningRequestActions },
-	SigningRequestForm: { kind: 'page', component: SigningRequestForm },
+	// The New Signing Request form page (type:form): its submit handler and
+	// the three widget fields that read the live answers.
+	// Called by the form page as (payload, route, router), passed on as they come.
+	createSigningRequest: async (...submission) => {
+		const { createSigningRequest } = await import(
+			'./views/signing/createSigningRequest.js'
+		)
+		return createSigningRequest(...submission)
+	},
+	SigningAssuranceField: { kind: 'section', component: SigningAssuranceField },
+	SigningFieldPlacementField: {
+		kind: 'section',
+		component: SigningFieldPlacementField,
+	},
+	SigningSendActions: { kind: 'section', component: SigningSendActions },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
 	LegalHolds: { kind: 'page', component: LegalHolds },
