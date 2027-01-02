@@ -79,6 +79,9 @@
             suppressing every reference to it.
         -->
         <file name="tests/stubs/openregister-flow.stub.php" />
+        <file name="tests/fixtures/openregister/WebhookEventLabel.php" />
+        <file name="tests/fixtures/openregister/WebhookCatalogueEntry.php" />
+        <file name="tests/fixtures/openregister/WebhookEventDeclaration.php" />
         <!-- The transition event, the mail value objects and the image-seam region the
              test suite already mirrors from openregister main; psalm reads the same files. -->
         <file name="tests/stubs/openregister-surface/object-transitioned.php" />
