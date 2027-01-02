@@ -57,6 +57,7 @@ retention logic. This migration does not introduce new retention code; it relies
 retention configuration in the document schema's register definition.
 
 #### Scenario: Signed document subject to OR archival workflow
+@e2e exclude covered by NoLocalRetentionServiceTest::testNoClassDuplicatesTheArchivalWorkflow (phpunit: no app-local retention service) and SigningAuditStorageTest::testTheSigningSchemasDeclareTenYearsOfRetention (phpunit: the schemas carry the archival annotation OpenRegister reads); the destruction itself is OpenRegister's
 
 - GIVEN a sign request for `doc-xyz` completes (all steps approved)
 - WHEN the retention period for signed documents applies

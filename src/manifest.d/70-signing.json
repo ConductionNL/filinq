@@ -457,10 +457,72 @@
 		{
 			"id": "SignatureVerification",
 			"route": "/signing/verify/:fileId",
-			"type": "custom",
+			"type": "detail",
 			"title": "Signature Verification",
-			"component": "SignatureVerification",
-			"_note": "Read-only verify page over signing#verify/{fileId} (SigningVerificationService); renders the backend verdict verbatim, attributed to the signing engine — it does not compute or assert its own validity. Linked from SigningRequestDetail. Restored — openspec/changes/orphaned-surface-restoration (REQ-DDOSR-004)."
+			"config": {
+				"entitySource": "endpoint",
+				"idParam": "@route.fileId",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/signing/verify/{id}"
+				},
+				"indexRoute": "SigningRequests",
+				"titleField": "fileName",
+				"statusPill": {
+					"field": "verdict",
+					"labels": {
+						"verified": "Verified",
+						"tampered": "Tampered",
+						"unverifiable": "Unverifiable",
+						"mixed": "Mixed"
+					},
+					"colorMap": {
+						"verified": "success",
+						"tampered": "error",
+						"unverifiable": "warning",
+						"mixed": "warning"
+					}
+				},
+				"widgets": [
+					{
+						"id": "signature-verdicts",
+						"type": "record-list",
+						"title": "Signatures",
+						"content": {
+							"objectRows": {
+								"path": "signatures"
+							},
+							"presentation": "rows",
+							"title": "{signer}",
+							"meta": "{reason}",
+							"emptyText": "No signatures found.",
+							"pill": {
+								"field": "status",
+								"labels": {
+									"verified": "Verified",
+									"invalid": "Invalid",
+									"unverifiable": "Unverifiable"
+								},
+								"colorMap": {
+									"verified": "success",
+									"invalid": "error",
+									"unverifiable": "warning"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "signature-verdicts",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
+				]
+			},
+			"_note": "Read-only verify page over signing#verify/{fileId} (SigningVerificationService): a type:detail page over GET api/signing/verify/{fileId}, whose `idParam` names the :fileId route param. The verdict is the pill and the signatures are rows; both are the backend's answer verbatim, attributed to the signing engine, and the page does not compute or assert its own validity. Linked from SigningRequestDetail. Restored in orphaned-surface-restoration (REQ-DDOSR-004) and declared in declarative-pages-g1-3. The old page also held a field to verify any other file id; the address takes the id now."
 		}
 	]
 }

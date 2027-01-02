@@ -48,7 +48,7 @@
  * tests/unit/reachability.spec.js for why) but are no longer registered.
  *
  * Restoration additions (openspec/changes/orphaned-surface-restoration):
- * `CorrespondenceIndex`, `SignatureVerification`,
+ * `CorrespondenceIndex`,
  * `ProhibitionIndex`, `StandingConsentIndex` (kind:"page") were built
  * (backends live at HEAD) but never registered, so they 404'd through the
  * manifest router while their only wiring was the dead `src/router/index.js`
@@ -150,9 +150,6 @@ function policyRuleModal(surface) {
 const PublicationsPage = lazy(
 	() => import('./views/publications/PublicationsPage.vue'),
 )
-const SignatureVerification = lazy(
-	() => import('./views/signing/SignatureVerification.vue'),
-)
 const SigningDelegationsDialog = lazy(() => import('./modals/SigningDelegationsDialog.vue'))
 const SigningFolderPassDialog = lazy(() => import('./modals/SigningFolderPassDialog.vue'))
 const SigningFolderReadModal = lazy(() => import('./modals/SigningFolderReadModal.vue'))
@@ -220,7 +217,6 @@ export default {
 		component: SigningFieldPlacementField,
 	},
 	SigningSendActions: { kind: 'section', component: SigningSendActions },
-	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
 	ContractWorkspace: { kind: 'section', component: ContractWorkspace },
 	BatchOperationDetail: { kind: 'section', component: BatchOperationDetail },
