@@ -77,14 +77,7 @@ class UploadChecks {
 	 * @spec openspec/specs/document-validation-checks/spec.md
 	 */
 	public function afterStore(File $file): array {
-		try {
-			$result = $this->atIntake(result: $this->validation->validate(file: $file));
-		} catch (Throwable $exception) {
-			// Fail closed: a file whose validation did not run never stays in the folder.
-			$file->delete();
-			throw $exception;
-		}
-
+		$result = $this->validated(file: $file);
 		if (($result['validationStatus'] ?? '') !== DocumentValidationService::STATUS_FAILED) {
 			return $result;
 		}
@@ -96,6 +89,27 @@ class UploadChecks {
 			findings: ($result['validationFindings'] ?? [])
 		);
 	}//end afterStore()
+
+	/**
+	 * Run the intake validation; a run that fails removes the stored file before the error travels on.
+	 *
+	 * @param File $file The file just stored.
+	 *
+	 * @return array<string, mixed> The verdict and findings at intake.
+	 *
+	 * @throws Throwable When the validation itself fails; the file is deleted first.
+	 *
+	 * @spec openspec/specs/document-validation-checks/spec.md
+	 */
+	private function validated(File $file): array {
+		try {
+			return $this->atIntake(result: $this->validation->validate(file: $file));
+		} catch (Throwable $exception) {
+			// Fail closed: a file whose validation did not run never stays in the folder.
+			$file->delete();
+			throw $exception;
+		}
+	}//end validated()
 
 	/**
 	 * Drop the metadata findings an intake cannot satisfy and re-derive the verdict.
