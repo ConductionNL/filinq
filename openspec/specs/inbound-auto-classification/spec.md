@@ -155,6 +155,7 @@ hiding them.
 - GIVEN a scanned letter mentioning "hoorzitting"
 - WHEN the OCR has run and a user searches for that word
 - THEN the scan is in the results
+- @e2e exclude the search is Nextcloud's own file search over the text layer; Filinq's part, writing the recognised text into the scanned file as a new version, is covered by PHPUnit `tests/unit/Service/Ocr/OcrTextLayerServiceTest.php::testAScannedPdfIsWrittenAsANewVersion` and `::testAnOcrRunWritesTheTextLayerWithItsSettings`
 
 #### Scenario: A batch that is still being read
 
