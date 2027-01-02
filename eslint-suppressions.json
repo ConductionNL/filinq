@@ -154,17 +154,6 @@
       "count": 1
     }
   },
-  "src/views/consent/ConsentIndex.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "jsdoc/require-param-type": {
-      "count": 4
-    },
-    "vue/prefer-define-options": {
-      "count": 1
-    }
-  },
   "src/views/customDictionary/CustomDictionaryTerms.vue": {
     "jsdoc/check-tag-names": {
       "count": 1
