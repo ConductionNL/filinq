@@ -91,6 +91,8 @@ class GroundsControllerTest extends TestCase {
 	 * The route resolves to the method, and the method answers the resolver unchanged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/anonymization/spec.md#scenario-the-grounds-are-read-from-the-resolver-not-seeded
 	 */
 	public function testTheEndpointAnswersTheResolver(): void {
 		$routes = require __DIR__ . '/../../../appinfo/routes.php';

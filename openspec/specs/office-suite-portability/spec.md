@@ -213,3 +213,4 @@ was measured.
 - **GIVEN** a claim introduced by an ADR in this programme
 - **WHEN** that same programme relies on the claim to justify a substitution
 - **THEN** the reliance MUST be treated as unsupported, because the ADR is where the claim entered rather than a source corroborating it
+- @e2e exclude a writing rule for the authors and reviewers of ADRs: no code or documentation structure reads an ADR's claims, so it is checked when an ADR is reviewed and nothing a test can assert; its neighbouring scenarios are the ones a test reads (`tests/unit/Docs/OfficeSuiteDocumentationTest.php`)
