@@ -239,7 +239,7 @@ class DocumentAnonymizeRunnerAccessibilityTest extends TestCase {
 		$result = $this->runner(report: ['requested' => true, 'preserved' => false, 'tagCountBefore' => 96, 'tagCountAfter' => 0, 'lossReasons' => ['structtreeroot-dropped-on-rebuild']])
 			->run(fileId: 812200, entities: [['value' => 'Jan Jansen', 'type' => 'PERSON']], options: $this->options());
 
-		$this->assertTrue($this->fileService->calls[0][4], 'Preservation is asked for by default.');
+		$this->assertTrue($this->fileService->calls[0][1]->preserveStructure, 'Preservation is asked for by default.');
 		$this->assertSame('degraded', $result['structurePreservation']['state']);
 		$link = array_values($this->rows['anonymizationLink'])[0];
 		$this->assertSame(
@@ -262,7 +262,7 @@ class DocumentAnonymizeRunnerAccessibilityTest extends TestCase {
 		$result = $this->runner(report: null, preserveDefault: 'false')
 			->run(fileId: 812200, entities: [['value' => 'Jan Jansen', 'type' => 'PERSON']], options: $this->options());
 
-		$this->assertFalse($this->fileService->calls[0][4]);
+		$this->assertFalse($this->fileService->calls[0][1]->preserveStructure);
 		$this->assertSame(['state' => 'unknown'], $result['structurePreservation']);
 		$this->assertValidLink(array_values($this->rows['anonymizationLink'])[0]);
 	}
