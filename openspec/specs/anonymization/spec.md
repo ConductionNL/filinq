@@ -1071,7 +1071,7 @@ The `dossier` register's `base` seed MUST contain the 19 Woo Art. 5 exception gr
 
 ### Requirement: Grondslag pickers MUST source the list from the register
 
-The anonymisation grondslag pickers MUST fetch the `base` objects from OpenRegister rather than a hardcoded list, display each grondslag's human `name`, and store its `slug`. On a fetch error the UI MUST fall back to a known slug list so the pickers keep working. No hardcoded grondslagen mirror may remain in the picker components.
+The anonymisation grondslag pickers MUST fetch the `base` objects from OpenRegister rather than a hardcoded list, display each grondslag's human `name`, and store its `slug`. On a fetch error the UI MUST offer no options, not a hard-coded list, so a value that is not a ground is never offered for storage. No hardcoded grondslagen mirror may remain in the picker components.
 
 #### Scenario: Pickers show names and store slugs
 
@@ -1079,11 +1079,13 @@ The anonymisation grondslag pickers MUST fetch the `base` objects from OpenRegis
 - **WHEN** a grondslag picker renders its options
 - **THEN** each option shows the grondslag `name` and, when selected, persists the `slug`
 
-#### Scenario: Fetch failure falls back to the slug list
+#### Scenario: Fetch failure offers no options
 
-- **GIVEN** the register is unreachable or returns no `base` objects
+- **GIVEN** the grounds endpoint is unreachable or returns no grounds
 - **WHEN** a grondslag picker loads
-- **THEN** it falls back to the known slug list and remains usable
+- **THEN** it offers no options rather than a hard-coded list
+- **AND** a value that is not a ground is never offered for storage
+- @e2e exclude covered by tests/vitest/basesFetch.spec.js::fetchBaseOptions returns no options, not a fallback list, when the request fails (vitest); the fetch is a service with no screen of its own
 
 #### Scenario: No hardcoded mirror remains
 
