@@ -459,6 +459,33 @@ class EditSessionServiceTest extends TestCase {
 	}//end testAnEditIsLockedMarkedWrittenAndUnlocked()
 
 	/**
+	 * With no output mode asked for, the edit goes into the source file through the node's own write,
+	 * which is the write Nextcloud's versions app keeps the prior content of, and no sibling is created.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/filinq-mcp-surface/spec.md#scenario-an-edit-is-invoked-in-the-default-mode
+	 */
+	public function testTheDefaultModeWritesTheEditIntoTheSourceThroughTheNode(): void {
+		$parent = $this->createMock(Folder::class);
+		$parent->expects($this->never())->method('newFile');
+
+		$file = $this->file(bytes: $this->docx(), etag: 'v1');
+		$file->expects($this->once())->method('putContent');
+		$this->attach(node: $file, parent: $parent);
+
+		$result = $this->service()->editForAgent(
+			request: new AgentFileRequest(uid: self::UID, fileId: self::FILE_ID, version: $this->attachedVersion()),
+			edits: $this->edit()
+		);
+
+		$this->assertSame(EditSessionService::MODE_IN_PLACE, $result['outputMode']);
+		$this->assertSame(self::FILE_ID, $result['fileId']);
+		$this->assertSame('Revised heading', (new PackageCodec())->readBlocks($this->written, 'docx')['blocks'][0]['text']);
+
+	}//end testTheDefaultModeWritesTheEditIntoTheSourceThroughTheNode()
+
+	/**
 	 * A version that moved between the read and the write REFUSES. This is the
 	 * guard that survives when the lock cannot help — a change made outside any
 	 * editing session — and merging is not something this codec can do.

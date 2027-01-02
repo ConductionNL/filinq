@@ -21,6 +21,8 @@ own MUST be allowed and MUST be recorded on both records.
 
 #### Scenario: An aanvraag with three bijlagen stays together
 
+<!-- @e2e exclude covered by tests/unit/Service/IntakeServiceTest.php::testAMessageWithThreeAttachmentsBecomesFourLinkedRecords + tests/unit/Service/IntakeServiceTest.php::testAssigningAMessageCanTakeItsAttachmentsAlong (phpunit) — the grouping is a stored relation with no screen of its own; the tests assert a message with three attachments yields four intake records whose three attachments name the message, and that assigning the message takes the attachments along -->
+
 - GIVEN a message carrying an aanvraag and three attachments
 - WHEN it arrives through any channel
 - THEN four intake records exist, the three attachments reference the message, and assigning the message offers all four
@@ -153,6 +155,7 @@ hiding them.
 - GIVEN a scanned letter mentioning "hoorzitting"
 - WHEN the OCR has run and a user searches for that word
 - THEN the scan is in the results
+- @e2e exclude the search is Nextcloud's own file search over the text layer; Filinq's part, writing the recognised text into the scanned file as a new version, is covered by PHPUnit `tests/unit/Service/Ocr/OcrTextLayerServiceTest.php::testAScannedPdfIsWrittenAsANewVersion` and `::testAnOcrRunWritesTheTextLayerWithItsSettings`
 
 #### Scenario: A batch that is still being read
 

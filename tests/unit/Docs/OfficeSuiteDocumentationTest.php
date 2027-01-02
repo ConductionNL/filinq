@@ -121,4 +121,39 @@ class OfficeSuiteDocumentationTest extends TestCase {
 
 	}//end testEachSuitePageNamesTheImageItsMeasurementsWereTakenOn()
 
+	/**
+	 * Every suite the overview marks verified has a page that records its own dated
+	 * verification run, so a suite that was never started cannot sit in the verified column.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/office-suite-portability/spec.md#scenario-an-unexercised-suite-is-listed-as-unexercised
+	 */
+	public function testOnlyASuiteWithItsOwnVerificationRunIsListedAsVerified(): void {
+		$overview = self::read(path: 'docs/office-suites/README.md');
+		$verified = 0;
+
+		foreach (explode(separator: "\n", string: $overview) as $line) {
+			if (preg_match(pattern: '/^\|[^|]+\|\s*\[([a-z]+)\.md\]/', subject: $line, matches: $row) !== 1) {
+				continue;
+			}
+
+			$this->assertArrayHasKey(key: $row[1], array: self::SUITES, message: $row[1] . ' is listed but is not a known suite');
+			if (str_contains(haystack: $line, needle: '✅') === false) {
+				continue;
+			}
+
+			$verified++;
+			$page = self::read(path: 'docs/office-suites/' . $row[1] . '.md');
+			$this->assertMatchesRegularExpression(
+				pattern: '/^##( \d+\.)? Verified \d{4}-\d{2}-\d{2}$/m',
+				string: $page,
+				message: $row[1] . ' is listed as verified but its page records no verification run'
+			);
+		}
+
+		$this->assertSame(expected: count(self::SUITES), actual: $verified, message: 'the overview table does not list every suite');
+
+	}//end testOnlyASuiteWithItsOwnVerificationRunIsListedAsVerified()
+
 }//end class

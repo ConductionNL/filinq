@@ -446,6 +446,7 @@ The anonymise pipeline MUST follow this order when the resolved `outputFormat` i
 - **THEN** the file at the input's original NC path is replaced with the converted PDF/A-3b
 - **AND** the file extension is updated to `.pdf`
 - **AND** no DOCX intermediate is left behind
+- @e2e exclude covered by tests/unit/Service/AnonymizationServiceOutputFormatTest.php::testOutputFormatGuardExistsInSource + tests/unit/Service/AnonymizationServiceOutputFormatTest.php::testPdfConversionReassignsResult (phpunit); the gate returns the converted PDF node in place of the native one and, for `pdf-only`, deletes the native intermediate while keeping the PDF
 
 #### Scenario: Native file is not written when conversion is requested but fails
 
@@ -709,6 +710,7 @@ Pre-change clients that don't send `bases` and don't read `prohibitionMatch` MUS
 - **WHEN** the client sends an extract request followed by an anonymise request
 - **THEN** both succeed with behaviour identical to before this change
 - **AND** the response shape is a strict superset of the pre-change shape (new fields added, none removed)
+- @e2e exclude covered by tests/unit/Controller/AnonymizationControllerTest.php::testAPreChangeClientGetsEveryFieldItAlwaysRead and ::testAnonymizeSucceedsWhenBasesAbsent (phpunit): a request without `bases` succeeds and every pre-change result field is returned unchanged
 
 ### Requirement: Admin Warning When No Anonymiser Backend Is Available
 
@@ -1069,7 +1071,7 @@ The `dossier` register's `base` seed MUST contain the 19 Woo Art. 5 exception gr
 
 ### Requirement: Grondslag pickers MUST source the list from the register
 
-The anonymisation grondslag pickers MUST fetch the `base` objects from OpenRegister rather than a hardcoded list, display each grondslag's human `name`, and store its `slug`. On a fetch error the UI MUST fall back to a known slug list so the pickers keep working. No hardcoded grondslagen mirror may remain in the picker components.
+The anonymisation grondslag pickers MUST fetch the `base` objects from OpenRegister rather than a hardcoded list, display each grondslag's human `name`, and store its `slug`. On a fetch error the UI MUST offer no options, not a hard-coded list, so a value that is not a ground is never offered for storage. No hardcoded grondslagen mirror may remain in the picker components.
 
 #### Scenario: Pickers show names and store slugs
 
@@ -1077,11 +1079,13 @@ The anonymisation grondslag pickers MUST fetch the `base` objects from OpenRegis
 - **WHEN** a grondslag picker renders its options
 - **THEN** each option shows the grondslag `name` and, when selected, persists the `slug`
 
-#### Scenario: Fetch failure falls back to the slug list
+#### Scenario: Fetch failure offers no options
 
-- **GIVEN** the register is unreachable or returns no `base` objects
+- **GIVEN** the grounds endpoint is unreachable or returns no grounds
 - **WHEN** a grondslag picker loads
-- **THEN** it falls back to the known slug list and remains usable
+- **THEN** it offers no options rather than a hard-coded list
+- **AND** a value that is not a ground is never offered for storage
+- @e2e exclude covered by tests/vitest/basesFetch.spec.js::fetchBaseOptions returns no options, not a fallback list, when the request fails (vitest); the fetch is a service with no screen of its own
 
 #### Scenario: No hardcoded mirror remains
 
@@ -1399,7 +1403,7 @@ replacement) produce no office report and MUST NOT fabricate one.
 - WHEN the run completes
 - THEN a `sanitizationRecord` with `trigger: "anonymisation"` exists carrying OR's category counts for the run
 - AND the anonymisation result UI shows what the sanitiser removed
-- @e2e tests/e2e/spec-coverage/document-sanitization.spec.ts
+- @e2e exclude covered by tests/unit/Service/Pseudonymisation/DocumentAnonymizeRunnerSanitizationTest.php::testAnOfficeRunKeepsWhatTheSanitiserRemoved (phpunit: the record is saved with trigger `anonymisation` and the run result carries the report) and src/store/modules/anonymization.spec.js::copies every result field of the anonymise response onto the entry (jest: the report reaches the entry the sidebar renders); the sanitiser runs inside OpenRegister, so no screen of its own
 
 #### Scenario: Text-file run fabricates no report
 

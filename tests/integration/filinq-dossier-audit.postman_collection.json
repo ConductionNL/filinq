@@ -1,0 +1,248 @@
+{
+	"info": {
+		"name": "filinq-dossier-audit",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "dossier-register: setting checkedOn on a dossier produces an OpenRegister audit-trail entry naming the acting user, the new checkedOn value in its diff, and a timestamp at the moment of the write. Self-contained: creates its own dossier and deletes it afterwards. @spec openspec/specs/dossier-register/spec.md#scenario-setting-checkedon-produces-an-audit-trail-entry-with-the-actor"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "da_uuid",
+			"value": ""
+		},
+		{
+			"key": "da_checked_on",
+			"value": "2026-04-23T10:00:00+00:00"
+		},
+		{
+			"key": "da_written_at",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "create a dossier",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the dossier is created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('da_uuid', pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/filinq/dossier",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\": \"Newman audit dossier\", \"bases\": []}"
+				}
+			}
+		},
+		{
+			"name": "set checkedOn",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.collectionVariables.set('da_written_at', String(Date.now()));"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the update is accepted', () => pm.expect(pm.response.code).to.eql(200));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/filinq/dossier/{{da_uuid}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\": \"Newman audit dossier\", \"bases\": [], \"checkedOn\": \"{{da_checked_on}}\"}"
+				}
+			}
+		},
+		{
+			"name": "the audit trail names the actor and the new checkedOn",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"const body = pm.response.json();",
+							"const entries = (body.results || []).filter((e) => e.action === 'update');",
+							"const entry = entries.find((e) => { const c = typeof e.changed === 'string' ? JSON.parse(e.changed) : e.changed; return c && c.checkedOn; });",
+							"pm.test('an update entry carries checkedOn in its diff', () => pm.expect(entry, JSON.stringify(body.results)).to.be.an('object'));",
+							"const changed = typeof entry.changed === 'string' ? JSON.parse(entry.changed) : entry.changed;",
+							"pm.test('the diff holds the new checkedOn value', () => pm.expect(changed.checkedOn.new).to.eql(pm.collectionVariables.get('da_checked_on')));",
+							"pm.test('the entry names the acting user', () => pm.expect(entry.user).to.eql(pm.collectionVariables.get('admin_user')));",
+							"pm.test('the entry is stamped at the moment of the write', () => {",
+							"    const at = Date.parse(entry.created);",
+							"    const written = Number(pm.collectionVariables.get('da_written_at'));",
+							"    pm.expect(Math.abs(at - written)).to.be.below(5 * 60 * 1000);",
+							"});"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/filinq/dossier/{{da_uuid}}/audit-trails",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "delete the dossier",
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the dossier is removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/filinq/dossier/{{da_uuid}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "{{admin_user}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{admin_password}}",
+							"type": "string"
+						}
+					]
+				}
+			}
+		}
+	]
+}
