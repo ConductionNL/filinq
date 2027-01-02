@@ -172,7 +172,7 @@ config changes propagate without restart.
 
 Upload and extract paths (single-document, batch, and folder flows) MUST run validation. When a finding's profile severity is `blocking`, single-document intake MUST respond HTTP 422 with body `{error, validationFindings[]}` and not ingest the file; batch and folder flows MUST skip the failing file, record its findings on the batch report, and continue processing remaining files. Findings with severity `warning` MUST be included on the success response and MUST NOT alter the flow.
 
-@e2e exclude DEFERRED — the upload/extract/batch/folder pipeline 422-gate wiring ships as a focused follow-up (touches FileUploadService/BatchExtractionService/FolderBatchService); the verdict computation it gates on is fully built and tested here. Tracked in tasks.md task 6.
+@e2e exclude DEFERRED — only the folder flow's gate wiring (FolderBatchService) is still to come; single-document and batch uploads run the gate, fail closed when the validation run itself fails, and skip the metadata check at intake, asserted by phpunit:Service\UploadValidationGateTest.
 
 #### Scenario: Blocking check rejects a single upload
 

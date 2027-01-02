@@ -1,5 +1,7 @@
 {
     "translations": {
+        "The document failed a blocking validation check.": "The document failed a blocking validation check.",
+        "Failed to upload file: %s": "Failed to upload file: %s",
         "Add records to the hold": "Add records to the hold",
         "All": "All",
         "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.": "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.",
