@@ -49,6 +49,7 @@ token exists. What the page shows is set out in the scenarios below.
 - WHEN the page renders
 - THEN it shows an overall verdict, per-signature status, signature level, the signer as asserted, an audit summary and, when the document carries a seal, its waarmerk status
 - AND it MAY offer a client-side WebCrypto re-hash of a locally selected copy against the recorded `contentHash`, without uploading the file
+- @e2e exclude the page's verdict, file name, signer line, audit summary and seal line are asserted by the component tests src/views/verify/PublicSignatureVerification.spec.js (vitest) and src/views/verify/verdict.spec.js (auditLine and sealLine, and the local WebCrypto copy check)
 
 ### Requirement: Content integrity and signer identity are presented as distinct guarantees (REQ-DDSVP-002)
 
