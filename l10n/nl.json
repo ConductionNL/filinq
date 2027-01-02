@@ -105,6 +105,7 @@
         "Failed to withdraw the delegation": "De machtiging kon niet worden ingetrokken",
         "inactive": "inactief",
         "Name": "Naam",
+        "objected": "bezwaar",
         "pending": "in afwachting",
         "policy": "beleid",
         "Provide only one of folderId or folderPath": "Geef slechts één van folderId of folderPath op",
