@@ -2007,6 +2007,7 @@
         "Signature Level": "Signature Level",
         "Signature no longer matches the document": "Signature no longer matches the document",
         "Signature Verification": "Signature Verification",
+        "No signatures found.": "No signatures found.",
         "Signatures": "Signatures",
         "Signing Mode": "Signing Mode",
         "Signing Provider": "Signing Provider",
