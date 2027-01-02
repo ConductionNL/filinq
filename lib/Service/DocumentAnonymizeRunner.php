@@ -303,23 +303,8 @@ class DocumentAnonymizeRunner {
 	): mixed {
 		$anonymization = $this->engineAnonymization(mappedEntities: $mappedEntities, options: $options);
 
-		$request = $this->typedAnonymization(anonymization: $anonymization, options: $options);
-
 		try {
-			if ($request !== null) {
-				return $fileService->anonymizeDocument($node, $request);
-			}
-
-			// An OpenRegister without DocumentAnonymization takes the separate arguments.
-			// The fifth asks it to keep the tag structure; one without it ignores the
-			// extra argument and reports nothing, which reads as unknown.
-			return $fileService->anonymizeDocument(
-				$node,
-				$anonymization,
-				$options['scope'],
-				$options['dossierKey'],
-				$this->runRecords->preserveStructure()
-			);
+			return $fileService->anonymizeDocument($node, ...$this->anonymizeArguments(anonymization: $anonymization, options: $options));
 		} catch (Exception $e) {
 			$refusal = $this->engine?->refusalOf(error: $e, fileId: (int)($options['fileId'] ?? 0));
 			if ($refusal !== null) {
@@ -330,6 +315,28 @@ class DocumentAnonymizeRunner {
 		}
 
 	}//end anonymizeThroughTheEngine()
+
+	/**
+	 * What OpenRegister's anonymise is given after the node: the DocumentAnonymization when it has that
+	 * class, otherwise the separate arguments.
+	 *
+	 * The fifth separate argument asks it to keep the tag structure; an OpenRegister without it ignores
+	 * the extra argument and reports nothing, which reads as unknown.
+	 *
+	 * @param mixed                $anonymization The engine's request, or the entity list.
+	 * @param array<string, mixed> $options       The run options, with `scope` and `dossierKey`.
+	 *
+	 * @return list<mixed> The arguments.
+	 */
+	private function anonymizeArguments(mixed $anonymization, array $options): array {
+		$request = $this->typedAnonymization(anonymization: $anonymization, options: $options);
+		if ($request !== null) {
+			return [$request];
+		}
+
+		return [$anonymization, $options['scope'], $options['dossierKey'], $this->runRecords->preserveStructure()];
+
+	}//end anonymizeArguments()
 
 	/**
 	 * The anonymise call as OpenRegister's DocumentAnonymization, or null when the installed OpenRegister has none.
