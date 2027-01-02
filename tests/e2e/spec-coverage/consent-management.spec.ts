@@ -87,7 +87,7 @@ test.describe('consent-management — consent list UI', () => {
 
 		// WHY THIS LOCATOR IS SCOPED TO `below-header`
 		// --------------------------------------------
-		// ConsentIndex used to pass the stats through `<template #above-table>`,
+		// The former ConsentIndex view passed the stats through `<template #above-table>`,
 		// a slot `CnIndexPage` does not define. Vue drops an unmatched named
 		// slot SILENTLY, so all four cards were absent from the DOM — while
 		// this scenario was tagged as covered by a test that only checked the
