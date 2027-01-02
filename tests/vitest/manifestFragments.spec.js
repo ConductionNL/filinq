@@ -92,6 +92,8 @@ const PAGES_BEFORE = [
  * record above stays as it was recorded.
  */
 const PAGES_ADDED = [
+	// declarative-pages-g1-3: the legal hold page
+	['LegalHoldDetail', '/legal-holds/:id'],
 	// generate-draft-and-attended-edit
 	['Drafts', '/drafts'],
 	['DraftEditor', '/drafts/:id'],

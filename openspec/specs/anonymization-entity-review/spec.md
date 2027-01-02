@@ -253,6 +253,7 @@ change MUST be additive.
 - WHEN the consolidated-entities endpoint is called
 - THEN every pre-change field is present and unchanged, so the client keeps working
 - AND a standing-consent pre-exclusion overrides the WOO-profile pre-selection for that entity, mirroring the review pre-application
+- @e2e exclude covered in part by tests/unit/Service/EntityConsolidationProhibitionTest.php::testPreChangeFieldsRemainIntact and tests/unit/Service/Review/StandingConsentMatchTest.php::testAStandingConsentMatchPreExcludesTheEntity (phpunit): the pre-change fields of an entity are present and unchanged beside the new ones, and a standing-consent match pre-excludes the entity; the overriding of the WOO-profile pre-selection is not asserted as such
 
 #### Scenario: Standing-consent match pre-excludes a batch entity
 

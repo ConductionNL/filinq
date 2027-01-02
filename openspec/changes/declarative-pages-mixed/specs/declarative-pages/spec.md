@@ -32,6 +32,31 @@ The ClassificationPending page SHALL be a manifest index page over `GET api/clas
 - **WHEN** the page's actions are read
 - **THEN** Confirm, Correct, Reject and Confirm selected are declared with the same routes as before
 
+### Requirement: The intake page is manifest config
+
+The Intake page SHALL be a manifest index page over `GET api/intake/documents` and SHALL NOT be a routed custom page. Waiting, Taken off a record and Overdue SHALL be tabs of one page, each asking that route with its own `mode` (none, `detached`, `overdue`). Assign, Change deadline, Notes, Remove password and Fill fields from document SHALL open registered dialogs that call filinq's own routes, so assigning keeps its check on both the intake schema and the target record. Reject and Reject as duplicate SHALL call the reject route and SHALL ask for a reason first. Print separator sheets and Routing per record type SHALL be header actions. While nobody is in the group told about unreadable documents, the page SHALL show a warning.
+
+#### Scenario: The three lists are tabs of one route
+@e2e exclude covered by vitest `tests/vitest/intakePage.spec.js` and phpunit `IntakeControllerSignalsTest::testTheDetachedModeListsTheDocumentsTakenOffARecord`
+
+- **GIVEN** documents waiting, taken off a record and overdue
+- **WHEN** the clerk opens Intake and switches tabs
+- **THEN** each tab asks `api/intake/documents` with its mode, and `mode=detached` answers the documents taken off a record
+
+#### Scenario: Assigning offers to fill the record's fields
+@e2e exclude covered by jest `src/dialogs/intake/IntakeRowDialogs.spec.js`
+
+- **GIVEN** a waiting document and a record the clerk may write
+- **WHEN** the clerk assigns it
+- **THEN** the assign route is called, the list refreshes, and when field filling is available its suggestions open
+
+#### Scenario: Rejecting asks for the reason
+@e2e openspec/specs/document-intake-inbox/spec.md
+
+- **GIVEN** a waiting document
+- **WHEN** the clerk chooses Reject and gives no reason
+- **THEN** Confirm stays disabled, and with a reason the reject route is called with it
+
 ### Requirement: The email ingestion page is manifest config
 
 The EmailIngestion page SHALL be a manifest index page over `GET api/email-ingestion` and SHALL NOT be a routed custom page. It SHALL show the filed emails, the files that could not be filed and the emails still being received as tabs of one page, Filed, Not filed and Received, each asking the endpoint for its own status. The list SHALL carry a `conversion` field on every filed email (`converted` or `not-converted`) so the page can say Not converted. It SHALL offer no create, edit, copy or delete. A filed email without its PDF copy SHALL offer Convert again, which calls the convert route for that email; no other row SHALL offer it. A conversion that again makes no PDF copy SHALL answer 409, so the page says the email is still not converted instead of reporting success. Scan inboxes now SHALL call the scan route and reload the list. Both routes keep their admin check.
@@ -56,3 +81,21 @@ The EmailIngestion page SHALL be a manifest index page over `GET api/email-inges
 - **GIVEN** the manifest
 - **WHEN** the page's actions are read
 - **THEN** Convert again and Scan inboxes now are declared with the same routes as before, and Convert again shows only on a filed email without its PDF copy
+
+### Requirement: The new signing request page is manifest config
+
+The page on `/signing/new` SHALL be a `type: "form"` page: the document, signature level, signing mode and the signer chain (a `lines` field) are declared fields, and the identity level, the field placement editor and the two other ways to send are registered widget fields that read the form's live answers. `SigningRequestForm.vue` is deleted. Submitting drafts a signing request through the same store call as before and returns to the requests list.
+
+#### Scenario: The page is declared as a form page
+@e2e exclude covered by vitest `tests/vitest/signingRequestFormPage.spec.js`
+
+- **GIVEN** the page `SigningRequestForm` on `/signing/new`
+- **WHEN** it loads
+- **THEN** the manifest declares it as a form page with a signer-chain `lines` field and the `createSigningRequest` handler, and it is no longer a routed `type: "custom"` page
+
+#### Scenario: Every old function is still reachable
+@e2e exclude covered by vitest `tests/vitest/signingRequestFormPage.spec.js` and jest `src/views/signing/widgets/SigningWidgets.spec.js`
+
+- **GIVEN** any function the old page offered (the fields, the signer roles, the identity level raised by the signature level, placing fields on the document, send to many from a list, send several documents together)
+- **WHEN** the new page is live
+- **THEN** each is a declared field or a registered widget field on the page, reached from the signing requests list as before, and a signer chain that reaches nobody or where nobody signs is refused before any request is made

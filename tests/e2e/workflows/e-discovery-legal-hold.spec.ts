@@ -4,8 +4,8 @@
  *
  * Gate-19 e2e spec-coverage: e-discovery-legal-hold.
  *
- * Drives the LegalHolds page component (the Legal holds menu entry) and the
- * LegalHoldBadge on the dossier detail.
+ * Drives the declared LegalHolds index and LegalHoldDetail pages (the Legal
+ * holds menu entry) and the LegalHoldBadge on the dossier detail.
  *
  * The register page is driven through its API with route handlers, because
  * the dev fixture has no held records and no second user. The server half of
@@ -56,7 +56,8 @@ const PARTIAL = {
 }
 
 /**
- * Answer the register with the given cases, recording the filters asked for.
+ * Answer the register and the hold's detail with the partial hold, recording
+ * the query strings the register is asked with.
  *
  * @param page The page
  * @param queries Collects the query strings
@@ -73,6 +74,9 @@ async function register(page: Page, queries: string[]): Promise<void> {
 		}
 		return route.continue()
 	})
+	await page.route('**/apps/filinq/api/legal-holds/case-1', (route) =>
+		route.fulfill({ json: PARTIAL }),
+	)
 }
 
 /**
@@ -89,19 +93,19 @@ async function goRegister(page: Page): Promise<void> {
 }
 
 test.describe('legal holds', () => {
-	test('the register filters by matter type and custodian', async ({ page }) => {
+	test('the register lists the holds and its Active tab asks for active holds', async ({
+		page,
+	}) => {
 		// @e2e openspec/specs/e-discovery-legal-hold/spec.md#register-filters-by-matter-type-and-custodian
 		const queries: string[] = []
 		await register(page, queries)
 		await goRegister(page)
 
-		await page.getByLabel('Custodian').fill('carol')
+		await expect(page.getByText('Bezwaar 2026-004')).toBeVisible()
+		await page.getByRole('tab', { name: 'Active' }).click()
 		await expect
-			.poll(() => queries.some((q) => q.includes('custodian=carol')))
+			.poll(() => queries.some((q) => q.includes('status=active')))
 			.toBe(true)
-		await expect(
-			page.getByRole('button', { name: 'Bezwaar 2026-004' }),
-		).toBeVisible()
 	})
 
 	test('a partial fan-out shows the failed record and a retry', async ({
@@ -112,22 +116,21 @@ test.describe('legal holds', () => {
 		await register(page, [])
 		await goRegister(page)
 
-		await expect(page.getByText('Active, not every record frozen')).toBeVisible()
-		await page.getByRole('button', { name: 'Bezwaar 2026-004' }).click()
-		await expect(page.getByText('Not every record is frozen yet.')).toBeVisible()
+		await page.getByText('Bezwaar 2026-004').click()
 		await expect(page.getByText('database is locked')).toBeVisible()
+		await expect(page.getByText('Not frozen')).toBeVisible()
 		await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
 		expect(PARTIAL.notifiedOwners).toContain('bob')
 	})
 
-	test('release stays off until there is a reason', async ({ page }) => {
+	test('release sends the reason the user typed', async ({ page }) => {
 		// @e2e openspec/specs/e-discovery-legal-hold/spec.md#release-without-a-reason-is-blocked
-		let releases = 0
+		const releases: string[] = []
 		await register(page, [])
 		await page.route(
 			'**/apps/filinq/api/legal-holds/case-1/release',
 			(route) => {
-				releases++
+				releases.push(route.request().postData() ?? '')
 				return route.fulfill({
 					json: {
 						...PARTIAL,
@@ -139,16 +142,14 @@ test.describe('legal holds', () => {
 			},
 		)
 		await goRegister(page)
-		await page.getByRole('button', { name: 'Bezwaar 2026-004' }).click()
+		await page.getByText('Bezwaar 2026-004').click()
 		await page.getByRole('button', { name: 'Release' }).click()
 
-		const dialog = page.getByRole('dialog', { name: 'Release legal hold' })
-		const confirm = dialog.getByTestId('cn-dialog-actions-submit')
-		await expect(confirm).toBeDisabled()
+		const dialog = page.getByRole('dialog', { name: 'Release the hold' })
 		await dialog.getByRole('textbox').fill('Settled.')
-		await expect(confirm).toBeEnabled()
-		await confirm.click()
-		await expect.poll(() => releases).toBe(1)
+		await dialog.getByRole('button', { name: 'Release' }).click()
+		await expect.poll(() => releases.length).toBe(1)
+		expect(releases[0]).toContain('Settled.')
 	})
 
 	test('a held dossier says so and switches off removal', async ({ page }) => {

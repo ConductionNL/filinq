@@ -332,6 +332,7 @@ checked with an explicit by-eye confirmation.
 - WHEN their renditions are prepared
 - THEN a PDF with a native text layer is its own rendition, office, e-mail and HTML inputs are converted through `PdfConversionService::convertToPdfReporting()`, and scans and images get an OCR text layer through `OcrService`
 - AND `reviewRendition` carries `fileId`, `sha256`, `kind` (`native-pdf`, `converted`, `ocr-text-layer`), `backend`, `textLayer` (`native`, `ocr`, `none`) and `preparedAt`
+- @e2e exclude covered by tests/unit/Service/Review/ReviewRenditionServiceTest.php::testANativePdfIsUsedAsItIs + ::testAWordFileIsConverted + ::testAScanGetsAnOcrTextLayer + ::testRecordStoresTheRendition (phpunit); together they assert a native PDF is its own rendition, an office file is converted through convertToPdfReporting, a scan gets an OCR text layer, and the rendition carries exactly the listed fields
 
 #### Scenario: a Word document is reviewed as a PDF and the link says so
 @e2e tests/e2e/spec-coverage/review-workbench.spec.ts
@@ -356,6 +357,7 @@ checked with an explicit by-eye confirmation.
 - GIVEN a scan and no OCR installed
 - WHEN the rendition is prepared
 - THEN `textLayer` is `none`, the workbench shows it as such and says detection could not read the pages, and "mark as reviewed" asks for an explicit confirmation that the pages were read by eye
+- @e2e exclude covered by tests/unit/Service/Review/ReviewRenditionServiceTest.php::testNoOcrMeansNoTextLayer, tests/unit/Service/Review/DocumentReviewServiceTest.php::testNoTextLayerNeedsTheByEyeConfirmation (phpunit) and src/views/anonymization/ReviewWorkbench.spec.js::asks for the by-eye confirmation without a text layer and sends it (jest): a scan with no OCR gets `textLayer: none`, the check is refused as `no_text_layer` until the by-eye confirmation is sent, and the workbench names the scan as having no text layer
 
 ### Requirement: The screen tells a certain finding from an uncertain one, by organisation settings (REQ-DDARW-013)
 

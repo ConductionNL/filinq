@@ -296,7 +296,14 @@ test.describe('scan intake with separator sheets', () => {
 		const caseNumbers = ['2026-0041', '2026-0042', '2026-0043']
 
 		await go(page, 'intake')
-		await page.getByTestId('intake-print-separators').click()
+		// A header action is a button, or an item of the page's Actions menu.
+		const print = page.getByRole('button', { name: 'Print separator sheets' })
+		if ((await print.count()) === 0) {
+			await page.getByRole('button', { name: /actions/i }).first().click()
+			await page.getByRole('menuitem', { name: 'Print separator sheets' }).click()
+		} else {
+			await print.first().click()
+		}
 
 		const picker = page.getByTestId('separator-profile')
 		await expect(picker).toBeVisible({ timeout: 15_000 })

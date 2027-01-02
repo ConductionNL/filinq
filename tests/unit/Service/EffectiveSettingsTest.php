@@ -331,6 +331,29 @@ class EffectiveSettingsTest extends TestCase {
 		$this->assertSame(['anonymize' => ['BSN'], 'keep' => ['DATE']], $instanceOnly->getProfile());
 	}//end testTheConsumersReadTheOrganisationsValues()
 	/**
+	 * Organisation A keeps ORGANIZATION visible and anonymizes PERSON and BSN: those decide the pre-selection of entities.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-effective-anonymization-profile-drives-entity-pre-selection
+	 */
+	public function testTheOrganisationsProfileDecidesWhichEntitiesArePreselected(): void {
+		$this->instance = ['filinq_woo_entity_profiles' => json_encode(['anonymize' => ['ORGANIZATION'], 'keep' => ['PERSON', 'BSN']])];
+		$settings = $this->settings(
+			rows: [['uuid' => 'os-1', 'anonymizationProfile' => ['anonymize' => ['PERSON', 'BSN'], 'keepVisible' => ['ORGANIZATION']]]]
+		);
+
+		$woo = new WooProfileService(appConfig: $this->config(), effective: $settings);
+		$this->assertTrue($woo->shouldAnonymize(entityType: 'PERSON'));
+		$this->assertTrue($woo->shouldAnonymize(entityType: 'BSN'));
+		$this->assertFalse($woo->shouldAnonymize(entityType: 'ORGANIZATION'));
+
+		$instanceOnly = new WooProfileService(appConfig: $this->config());
+		$this->assertFalse($instanceOnly->shouldAnonymize(entityType: 'PERSON'));
+		$this->assertTrue($instanceOnly->shouldAnonymize(entityType: 'ORGANIZATION'));
+	}//end testTheOrganisationsProfileDecidesWhichEntitiesArePreselected()
+
+	/**
 	 * The organisation's anonymization profile is returned as stored; an empty one, or none, is null.
 	 *
 	 * @return void

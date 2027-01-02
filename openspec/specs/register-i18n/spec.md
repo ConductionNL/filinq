@@ -45,6 +45,7 @@ Filinq-specific fields MUST support multi-language content via OpenRegister's `t
 - WHEN a document is generated from the Dutch version
 - THEN the output document is in Dutch only
 - AND it is a single-language artifact, not a translatable register object
+<!-- @e2e exclude covered by tests/unit/Settings/GeneratedDocumentSingleLanguageTest.php::testAGeneratedDocumentHasNoTranslatableProperty and ::testTheTemplateIsTranslatableButItsGeneratedRecordIsNot (phpunit) — a register-file rule with no rendered surface; the tests assert no property of the generatedDocument record is marked translatable while the template's name is, and go red when one is -->
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|
@@ -239,6 +240,7 @@ All apps MUST support Dutch and English as minimum languages.
 - WHEN the systems are compared
 - THEN l10n handles UI strings (buttons, labels, error messages) via gettext
 - AND register-i18n handles register object content (template titles, descriptions) via OpenRegister
+<!-- @e2e exclude covered by tests/unit/Settings/RegisterTranslatableSurfaceTest.php::testTheSpecListsExactlyWhatTheRegisterMarks (register-i18n side: content is the register's translatable properties) and tests/unit/L10n/LocaleCatalogueScenariosTest.php::testEveryUiStringIsAvailableInDutch (l10n side: UI strings are the gettext catalogues) (phpunit) — a comparison of two mechanisms with no rendered surface; each mechanism is asserted by its own test -->
 
 | ID | Requirement | Priority | Status |
 |----|------------|----------|--------|

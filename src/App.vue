@@ -17,6 +17,7 @@
 		:pageTypes="pageTypes"
 		:registry="registry"
 		:formatters="$options.cellFormatters"
+		:cellWidgets="$options.cellWidgets"
 		appId="filinq"
 		:translate="translateForApp"
 		:permissions="permissions">
@@ -50,12 +51,14 @@ import Dialogs from './dialogs/Dialogs.vue'
 import Modals from './modals/Modals.vue'
 import RecordLeafSidebar from './sidebars/RecordLeafSidebar.vue'
 import SideBars from './sidebars/SideBars.vue'
+import { CELL_WIDGETS } from './cellWidgets/index.js'
 import { CELL_FORMATTERS } from './services/cellFormatters.js'
 import { mayUseEntitySearch } from './services/entitySearch.js'
 
 export default {
 	name: 'App',
 	cellFormatters: CELL_FORMATTERS,
+	cellWidgets: CELL_WIDGETS,
 
 	components: {
 		CnAppRoot,
