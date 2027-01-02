@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Event;
 
 /**
- * Records every declaration it is asked for.
+ * Records every typed declaration it is asked for.
  */
 class AppWebhookEvents {
 
@@ -35,24 +35,20 @@ class AppWebhookEvents {
 	/**
 	 * Record a declaration.
 	 *
-	 * @param object $dispatcher  The dispatcher.
-	 * @param string $event       The event class.
-	 * @param string $name        The catalogue name.
-	 * @param string $description The catalogue description.
-	 * @param string $category    The catalogue category.
-	 * @param string $payload     The payload method.
+	 * @param object                  $dispatcher  The dispatcher.
+	 * @param WebhookEventDeclaration $declaration The event, its catalogue entry and payload method.
 	 *
 	 * @return bool Always true.
 	 */
-	public static function declare(
-		object $dispatcher,
-		string $event,
-		string $name,
-		string $description,
-		string $category,
-		string $payload='getPayload'
-	): bool {
-		self::$calls[] = [$dispatcher, $event, $name, $description, $category, $payload];
+	public static function declareEvent(object $dispatcher, WebhookEventDeclaration $declaration): bool {
+		self::$calls[] = [
+			$dispatcher,
+			$declaration->event,
+			$declaration->entry->label->name,
+			$declaration->entry->label->description,
+			$declaration->entry->category,
+			$declaration->payload(),
+		];
 		return true;
-	}//end declare()
+	}//end declareEvent()
 }//end class
