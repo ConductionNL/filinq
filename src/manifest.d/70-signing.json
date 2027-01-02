@@ -144,10 +144,136 @@
 		{
 			"id": "SigningRequestForm",
 			"route": "/signing/new",
-			"type": "custom",
+			"type": "form",
 			"title": "New Signing Request",
-			"component": "SigningRequestForm",
-			"_note": "Signer-chain create form (documentFileId/documentName/signatureLevel/signingMode via signingStore.createSigningRequest — POST signing#createRequest, which drafts a signingRequest record; it does not send/sign/bind a provider — those remain separate signing#sign / not-yet-built provider-binding actions). Reachable from the SigningRequests index primaryAction. Restored — openspec/changes/orphaned-surface-restoration (REQ-DDOSR-004); trust/identity-assertion controls are gated to signing-trust-rebuild / signer-identity-rails per design.md D4 — this page composes a draft only."
+			"description": "This composes a draft signing request only. Sending for signature, provider binding and signer-identity assertion are not available yet. The signature level below records your intent but is not yet cryptographically enforced.",
+			"config": {
+				"mode": "create",
+				"submitHandler": "createSigningRequest",
+				"submitLabel": "Create Signing Request",
+				"cancelRoute": "SigningRequests",
+				"fields": [
+					{
+						"key": "documentFileId",
+						"label": "Document File ID",
+						"type": "string",
+						"validation": {
+							"required": true
+						}
+					},
+					{
+						"key": "documentName",
+						"label": "Document Name",
+						"type": "string",
+						"validation": {
+							"required": true
+						}
+					},
+					{
+						"key": "signatureLevel",
+						"label": "Signature Level",
+						"type": "enum",
+						"default": "SES",
+						"enum": [
+							{
+								"value": "SES",
+								"label": "SES - Simple"
+							},
+							{
+								"value": "AdES",
+								"label": "AdES - Advanced"
+							},
+							{
+								"value": "QES",
+								"label": "QES - Qualified"
+							}
+						]
+					},
+					{
+						"key": "requiredAssurance",
+						"label": "Identity check for signers",
+						"type": "widget",
+						"component": "SigningAssuranceField",
+						"default": "low"
+					},
+					{
+						"key": "signingMode",
+						"label": "Signing Mode",
+						"type": "enum",
+						"default": "sequential",
+						"enum": [
+							{
+								"value": "sequential",
+								"label": "Sequential"
+							},
+							{
+								"value": "parallel",
+								"label": "Parallel"
+							}
+						]
+					},
+					{
+						"key": "signers",
+						"label": "Signers",
+						"type": "lines",
+						"minItems": 1,
+						"addLabel": "Add signer",
+						"help": "Give each signer an e-mail address or a Nextcloud user. In sequential mode they sign in this order.",
+						"fields": [
+							{
+								"key": "displayName",
+								"label": "Name",
+								"type": "string"
+							},
+							{
+								"key": "email",
+								"label": "E-mail",
+								"type": "string"
+							},
+							{
+								"key": "userId",
+								"label": "Nextcloud user",
+								"type": "string"
+							},
+							{
+								"key": "role",
+								"label": "Role",
+								"type": "enum",
+								"default": "sign",
+								"enum": [
+									{
+										"value": "sign",
+										"label": "Sign"
+									},
+									{
+										"value": "accept",
+										"label": "Accept only"
+									}
+								]
+							}
+						]
+					},
+					{
+						"key": "fieldPlacements",
+						"label": "Fields on the document",
+						"type": "widget",
+						"component": "SigningFieldPlacementField",
+						"visibleWhen": {
+							"field": "documentFileId",
+							"op": "neq",
+							"value": ""
+						}
+					},
+					{
+						"key": "sendActions",
+						"label": "Other ways to send",
+						"type": "widget",
+						"component": "SigningSendActions",
+						"payload": false
+					}
+				]
+			},
+			"_note": "Signer-chain create form, declared as a type:form page (filinq#3508, openspec/changes/declarative-pages-mixed). createSigningRequest (src/views/signing/createSigningRequest.js) drafts a signingRequest through signingStore.createSigningRequest (POST signing#createRequest); it does not send, sign or bind a provider. The identity level, the field placement editor and the bulk/envelope buttons read the live answers and are registered widget fields (nextcloud-vue#3992). Reachable from the SigningRequests index primaryAction (REQ-DDOSR-004)."
 		},
 		{
 			"id": "SigningRequestDetail",

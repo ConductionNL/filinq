@@ -154,16 +154,70 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 	}//end testAConsentPastItsWindowLetsTheCallGoOn()
 
 	/**
+	 * A file with no skip-marked relation is answered exactly as before: the service's result, no new field.
+	 *
+	 * @return void
+	 */
+	public function testAFileWithNoSkippedRelationIsAnsweredWithTheServiceResultAsItIs(): void {
+		$result = ['replacementCount' => 2, 'anonymizedFileId' => 'f-9', 'warnings' => []];
+		$this->anonymization->method('absoluteProhibitionViolations')->willReturn([]);
+		$this->anonymization->expects($this->once())->method('anonymizeDocument')->willReturn($result);
+
+		$response = $this->controller(consents: [], everyRelationIn: true)->anonymize(fileId: 7);
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: $result, actual: $response->getData());
+
+	}//end testAFileWithNoSkippedRelationIsAnsweredWithTheServiceResultAsItIs()
+
+	/**
+	 * A refused call and a call that goes on both only read the consents: none is created or changed.
+	 *
+	 * @return void
+	 */
+	public function testNeitherARefusedNorAnAllowedCallWritesTheConsentRegister(): void {
+		$this->anonymization->method('absoluteProhibitionViolations')->willReturn([]);
+		$this->anonymization->method('anonymizeDocument')->willReturn(['fileId' => 7]);
+
+		$blocking = [['id' => 'c-1', 'entityText' => 'Anneke Jansen', 'consentStatus' => 'pending', 'objectionDeadline' => '2099-01-06T12:00:00+00:00']];
+		$passing = [['id' => 'c-3', 'entityText' => 'Anneke Jansen', 'consentStatus' => 'pending', 'objectionDeadline' => '2001-01-06T12:00:00+00:00']];
+
+		foreach ([[$blocking, 422], [$passing, 200]] as [$consents, $status]) {
+			$store = $this->createMock(type: ConsentService::class);
+			$crud = $this->createMock(type: ConsentCrudService::class);
+			foreach (['createConsentRequest', 'validateAndUpdateConsent', 'updateConsentStatus'] as $write) {
+				$store->expects($this->never())->method($write);
+			}
+
+			foreach (['createFromRequest', 'updateConsentStatus'] as $write) {
+				$crud->expects($this->never())->method($write);
+			}
+
+			$response = $this->controller(consents: $consents, store: $store, crud: $crud)->anonymize(fileId: 7);
+			$this->assertSame(expected: $status, actual: $response->getStatus());
+		}
+
+	}//end testNeitherARefusedNorAnAllowedCallWritesTheConsentRegister()
+
+	/**
 	 * The controller over the real request service, consent gate and classifier.
 	 *
 	 * The file has one detected relation (`Anneke Jansen`) that is not in the
 	 * anonymise set, so it is skip-marked; its consent records are the given ones.
 	 *
-	 * @param list<array<string, mixed>> $consents The file's consent records.
+	 * @param list<array<string, mixed>> $consents       The file's consent records.
+	 * @param bool                       $everyRelationIn Whether the relation is in the anonymise set, so none is skip-marked.
+	 * @param ConsentService|null        $store           The consent store to read through; a plain stub when null.
+	 * @param ConsentCrudService|null    $crud            The consent register service; a plain stub when null.
 	 *
 	 * @return AnonymizationController
 	 */
-	private function controller(array $consents): AnonymizationController {
+	private function controller(
+		array $consents,
+		bool $everyRelationIn=false,
+		?ConsentService $store=null,
+		?ConsentCrudService $crud=null
+	): AnonymizationController {
 		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$logger = $this->createMock(type: LoggerInterface::class);
@@ -186,7 +240,7 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 			l10n: $l10n,
 			rootFolder: $root,
 			userSession: $session,
-			skipConsents: $this->gate(consents: $consents, logger: $logger)
+			skipConsents: $this->gate(consents: $consents, logger: $logger, everyRelationIn: $everyRelationIn, store: $store, crud: $crud)
 		);
 
 		return new AnonymizationController(
@@ -203,13 +257,31 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 	/**
 	 * The real consent gate over a stubbed relation mapper and consent store.
 	 *
-	 * @param list<array<string, mixed>> $consents The file's consent records.
-	 * @param LoggerInterface            $logger   The logger.
+	 * @param list<array<string, mixed>> $consents       The file's consent records.
+	 * @param LoggerInterface            $logger         The logger.
+	 * @param bool                       $everyRelationIn Whether the relation is in the anonymise set.
+	 * @param ConsentService|null        $store          The consent store; a plain stub when null.
+	 * @param ConsentCrudService|null    $crud           The consent register service; a plain stub when null.
 	 *
 	 * @return SkipRelationConsentGate
 	 */
-	private function gate(array $consents, LoggerInterface $logger): SkipRelationConsentGate {
-		$mapper = new class {
+	private function gate(
+		array $consents,
+		LoggerInterface $logger,
+		bool $everyRelationIn=false,
+		?ConsentService $store=null,
+		?ConsentCrudService $crud=null
+	): SkipRelationConsentGate {
+		$mapper = new class($everyRelationIn) {
+			/**
+			 * Remember whether the relation is in the anonymise set.
+			 *
+			 * @param bool $inSet Whether the relation is in the anonymise set.
+			 */
+			public function __construct(private readonly bool $inSet) {
+
+			}//end __construct()
+
 			/**
 			 * The relations detected in the file.
 			 *
@@ -222,22 +294,26 @@ class AnonymizationControllerSkipConsentTest extends TestCase {
 			}
 
 			/**
-			 * The relations in the anonymise set: none, so relation 1 is skip-marked.
+			 * The relations in the anonymise set: none unless told otherwise, so relation 1 is skip-marked.
 			 *
 			 * @param int $fileId The file id.
 			 *
 			 * @return list<array<string, mixed>>
 			 */
 			public function findEntitiesForAnonymization(int $fileId): array {
+				if ($this->inSet === true) {
+					return [['relation_id' => 1, 'entity_value' => 'Anneke Jansen']];
+				}
+
 				return [];
 			}
 		};
 		$locator = $this->createMock(type: OpenRegisterServiceLocator::class);
 		$locator->method('get')->willReturn($mapper);
 		$locator->method('entityRelationReads')->willReturn($mapper);
-		$crud = $this->createMock(type: ConsentCrudService::class);
+		$crud ??= $this->createMock(type: ConsentCrudService::class);
 		$crud->method('getConsentConfig')->willReturn(['register' => 'consent', 'schema' => 'publicationConsent']);
-		$store = $this->createMock(type: ConsentService::class);
+		$store ??= $this->createMock(type: ConsentService::class);
 		$store->method('getConsentsByDocument')->willReturn($consents);
 
 		return new SkipRelationConsentGate(locator: $locator, consentConfig: $crud, consents: $store, logger: $logger);

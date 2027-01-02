@@ -9179,7 +9179,9 @@ OC.L10N.register(
         "The message's file name in the archive.": "De bestandsnaam van het bericht in het archief.",
         "The reason code why the message failed.": "De redencode waarom het bericht is mislukt.",
         "To intake inbox": "Naar intake-inbox",
-        "Whether the attachment is declared as the document's source or as its data.": "Of de bijlage is aangemerkt als de bron of als de gegevens van het document."
+        "Whether the attachment is declared as the document's source or as its data.": "Of de bijlage is aangemerkt als de bron of als de gegevens van het document.",
+        "Every signer needs an e-mail address or a Nextcloud user": "Elke ondertekenaar heeft een e-mailadres of een Nextcloud-gebruiker nodig",
+        "Other ways to send": "Andere manieren om te versturen"
     },
     "nplurals=2; plural=(n != 1);"
 )
