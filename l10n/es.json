@@ -95,6 +95,7 @@
         "Failed to create signing request": "No se pudo crear la solicitud de firma",
         "inactive": "inactivo",
         "Namespace": "Espacio de nombres",
+        "objected": "con objeción",
         "pending": "pendiente",
         "policy": "política",
         "records": "registros",

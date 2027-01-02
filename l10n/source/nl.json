@@ -1339,6 +1339,8 @@
         "Edit publish-never rule": "Nooit-publiceren-regel bewerken",
         "Entity-level allow rules. A matched entity may be published without per-document objection workflow, unless a publish-never rule also matches.": "Regels op entiteitniveau. Een overeenkomende entiteit mag worden gepubliceerd zonder de bezwaarprocedure per document, tenzij ook een nooit-publiceren-regel overeenkomt.",
         "Publish always": "Altijd publiceren",
+        "Policy": "Beleid",
+        "The consent records could not be read. Try again later.": "De toestemmingen konden niet worden gelezen. Probeer het later opnieuw.",
         "Publish never": "Nooit publiceren",
         "(no relation ids, so grondslagen will not persist)": "(geen relatie-id's; grondslagen worden niet bewaard)",
         "{found} unique data found": "{found} unieke gegevens gevonden",

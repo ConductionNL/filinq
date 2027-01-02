@@ -26,10 +26,83 @@
 		{
 			"id": "Consent",
 			"route": "/consent",
-			"type": "custom",
+			"type": "index",
 			"title": "Consent Management",
-			"component": "ConsentIndex",
-			"_note": "Consent objects are fetched from filinq's own PHP controller (not a plain OR index endpoint) and rendered via CnIndexPage with custom column formatters; type:custom preserves the existing data path."
+			"config": {
+				"showTitle": true,
+				"description": "Per-document consent records produced by the publication-clearance workflow.",
+				"entitySource": "endpoint",
+				"sourceConfig": {
+					"url": "/apps/filinq/api/consents/overview",
+					"rowsPath": "results",
+					"refusedText": "The consent records could not be read. Try again later.",
+					"summary": [
+						{ "label": "Total", "path": "stats.total" },
+						{ "label": "Pending", "path": "stats.pending" },
+						{ "label": "Approved", "path": "stats.approved" },
+						{ "label": "Objected", "path": "stats.objected" }
+					]
+				},
+				"rowRoute": "ConsentDetail",
+				"emptyText": "No consent records found",
+				"columns": [
+					{ "key": "entityText", "label": "Entity", "sortable": true },
+					{
+						"key": "policyFlag",
+						"label": "Policy",
+						"formatter": "valueMap",
+						"formatterOptions": { "map": { "policy": "policy" } }
+					},
+					{ "key": "entityType", "label": "Type", "sortable": true },
+					{
+						"key": "consentStatus",
+						"label": "Consent Status",
+						"sortable": true,
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"pending": "Pending",
+								"consent_given": "Approved",
+								"objection_received": "Objected",
+								"no_response": "No Response",
+								"anonymized": "Anonymized"
+							}
+						}
+					},
+					{
+						"key": "notificationStatus",
+						"label": "Notification",
+						"sortable": true,
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"pending": "Pending",
+								"sent": "Sent",
+								"delivered": "Delivered",
+								"failed": "Failed",
+								"skipped": "Skipped"
+							}
+						}
+					},
+					{ "key": "objectionDeadline", "label": "Deadline", "sortable": true, "formatter": "date" },
+					{
+						"key": "publicationDecision",
+						"label": "Decision",
+						"sortable": true,
+						"formatter": "valueMap",
+						"formatterOptions": {
+							"map": {
+								"pending": "Pending",
+								"anonymize": "Anonymize",
+								"publish_with_consent": "Publish",
+								"publish_anonymized": "Publish Anonymized",
+								"reject": "Rejected"
+							}
+						}
+					}
+				]
+			},
+			"_note": "The consent records come from filinq's own PHP controller (GET api/consents/overview: the caller's per-document rows under `results`, the four key figures under `stats`), not a plain OpenRegister index, so this is an index over the endpoint source with a summary. A row opens ConsentDetail, which loads the record by its route id."
 		},
 		{
 			"id": "ConsentDetail",
