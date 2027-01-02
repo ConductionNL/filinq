@@ -1,5 +1,7 @@
 {
     "translations": {
+        "The document failed a blocking validation check.": "Het document is afgekeurd door een blokkerende validatiecontrole.",
+        "Failed to upload file: %s": "Het uploaden van het bestand is mislukt: %s",
         "Add records to the hold": "Records toevoegen aan de bewaring",
         "All": "Alles",
         "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.": "Geen juridische bewaringen. Plaats een bewaring als een rechtszaak, een audit of een Woo-beroep vraagt om records ongewijzigd te houden.",
