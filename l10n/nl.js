@@ -4233,7 +4233,7 @@ OC.L10N.register(
         "_{count} package · {installed} installed_::_{count} packages · {installed} installed_": ["{count} pakket · {installed} geïnstalleerd","{count} pakketten · {installed} geïnstalleerd"],
         "__nextcloud-vue-l10n__": "1",
         "Add records to the hold": "Records toevoegen aan de bewaring",
-        "All": "Alle",
+        "All": "Alles",
         "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.": "Geen juridische bewaringen. Plaats een bewaring als een rechtszaak, een audit of een Woo-beroep vraagt om records ongewijzigd te houden.",
         "No records are frozen by this hold yet.": "Deze bewaring bevriest nog geen records.",
         "Release the hold": "De bewaring vrijgeven",
