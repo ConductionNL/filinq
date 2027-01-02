@@ -1059,15 +1059,17 @@ The Filinq anonymisation upload surface (`AnonymizationWidget.vue`) MUST accept 
 - **THEN** the docx/odt/pdf/txt/eml files are accepted
 - **AND** the `.xlsx` file is rejected and reported in the "supported formats" skip message
 
-### Requirement: The grondslagen seed MUST be the Woo Art. 5 grounds (A–S)
+### Requirement: The Woo Art. 5 grounds MUST come from the grounds resolver, not a seed in the register
 
-The `dossier` register's `base` seed MUST contain the 19 Woo Art. 5 exception grounds (legend A–S), with article-derived slugs (`art-5-1-1-a` … `art-5-2-2`), a legend-prefixed Dutch `name` (e.g. "J — Persoonlijke levenssfeer"), and the Woo text + article reference in `description`. Demo seed references (`bases[]`) MUST use the new slugs.
+The `dossier` register's `base` schema MUST ship no Woo Art. 5 seed objects. The 19 exception grounds (legend A–S) MUST be read through `GET /apps/filinq/api/grounds`, which answers from dossiq's list or its read-only snapshot, and the `base` schema keeps a tenant's own bases only.
 
-#### Scenario: The 19 grounds are seeded
+#### Scenario: The grounds are read from the resolver, not seeded
 
 - **WHEN** the Filinq register configuration is imported
-- **THEN** the `base` objects include all 19 Woo Art. 5 grounds A–S with `art-5-*` slugs
-- **AND** no demo `dossier`/reference still points at a removed legacy slug
+- **THEN** no `base` seed object carries a Woo Art. 5 slug (`art-5-*`) or a former canonical ground slug
+- **AND** the grounds endpoint answers with the list the resolver returns
+
+@e2e exclude pure data rule: what the register seeds and what the grounds endpoint answers, no screen of its own; covered by PHPUnit `tests/unit/Settings/DossierRegisterConfigTest.php::testNoWooBaseIsSeeded` and `tests/unit/Controller/GroundsControllerTest.php::testTheEndpointAnswersTheResolver`
 
 ### Requirement: Grondslag pickers MUST source the list from the register
 

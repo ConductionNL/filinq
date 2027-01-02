@@ -314,6 +314,7 @@ class DossierRegisterConfigTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/dossier-register/spec.md#scenario-the-register-ships-no-woo-base-seed
+	 * @spec openspec/specs/anonymization/spec.md#scenario-the-grounds-are-read-from-the-resolver-not-seeded
 	 */
 	public function testNoWooBaseIsSeeded(): void {
 		// grondslagen-read-from-dossiq retired the 19 Woo Art. 5 `base` seeds
