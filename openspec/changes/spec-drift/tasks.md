@@ -1,0 +1,5 @@
+- [x] Remove the version and Beta-label requirement from `beta-alignment`, and say where it belongs.
+- [x] `beta-alignment`: list `docx` in the output-format scenario, and name it in a test.
+- [x] `document-register`: "A member leaves and the folder follows" follows the code, and a test names it.
+- [x] `document-register`: "Create and govern a document" follows the `archive` block, and tests name it.
+- [x] `document-register`: "Word on the desktop" carries an `@e2e exclude` with its reason.

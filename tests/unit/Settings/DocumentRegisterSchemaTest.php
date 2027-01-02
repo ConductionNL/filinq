@@ -83,6 +83,8 @@ class DocumentRegisterSchemaTest extends TestCase {
 	/**
 	 * The document's fields follow the VNG information object, with the confidentiality domain and default.
 	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-create-and-govern-a-document
+	 *
 	 * @return void
 	 */
 	public function testTheDocumentFieldsFollowTheInformationObject(): void {
@@ -105,6 +107,8 @@ class DocumentRegisterSchemaTest extends TestCase {
 
 	/**
 	 * The lifecycle runs concept to gearchiveerd over the status enum, with every transition between enum states.
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-create-and-govern-a-document
 	 *
 	 * @return void
 	 */
@@ -139,6 +143,8 @@ class DocumentRegisterSchemaTest extends TestCase {
 	 * hourly auto-delete annotation; a type's identifier is unique.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-archiefwet-retention-engine/tasks.md#task-2.2
+	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-create-and-govern-a-document
 	 *
 	 * @return void
 	 */

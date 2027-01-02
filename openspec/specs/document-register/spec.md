@@ -346,10 +346,10 @@ carries no component library.
 ### Requirement: A domain folder is created and kept in step (REQ-CDF-02)
 
 Filinq MUST create the file folder for a unit or case domain when the
-domain is created, and MUST reconcile the folder's permissions whenever
-the domain's membership changes. A nightly job MUST reconcile and MUST
+domain is created, and MUST reconcile the folder's group access whenever
+the domain's declared groups change. A nightly job MUST reconcile and MUST
 report both the drift it corrected and the drift it could not. Every
-correction MUST be written to the audit trail. A folder MUST be able to
+correction MUST be in the nightly report and the log. A folder MUST be able to
 be pinned out of reconciliation with a recorded reason.
 
 #### Scenario: A new domain gets its folder
@@ -362,9 +362,16 @@ be pinned out of reconciliation with a recorded reason.
 
 #### Scenario: A member leaves and the folder follows
 
-- GIVEN a domain whose group loses a member
-- WHEN the membership changes
-- THEN the folder's permissions are reconciled and the correction is in the audit trail
+<!-- @e2e exclude covered by tests/unit/Service/DomainFolderServiceTest.php::testAGroupRemovedFromTheDomainLosesAccess and tests/unit/Service/DomainFolderReconcilerTest.php::testReportsBothHalvesOfTheNight (phpunit) — group reconciliation is a service rule on the Nextcloud folder API with no rendered surface; the tests assert a group the domain no longer declares is revoked and named in the outcome, and that the night's report carries the correction -->
+
+- GIVEN a domain whose declared groups no longer include a group that still has access to the folder
+- WHEN the folder is reconciled
+- THEN that group loses access, and the outcome names it as revoked
+
+The reconciliation works on the groups a domain declares, not on individual
+members: a member who leaves a declared group loses access through Nextcloud's
+own group membership. Filinq writes no audit record of its own for a
+correction; the nightly report and the log carry it.
 
 #### Scenario: Drift that cannot be corrected is reported
 
@@ -459,6 +466,8 @@ folder and MUST NOT be reimplemented in filinq.
 - @e2e exclude the validation is reached from the setup path, which needs a probe over a real mount; covered by PHPUnit on ExternalMountValidator with a probe that refuses and a probe that cannot answer
 
 #### Scenario: Word on the desktop, through the sync client
+
+<!-- @e2e exclude the Nextcloud desktop client provides this and filinq has no code for it: the client syncs the case folder, and the document record's version history is OpenRegister's. Nothing in filinq's lib/ or src/ handles a desktop save -->
 
 - GIVEN a case document in the case folder
 - WHEN a handler edits it in the desktop application and saves
@@ -801,14 +810,18 @@ state machine over the states `concept` → `in_bewerking` → `ter_vaststelling
 `relatedCases` (`$ref: "case"`, `x-external-register: "procest"`) and
 `relatedObjects`.
 
-The schema MUST declare an `x-openregister-archival` annotation providing a
-default retention that is overridable per object via `retentionClass`.
+The schema MUST declare its retention in an `archive` block (default term
+`P10Y`, default nomination `vernietigen`, counted from `creationDate`) that is
+overridable per object via `retentionClass`. It MUST NOT carry an
+`x-openregister-archival` annotation.
 
 The document body MUST bind through OpenRegister's native `@self.folder` /
 File Attachment contract; the change MUST NOT add a Filinq document upload
 endpoint.
 
 #### Scenario: Create and govern a document
+
+<!-- @e2e exclude covered by tests/unit/Settings/DocumentRegisterSchemaTest.php::testTheDocumentFieldsFollowTheInformationObject, ::testTheLifecycleIsOneOpenRegisterAccepts and ::testRetentionIsDeclaredAndTypesAreUnique (phpunit) — the governance is register configuration that OpenRegister enforces, with no filinq surface; the tests assert the schema requires `title`, starts `status` at `concept` with every transition between enum states, and declares its retention in the `archive` block -->
 
 - **GIVEN** the document register is imported with the `managedDocument` schema
 - **WHEN** a client POSTs a document to `/api/objects/managedDocument` with `title`,
@@ -817,7 +830,8 @@ endpoint.
   and its name renders as `title`
 - **AND** transitioning `status` follows the `x-openregister-lifecycle`
   machine (illegal transitions are rejected)
-- **AND** an `x-openregister-archival` retention is stamped at creation.
+- **AND** the retention declared in the schema's `archive` block applies unless
+  `retentionClass` overrides it.
 
 ### Requirement: Document type classification vocabulary (REQ-DREG-D02)
 
