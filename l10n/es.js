@@ -15,6 +15,8 @@ OC.L10N.register(
         "Starts within (days, 0–30)": "Se incorporan en los próximos (días, 0–30)",
         "Must be between {min} and {max}": "Debe estar entre {min} y {max}",
         "__nextcloud-vue-l10n__": "1",
+        "The document failed a blocking validation check.": "El documento no ha superado una comprobación de validación bloqueante.",
+        "Failed to upload file: %s": "No se ha podido subir el archivo: %s",
         "Anonymisation decisions": "Decisiones de anonimización",
         "The publication consent request could not be created. Your decision to keep this entity unredacted stands: switch it off and on again to retry.": "No se pudo crear la solicitud de consentimiento de publicación. Tu decisión de no anonimizar esta entidad se mantiene: desactívala y vuelve a activarla para reintentarlo.",
         "\"%1$s\" cannot be published unredacted: prohibition rule \"%2$s\" applies, so it will be anonymised after all.": "«%1$s» no puede publicarse sin anonimizar: se aplica la regla de prohibición «%2$s», así que se anonimizará de todos modos.",

@@ -204,4 +204,95 @@ class UploadValidationGateTest extends TestCase {
 			unlink($upload['tmp_name']);
 		}
 	}//end testABatchSkipsOnlyTheBlockedFile()
+	/**
+	 * Scenario "A validation run that fails removes the stored file": the validator
+	 * throws after the bytes are stored, so the file is deleted and the upload refused.
+	 *
+	 * @return void
+	 */
+	public function testAValidationRunThatFailsRemovesTheStoredFile(): void {
+		$file = $this->storedFile(id: 9, name: 'broken.pdf');
+		$file->expects($this->once())->method('delete');
+		$this->folder->method('newFile')->willReturn($file);
+		$this->validation->method('validate')->willThrowException(new \RuntimeException('veraPDF is gone'));
+
+		try {
+			$this->service->uploadFile('broken.pdf', '%PDF-1.');
+			$this->fail('A validation run that fails must refuse the upload.');
+		} catch (\RuntimeException $e) {
+			$this->assertSame('veraPDF is gone', $e->getMessage());
+		}
+	}//end testAValidationRunThatFailsRemovesTheStoredFile()
+
+	/**
+	 * Scenario "Intake does not refuse on metadata it cannot have yet": a blocking
+	 * metadata-incomplete finding at intake is dropped and the verdict re-derived,
+	 * so the upload keeps its file.
+	 *
+	 * @return void
+	 */
+	public function testIntakeSkipsTheMetadataCheck(): void {
+		$file = $this->storedFile(id: 10, name: 'memo.pdf');
+		$file->expects($this->never())->method('delete');
+		$this->folder->method('newFile')->willReturn($file);
+		$metadata = [
+			'checkId'  => DocumentValidationService::CHECK_METADATA_INCOMPLETE,
+			'severity' => 'blocking',
+			'message'  => 'Required metadata field "{field}" is missing.',
+			'field'    => 'title',
+		];
+		$noText   = ['checkId' => 'pdf-text-layer', 'severity' => 'warning', 'message' => 'The PDF has no text layer.'];
+		$this->validation->method('validate')->willReturn(
+			['validationStatus' => 'failed', 'validationFindings' => [$metadata, $noText]]
+		);
+		$this->validation->expects($this->once())->method('aggregate')->with([$noText])->willReturn('warnings');
+
+		$result = $this->service->uploadFile('memo.pdf', '%PDF-1.');
+
+		$this->assertSame('warnings', $result['validationStatus']);
+		$this->assertSame([$noText], $result['validationFindings']);
+		$this->assertSame(10, $result['fileId']);
+	}//end testIntakeSkipsTheMetadataCheck()
+
+	/**
+	 * A blocking finding other than metadata still refuses the upload at intake.
+	 *
+	 * @return void
+	 */
+	public function testIntakeStillRefusesOnAnotherBlockingFinding(): void {
+		$file = $this->storedFile(id: 11, name: 'locked.pdf');
+		$file->expects($this->once())->method('delete');
+		$this->folder->method('newFile')->willReturn($file);
+		$metadata  = ['checkId' => DocumentValidationService::CHECK_METADATA_INCOMPLETE, 'severity' => 'blocking'];
+		$encrypted = ['checkId' => 'pdf-encrypted', 'severity' => 'blocking'];
+		$this->validation->method('validate')->willReturn(
+			['validationStatus' => 'failed', 'validationFindings' => [$metadata, $encrypted]]
+		);
+		$this->validation->method('aggregate')->with([$encrypted])->willReturn('failed');
+
+		$this->expectException(ValidationBlockedException::class);
+		$this->service->uploadFile('locked.pdf', '%PDF-1.');
+	}//end testIntakeStillRefusesOnAnotherBlockingFinding()
+
+	/**
+	 * Scenario "The refusal messages are translated": both refusal strings have a
+	 * Dutch value that differs from the English source.
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalMessagesAreTranslated(): void {
+		$root = dirname(__DIR__, 3);
+		foreach (['en', 'nl'] as $locale) {
+			$catalogue = json_decode((string) file_get_contents($root.'/l10n/source/'.$locale.'.json'), true);
+			$this->assertIsArray($catalogue);
+			$translations = ($catalogue['translations'] ?? $catalogue);
+			foreach (['The document failed a blocking validation check.', 'Failed to upload file: %s'] as $key) {
+				$this->assertArrayHasKey($key, $translations, $locale.' lacks "'.$key.'"');
+				$this->assertNotSame('', $translations[$key]);
+				if ($locale === 'nl') {
+					$this->assertNotSame($key, $translations[$key], 'nl still shows the English "'.$key.'"');
+				}
+			}
+		}
+	}//end testTheRefusalMessagesAreTranslated()
 }//end class
