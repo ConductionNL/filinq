@@ -22,8 +22,10 @@ The system SHALL allow authenticated users to create a signing request for a doc
 
 #### Scenario: Create a signing request with sequential multi-signer
 - **WHEN** a user creates a signing request with signers [A, B, C] in sequential mode
-- **THEN** signer A receives a Nextcloud notification to sign
-- **AND** signers B and C do not receive notifications until the previous signer completes
+- **THEN** every signer receives a Nextcloud notification that a document is waiting, at creation
+- **AND** only signer A is mailed a signing link; signers B and C are mailed in turn, once the signer before them has signed
+- **AND** signers B and C are refused while an earlier signer has not signed
+- @e2e exclude covered by tests/unit/Service/Signing/SigningMailTest.php::testOnlyTheFirstSignerOfASequentialRequestIsMailedAtCreation (phpunit), tests/unit/Service/SigningServiceTest.php::testASequentialSignerCannotSignBeforeTheSignerBefore (phpunit) and tests/unit/Settings/SigningNotificationRulesTest.php::testANewSignerRecordTellsItsSignerADocumentWaits (phpunit); the mail goes to the first signer only, a later signer is refused until their turn, and the created-record rule notifies each signer record; the notification delivery itself is the rule's, not asserted here
 
 #### Scenario: Create a signing request with parallel multi-signer
 - **WHEN** a user creates a signing request with signers [A, B, C] in parallel mode
@@ -132,9 +134,13 @@ The system SHALL define a SigningProviderInterface that all signing providers im
 - **AND** upon completion, the signed document is retrieved and stored in Nextcloud
 
 #### Scenario: Provider not configured
-- **WHEN** a signing request requires an external provider but none is configured
-- **THEN** the system returns an error indicating the signing provider is not configured
-- **AND** a warning is logged
+- **WHEN** no signing provider is set
+- **THEN** the native provider signs, at SES only
+- **WHEN** the signing provider is set to "libresign" while the LibreSign app is not enabled
+- **THEN** the system fails closed with an error saying LibreSign is not enabled, and never falls back to a lower signature level
+- **WHEN** the signing provider is "validsign" and no OpenConnector source is set
+- **THEN** initiating a signing flow fails with an error saying the ValidSign provider is not configured
+- @e2e exclude covered by tests/unit/Service/Signing/SigningProviderFactoryTest.php::testGetActiveProviderReturnsNativeByDefault and ::testActiveProviderIdentifierFailsClosedWithoutLibreSign (phpunit) and tests/unit/Service/Signing/ValidSignProviderTest.php::testInitiateSigningThrowsWhenNotConfigured (phpunit); a server-side provider choice with no screen of its own
 
 ### Requirement: Signing status tracking
 The system SHALL provide a REST API endpoint to retrieve the current status of a signing request, including the status of each individual signer.
