@@ -1,0 +1,15 @@
+{
+  "change": "spec-drift",
+  "project": "filinq",
+  "repo": "ConductionNL/filinq",
+  "created": "2027-01-02",
+  "tracking_issue": 3572,
+  "feature_branch": "feature/3572/spec-drift",
+  "tasks": [
+    {"id": "1", "title": "Remove the product page version and Beta label requirement", "status": "done", "spec_ref": "beta-alignment"},
+    {"id": "2", "title": "List docx in the output format scenario and name it in a test", "status": "done", "spec_ref": "beta-alignment"},
+    {"id": "3", "title": "Group reconciliation scenario follows the code", "status": "done", "spec_ref": "document-register"},
+    {"id": "4", "title": "Create and govern a document follows the archive block", "status": "done", "spec_ref": "document-register"},
+    {"id": "5", "title": "Word on the desktop is excluded with its reason", "status": "done", "spec_ref": "document-register"}
+  ]
+}

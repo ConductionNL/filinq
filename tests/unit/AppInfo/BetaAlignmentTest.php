@@ -19,9 +19,11 @@ declare(strict_types=1);
 
 namespace OCA\Filinq\Tests\Unit\AppInfo;
 
+use OCA\Filinq\Service\DocumentService;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ReflectionClassConstant;
 use SimpleXMLElement;
 
 /**
@@ -31,6 +33,21 @@ use SimpleXMLElement;
 class BetaAlignmentTest extends TestCase {
 
 	private const ROOT = __DIR__ . '/../../..';
+
+	/**
+	 * Document generation supports PDF, ODF, HTML and DOCX, and not the spreadsheet formats a product page might claim.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/beta-alignment/spec.md#scenario-a-claim-about-output-format-matches-the-codes-supported-set
+	 */
+	public function testGenerationSupportsPdfOdfHtmlAndDocx(): void {
+		$formats = (new ReflectionClassConstant(DocumentService::class, 'VALID_FORMATS'))->getValue();
+
+		$this->assertEqualsCanonicalizing(['pdf', 'odf', 'html', 'docx'], $formats);
+		$this->assertNotContains('xlsx', $formats);
+
+	}//end testGenerationSupportsPdfOdfHtmlAndDocx()
 
 	/**
 	 * Every summary carries a language; English and Dutch are both there and the Dutch one is a translation.
