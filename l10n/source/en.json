@@ -1920,6 +1920,8 @@
         "Publication Prohibitions": "Publication Prohibitions",
         "Publish": "Publish",
         "Publish always": "Publish always",
+        "Policy": "Policy",
+        "The consent records could not be read. Try again later.": "The consent records could not be read. Try again later.",
         "Publish Anonymized": "Publish Anonymized",
         "Publish never": "Publish never",
         "Publish with Consent": "Publish with Consent",

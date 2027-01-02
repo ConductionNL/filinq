@@ -521,16 +521,22 @@ class EditSessionServiceTest extends TestCase {
 	/**
 	 * A document open in an editor holds the lock, and the answer is a refusal
 	 * naming the condition — never a poll, a queue, a retry, or a stolen lock.
+	 * The editor's lock is also left as it was: the agent asks for the lock
+	 * once, and never releases it or writes under it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/document-editing/spec.md#scenario-a-locked-document-is-refused-at-once
+	 *
+	 * @spec openspec/specs/edit-through-the-open-editor/spec.md
 	 */
 	public function testAnotherOwnersLockIsARefusalNotAWait(): void {
 		$lock = $this->createMock(ILock::class);
 		$lock->method('getOwner')->willReturn('richdocuments');
 
-		$this->lockManager->method('lock')->willThrowException(new OwnerLockedException($lock));
+		$this->lockManager->expects($this->once())->method('lock')->willThrowException(new OwnerLockedException($lock));
+		$this->lockManager->expects($this->never())->method('unlock');
+		$this->lockManager->expects($this->never())->method('runInScope');
 		$this->file->expects($this->never())->method('putContent');
 
 		$this->expectException(RuntimeException::class);

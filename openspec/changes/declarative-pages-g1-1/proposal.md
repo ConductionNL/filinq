@@ -38,3 +38,5 @@ the other pages of the story follow in later slices.
   none now.
 - The `IntakeChannels` component is removed; the Playwright test opens the
   dialog from Add instead of filling in a form on the page.
+
+- The Consent page shows its statuses, notification states and decisions as plain text and the policy marker as its own column, where the hand-written view drew coloured chips; the shared index page has no status-chip column formatter, so this is a deliberate difference until one exists.

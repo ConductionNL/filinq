@@ -21,6 +21,7 @@ D1.
 The system SHALL provide a dedicated `CorrespondenceService` at `OCA\Filinq\Service\CorrespondenceService` that orchestrates the end-to-end correspondence generation workflow: resolve recipient data from OpenRegister objects, merge into a template, apply huisstijl defaults (margins, header, footer, logo), and produce the output document. The service SHALL delegate template lookup to `TemplateService`, data resolution to `DataResolverService`, template rendering to `TemplateRenderer`, and PDF output to `PdfService`.
 
 #### Scenario: Generate a single letter from template and case data
+<!-- @e2e exclude covered by tests/unit/Service/CorrespondenceServiceTest.php::testASingleLetterIsComposedFromTheTemplateAndTheResolvedData and ::testATemplateTableIsFilledFromTwoRelatedRecords, tests/unit/Service/DataResolverReferenceGoldenTest.php (nested references stop at the configured depth, default 3) and tests/unit/Service/CorrespondenceServiceTest.php::testANamedHuisstijlWrapsTheLetterAndSetsMargins (phpunit) — no rendered surface here; the tests assert the template is fetched, the data is resolved, the template is rendered with the merged data and a PDF binary comes back -->
 - **WHEN** `CorrespondenceService::generate(string $templateId, array $dataRefs, array $options)` is called with a valid template UUID and an object reference `{register: "brp", schema: "ingeschreven-persoon", id: "<uuid>"}`
 - **THEN** the template is fetched via `TemplateService::getTemplate()`
 - **AND** the object data is resolved from OpenRegister via `ObjectService::find()`

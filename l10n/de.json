@@ -93,6 +93,7 @@
         "Failed to create signing request": "Signaturanfrage konnte nicht erstellt werden",
         "inactive": "inaktiv",
         "Namespace": "Namensraum",
+        "objected": "widersprochen",
         "pending": "ausstehend",
         "policy": "Richtlinie",
         "records": "Datensätze",

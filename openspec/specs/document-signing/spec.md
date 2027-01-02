@@ -63,6 +63,7 @@ The system SHALL enforce a strict status machine for signing requests: DRAFT -> 
 - @e2e exclude covered in part by tests/unit/Service/SigningServiceTest.php::testDeclineHappyPathFromInProgress (phpunit); the request becomes DECLINED with the reason and a DECLINED audit entry carries the reason; the signer record, the initiator notification and the lock release are not asserted there
 
 #### Scenario: Signing request expires
+- @e2e exclude a background job with no screen of its own — covered by PHPUnit (tests/unit/BackgroundJob/SigningExpirationJobTest.php::testRunExpiresOverdueRequest for the request status, ::testAnExpiredRequestExpiresItsPendingSigners for the pending signers, ::testAnExpiredRequestReleasesTheDocumentLock for the file lock)
 - **WHEN** a signing request passes its deadline without all signatures
 - **THEN** the SigningRequest status changes to "EXPIRED"
 - **AND** all pending SignerRecords are marked "EXPIRED"
@@ -651,12 +652,14 @@ canonical store of the deadline; the leaf SHALL NOT introduce a second write pat
 
 #### Scenario: An expiring request is visible as a deadline
 
+- @e2e exclude a register declaration, not a screen: the calendar leaf is declared on the schema and the deadline is the record's own optional property — covered by PHPUnit (tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testASigningRequestShowsItsDeadlineOnTheCalendarLeafAndNeedsNone); the leaf's rendering belongs to the calendar app
 - GIVEN a signing request with `deadline` 2026-09-01 and `status` "pending"
 - WHEN the initiator opens the signing-request record
 - THEN the calendar leaf SHALL be rendered with the request's deadline visible
 
 #### Scenario: A request without a deadline renders no calendar entry
 
+- @e2e exclude a register declaration, not a screen: a request may exist without a deadline, so the leaf has no entry to show and nothing to fail on — covered by PHPUnit (tests/unit/Settings/LeafIntegrationsConfigurationTest.php::testASigningRequestShowsItsDeadlineOnTheCalendarLeafAndNeedsNone); the leaf's rendering belongs to the calendar app
 - GIVEN a signing request with no `deadline` set
 - WHEN its record surface renders
 - THEN the calendar leaf SHALL render without an entry for that object and SHALL NOT error
