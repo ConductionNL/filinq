@@ -303,10 +303,16 @@ class DocumentAnonymizeRunner {
 	): mixed {
 		$anonymization = $this->engineAnonymization(mappedEntities: $mappedEntities, options: $options);
 
+		$request = $this->typedAnonymization(anonymization: $anonymization, options: $options);
+
 		try {
-			// The fifth argument asks OpenRegister to keep the tag structure; an
-			// OpenRegister without it ignores the extra argument and reports nothing,
-			// which reads as unknown.
+			if ($request !== null) {
+				return $fileService->anonymizeDocument(node: $node, anonymization: $request);
+			}
+
+			// An OpenRegister without DocumentAnonymization takes the separate arguments.
+			// The fifth asks it to keep the tag structure; one without it ignores the
+			// extra argument and reports nothing, which reads as unknown.
 			return $fileService->anonymizeDocument(
 				$node,
 				$anonymization,
@@ -324,6 +330,32 @@ class DocumentAnonymizeRunner {
 		}
 
 	}//end anonymizeThroughTheEngine()
+
+	/**
+	 * The anonymise call as OpenRegister's DocumentAnonymization, or null when the installed OpenRegister has none.
+	 *
+	 * The engine already builds one for a four-eyes run; an entity list is wrapped with the run's scope,
+	 * dossier key and structure option, which the separate arguments carried before.
+	 *
+	 * @param mixed                $anonymization The engine's request, or the entity list.
+	 * @param array<string, mixed> $options       The run options, with `scope` and `dossierKey`.
+	 *
+	 * @return object|null The request, or null.
+	 */
+	private function typedAnonymization(mixed $anonymization, array $options): ?object {
+		$class = WorkbenchEngineBridge::DOCUMENT_ANONYMIZATION;
+		if (is_object($anonymization) === true || class_exists($class) === false) {
+			return is_object($anonymization) === true ? $anonymization : null;
+		}
+
+		return new $class(
+			entities: (array)$anonymization,
+			scope: (string)$options['scope'],
+			fileKey: $options['dossierKey'],
+			preserveStructure: $this->runRecords->preserveStructure()
+		);
+
+	}//end typedAnonymization()
 
 	/**
 	 * What the engine's anonymise call is given: the entities, wrapped with the run's call when the engine is here.
