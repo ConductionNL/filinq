@@ -354,11 +354,9 @@ class ObjectEventRegistrar {
 	 */
 	private function declareWebhookEvents(IEventDispatcher $dispatcher): void {
 		$registry = '\\OCA\\OpenRegister\\Event\\AppWebhookEvents';
-		$typed    = '\\OCA\\OpenRegister\\Event\\WebhookEventDeclaration';
-		if (class_exists($registry) === false
-			|| method_exists($registry, 'declareEvent') === false
-			|| class_exists($typed) === false
-		) {
+		// WebhookCatalogueEntry arrived after declareEvent and with the current declaration shape, so it implies both.
+		$entry = '\\OCA\\OpenRegister\\Event\\WebhookCatalogueEntry';
+		if (class_exists($registry) === false || class_exists($entry) === false) {
 			return;
 		}
 
