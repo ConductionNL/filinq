@@ -19,18 +19,6 @@ const world = vi.hoisted(() => ({
 }))
 
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-vi.mock('../../src/services/legalHolds.js', () => ({
-	holdTypeOptions: () => [{ id: 'litigation', label: 'Litigation' }],
-	parseRefs: (text) =>
-		text
-			.split('\n')
-			.map((line) => line.trim())
-			.filter(Boolean),
-	createCase: async (payload) => {
-		world.calls.push(['createCase', payload, world.seen()])
-		return world.answer
-	},
-}))
 vi.mock('../../src/services/subjectErasures.js', () => ({
 	parseLines: (text) =>
 		text
@@ -64,38 +52,6 @@ beforeEach(() => {
 })
 
 describe('create dialogs submit', () => {
-	it('the legal hold dialog sends the trimmed case and emits it', async () => {
-		const vm = await dialog('NewLegalHoldDialog')
-		Object.assign(vm, {
-			name: ' Zaak ',
-			reason: ' Claim ',
-			caseReference: ' Z-1 ',
-			custodian: ' anna ',
-			documents: 'd1\n\nd2',
-			dossiers: ' x1 ',
-			error: 'old',
-		})
-		vm.holdType = { id: 'litigation' }
-		await vm.onCreate()
-		expect(world.calls).toEqual([
-			[
-				'createCase',
-				{
-					name: 'Zaak',
-					holdType: 'litigation',
-					reason: 'Claim',
-					caseReference: 'Z-1',
-					custodian: 'anna',
-					scopeDocuments: ['d1', 'd2'],
-					scopeDossiers: ['x1'],
-				},
-				{ busy: true, error: '' },
-			],
-		])
-		expect(vm.$emitted).toEqual([['created', { uuid: 'new' }]])
-		expect([vm.busy, vm.error]).toEqual([false, ''])
-	})
-
 	it('the erasure dialog sends the trimmed request and emits it', async () => {
 		const vm = await dialog('NewSubjectErasureDialog')
 		Object.assign(vm, {
@@ -121,7 +77,7 @@ describe('create dialogs submit', () => {
 		expect(vm.$emitted).toEqual([['created', { uuid: 'new' }]])
 	})
 
-	it.each(['NewLegalHoldDialog', 'NewSubjectErasureDialog'])(
+	it.each(['NewSubjectErasureDialog'])(
 		'%s keeps the refusal and emits nothing',
 		async (name) => {
 			world.answer = { ok: false, error: 'Refused' }

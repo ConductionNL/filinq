@@ -68,6 +68,7 @@ import Gavel from 'vue-material-design-icons/Gavel.vue'
 import History from 'vue-material-design-icons/History.vue'
 import InboxArrowDown from 'vue-material-design-icons/InboxArrowDown.vue'
 import LockOpenVariant from 'vue-material-design-icons/LockOpenVariant.vue'
+import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
 import OfficeBuildingCog from 'vue-material-design-icons/OfficeBuildingCog.vue'
@@ -79,6 +80,7 @@ import Printer from 'vue-material-design-icons/Printer.vue'
 import ProgressClock from 'vue-material-design-icons/ProgressClock.vue'
 import Publish from 'vue-material-design-icons/Publish.vue'
 import PublishOff from 'vue-material-design-icons/PublishOff.vue'
+import Refresh from 'vue-material-design-icons/Refresh.vue'
 import ScaleBalance from 'vue-material-design-icons/ScaleBalance.vue'
 import Scanner from 'vue-material-design-icons/Scanner.vue'
 import ShieldCheck from 'vue-material-design-icons/ShieldCheck.vue'
@@ -110,6 +112,7 @@ export default {
 	Delete,
 	FormTextbox,
 	LockOpenVariant,
+	LockOutline,
 	// Used by the `product` schema's rate card in the register. Unregistered,
 	// it rendered as NOTHING — not a fallback glyph, just an empty cell where
 	// the icon should be (ADR-077 rule 3).
@@ -180,6 +183,7 @@ export default {
 	// The Legal holds menu entry (e-discovery-legal-hold).
 	ScaleBalance,
 	PublishOff,
+	Refresh,
 	ShieldCheck,
 	// The register's pseudonymMap and ocrResult schemas name these two.
 	ShieldKeyOutline,

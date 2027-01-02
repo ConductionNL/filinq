@@ -120,7 +120,6 @@ const IntakeRoutingDialog = lazy(() => import('./dialogs/intake/IntakeRoutingDia
 const IntakeUnlockRowDialog = lazy(() => import('./dialogs/intake/IntakeUnlockRowDialog.vue'))
 const SeparatorSheetsDialog = lazy(() => import('./dialogs/SeparatorSheetsDialog.vue'))
 const ScanProfileModal = lazy(() => import('./dialogs/ScanProfileModal.vue'))
-const LegalHolds = lazy(() => import('./views/legalHolds/LegalHolds.vue'))
 const MailArchiveImport = lazy(
 	() => import('./views/mailArchiveImport/MailArchiveImport.vue'),
 )
@@ -216,7 +215,6 @@ export default {
 	SigningSendActions: { kind: 'section', component: SigningSendActions },
 	SignatureVerification: { kind: 'page', component: SignatureVerification },
 	MyDocumentsIndex: { kind: 'page', component: MyDocumentsIndex },
-	LegalHolds: { kind: 'page', component: LegalHolds },
 	ContractWorkspace: { kind: 'section', component: ContractWorkspace },
 	BatchOperationDetail: { kind: 'section', component: BatchOperationDetail },
 	DestructionListReview: { kind: 'section', component: DestructionListReview },
