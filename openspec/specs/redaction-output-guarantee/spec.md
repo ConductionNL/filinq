@@ -214,6 +214,7 @@ A folder or dossier anonymise SHALL send only the files whose findings a person 
 My documents SHALL show per file whether a review mark exists, and on hover who checked it and when. The status SHALL be read in one call per page, and SHALL leave out files the caller cannot open.
 
 #### Scenario: A page of documents
+<!-- @e2e exclude covered by tests/vitest/myDocumentsReviewStatus.spec.js::says Gecontroleerd on the checked row and Niet gecontroleerd on the other (vitest: the page's status column reads the marks in one call and labels each row) -->
 - GIVEN a page with one checked and one unchecked file
 - WHEN the list renders
 - THEN the first row says Gecontroleerd and the second Niet gecontroleerd

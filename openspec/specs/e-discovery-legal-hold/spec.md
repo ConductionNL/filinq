@@ -98,6 +98,7 @@ MUST be visible and retried like the record fan-out, never silent.
 
 #### Scenario: Placing a hold blocks raw file deletion
 
+- @e2e exclude the app places an app-scoped lock on the file node (PHPUnit: tests/unit/Service/LegalHold/LegalHoldFileFreezeTest.php::testPlacingAHoldPutsAnAppScopedLockOnTheFileNode); refusing the delete through the Files app or WebDAV is the files_lock provider's own behaviour, not code in this repository, and needs a stack with files_lock to watch
 - GIVEN an in-scope document and an installed `files_lock` lock provider
 - WHEN the hold case is activated
 - THEN an app-scoped lock is placed on the document's Nextcloud file node

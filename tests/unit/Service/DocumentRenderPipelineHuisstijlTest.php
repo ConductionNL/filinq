@@ -244,4 +244,28 @@ class DocumentRenderPipelineHuisstijlTest extends TestCase {
 
 		$this->assertSame('<h1>#004b87</h1><p>Jan</p><i>#004b87</i>', $rendered['html']);
 	}//end testTheHeaderAndFooterReadTheHuisstijl()
+
+	/**
+	 * The same template content carries each organisation's own branding and none of the other's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/multi-tenant-hardening/spec.md
+	 */
+	public function testTheSameTemplateCarriesEachOrganisationsOwnBranding(): void {
+		$pipeline = $this->pipelineFinding(static fn (): ?array => null);
+		$template = '<p>{{ name }}</p>';
+		$frame    = '<h1 style="color:{{ huisstijl.primaryColor }}">{{ huisstijl.name }}</h1>';
+		$blue     = ['name' => 'Demostad blauw', 'primaryColor' => '#004b87', 'headerHtml' => $frame];
+		$green    = ['name' => 'Rivierstad groen', 'primaryColor' => '#1b7f3b', 'headerHtml' => $frame];
+
+		$fromA = $pipeline->renderWithHuisstijl(templateContent: $template, data: ['name' => 'Jan'], huisstijl: $blue)['html'];
+		$fromB = $pipeline->renderWithHuisstijl(templateContent: $template, data: ['name' => 'Jan'], huisstijl: $green)['html'];
+
+		$this->assertSame('<h1 style="color:#004b87">Demostad blauw</h1><p>Jan</p>', $fromA);
+		$this->assertSame('<h1 style="color:#1b7f3b">Rivierstad groen</h1><p>Jan</p>', $fromB);
+		$this->assertStringNotContainsString('Rivierstad', $fromA);
+		$this->assertStringNotContainsString('Demostad', $fromB);
+
+	}//end testTheSameTemplateCarriesEachOrganisationsOwnBranding()
 }//end class

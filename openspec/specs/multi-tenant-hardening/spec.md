@@ -128,7 +128,7 @@ scoping because they share the `template` schema.
 - WHEN a user in each organisation generates a letter from the same seeded template content
 - THEN organisation A's output carries "Demostad blauw" logo/colours and organisation B's output carries "Rivierstad groen"
 - AND neither organisation's template picker offered the other organisation's templates
-- @e2e tests/e2e/workflows/multi-tenant-isolation.spec.ts
+- @e2e exclude the picker half is proven in a browser by tests/e2e/workflows/multi-tenant-isolation.spec.ts (it needs two organisations on a stack); the branded output half is a render rule, proven by PHPUnit (tests/unit/Service/DocumentRenderPipelineHuisstijlTest.php::testTheSameTemplateCarriesEachOrganisationsOwnBranding)
 
 #### Scenario: Huisstijl resolves default, then sole, then neutral
 
