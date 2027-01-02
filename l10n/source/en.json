@@ -1,5 +1,15 @@
 {
     "translations": {
+        "Add records to the hold": "Add records to the hold",
+        "All": "All",
+        "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.": "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.",
+        "No records are frozen by this hold yet.": "No records are frozen by this hold yet.",
+        "Release the hold": "Release the hold",
+        "The hold is released.": "The hold is released.",
+        "The records are added to the hold.": "The records are added to the hold.",
+        "The records could not be retried.": "The records could not be retried.",
+        "The records that failed are retried.": "The records that failed are retried.",
+        "You may not read legal holds.": "You may not read legal holds.",
         "Say why this document does not belong here. The reason stays with the document.": "Say why this document does not belong here. The reason stays with the document.",
         "Only a PDF that is still locked can have its password removed.": "Only a PDF that is still locked can have its password removed.",
         "Nobody is in the group that is told when a document cannot be read, so no one will be told. Add at least one person to that group in the intake settings.": "Nobody is in the group that is told when a document cannot be read, so no one will be told. Add at least one person to that group in the intake settings.",
@@ -4940,7 +4950,9 @@
         "The message's file name in the archive.": "The message's file name in the archive.",
         "The reason code why the message failed.": "The reason code why the message failed.",
         "To intake inbox": "To intake inbox",
-        "Whether the attachment is declared as the document's source or as its data.": "Whether the attachment is declared as the document's source or as its data."
+        "Whether the attachment is declared as the document's source or as its data.": "Whether the attachment is declared as the document's source or as its data.",
+        "Every signer needs an e-mail address or a Nextcloud user": "Every signer needs an e-mail address or a Nextcloud user",
+        "Other ways to send": "Other ways to send"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
