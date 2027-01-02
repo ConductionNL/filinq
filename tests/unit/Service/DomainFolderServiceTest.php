@@ -128,6 +128,8 @@ class DomainFolderServiceTest extends TestCase {
 	/**
 	 * A member who leaves loses access, which is the scenario's whole point.
 	 *
+	 * @spec openspec/specs/document-register/spec.md#scenario-a-member-leaves-and-the-folder-follows
+	 *
 	 * @return void
 	 */
 	public function testAGroupRemovedFromTheDomainLosesAccess(): void {

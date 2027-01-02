@@ -39,29 +39,8 @@ or rewritten to describe what is actually implemented.
 - WHEN a product-page or docs claim describes document generation output
   formats
 - THEN the claim SHALL list only formats present in `VALID_FORMATS` (PDF,
-  ODF, HTML) and SHALL NOT claim unsupported formats (e.g. Word/.docx,
+  ODF, HTML, DOCX) and SHALL NOT claim unsupported formats (e.g.
   Excel/.xlsx)
-
-### Requirement: info.xml, product page, and docs MUST agree on version and release status
-
-The version string and release-status label MUST be derived from
-`appinfo/info.xml`'s `<version>` wherever they are shown (e.g. "Beta"/"Stable"
-on the product page and in docs), not an independently invented number or status.
-
-#### Scenario: Product page version tracks info.xml
-
-- GIVEN `appinfo/info.xml` declares `<version>0.0.34-unstable.18</version>`
-- WHEN the conduction.nl product page renders a `version` prop
-- THEN it SHALL display a value derived from `0.0.34` (the info.xml version),
-  not an unrelated fabricated version
-
-#### Scenario: Pre-1.0 apps are labelled Beta, not Stable
-
-- GIVEN an app's `appinfo/info.xml` version major.minor is `0.x`
-- AND the app's `docs/features.json` contains one or more entries whose
-  summary states the feature is `not yet shipped`
-- WHEN the product page renders a `status` label
-- THEN it SHALL be `Beta`, not `Stable`
 
 ### Requirement: info.xml summary MUST be present in both English and Dutch, with Dutch being a real translation
 
