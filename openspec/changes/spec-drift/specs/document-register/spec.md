@@ -1,7 +1,12 @@
 ## MODIFIED Requirements
 
 ### Requirement: A domain folder is created and kept in step (REQ-CDF-02)
-Every correction MUST be in the nightly report and the log. The reconciliation works on the groups a domain declares, and Filinq writes no audit record of its own.
+Filinq MUST create the file folder for a unit or case domain when the
+domain is created, and MUST reconcile the folder's group access whenever
+the domain's declared groups change. A nightly job MUST reconcile and MUST
+report both the drift it corrected and the drift it could not. Every
+correction MUST be in the nightly report and the log. A folder MUST be able to
+be pinned out of reconciliation with a recorded reason.
 
 #### Scenario: A member leaves and the folder follows
 - GIVEN a domain whose declared groups no longer include a group that still has access to the folder

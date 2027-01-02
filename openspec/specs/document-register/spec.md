@@ -364,9 +364,14 @@ be pinned out of reconciliation with a recorded reason.
 
 <!-- @e2e exclude covered by tests/unit/Service/DomainFolderServiceTest.php::testAGroupRemovedFromTheDomainLosesAccess and tests/unit/Service/DomainFolderReconcilerTest.php::testReportsBothHalvesOfTheNight (phpunit) — group reconciliation is a service rule on the Nextcloud folder API with no rendered surface; the tests assert a group the domain no longer declares is revoked and named in the outcome, and that the night's report carries the correction -->
 
-- GIVEN a domain whose group loses a member
-- WHEN the membership changes
-- THEN the folder's permissions are reconciled and the correction is in the audit trail
+- GIVEN a domain whose declared groups no longer include a group that still has access to the folder
+- WHEN the folder is reconciled
+- THEN that group loses access, and the outcome names it as revoked
+
+The reconciliation works on the groups a domain declares, not on individual
+members: a member who leaves a declared group loses access through Nextcloud's
+own group membership. Filinq writes no audit record of its own for a
+correction; the nightly report and the log carry it.
 
 #### Scenario: Drift that cannot be corrected is reported
 
