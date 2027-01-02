@@ -1,5 +1,7 @@
 {
     "translations": {
+        "The document failed a blocking validation check.": "The document failed a blocking validation check.",
+        "Failed to upload file: %s": "Failed to upload file: %s",
         "Add records to the hold": "Add records to the hold",
         "All": "All",
         "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.": "No legal holds. Place a hold when a lawsuit, an audit or a Woo appeal needs records kept as they are.",
@@ -1920,6 +1922,8 @@
         "Publication Prohibitions": "Publication Prohibitions",
         "Publish": "Publish",
         "Publish always": "Publish always",
+        "Policy": "Policy",
+        "The consent records could not be read. Try again later.": "The consent records could not be read. Try again later.",
         "Publish Anonymized": "Publish Anonymized",
         "Publish never": "Publish never",
         "Publish with Consent": "Publish with Consent",
@@ -2007,6 +2011,7 @@
         "Signature Level": "Signature Level",
         "Signature no longer matches the document": "Signature no longer matches the document",
         "Signature Verification": "Signature Verification",
+        "No signatures found.": "No signatures found.",
         "Signatures": "Signatures",
         "Signing Mode": "Signing Mode",
         "Signing Provider": "Signing Provider",

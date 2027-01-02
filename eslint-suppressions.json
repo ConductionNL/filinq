@@ -154,50 +154,12 @@
       "count": 1
     }
   },
-  "src/views/consent/ConsentDetail.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 4
-    },
-    "jsdoc/require-param-type": {
-      "count": 3
-    },
-    "vue/prefer-define-options": {
-      "count": 1
-    }
-  },
-  "src/views/consent/ConsentIndex.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "jsdoc/require-param-type": {
-      "count": 4
-    },
-    "vue/prefer-define-options": {
-      "count": 1
-    }
-  },
   "src/views/customDictionary/CustomDictionaryTerms.vue": {
     "jsdoc/check-tag-names": {
       "count": 1
     },
     "no-console": {
       "count": 2
-    }
-  },
-  "src/views/customDictionary/CustomDictionaryIndex.vue": {
-    "vue/prefer-define-options": {
-      "count": 1
-    }
-  },
-  "src/views/dashboard/DashboardIndex.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "vue/prefer-define-options": {
-      "count": 1
     }
   },
   "src/views/myDocuments/MyDocumentsIndex.vue": {
@@ -235,11 +197,6 @@
     }
   },
   "src/views/signing/BulkSigningPanel.vue": {
-    "jsdoc/require-param-type": {
-      "count": 1
-    }
-  },
-  "src/views/signing/SigningRequestDetail.vue": {
     "jsdoc/require-param-type": {
       "count": 1
     }

@@ -52,6 +52,7 @@ $extra = [
         // Consent routes.
         ['name' => 'consent#index', 'url' => 'api/consents', 'verb' => 'GET'],
         ['name' => 'consent#create', 'url' => 'api/consents', 'verb' => 'POST'],
+        ['name' => 'consentOverview#index', 'url' => 'api/consents/overview', 'verb' => 'GET'],
         ['name' => 'consent#show', 'url' => 'api/consents/{id}', 'verb' => 'GET'],
         ['name' => 'consent#update', 'url' => 'api/consents/{id}', 'verb' => 'PUT'],
         ['name' => 'consent#byDocument', 'url' => 'api/consents/document/{documentId}', 'verb' => 'GET'],
